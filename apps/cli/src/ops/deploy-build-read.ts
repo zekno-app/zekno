@@ -236,10 +236,11 @@ export const packKeyOf = (walk: Walk): string =>
 /**
  * The services grouped into builds (FR-012): one for each distinct pack,
  * recipe, plain variables and network, which is everything the key is made
- * of in step 1. The time limit is signed and not in the key (FR-022), so two
- * services whose builds differ only by it share one build, which takes the
- * longest. More than 8 builds is C17; the values given across them past 64
- * KiB C16.
+ * of in step 1. The time limit is signed and not in the key (FR-022), and
+ * core refuses two entries with one key, so services of one build key share
+ * one build, signed with the longest of their `build.timeout` values, as the
+ * maintainer decided on 2026-11-28 (D8). More than 8 builds is C17; the
+ * values given across them past 64 KiB C16.
  */
 function groupBuilds(app: string, services: readonly ServiceRead[]): Group[] {
   const groups = new Map<string, Group>()

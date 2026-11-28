@@ -15,7 +15,7 @@ import {
 import { appTaken } from "../shared/app-names"
 import { BuildStop, lineText, type BuildLine } from "../shared/build-lines"
 import type { DeployInfo, DeployOutcome, DeployStage } from "../shared/deploy"
-import { readDeployEntry } from "../shared/history"
+import { readDeployEntry, type HistoryBuild } from "../shared/history"
 import { RUNNER_RELEASE } from "../version/runner-release"
 import {
   checkAgreed,
@@ -147,20 +147,27 @@ async function locate(deps: OpDeps, where: Where) {
   return { team, server, app: checkApp(where.app) }
 }
 
-type Sent = {
+/**
+ * A deploy this machine sent. `builds`: those a version-2 deploy signed, as
+ * signed, with the services each serves (specs/016-build-from-source,
+ * data-model.md, "The history"; FR-065), only when it signed one, for the
+ * rollback of T134.
+ */
+export type Sent = {
   sequence: number
   compose: string
   outcome: History[number]["outcome"]
+  builds?: readonly HistoryBuild[]
 }
 
 /**
  * The deploys this machine sent for one app on one server, oldest first. The
  * history file is not trusted: each entry counts only if it is a deploy, of
  * either kind (`readDeployEntry`), signed by a current team member for this
- * app and this server, and its number and service definition are read from
- * under that signature.
+ * app and this server, and its number, service definition and builds are
+ * read from under that signature.
  */
-function sentDeploys(
+export function sentDeploys(
   team: Team,
   server: Server,
   app: string,
@@ -180,6 +187,7 @@ function sentDeploys(
         sequence: deploy.sequence,
         compose: deploy.compose,
         outcome: entry.outcome,
+        ...(deploy.builds === undefined ? {} : { builds: deploy.builds }),
       })
     } else {
       ignored++

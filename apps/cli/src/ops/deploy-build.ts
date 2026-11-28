@@ -12,16 +12,18 @@
  *    built service in the file's order, read as `ops/deploy-build-read.ts`
  *    says (C21b, pass 1, C20, C21a, CL3), and the services grouped into
  *    builds (C17, C16).
- * 4. Pass 1's limits for each pack (C1 to C4), the uncommitted-changes fact
- *    (CL4) and pass 2 (`pack/chunks.ts`), whose pieces are sealed into this
- *    run's own folder for the server's key from the signed team list (CL7 step
- *    11 reads them from there); then each build's base key, core's `baseKey`.
+ * 4. Pass 1's limits for each pack (C1 to C4) and the pieces of them all
+ *    (C1a, decided 2026-11-28, D9), the uncommitted-changes fact (CL4) and
+ *    pass 2 (`pack/chunks.ts`), whose pieces are sealed into this run's own
+ *    folder for the server's key from the signed team list (CL7 step 11
+ *    reads them from there); then each build's base key, core's `baseKey`.
  *
  * A deploy with no built service takes none of these steps. The summary's
  * facts are made with them (`ops/deploy-build-facts.ts`) for the screens of
- * phase 4 to draw (T141). Its questions are asked at a terminal (`asking/build-yes.ts`);
- * with none, `checkAgreed` keeps the rule (C19). The session's part is
- * `ops/deploy-build-session.ts`.
+ * phase 4 to draw (T141), and what its notes B8 and B20 said is kept once
+ * the deploy is signed and sent (`keepNotes`, D4). Its questions are asked
+ * at a terminal (`asking/build-yes.ts`); with none, `checkAgreed` keeps the
+ * rule (C19). The session's part is `ops/deploy-build-session.ts`.
  *
  * The folder sent is the person's, maybe a cloned repository's: it is read
  * with bounds, a link is never followed out of it, and nothing found there is
@@ -36,9 +38,9 @@ import { healthOf, routesOf } from "../domains/routes"
 import { checkChanges, type ChangesCheck } from "../git/changes"
 import { createPacks, type Pack } from "../pack/chunks"
 import type { Facts } from "../pack/facts"
-import { checkLimits, limitsOf } from "../pack/limits"
+import { checkLimits, checkPieces, limitsOf } from "../pack/limits"
 import type { NamedSecret, Walk } from "../pack/walk"
-import { type AgreedEntry, isAgreed } from "../profile/agreed"
+import { type AgreedEntry, isAgreed, keepNotes } from "../profile/agreed"
 import type { Server } from "../profile/profile"
 import { openRunFolder, type RunFolder } from "../profile/run-folder"
 import { composeText } from "../settings/compose"
@@ -104,6 +106,38 @@ export type BuildPlan = {
   readonly unagreed: readonly { folder: string; entry: NamedSecret }[]
   /** This run's own folder, which holds the sealed pieces; removed when the deploy ends. */
   readonly run: RunFolder
+  /**
+   * Keeps in `agreed.json` what B8 and B20 said (`facts.said`; decided
+   * 2026-11-28, D4), called once the deploy is signed and sent, so a deploy
+   * that stopped before says them again. Never stops the deploy.
+   */
+  keepNotes(): void
+}
+
+/**
+ * What the notes said, kept for each folder sent, this server and this app
+ * (D4). A file that cannot be written, or a path past the file's rule, is
+ * left as it was: the notes are then said again at the next deploy.
+ */
+function keepSaid(
+  home: string,
+  server: Server,
+  app: string,
+  facts: Facts
+): void {
+  try {
+    keepNotes(
+      home,
+      facts.said.map(({ folder, hash }) => ({
+        folder,
+        server: server.serverId,
+        app,
+        hash,
+      }))
+    )
+  } catch {
+    // The deploy was sent: nothing here may stop it.
+  }
 }
 
 /**
@@ -205,29 +239,40 @@ export async function prepareBuild(
   const { team, server, app, read } = input
   if (app.endsWith("-")) throw new BuildStop({ id: "C21c", app })
   const { groups, walks } = readBuilds({ home: deps.home, ...input })
-  // CL7 step 4: pass 1's limits for each pack, before anything is read, sealed or written.
+  // CL7 step 4: pass 1's limits for each pack, then the pieces of them all (C1a, D9), before anything is read or sealed.
   const packed = [
     ...new Map(
       groups.map(({ first }) => [packKeyOf(first.walk), first.walk])
     ).values(),
-  ]
-  for (const walk of packed) checkLimits(walk, limitsOf(walk))
+  ].map((walk) => ({ walk, limits: limitsOf(walk) }))
+  for (const { walk, limits } of packed) checkLimits(walk, limits)
+  checkPieces(packed.map(({ limits }) => limits))
 
   const run = openRunFolder(deps.home)
   try {
     const { packs, uncommitted } = await packGroups(team, server, run, groups)
     const settings = realpathSync(read.path)
     const roots = [...new Set(walks.map((walk) => walk.root))]
+    const builds = groups.map((group, at) => preparedOf(group, packs[at]!))
+    const bases = builds.map(({ base }) => base)
+    const facts = buildFacts({
+      ...input,
+      home: deps.home,
+      groups,
+      bases,
+      uncommitted,
+    })
     return {
       settings: read.settings,
       file: read.shown,
-      builds: groups.map((group, at) => preparedOf(group, packs[at]!)),
-      facts: buildFacts({ ...input, groups, uncommitted }),
+      builds,
+      facts,
       folders: roots
         .map((folder) => ({ folder, settings }))
         .filter((entry) => !isAgreed(deps.home, "folders", entry)),
       unagreed: unagreedOf(walks),
       run,
+      keepNotes: () => keepSaid(deps.home, server, app, facts),
     }
   } catch (error) {
     run.remove()

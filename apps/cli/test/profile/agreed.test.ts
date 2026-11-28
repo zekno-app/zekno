@@ -2,7 +2,8 @@
  * The answers kept on this machine (specs/016-build-from-source,
  * data-model.md, "Answers kept on this machine"; contracts/cli.md CL5,
  * "Kept answers"; tasks T109): `agreed.json` in the profile folder, its
- * kinds `folders`, `files` and `secrets`, mode 600, written whole, at most
+ * kinds `folders`, `files` and `secrets`, and `notes` (decided 2026-11-28,
+ * D4), mode 600, written whole, at most
  * 1,024 entries of each kind with the oldest dropped, a damaged file
  * counted as empty, and a link in its place replaced, never written
  * through. Each test has a profile folder of its own, never `~/.zekno`.
@@ -28,6 +29,8 @@ import {
   AGREED_KEPT,
   AGREED_PATH,
   isAgreed,
+  keepNotes,
+  notesKept,
   readAgreed,
   type Agreed,
 } from "../../src/profile/agreed"
@@ -209,6 +212,131 @@ describe("a damaged file counts as empty", () => {
     planted(at, "{")
     agree(at, "files", FILE)
     expect(readAgreed(at)).toEqual({ ...NONE, files: [FILE] })
+  })
+})
+
+describe("notes: what B8 and B20 last said (decided 2026-11-28, D4)", () => {
+  const NOTES = {
+    folder: "/work/shop",
+    server: SECRET.server,
+    app: "shop",
+    hash: "1".repeat(64),
+  }
+
+  test("kept by folder, server and app, mode 600, read back; a new hash replaces the old one as the newest", () => {
+    const at = home()
+    expect(notesKept(at, NOTES.server, "shop")).toEqual(new Map())
+    const blog = { ...NOTES, folder: "/work/blog", hash: "2".repeat(64) }
+    keepNotes(at, [NOTES, blog])
+    expect(mode(join(at, AGREED_FILE))).toBe(0o600)
+    expect(notesKept(at, NOTES.server, "shop")).toEqual(
+      new Map([
+        ["/work/shop", NOTES.hash],
+        ["/work/blog", blog.hash],
+      ])
+    )
+    keepNotes(at, [{ ...NOTES, hash: "3".repeat(64) }])
+    expect(readAgreed(at).notes).toEqual([
+      blog,
+      { ...NOTES, hash: "3".repeat(64) },
+    ])
+    // Another app, or another server, keeps none.
+    expect(notesKept(at, NOTES.server, "blog")).toEqual(new Map())
+    expect(notesKept(at, `srv_${"b".repeat(32)}`, "shop")).toEqual(new Map())
+  })
+
+  test("the yes kinds round-trip unchanged beside them, and a file written before them reads as before", () => {
+    const at = home()
+    planted(
+      at,
+      JSON.stringify({ folders: [FOLDER], files: [FILE], secrets: [] })
+    )
+    expect(readAgreed(at)).toEqual({
+      folders: [FOLDER],
+      files: [FILE],
+      secrets: [],
+    })
+    expect(notesKept(at, NOTES.server, "shop")).toEqual(new Map())
+    keepNotes(at, [NOTES])
+    expect(readAgreed(at)).toEqual({
+      folders: [FOLDER],
+      files: [FILE],
+      secrets: [],
+      notes: [NOTES],
+    })
+    agree(at, "secrets", SECRET)
+    expect(readAgreed(at)).toEqual({
+      folders: [FOLDER],
+      files: [FILE],
+      secrets: [SECRET],
+      notes: [NOTES],
+    })
+    // With no notes kept, the file keeps the shape it had before them.
+    const other = home()
+    agree(other, "folders", FOLDER)
+    expect(JSON.parse(readFileSync(join(other, AGREED_FILE), "utf8"))).toEqual({
+      folders: [FOLDER],
+      files: [],
+      secrets: [],
+    })
+  })
+
+  test("at most 1,024 entries, the oldest dropped; the other kinds untouched", () => {
+    const at = home()
+    const notes = Array.from({ length: AGREED_KEPT }, (_, index) => ({
+      ...NOTES,
+      folder: `/work/${index}`,
+    }))
+    planted(at, JSON.stringify({ ...NONE, folders: [FOLDER], notes }))
+    keepNotes(at, [NOTES])
+    const read = readAgreed(at)
+    expect(read.notes).toHaveLength(AGREED_KEPT)
+    expect(read.notes![0]).toEqual(notes[1]!)
+    expect(read.notes!.at(-1)).toEqual(NOTES)
+    expect(read.folders).toEqual([FOLDER])
+  })
+
+  test("past its bytes, the oldest notes are left out before any yes a person typed", () => {
+    const at = home()
+    const long = (index: number, kind: string) =>
+      `/${kind}/${String(index).padStart(4, "0")}/`.padEnd(AGREED_PATH, "x")
+    const folder = (index: number) => ({
+      folder: long(index, "f"),
+      settings: long(index, "s"),
+    })
+    const note = (index: number) => ({ ...NOTES, folder: long(index, "n") })
+    // 100 notes, and as many folders beside them as fit in the bytes: the folders are the largest kind.
+    const notes = Array.from({ length: 100 }, (_, index) => note(index))
+    const count = Math.floor(
+      (AGREED_BYTES - JSON.stringify({ ...NONE, notes }).length) /
+        (JSON.stringify(folder(0)).length + 1)
+    )
+    const folders = Array.from({ length: count }, (_, index) => folder(index))
+    planted(at, JSON.stringify({ ...NONE, folders, notes }))
+    expect(readAgreed(at).folders).toHaveLength(count)
+    // Three more notes, longer than the room left: the file would pass its bytes.
+    const added = [note(100), note(101), note(102)]
+    keepNotes(at, added)
+    expect(statSync(join(at, AGREED_FILE)).size).toBeLessThanOrEqual(
+      AGREED_BYTES
+    )
+    const read = readAgreed(at)
+    expect(read.folders).toEqual(folders)
+    expect(read.notes!.length).toBeLessThan(103)
+    expect(read.notes![0]).not.toEqual(note(0))
+    expect(read.notes!.slice(-3)).toEqual(added)
+  })
+
+  test("a damaged file keeps none, so every note is said again; an entry past the rule is refused and nothing is written", () => {
+    const at = home()
+    planted(at, JSON.stringify({ ...NONE, notes: [{ ...NOTES, hash: "x" }] }))
+    expect(notesKept(at, NOTES.server, "shop")).toEqual(new Map())
+    expect(readAgreed(at)).toEqual(NONE)
+    const clean = home()
+    expect(() =>
+      keepNotes(clean, [NOTES, { ...NOTES, folder: "", hash: "2".repeat(64) }])
+    ).toThrow()
+    expect(readdirSync(clean)).toEqual([])
   })
 })
 

@@ -194,6 +194,8 @@ async function deliver(
     },
   })
   callbacks.stage?.("sent", info)
+  // specs/016-build-from-source (D4): signed and sent, so what B8 and B20 said is kept.
+  if (watch !== undefined) plan.build?.keepNotes()
   const report = await sending.wait(answer).catch((error: unknown) => {
     watch?.discard()
     throw error

@@ -1,92 +1,36 @@
 /**
  * The summary's facts, from one pure function (specs/016-build-from-source,
  * contracts/cli.md CL5, "Facts" and "Builds again because"; FR-017, FR-072
- * to FR-072c; tasks T125). The values are lines.md's examples: the app
- * `shop` on `prod-1`, `web` and `worker` built from one Dockerfile, 1,204
- * files and 18 MB sent. No sentence is checked: each fact is checked by its
- * id and values.
+ * to FR-072c; tasks T125). The values are lines.md's examples
+ * (`test/support/facts-example.ts`): the app `shop` on `prod-1`, `web` and
+ * `worker` built from one Dockerfile, 1,204 files and 18 MB sent. No
+ * sentence is checked: each fact is checked by its id and values. With one
+ * folder sent, the facts are today's, read through `flat` (decided
+ * 2026-11-28, D5). Which notes show again, and several folders sent, are in
+ * `facts-notes.test.ts`.
  */
 import { describe, expect, test } from "bun:test"
 
 import type { Build } from "@workspace/core"
 
-import { factsOf, type FactsBuild, type FactsInput } from "../../src/pack/facts"
+import { factsOf, type FactsInput } from "../../src/pack/facts"
 import type { HistoryBuild } from "../../src/shared/history"
-
-const MB = 1000 * 1000
-
-/** The build of `web` and `worker` in lines.md's example. */
-const shopBuild: FactsBuild = {
-  services: ["web", "worker"],
-  dockerfile: "Dockerfile",
-  network: "internet",
-  args: [{ name: "API_URL", value: "https://api.shop.example.com" }],
-  notGiven: [],
-  onlyApp: [
-    {
-      service: "web",
-      names: ["NODE_ENV", "PORT", "DATABASE_URL", "SESSION_KEY"],
-    },
-    { service: "worker", names: ["DATABASE_URL"] },
-  ],
-  unpinned: ["node:22-slim"],
-}
-
-/** lines.md's example deploy, at the first deploy from the folder on this machine. */
-const example: FactsInput = {
-  server: "prod-1",
-  app: "shop",
-  file: "zekno.app.json",
-  above: null,
-  walk: {
-    ignoreFile: ".dockerignore",
-    leftOut: [
-      { rule: "ignore_file", path: "node_modules", folder: true },
-      { rule: "ignore_file", path: ".next", folder: true },
-      { rule: "zekno", path: ".git", why: "git" },
-      { rule: "secret_looking", path: ".env", kind: "secrets", named: null },
-      {
-        rule: "secret_looking",
-        path: ".env.local",
-        kind: "secrets",
-        named: null,
-      },
-      { rule: "link", path: "assets/shared", out: true },
-      {
-        rule: "secret_looking",
-        path: "certs/server.key",
-        kind: "private_key",
-        named: null,
-      },
-    ],
-    secretsSent: [],
-  },
-  limits: {
-    bytes: 18 * MB,
-    entries: 1_290,
-    files: 1_204,
-    largest: [
-      { folder: "src", bytes: 9 * MB },
-      { folder: "public", bytes: 6 * MB },
-      { folder: "prisma", bytes: 1 * MB },
-    ],
-    mostEntries: [],
-  },
-  builds: [shopBuild],
-  port: [{ service: "web", port: 3000 }],
-  uncommitted: false,
-  fresh: false,
-  history: undefined,
-  earlier: null,
-}
-
-const ids = (lines: readonly { id: string }[]) => lines.map((line) => line.id)
+import {
+  after,
+  example,
+  flat,
+  ids,
+  MB,
+  shopBuild,
+  shopFolder,
+  withFolder,
+} from "../support/facts-example"
 
 describe("lines.md's example (CL5)", () => {
   const facts = factsOf(example)
 
   test("the block's rows: B1, B3 with 1,204 files and 18 MB, B4, B5's four groups, B9 with one build for web and worker, B10 with API_URL", () => {
-    expect(facts.rows).toEqual([
+    expect(flat(facts).rows).toEqual([
       { id: "B1", server: "prod-1" },
       { id: "B3", files: 1_204, bytes: 18 * MB },
       {
@@ -119,13 +63,13 @@ describe("lines.md's example (CL5)", () => {
   })
 
   test("the warnings, every time: B14 for a base image without a digest", () => {
-    expect(facts.warnings).toEqual([
+    expect(flat(facts).warnings).toEqual([
       { id: "B14", service: "web", image: "node:22-slim" },
     ])
   })
 
   test("the notes at a first deploy: B7 for each .env, B8, B11, B20 for each service, B21", () => {
-    expect(facts.notes).toEqual([
+    expect(flat(facts).notes).toEqual([
       { id: "B7", path: ".env" },
       { id: "B7", path: ".env.local" },
       {
@@ -155,96 +99,22 @@ describe("lines.md's example (CL5)", () => {
       },
     ])
   })
-})
 
-describe("which notes show again (choice B-a (b))", () => {
-  const first = factsOf(example)
-
-  test("at a second deploy with nothing changed: no B8, B20 or B21; B7 and B11 every time; rows and warnings as before", () => {
-    const second = factsOf({ ...example, earlier: first.said })
-    expect(ids(second.notes)).toEqual(["B7", "B7", "B11"])
-    expect(second.rows).toEqual(first.rows)
-    expect(second.warnings).toEqual(first.warnings)
-    expect(second.panel).toEqual(first.panel)
-  })
-
-  test("B8 again for a secret-looking file left out that the last deploy did not leave out", () => {
-    const second = factsOf({
-      ...example,
-      walk: {
-        ...example.walk,
-        leftOut: [
-          ...example.walk.leftOut,
-          {
-            rule: "secret_looking",
-            path: "id_rsa",
-            kind: "private_key",
-            named: null,
-          },
-        ],
-      },
-      earlier: first.said,
-    })
-    expect(second.notes.filter((line) => line.id === "B8")).toEqual([
-      { id: "B8", path: "id_rsa", service: "web", kind: "private_key" },
-    ])
-  })
-
-  test("B20 again for a service whose names that reach only the app changed", () => {
-    const second = factsOf({
-      ...example,
-      builds: [
-        {
-          ...shopBuild,
-          onlyApp: [
-            shopBuild.onlyApp[0]!,
-            { service: "worker", names: ["DATABASE_URL", "QUEUE_URL"] },
-          ],
-        },
-      ],
-      earlier: first.said,
-    })
-    expect(second.notes.filter((line) => line.id === "B20")).toEqual([
-      { id: "B20", service: "worker", names: ["DATABASE_URL", "QUEUE_URL"] },
-    ])
-  })
-
-  test("notes whose earlier words this machine did not keep are said again", () => {
-    const second = factsOf({ ...example, earlier: { dockerfile: true } })
-    expect(ids(second.notes)).toEqual(["B7", "B7", "B8", "B11", "B20", "B20"])
-  })
-
-  test("B21 again when the last deploy did not build from a Dockerfile", () => {
-    const second = factsOf({
-      ...example,
-      earlier: { ...first.said, dockerfile: false },
-    })
-    expect(ids(second.notes)).toContain("B21")
-  })
-
-  test("a file named in source.include and not agreed to is the question's, not B7's or B8's", () => {
-    const facts = factsOf({
-      ...example,
-      walk: {
-        ...example.walk,
-        leftOut: [
-          {
-            rule: "secret_looking",
-            path: ".env",
-            kind: "secrets",
-            named: ".env",
-          },
-        ],
-      },
-    })
+  test("one folder sent: one group of B1 to B8, then the rows, warnings and notes said once for the deploy (D5)", () => {
+    expect(facts.folders).toHaveLength(1)
+    expect(ids(facts.folders[0]!.rows)).toEqual(["B1", "B3", "B4", "B5"])
+    expect(facts.folders[0]!.warnings).toEqual([])
+    expect(ids(facts.folders[0]!.notes)).toEqual(["B7", "B7", "B8"])
+    expect(ids(facts.rows)).toEqual(["B9", "B10"])
+    expect(ids(facts.warnings)).toEqual(["B14"])
     expect(ids(facts.notes)).toEqual(["B11", "B20", "B20", "B21"])
   })
 })
 
 describe("the other rows, warnings and notes (CL5)", () => {
   test("B2 when the folder sent is above the settings file", () => {
-    const facts = factsOf({ ...example, above: { root: "../..", top: true } })
-    expect(facts.rows[0]).toEqual({
+    const facts = factsOf(withFolder({ above: { root: "../..", top: true } }))
+    expect(flat(facts).rows[0]).toEqual({
       id: "B2",
       server: "prod-1",
       root: "../..",
@@ -253,24 +123,25 @@ describe("the other rows, warnings and notes (CL5)", () => {
   })
 
   test("B6 for the secret-looking files sent once agreed; no B4 or B5 with nothing to name", () => {
-    const facts = factsOf({
-      ...example,
-      walk: {
-        ignoreFile: null,
-        leftOut: [],
-        secretsSent: [
-          {
-            path: "certs/server.key",
-            kind: "private_key",
-            named: "certs/server.key",
-          },
-          { path: ".git", kind: "git", named: ".git" },
-        ],
-      },
-      limits: { ...example.limits, largest: [] },
-    })
-    expect(ids(facts.rows)).toEqual(["B1", "B3", "B6", "B9", "B10"])
-    expect(facts.rows[2]).toEqual({
+    const facts = factsOf(
+      withFolder({
+        walk: {
+          ignoreFile: null,
+          leftOut: [],
+          secretsSent: [
+            {
+              path: "certs/server.key",
+              kind: "private_key",
+              named: "certs/server.key",
+            },
+            { path: ".git", kind: "git", named: ".git" },
+          ],
+        },
+        limits: { ...shopFolder.limits, largest: [] },
+      })
+    )
+    expect(ids(flat(facts).rows)).toEqual(["B1", "B3", "B6", "B9", "B10"])
+    expect(flat(facts).rows[2]).toEqual({
       id: "B6",
       file: "zekno.app.json",
       paths: ["certs/server.key", ".git"],
@@ -311,8 +182,7 @@ describe("the other rows, warnings and notes (CL5)", () => {
 
   test("the warnings B12, B13, B14, B16, B17, B18 and B30, in that order", () => {
     const facts = factsOf({
-      ...example,
-      limits: { ...example.limits, bytes: 184 * MB },
+      ...withFolder({ limits: { ...shopFolder.limits, bytes: 184 * MB } }),
       uncommitted: true,
       builds: [
         {
@@ -326,11 +196,11 @@ describe("the other rows, warnings and notes (CL5)", () => {
       ],
       older: [{ service: "web", reported: 3, signed: 5 }],
     })
-    expect(facts.warnings).toEqual([
+    expect(flat(facts).warnings).toEqual([
       {
         id: "B12",
         bytes: 184 * MB,
-        largest: [...example.limits.largest],
+        largest: [...shopFolder.limits.largest],
       },
       { id: "B13" },
       { id: "B14", service: "web", image: "node:22-slim" },
@@ -348,17 +218,14 @@ describe("the other rows, warnings and notes (CL5)", () => {
   })
 
   test("B22 for a build with no network, every time", () => {
-    const first = factsOf({
+    const input: FactsInput = {
       ...example,
       builds: [{ ...shopBuild, network: "none" }],
-    })
+    }
+    const first = factsOf(input)
     expect(first.notes).toContainEqual({ id: "B22", service: "web" })
-    const second = factsOf({
-      ...example,
-      builds: [{ ...shopBuild, network: "none" }],
-      earlier: first.said,
-    })
-    expect(ids(second.notes)).toEqual(["B7", "B7", "B11", "B22"])
+    const second = factsOf(after(first, input))
+    expect(ids(flat(second).notes)).toEqual(["B7", "B7", "B11", "B22"])
   })
 
   test("--fresh: D13 a build in the notes, D12 in the panel", () => {

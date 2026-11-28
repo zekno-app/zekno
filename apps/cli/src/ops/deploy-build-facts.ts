@@ -3,24 +3,30 @@
  * its session (specs/016-build-from-source, contracts/cli.md CL5, "Facts";
  * FR-017, FR-072 to FR-072c): the inputs of `pack/facts.ts`'s one pure
  * function, gathered from step 3's reading (`ops/deploy-build-read.ts`),
- * pass 1, the uncommitted-changes fact and this machine's history. No
- * sentence is made here: the screens of phase 4 draw each fact by its id
- * (T141).
+ * pass 1 of each folder sent, the uncommitted-changes fact, this machine's
+ * history and what `agreed.json` keeps of the notes. No sentence is made
+ * here: the screens of phase 4 draw each fact by its id (T141).
  */
 import { realpathSync } from "node:fs"
 import { dirname, sep } from "node:path"
 
 import type { Team } from "../cli/context"
-import { factsOf, type Facts, type FactsBuild } from "../pack/facts"
+import {
+  factsOf,
+  type Facts,
+  type FactsBuild,
+  type FactsFolder,
+} from "../pack/facts"
 import { limitsOf } from "../pack/limits"
+import { notesKept } from "../profile/agreed"
 import type { Server } from "../profile/profile"
 import { gitTop } from "../settings/build-reach"
 import type { Settings, SettingsRead } from "../settings/types"
 import { latestAcceptedBuilds } from "../shared/history-builds"
-import type { Group } from "./deploy-build-read"
+import { type Group, packKeyOf } from "./deploy-build-read"
 
-/** The summary's row of one build (`pack/facts.ts`). */
-function factsBuildOf(group: Group): FactsBuild {
+/** The summary's row of one build (`pack/facts.ts`), but its folder and key. */
+function factsBuildOf(group: Group): Omit<FactsBuild, "folder" | "key"> {
   const { first } = group
   return {
     services: group.members.map(({ service }) => service),
@@ -73,46 +79,52 @@ const portsGiven = (settings: Settings) =>
   )
 
 /**
- * The facts of the deploy's builds (CL5). `pack/facts.ts` speaks of one
- * folder sent: the first build's, in the file's order; a second folder's
- * files, size, left-out rules and notes are not in the summary yet (how the
- * block shows several folders is the maintainer's to decide). No record of
- * what the notes said before is kept on this machine (data-model.md lists no
- * such file), so the history of the app stands for it: B21 follows choice
- * B-a (b) from it, while B8 and B20 are said at every deploy, more often than
- * B-a (b) asks, until such a record is decided.
+ * The facts of the deploy's builds (CL5): one folder sent for each pack, as
+ * `createPacks` tells them apart, in the order its first build comes in the
+ * file; `pack/facts.ts` orders them by their builds' keys (D5). `bases`:
+ * each group's base key, in the groups' order. What the notes B8 and B20
+ * said before comes from `agreed.json` (D4), which B21 follows too (CL5).
  */
 export function buildFacts(input: {
+  home: string
   team: Pick<Team, "trust" | "store">
   server: Server
   app: string
   read: SettingsRead
   groups: readonly Group[]
+  bases: readonly string[]
   uncommitted: boolean
   fresh: boolean
 }): Facts {
   const { team, server, app, read } = input
-  const { first } = input.groups[0]!
-  const history = latestAcceptedBuilds(team, server, app)
+  const folders: FactsFolder[] = []
+  const places = new Map<string, number>()
+  const builds = input.groups.map((group, at): FactsBuild => {
+    const { walk, settings } = group.first
+    const pack = packKeyOf(walk)
+    let folder = places.get(pack)
+    if (folder === undefined) {
+      folder = folders.length
+      places.set(pack, folder)
+      folders.push({
+        root: walk.root,
+        above: aboveOf(read, walk.root, settings.root ?? "."),
+        walk,
+        limits: limitsOf(walk),
+      })
+    }
+    return { ...factsBuildOf(group), folder, key: input.bases[at]! }
+  })
   return factsOf({
     server: server.name,
     app,
     file: read.shown,
-    above: aboveOf(read, first.walk.root, first.settings.root ?? "."),
-    walk: first.walk,
-    limits: limitsOf(first.walk),
-    builds: input.groups.map(factsBuildOf),
+    folders,
+    builds,
     port: portsGiven(read.settings),
     uncommitted: input.uncommitted,
     fresh: input.fresh,
-    history,
-    earlier:
-      history === undefined
-        ? null
-        : {
-            dockerfile: history.some(
-              ({ build }) => build.builder.name === "dockerfile"
-            ),
-          },
+    history: latestAcceptedBuilds(team, server, app),
+    kept: notesKept(input.home, server.serverId, app),
   })
 }

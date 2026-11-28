@@ -5,29 +5,41 @@
  * Each fact is a line of design/lines.md by its id with its values; no
  * sentence is written here (FR-092).
  *
- * - The block's rows, every time: B1, or B2 when the folder sent is above
- *   the settings file; B3; B4; B5, one rule a line; B6 for the agreed files
- *   sent; B9, one row a build, two services with one recipe sharing it; B10.
- * - The warnings, every time: B12, B13, B14, B16, B17, B18, and B30 once
- *   step 9 has answered (CL7).
- * - The notes: B7 for each `.env` or `.env.*` left out, B11, B22 and B23
- *   every time they apply; B8, B20 and B21 at the first deploy from the
- *   folder on this machine, and again when what they say differs from the
- *   app's last deploy from this machine (choice B-a (b)); D13 for `--fresh`.
+ * - One group for each folder sent, in the order of its builds' keys
+ *   (decided 2026-11-28, D5): its rows B1, or B2 when the folder sent is
+ *   above the settings file, B3, B4, B5 one rule a line, and B6 for the
+ *   agreed files sent; its warning B12; its notes B7 for each `.env` or
+ *   `.env.*` left out, and B8 for other secret-looking files left out.
+ * - Then the rows said once for the deploy, every time: B9, one row a
+ *   build, two services with one recipe sharing it; B10.
+ * - The warnings, every time: B13, B14, B16, B17, B18, and B30 once step 9
+ *   has answered (CL7).
+ * - The notes: B11, B22 and B23 every time they apply; B20; B21, whose
+ *   words never change, while `agreed.json` keeps no hash for a folder sent
+ *   to this app and server (CL5); D13 for `--fresh`.
  * - The panel's two rows: B28, and D12 for `--fresh`, whose builds row
- *   stands for B28's.
+ *   stands for B28's. B28 counts the files and bytes of every folder sent.
+ *
+ * B8 and B20 are said at the first deploy from a folder to the app and the
+ * server on this machine, and again when what they say changed (choice B-a
+ * (b), decided 2026-11-28, D4): for each folder sent, a SHA-256 over the
+ * values of its B8 and of the B20 of the builds made from it, as they would
+ * be said, is compared with the one `agreed.json` keeps for that folder,
+ * server and app (`profile/agreed.ts`). When the two differ, or none is
+ * kept, every B8 and B20 of that folder is said.
  *
  * Its inputs are what pass 1 and pass 2 found, the Dockerfile's reading and
  * the settings as the builds hold them (`ops/build-reads.ts`, T121), the
- * uncommitted-changes fact (`git/changes.ts`, T122), and this machine's
- * history and earlier notes. Nothing is read from disk or a server.
+ * uncommitted-changes fact (`git/changes.ts`, T122), this machine's history
+ * and the hashes `agreed.json` keeps. Nothing is read from disk or a server.
  */
+import { createHash } from "node:crypto"
+
 import type {
   BuildGroup,
   BuildLine,
   LeftOutRule,
   LineOf,
-  SecretKind,
 } from "../shared/build-lines"
 import type { HistoryBuild } from "../shared/history"
 import type { PackLimits } from "./limits"
@@ -40,10 +52,26 @@ export type NotGiven = {
   readonly why: "builder" | "reserved" | "secret"
 }
 
+/** One folder sent: one pack (FR-012). */
+export type FactsFolder = {
+  /** Its real path: what `agreed.json` keeps the hash of its notes under, with the server and the app (D4). */
+  readonly root: string
+  /** When it is above the settings file's folder: as shown from there, and whether it is the top of its git repository (B2); null for B1. */
+  readonly above: { readonly root: string; readonly top: boolean } | null
+  /** Pass 1. */
+  readonly walk: Pick<Walk, "leftOut" | "secretsSent" | "ignoreFile">
+  /** Pass 1's limits; pass 2's pack has exactly this size. */
+  readonly limits: PackLimits
+}
+
 /** One build of the deploy: the services it serves, sharing it since they have one recipe (FR-012). */
 export type FactsBuild = {
   /** In the settings' order; the first names the build in a line. */
   readonly services: readonly string[]
+  /** The folder sent it is built from, by its place in `folders`. */
+  readonly folder: number
+  /** Its key as known before signing, core's `baseKey`: the folders sent are grouped in the order of their builds' keys (D5). */
+  readonly key: string
   /** `build.dockerfile`, as the deploy signs it. */
   readonly dockerfile: string
   /** `build.network`. */
@@ -60,37 +88,13 @@ export type FactsBuild = {
   readonly unpinned: readonly string[]
 }
 
-/**
- * What the notes of choice B-a said at the app's last deploy from this
- * folder on this machine. A part this machine did not keep is undefined,
- * and its notes are said again.
- */
-export type EarlierNotes = {
-  /** B8's files. */
-  readonly leftOutSecrets?: readonly {
-    readonly path: string
-    readonly kind: SecretKind
-  }[]
-  /** B20's names, by service. */
-  readonly onlyApp?: readonly {
-    readonly service: string
-    readonly names: readonly string[]
-  }[]
-  /** Whether that deploy built from a Dockerfile, which B21 speaks of. */
-  readonly dockerfile: boolean
-}
-
 export type FactsInput = {
   readonly server: string
   readonly app: string
   /** The settings file, as zekno shows it (B6). */
   readonly file: string
-  /** The folder sent when it is above the settings file's folder: as shown from there, and whether it is the top of its git repository (B2); null for B1. */
-  readonly above: { readonly root: string; readonly top: boolean } | null
-  /** Pass 1. */
-  readonly walk: Pick<Walk, "leftOut" | "secretsSent" | "ignoreFile">
-  /** Pass 1's limits; pass 2's pack has exactly this size. */
-  readonly limits: PackLimits
+  /** The folders sent, one for each pack. */
+  readonly folders: readonly FactsFolder[]
   /** The deploy's builds, in the settings' order. */
   readonly builds: readonly FactsBuild[]
   /** The built services zekno gives `PORT` to match their port (B11; FR-072a). */
@@ -101,23 +105,35 @@ export type FactsInput = {
   readonly fresh: boolean
   /** The builds of the app's latest accepted deploy from this machine (`shared/history-builds.ts` `latestAcceptedBuilds`); undefined with none, and B23 is left out. */
   readonly history: readonly HistoryBuild[] | undefined
-  /** What the notes of choice B-a said at the last deploy from this folder on this machine; null at the first. */
-  readonly earlier: EarlierNotes | null
+  /** The hash of B8 and B20 `agreed.json` keeps for each folder sent to this app and server, by the folder's real path (D4). */
+  readonly kept: ReadonlyMap<string, string>
   /** B30's builds, once step 9 has answered (CL7): the fresh generation signed from this machine's history. */
   readonly older?: readonly Omit<LineOf<"B30">, "id" | "server">[]
 }
 
-export type Facts = {
-  /** The block's title and rows, in order. */
+/** What one folder sent says, in its group (D5). */
+export type FolderFacts = {
+  /** B1 or B2, B3, B4, B5, B6. */
   readonly rows: readonly BuildLine[]
-  /** Marked `!`, after the block. */
+  /** B12, marked `!`. */
   readonly warnings: readonly BuildLine[]
-  /** After the warnings. */
+  /** B7 and B8. */
+  readonly notes: readonly BuildLine[]
+}
+
+export type Facts = {
+  /** One group for each folder sent, in the order of its builds' keys (D5). */
+  readonly folders: readonly FolderFacts[]
+  /** The rows said once for the deploy, after the groups' rows. */
+  readonly rows: readonly BuildLine[]
+  /** Marked `!`, after the groups' warnings. */
+  readonly warnings: readonly BuildLine[]
+  /** After the groups' notes. */
   readonly notes: readonly BuildLine[]
   /** The deploy panel's rows (B28; D12 for `--fresh`). */
   readonly panel: readonly BuildLine[]
-  /** What the notes of choice B-a say now, to be compared at the next deploy. */
-  readonly said: EarlierNotes
+  /** What `agreed.json` is to keep once the deploy is signed and sent: for each folder sent, by its real path, the hash of its B8 and B20 (D4). */
+  readonly said: readonly { readonly folder: string; readonly hash: string }[]
 }
 
 /** B5's rules, in the order its lines are drawn. */
@@ -140,41 +156,40 @@ const groupOf = (build: FactsBuild): BuildGroup => ({
   dockerfile: build.dockerfile,
 })
 
-/** Two lists of names say the same, in any order. */
-const sameNames = (a: readonly string[], b: readonly string[]): boolean =>
-  a.length === b.length && [...a].sort().join("\0") === [...b].sort().join("\0")
-
 /** The service that names a build in a line. */
 const leadOf = (build: FactsBuild): string => build.services[0]!
 
-/** The facts of a deploy that builds (CL5). */
-export function factsOf(input: FactsInput): Facts {
-  const { walk, limits, builds, earlier } = input
-  const groups = builds.map(groupOf)
-  const first = earlier === null
-
-  // The secret-looking files left out that no entry of `source.include` names: B26 asks of the named ones.
-  const unnamed = walk.leftOut.flatMap((entry) =>
-    entry.rule === "secret_looking" &&
-    entry.named === null &&
-    entry.kind !== "git"
-      ? [{ path: entry.path, kind: entry.kind }]
-      : []
+/** The places of the folders sent, in the order of their builds' least key, then of their place. */
+function folderOrder(input: FactsInput): number[] {
+  const least = input.folders.map(
+    (_, at) =>
+      input.builds
+        .filter((build) => build.folder === at)
+        .map(({ key }) => key)
+        .sort()[0] ?? ""
   )
-  const envFiles = unnamed.filter(({ path }) => isEnvFile(path))
-  const otherSecrets = unnamed.filter(({ path }) => !isEnvFile(path))
-  const onlyApp = builds.flatMap((build) =>
-    build.onlyApp.filter(({ names }) => names.length > 0)
-  )
+  return input.folders
+    .map((_, at) => at)
+    .sort((a, b) =>
+      least[a]! < least[b]! ? -1 : least[a]! > least[b]! ? 1 : a - b
+    )
+}
 
+/** One folder's group, with its B8 apart: said only when its folder's notes changed. */
+function folderFacts(
+  input: FactsInput,
+  folder: FactsFolder,
+  at: number
+): FolderFacts & { secrets: LineOf<"B8">[] } {
+  const { walk, limits } = folder
   const rows: BuildLine[] = [
-    input.above === null
+    folder.above === null
       ? { id: "B1", server: input.server }
       : {
           id: "B2",
           server: input.server,
-          root: input.above.root,
-          top: input.above.top,
+          root: folder.above.root,
+          top: folder.above.top,
         },
     { id: "B3", files: limits.files, bytes: limits.bytes },
   ]
@@ -194,7 +209,95 @@ export function factsOf(input: FactsInput): Facts {
       file: input.file,
       paths: walk.secretsSent.map(({ path }) => path),
     })
-  rows.push({ id: "B9", builds: groups })
+
+  const large = sizeWarning(limits)
+  // The secret-looking files left out that no entry of `source.include` names: B26 asks of the named ones.
+  const unnamed = walk.leftOut.flatMap((entry) =>
+    entry.rule === "secret_looking" &&
+    entry.named === null &&
+    entry.kind !== "git"
+      ? [{ path: entry.path, kind: entry.kind }]
+      : []
+  )
+  const service = input.builds.find((build) => build.folder === at)?.services[0]
+  return {
+    rows,
+    warnings: large === undefined ? [] : [large],
+    notes: unnamed
+      .filter(({ path }) => isEnvFile(path))
+      .map(({ path }) => ({ id: "B7", path })),
+    secrets:
+      service === undefined
+        ? []
+        : unnamed
+            .filter(({ path }) => !isEnvFile(path))
+            .map(({ path, kind }) => ({ id: "B8", path, service, kind })),
+  }
+}
+
+/** The SHA-256 of B8 and B20 as they would be said, in hex (D4). */
+const notesHash = (
+  secrets: readonly BuildLine[],
+  onlyApp: readonly BuildLine[]
+) =>
+  createHash("sha256")
+    .update(JSON.stringify([secrets, onlyApp]))
+    .digest("hex")
+
+/**
+ * What `agreed.json` is to keep (D4): one hash for each real path sent, in
+ * the groups' order, over the B8 of its folders, each line once, and the B20
+ * of the builds made from them.
+ */
+function saidOf(
+  input: FactsInput,
+  order: readonly number[],
+  made: readonly { readonly secrets: readonly LineOf<"B8">[] }[],
+  onlyApp: readonly { readonly root: string; readonly line: LineOf<"B20"> }[]
+): Facts["said"] {
+  const roots = [...new Set(order.map((at) => input.folders[at]!.root))]
+  return roots.map((root) => {
+    const secrets = new Map<string, LineOf<"B8">>()
+    for (const at of order)
+      if (input.folders[at]!.root === root)
+        for (const line of made[at]!.secrets)
+          secrets.set(JSON.stringify(line), line)
+    const lines = onlyApp
+      .filter((each) => each.root === root)
+      .map(({ line }) => line)
+    return { folder: root, hash: notesHash([...secrets.values()], lines) }
+  })
+}
+
+/** The facts of a deploy that builds (CL5). */
+export function factsOf(input: FactsInput): Facts {
+  const { builds } = input
+  const groups = builds.map(groupOf)
+  const order = folderOrder(input)
+  const made = input.folders.map((folder, at) => folderFacts(input, folder, at))
+  const onlyApp = builds.flatMap((build) =>
+    build.onlyApp
+      .filter(({ names }) => names.length > 0)
+      .map(({ service, names }) => ({
+        root: input.folders[build.folder]!.root,
+        line: { id: "B20", service, names: [...names] } as LineOf<"B20">,
+      }))
+  )
+
+  const said = saidOf(input, order, made, onlyApp)
+  const changed = new Set(
+    said
+      .filter(({ folder, hash }) => input.kept.get(folder) !== hash)
+      .map(({ folder }) => folder)
+  )
+
+  const folders = order.map((at) => {
+    const { rows, warnings, notes, secrets } = made[at]!
+    const say = changed.has(input.folders[at]!.root)
+    return { rows, warnings, notes: [...notes, ...(say ? secrets : [])] }
+  })
+
+  const rows: BuildLine[] = [{ id: "B9", builds: groups }]
   const reads = builds
     .filter((build) => build.args.length > 0)
     .map((build) => ({
@@ -204,8 +307,6 @@ export function factsOf(input: FactsInput): Facts {
   if (reads.length > 0) rows.push({ id: "B10", reads })
 
   const warnings: BuildLine[] = []
-  const large = sizeWarning(limits)
-  if (large !== undefined) warnings.push(large)
   if (input.uncommitted) warnings.push({ id: "B13" })
   for (const build of builds)
     for (const image of build.unpinned)
@@ -222,30 +323,11 @@ export function factsOf(input: FactsInput): Facts {
   for (const older of input.older ?? [])
     warnings.push({ id: "B30", server: input.server, ...older })
 
-  const notes: BuildLine[] = envFiles.map(({ path }) => ({ id: "B7", path }))
-  const service = builds[0]?.services[0]
-  if (service !== undefined)
-    for (const { path, kind } of otherSecrets) {
-      const before = earlier?.leftOutSecrets
-      const said =
-        first ||
-        before === undefined ||
-        !before.some((each) => each.path === path && each.kind === kind)
-      if (said) notes.push({ id: "B8", path, service, kind })
-    }
+  const notes: BuildLine[] = []
   for (const { service: name, port } of input.port)
     notes.push({ id: "B11", service: name, port })
-  for (const { service: name, names } of onlyApp) {
-    const before = earlier?.onlyApp
-    const was = before?.find((each) => each.service === name)
-    const said =
-      first ||
-      before === undefined ||
-      was === undefined ||
-      !sameNames(was.names, names)
-    if (said) notes.push({ id: "B20", service: name, names: [...names] })
-  }
-  if (builds.length > 0 && (first || !earlier.dockerfile))
+  for (const { root, line } of onlyApp) if (changed.has(root)) notes.push(line)
+  if (builds.length > 0 && said.some(({ folder }) => !input.kept.has(folder)))
     notes.push({ id: "B21" })
   for (const build of builds)
     if (build.network === "none")
@@ -262,24 +344,11 @@ export function factsOf(input: FactsInput): Facts {
   panel.push({
     id: "B28",
     builds: groups,
-    files: limits.files,
-    bytes: limits.bytes,
+    files: input.folders.reduce((total, { limits }) => total + limits.files, 0),
+    bytes: input.folders.reduce((total, { limits }) => total + limits.bytes, 0),
   })
 
-  return {
-    rows,
-    warnings,
-    notes,
-    panel,
-    said: {
-      leftOutSecrets: otherSecrets,
-      onlyApp: onlyApp.map(({ service: name, names }) => ({
-        service: name,
-        names: [...names],
-      })),
-      dockerfile: builds.length > 0,
-    },
-  }
+  return { folders, rows, warnings, notes, panel, said }
 }
 
 /**

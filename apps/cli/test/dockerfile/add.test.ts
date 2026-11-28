@@ -71,16 +71,23 @@ describe("C12: a remote ADD with no checksum", () => {
     expect(stopOf(add(source, false))).toMatchObject({ id: "C12", url: source })
   })
 
-  test("the JSON form with text after it is read as BuildKit reads it: the array, the rest left unread", () => {
-    // BuildKit's `parseJSON` decodes the first JSON value with Go's `json.Decoder` and does not look further.
+  test("an array with text after it is the shell form, as BuildKit reads it (check L19)", () => {
+    // BuildKit takes the JSON form only when the whole rest of the line is the
+    // array. With text after it the words are split at spaces, so the first
+    // source is `[https://example.com/x.sh,`, which is no address: nothing is
+    // fetched, and the build fails on the server.
     expect(
       stopOf('FROM node:22\nADD ["https://example.com/x.sh", "/x"] x\n')
-    ).toMatchObject({ id: "C12", url: "https://example.com/x.sh", line: 2 })
+    ).toBeNull()
     expect(
       stopOf(
         'FROM node:22\nADD ["http://169.254.169.254/latest/meta-data/", "/m"] #\n'
       )
-    ).toMatchObject({ id: "C13", line: 2 })
+    ).toBeNull()
+    // The array alone is the JSON form, and its address is read.
+    expect(
+      stopOf('FROM node:22\nADD ["https://example.com/x.sh", "/x"]\n')
+    ).toMatchObject({ id: "C12", url: "https://example.com/x.sh", line: 2 })
   })
 
   test("in the JSON form, and through a plain variable given to the build", () => {

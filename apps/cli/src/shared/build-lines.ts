@@ -117,6 +117,8 @@ interface BuildLineValues {
 
   // C. Stops before signing (CL7 steps 1 to 4).
   C1: { bytes: number; largest: FolderBytes[] }
+  /** The distinct pieces of the deploy's packs, the most one deploy carries, and the folders sent (decided 2026-11-28, D9). */
+  C1a: { pieces: number; bound: number; folders: number }
   C2: { entries: number; largest: { folder: string; entries: number }[] }
   C3: Fixed
   C4: Fixed
@@ -236,8 +238,17 @@ interface BuildLineValues {
       | "root"
       | "image"
   }
-  /** `made`: from the code packed here, or at deploy since the server reports a fresh build. */
-  G22: { service: string; server: string; made: "from_code" | "fresh" }
+  /**
+   * `made`: from the code packed here; at deploy since the server reports a
+   * fresh build; or, in a folder with no zekno.json, a second note after the
+   * service's other one: the name holds the app as `<app>` (decided
+   * 2026-11-28, D6).
+   */
+  G22: {
+    service: string
+    server: string
+    made: "from_code" | "fresh" | "no_zekno_json"
+  }
   G25: { ignore: boolean }
   /** `built`: the record's time. */
   G28: { service: string; built: string; builder: "dockerfile" }
@@ -276,9 +287,9 @@ export type LineOf<Id extends BuildLineId> = Extract<BuildLine, { id: Id }>
 
 /** CL11's status 1: ids that end a run. */
 const STOPS = [
-  // Every new stop before signing, and item 23's new stops (C21a to C21c, D20).
-  ...["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11"],
-  ...["C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19", "C20"],
+  // Every new stop before signing, item 23's new stops (C21a to C21c, D20), and C1a (decided 2026-11-28, D9).
+  ...["C1", "C1a", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"],
+  ...["C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19", "C20"],
   ...["C21", "C21a", "C21b", "C21c", "D20", "F1", "F4", "F5", "G43", "G44"],
   // A fault of the settings file, said when it is read (lines.md part C).
   ...["C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29"],

@@ -1,8 +1,8 @@
 /**
  * The limits of pass 1 (specs/016-build-from-source, contracts/cli.md CL2,
  * "Pass 1"; data-model.md, "The pack"; FR-018; tasks T116): the pack's
- * exact size, C1 to C4, the warning B12 and the largest folders B4, from the
- * walk alone. Large folders are made of sparse files, so no test writes
+ * exact size, C1 to C4, C1a for the whole deploy's pieces, the warning B12
+ * and the largest folders B4, from the walk alone. Large folders are made of sparse files, so no test writes
  * hundreds of megabytes; every fixture is written at run time.
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
@@ -25,8 +25,10 @@ import { BuildStop, type BuildLine } from "../../src/shared/build-lines"
 import { readIgnoreFile } from "../../src/pack/ignore"
 import {
   checkLimits,
+  checkPieces,
   limitsOf,
   packSize,
+  piecesOf,
   sizeWarning,
   WARN_BYTES,
 } from "../../src/pack/limits"
@@ -215,4 +217,46 @@ describe("stops before signing (CL2, C1 to C4)", () => {
     },
     { timeout: 120_000 }
   )
+})
+
+describe("C1a: the pieces of the whole deploy (decided 2026-11-28, D9)", () => {
+  const PIECE = LIMITS.chunkBytes
+
+  test("a pack is cut into one piece for each whole or last part of 8 MiB", () => {
+    expect(piecesOf(1024)).toBe(1)
+    expect(piecesOf(PIECE)).toBe(1)
+    expect(piecesOf(PIECE + 1)).toBe(2)
+    expect(piecesOf(LIMITS.packBytes)).toBe(64)
+  })
+
+  test("64 pieces across the packs pass; 65 stop with the number, the bound from core and the folders sent", () => {
+    expect(LIMITS.chunksPerDeploy).toBe(64)
+    // Each pack under C1's bound: 33 pieces and 32, then 31.
+    const packs = [{ bytes: 32 * PIECE + 1 }, { bytes: 32 * PIECE }]
+    expect(packs.every(({ bytes }) => bytes <= LIMITS.packBytes)).toBe(true)
+    expect(stopOf(() => checkPieces(packs))).toEqual({
+      id: "C1a",
+      pieces: 65,
+      bound: LIMITS.chunksPerDeploy,
+      folders: 2,
+    })
+    expect(() =>
+      checkPieces([{ bytes: 32 * PIECE + 1 }, { bytes: 31 * PIECE }])
+    ).not.toThrow()
+  })
+
+  test("from pass 1 alone, sparse files that are never read", () => {
+    write("Dockerfile")
+    sparse("data/a.bin", 40 * PIECE)
+    const first = limitsOf(walk())
+    rmSync(join(root, "data"), { recursive: true })
+    sparse("media/b.bin", 30 * PIECE)
+    const second = limitsOf(walk())
+    expect(piecesOf(first.bytes) + piecesOf(second.bytes)).toBe(72)
+    expect(stopOf(() => checkPieces([first, second]))).toMatchObject({
+      id: "C1a",
+      pieces: 72,
+      folders: 2,
+    })
+  })
 })

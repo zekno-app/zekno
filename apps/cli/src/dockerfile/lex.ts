@@ -202,36 +202,19 @@ function extractFlags(line: string): { args: string; flags: string[] } {
   return { args: "", flags }
 }
 
-/** Where the JSON array at the start of `text` ends (one past its `]`), outside its strings; undefined when it does not end. */
-function arrayEnd(text: string): number | undefined {
-  let depth = 0
-  let inString = false
-  for (let at = 0; at < text.length; at++) {
-    const char = text[at]
-    if (inString) {
-      if (char === "\\") at++
-      else if (char === '"') inString = false
-    } else if (char === '"') inString = true
-    else if (char === "[") depth++
-    else if (char === "]" && --depth === 0) return at + 1
-  }
-  return undefined
-}
-
 /**
- * The JSON array of strings arguments start with, as BuildKit's `parseJSON`
- * reads it, or undefined for the shell form. BuildKit decodes with Go's
- * `json.Decoder`, which reads the first JSON value and leaves the rest
- * unread, so `ADD ["https://…", "/x"] x` is the JSON form there, and is read
- * here as BuildKit builds it (CL3; FR-042).
+ * The JSON array of strings the arguments are, as BuildKit's `parseJSON`
+ * takes them, or undefined for the shell form. BuildKit takes the JSON form
+ * only when the whole rest of the line is one JSON array of strings: with
+ * anything after the array, `RUN ["true"] <<#x` or `ADD ["a", "/x"] x`, it
+ * reads the shell form, heredoc and all. Check L19 shows it at the floor and
+ * the newest engine (specs/016-build-from-source, results; CL3; FR-042).
  */
 export function jsonList(args: string): string[] | undefined {
   const rest = trimLeading(args)
   if (!rest.startsWith("[")) return undefined
-  const end = arrayEnd(rest)
-  if (end === undefined) return undefined
   try {
-    const parsed: unknown = JSON.parse(rest.slice(0, end))
+    const parsed: unknown = JSON.parse(rest)
     return Array.isArray(parsed) &&
       parsed.every((item) => typeof item === "string")
       ? (parsed as string[])

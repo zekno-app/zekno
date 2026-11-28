@@ -93,11 +93,16 @@ describe("C10: an image under zekno.invalid, any case, any port", () => {
     c10("FROM zekno.invalid:1/blog\n")
   })
 
-  test("after a RUN in the JSON form with text after it: no heredoc is read there, as BuildKit reads none", () => {
-    // BuildKit's parser reads `RUN ["true"] <<#x` as the JSON form (its first JSON value), and the JSON form holds no heredoc.
-    c10(
-      `FROM node:22\nRUN ["true"] <<#x\nFROM zekno.invalid/other:${HEX}\n#x\n`
-    )
+  test("a RUN array with a heredoc after it is the shell form: its body is no instruction (check L19)", () => {
+    // BuildKit reads `RUN ["true"] <<#x` as the shell form with a heredoc, so
+    // the lines up to `#x` are the heredoc's body, not a FROM.
+    expect(() =>
+      check(
+        `FROM node:22\nRUN ["true"] <<#x\nFROM zekno.invalid/other:${HEX}\n#x\n`
+      )
+    ).not.toThrow()
+    // The same lines with no heredoc: the FROM is read, and stops.
+    c10(`FROM node:22\nRUN ["true"]\nFROM zekno.invalid/other:${HEX}\n`)
   })
 
   test("through an ARG default, and through a plain variable given to the build", () => {

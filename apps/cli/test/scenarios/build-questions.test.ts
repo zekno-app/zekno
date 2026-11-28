@@ -4,7 +4,8 @@
  * tasks T127), at a stand-in terminal and with no terminal: B24 once for a
  * folder whose settings file came with it, B26 for each secret-looking file
  * `source.include` names and once for each `.git` entry, C19 with no
- * terminal, and `agreed.json` written by a typed yes alone. The server is
+ * terminal, and a yes kept in `agreed.json` only when typed (what the notes
+ * said is kept there too, once a deploy is sent: D4). The server is
  * this repository's runner with the stand-in Docker, `builder`, `builds` and
  * `deploy` answered as CO12 gives them (test/support/build-session.ts). A
  * temporary `ZEKNO_HOME` and `memoryKeyStore()`, never the real keychain.
@@ -260,7 +261,15 @@ describe("with no terminal", () => {
     const fresh = await cloned({})
     server(fresh)
     expect(await fresh.zekno("deploy", ...WHERE)).toBe(0)
-    expect(existsSync(agreedFile(fresh))).toBe(false)
+    // No yes is kept with no terminal; the deploy, signed and sent, keeps only what its notes said (decided 2026-11-28, D4).
+    const kept = readAgreed(fresh.home)
+    expect({ ...kept, notes: undefined }).toEqual({
+      folders: [],
+      files: [],
+      secrets: [],
+      notes: undefined,
+    })
+    expect(kept.notes).toHaveLength(1)
   }, 60_000)
 
   test("--yes leaves agreed.json as it was", async () => {

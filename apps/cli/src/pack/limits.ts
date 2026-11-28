@@ -2,8 +2,8 @@
  * The limits of a pack, from pass 1 alone (specs/016-build-from-source,
  * contracts/cli.md CL2, "Pass 1"; data-model.md, "The pack"; FR-017,
  * FR-018): the pack's exact size as core's tar writer lays it out, the stops
- * C1 to C4 before signing, the warning B12 above 100 MB, and the largest
- * top-level folders B4 and C1 name.
+ * C1 to C4 before signing, C1a for the pieces of the whole deploy, the
+ * warning B12 above 100 MB, and the largest top-level folders B4 and C1 name.
  *
  * A folder's bytes are those it adds to the pack, its own header and every
  * entry under it with its header and its data padded to whole blocks, so
@@ -119,6 +119,29 @@ export function checkLimits(
       id: "C1",
       bytes: limits.bytes,
       largest: [...limits.largest],
+    })
+}
+
+/** The pieces pass 2 cuts a pack of `bytes` into: one for each whole or last part of core's 8 MiB (CO5). */
+export const piecesOf = (bytes: number): number =>
+  Math.ceil(bytes / LIMITS.chunkBytes)
+
+/**
+ * C1a (decided 2026-11-28, D9): the deploy's packs cut into more distinct
+ * pieces than one deploy carries, each pack under C1's bound. `packs` are
+ * the limits of each distinct pack once, as `createPacks` makes them: two
+ * builds of one pack share its pieces, and each pack's pieces are sealed
+ * anew, so no two packs share one. Pass 1 gives each pack's exact size, so
+ * this is known before anything is read or sealed.
+ */
+export function checkPieces(packs: readonly Pick<PackLimits, "bytes">[]): void {
+  const pieces = packs.reduce((total, { bytes }) => total + piecesOf(bytes), 0)
+  if (pieces > LIMITS.chunksPerDeploy)
+    throw new BuildStop({
+      id: "C1a",
+      pieces,
+      bound: LIMITS.chunksPerDeploy,
+      folders: packs.length,
     })
 }
 

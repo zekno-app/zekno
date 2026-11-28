@@ -22,9 +22,9 @@ import {
  * design/lines.md each row ends a run with.
  */
 const STATUS_ONE = {
-  // Every new stop before signing: C1 to C21, step 1's F1, F4 and F5, G43 and G44, and item 23's new stops.
+  // Every new stop before signing: C1 to C21, step 1's F1, F4 and F5, G43 and G44, item 23's new stops, and C1a (decided 2026-11-28, D9).
   "a stop before signing": [
-    ...["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"],
+    ...["C1", "C1a", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"],
     ...["C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19"],
     ...["C20", "C21", "C21a", "C21b", "C21c", "D20"],
     ...["F1", "F4", "F5", "G43", "G44"],

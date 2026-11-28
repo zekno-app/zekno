@@ -3,7 +3,9 @@
  * contracts/cli.md CL7 steps 1 to 4; tasks T126). Each stop is said by its
  * line's id, with exit status 1, before any connection is opened: the
  * stand-in server records no request, and nothing is left in this run's
- * folder. Two services of one folder make one pack and one build. Every
+ * folder, C1a for the pieces of the whole deploy among them (decided
+ * 2026-11-28, D9). Two services of one folder make one pack and one build,
+ * and one key's services share one build with the longest limit (D8). Every
  * fixture is written at run time in a temporary folder, with a temporary
  * `ZEKNO_HOME` and `memoryKeyStore()`; no test reaches the real keychain or
  * `~/.zekno`.
@@ -20,6 +22,8 @@ import {
 } from "node:fs"
 import { dirname, join } from "node:path"
 
+import { LIMITS } from "@workspace/core"
+
 import { prepareDeploy } from "../../src/ops/deploy"
 import { exitStatusOf, type BuildLineId } from "../../src/shared/build-lines"
 import { standInSessions } from "../support/build-session"
@@ -28,6 +32,15 @@ import { answering, ready } from "../support/helpers"
 type Machine = Awaited<ReturnType<typeof ready>>
 
 const DOCKERFILE = "FROM alpine:3.20\nCOPY . /app\n"
+
+/** One piece of a pack, before it is sealed (core's 8 MiB). */
+const PIECE = LIMITS.chunkBytes
+
+/** A sparse file of `bytes`: its size counts, and nothing is written. */
+function sparse(path: string, bytes: number): void {
+  writeFileSync(path, "")
+  truncateSync(path, bytes)
+}
 
 /** Writes `files` under `folder`, making the folders on the way. */
 function write(folder: string, files: Record<string, string>): void {
@@ -200,6 +213,33 @@ describe("each stop before the session, by its id, exit status 1, nothing asked 
     truncateSync(join(m.project, "big.bin"), 513 * 1024 * 1024)
     await stops(m, "C1")
   }, 60_000)
+
+  test("C1a: two folders sent whose packs make 65 pieces, each under 512 MiB, before anything is read or sealed (decided 2026-11-28, D9)", async () => {
+    const m = await folderWith(
+      { "a/Dockerfile": DOCKERFILE, "b/Dockerfile": DOCKERFILE },
+      {
+        web: built({}, { source: { root: "a" } }),
+        api: built({}, { source: { root: "b" } }),
+      }
+    )
+    // 32 pieces of data and the pack's own blocks make 33; just under 32 pieces with them make 32.
+    sparse(join(m.project, "a", "big.bin"), 32 * PIECE)
+    sparse(join(m.project, "b", "big.bin"), 32 * PIECE - 4096)
+    await stops(m, "C1a")
+    const stop = await prepareDeploy(m.deps, {
+      app: "shop",
+      server: "dev",
+    }).catch((error: unknown) => error)
+    expect(stop).toMatchObject({
+      line: {
+        id: "C1a",
+        pieces: 65,
+        bound: LIMITS.chunksPerDeploy,
+        folders: 2,
+      },
+    })
+    expect(runFolders(m)).toEqual([])
+  }, 60_000)
 })
 
 describe("services grouped into builds", () => {
@@ -244,6 +284,49 @@ describe("services grouped into builds", () => {
     expect(web!.base).not.toBe(worker!.base)
     expect(readdirSync(plan.build!.run.path).length).toBe(1)
     plan.build!.run.remove()
+  }, 60_000)
+
+  test("two builds of one pack count its pieces once (D9): 33 pieces, under the 64 that 66 would pass", async () => {
+    const m = await folderWith(
+      {
+        Dockerfile: DOCKERFILE,
+        "Dockerfile.worker": "FROM alpine:3.20\nCOPY . /worker\n",
+      },
+      {
+        web: built({ dockerfile: "Dockerfile" }),
+        worker: built({ dockerfile: "Dockerfile.worker" }),
+      }
+    )
+    sparse(join(m.project, "big.bin"), 32 * PIECE)
+    const plan = await prepareDeploy(m.deps, { app: "shop", server: "dev" })
+    const [web, worker] = plan.build!.builds
+    expect(web!.pack.hash).toBe(worker!.pack.hash)
+    expect(web!.pack.pieces.length).toBe(33)
+    expect(readdirSync(plan.build!.run.path).length).toBe(33)
+    plan.build!.run.remove()
+  }, 120_000)
+
+  test("services of one build key share one build, signed with the longest of their build.timeout values, as decided (D8)", async () => {
+    const m = await folderWith(
+      { Dockerfile: DOCKERFILE },
+      {
+        web: built({ timeout: 600 }),
+        worker: built({ timeout: 1200 }),
+        cron: built(),
+      }
+    )
+    const plan = await prepareDeploy(m.deps, { app: "shop", server: "dev" })
+    expect(
+      plan.build!.builds.map(({ services, timeout }) => [services, timeout])
+    ).toEqual([[["web", "worker", "cron"], 1800]])
+    plan.build!.run.remove()
+    const n = await folderWith(
+      { Dockerfile: DOCKERFILE },
+      { web: built({ timeout: 600 }), worker: built({ timeout: 1200 }) }
+    )
+    const shorter = await prepareDeploy(n.deps, { app: "shop", server: "dev" })
+    expect(shorter.build!.builds.map(({ timeout }) => timeout)).toEqual([1200])
+    shorter.build!.run.remove()
   }, 60_000)
 
   test("a deploy with no built service takes none of these steps: no run folder, the Compose text as today", async () => {

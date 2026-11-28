@@ -19,11 +19,15 @@
  * C21a and CL3's stops (`ops/deploy-build-read.ts`, `pack/limits.ts`).
  *
  * The app and the server are the ones the zekno.json in use here names, as
- * the deploy takes them. The team is opened (the keychain read once) only
+ * the deploy takes them. The team is opened, the keychain read once, only
  * when the profile names that server, to read this machine's history
- * verified and the app's secret names, as `zekno settings` opens it to mark
- * what changed. Without them, the key is made from the folder and the
- * settings alone, and the name holds `UNNAMED_APP` for the app.
+ * verified (the fresh build's placeholder) and the app's secret names, as
+ * `zekno settings` opens it to mark what changed: the maintainer allowed
+ * that one read on 2026-11-28 (D7). Without them, the key is made from the
+ * folder and the settings alone. In a folder with no zekno.json the name
+ * holds `UNNAMED_APP` for the app, one of CL1's exceptions to "byte for
+ * byte", and G22 says so in its own form (`no_zekno_json`, D6), after the
+ * service's other note; the command takes no `--app`.
  *
  * The folder is the person's: it is read with pass 1's and pass 2's bounds,
  * a link never followed, and nothing found there is run.
@@ -93,7 +97,9 @@ const NO_TEAM: Reader = {
 /**
  * The app and the server the zekno.json in use names (`link`), and the team
  * when the profile names that server and the team signed that zekno.json,
- * as `zekno settings` judges it before it reads the history.
+ * as `zekno settings` judges it before it reads the history. The profile's
+ * servers are read from its file first, so the keychain is read only when
+ * the profile names that server (D7).
  */
 async function whereOf(
   deps: Pick<OpDeps, "home" | "keyStore" | "team">,
@@ -101,19 +107,25 @@ async function whereOf(
 ): Promise<Where> {
   if (link === undefined) return { app: UNNAMED_APP, serverName: "" }
   const named = { app: link.app, serverName: link.server }
-  if (!profileStore(deps.home).exists()) return named
+  const store = profileStore(deps.home)
+  if (!store.exists()) return named
+  if (!store.load().servers.some((each) => each.name === link.server))
+    return named
   const team = await teamOf(deps)
   if (standingOf(link, team.trust, deps.home).kind !== "used") return named
   const server = team.profile.servers.find((each) => each.name === link.server)
   return server === undefined ? named : { ...named, server, team }
 }
 
+/** How G22 says an image name was made. */
+type Made = LineOf<"G22">["made"]
+
 /** The image name of one build: its key, or the placeholder when the history shows a fresh generation for it. */
 function imageOf(
   where: Where,
   group: Group,
   hash: string
-): { name: string; made: "from_code" | "fresh" } {
+): { name: string; made: Made } {
   const { first } = group
   const key = buildKey(
     {
@@ -141,11 +153,13 @@ function imageOf(
       name: `${BUILT_REGISTRY}/${where.app}:${MADE_AT_DEPLOY}`,
       made: "fresh",
     }
-  const name =
-    where.app === UNNAMED_APP
-      ? `${BUILT_REGISTRY}/${UNNAMED_APP}:${key}`
-      : builtImageName(where.app, key)
-  return { name, made: "from_code" }
+  // A folder with no zekno.json: the app is the placeholder, which core's name refuses (D6).
+  if (where.app === UNNAMED_APP)
+    return {
+      name: `${BUILT_REGISTRY}/${UNNAMED_APP}:${key}`,
+      made: "from_code",
+    }
+  return { name: builtImageName(where.app, key), made: "from_code" }
 }
 
 /**
@@ -176,7 +190,7 @@ export async function builtCompose(
 
   const packs = createPacks(null)
   const images = new Map<string, string>()
-  const made = new Map<string, "from_code" | "fresh">()
+  const made = new Map<string, Made>()
   for (const group of groups) {
     const pack = await packs.pack(group.first.walk)
     const image = imageOf(where, group, pack.hash)
@@ -187,16 +201,13 @@ export async function builtCompose(
   }
   const lines = read.settings.services.flatMap(([service]) => {
     const how = made.get(service)
-    return how === undefined
-      ? []
-      : [
-          {
-            id: "G22",
-            service,
-            server: where.serverName,
-            made: how,
-          } as const,
-        ]
+    if (how === undefined) return []
+    const line = (made: Made) =>
+      ({ id: "G22", service, server: where.serverName, made }) as const
+    // With no zekno.json, G22's own form follows the service's other note (D6).
+    return where.app === UNNAMED_APP
+      ? [line(how), line("no_zekno_json")]
+      : [line(how)]
   })
   return { text: composeText(read.settings, images), lines }
 }
