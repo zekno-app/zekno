@@ -2,7 +2,8 @@
  * Step 3 of a deploy that builds, for each built service in the file's order
  * (specs/016-build-from-source, contracts/cli.md CL7 step 3; FR-004, FR-009,
  * FR-012): a root that is, or holds, the home folder or zekno's own is C21b,
- * before anything under it is walked; pass 1 (`pack/walk.ts`); the
+ * before anything under it is walked; pass 1 (`pack/walk.ts`), which never
+ * sends zekno's own files (`pack/own-files.ts`); the
  * Dockerfile under exactly its name (C20); `build.dockerfile` left out while
  * the folder sent holds several Dockerfiles in FR-004's sense (C21a); the
  * Dockerfile read (CL3: a `# syntax=` line refused in every build, B15, as
@@ -24,6 +25,7 @@ import { checkImages } from "../dockerfile/images"
 import { readDockerfile } from "../dockerfile/instructions"
 import { DOCKERFILE_BYTES, DockerfileStop } from "../dockerfile/lex"
 import { readIgnoreFile } from "../pack/ignore"
+import { ownFiles } from "../pack/own-files"
 import { readOnce } from "../pack/spool"
 import {
   requireDockerfile,
@@ -61,9 +63,11 @@ export type Group = {
   timeout: number
 }
 
-/** Where step 3 reads from: the profile folder, the team, the server, the app and its settings file. */
+/** Where step 3 reads from: the profile folder, the folder the command runs in, the team, the server, the app and its settings file. */
 export type ReadFrom = {
   readonly home: string
+  /** Where the zekno.json in use is found, which is never sent (`pack/own-files.ts`). */
+  readonly cwd: string
   readonly team: Pick<Team, "trust" | "store">
   readonly server: Server
   readonly app: string
@@ -72,6 +76,8 @@ export type ReadFrom = {
 
 type Reading = ReadFrom & {
   readonly appSecrets: readonly string[]
+  /** zekno's own files, as real paths: the settings file read and zekno.json, never sent. */
+  readonly own: readonly string[]
   /** The walks made so far, by root, Dockerfile and `source.include`: two services of one folder walk it once. */
   readonly walks: Map<string, Walk>
 }
@@ -164,6 +170,7 @@ function walkOf(
       // `folder` is a real path, as `agreed.json` keeps the folder sent.
       agreed: (path) => isAgreed(reading.home, "files", { folder, path }),
       zeknoHome: reading.home,
+      own: reading.own,
     })
     reading.walks.set(key, walk)
   }
@@ -295,6 +302,7 @@ export function readBuilds(from: ReadFrom): { groups: Group[]; walks: Walk[] } {
   const reading: Reading = {
     ...from,
     appSecrets: appSecretNames(from, from.read.settings),
+    own: ownFiles(from.read.path, from.cwd),
     walks: new Map(),
   }
   const services = from.read.settings.services.flatMap(([service, settings]) =>

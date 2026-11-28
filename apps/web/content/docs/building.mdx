@@ -1,0 +1,97 @@
+---
+title: Building from source
+description: "zekno deploy in a folder of code: what is sent, what is signed, how the server builds it, and what the signature covers and does not."
+---
+
+<Callout type="warn" title="Pre-alpha and unaudited">
+  The command-line tool, the runner and the core library have had internal
+  reviews only. Do not use them for anything you could not afford to lose, and
+  do not rely on them in production before an external audit.
+</Callout>
+
+## What is signed
+
+The signature covers the code, the recipe, the builder and its version, the
+plain variables the build reads with their values, its network and its time
+limit. It does not cover what the build downloads while it runs: for a
+Dockerfile, base images named by tag and what its steps fetch. Nor does it
+cover the server's Docker and builder versions, base images already on the
+server, or steps reused from the server's build cache, which every app on the
+server shares. Network `none` applies to the build's own `RUN` steps only: the
+builder still fetches base images, and files that `ADD` names by URL.
+
+## What is sent
+
+zekno sends the folder's files, except those `.dockerignore` lists, as
+`docker build` would. It never sends a link. It leaves out `.git`, and every
+file that looks like it holds secrets, unless the settings name it and you
+agreed to it on this machine. That list holds `.git`, which carries the
+repository's history and configuration, `.env` and `.env.*` in any folder,
+`.npmrc`, `.netrc`, `.git-credentials`, and files whose name or content marks
+a private key. It is a convenience, not a guarantee: a secret in a file of
+another name is sent.
+
+## What the server holds
+
+The server holds the code in plain text, in Docker's storage and in the image.
+Docker's builder keeps a record of each build on the server, with its output
+and its build arguments. What the builder prints can quote the code, and holds
+anything a step prints. The runner keeps the images of the deploy each app
+runs and of its two latest other builds, and brings the build cache to 10 GiB
+after each deploy. That pruning also reaches builds made outside Zekno on the
+same server. An older runner put back by hand refuses to act; the way back is
+to update the runner again.
+
+## Memory and disk
+
+A build shares the server's memory, processor and disk with the apps already
+running there. A build that runs out of memory can make the server stop other
+programs, the running app among them. zekno does not limit a build's memory in
+this version. A build does not start below 2 GB of free disk, and stops if it
+falls below it. What a server with 1 GB of memory does during such a build has
+not been measured.
+
+## Docker on the server
+
+Building needs Docker Engine 29.5 or later on the server, with its build
+plugin. `zekno doctor --builds` says whether a server can build. A server that
+cannot build still runs apps from images. A base image in a private registry
+works when the server's Docker is logged in to it.
+
+## Variables in a build
+
+A Dockerfile build reads the plain variables of its service that it declares
+with `ARG`, and no other. A plain variable given to a build is signed, readable
+by whoever relays the deploy, as it is in the settings, and stays readable in
+the image's history of a Dockerfile build. A secret never reaches a build
+through `ARG`.
+
+## Files a build fetches
+
+zekno refuses an `ADD` line that fetches from the server itself or from a
+private address. It reads only the address as written: a name that leads to a
+private address on the server, or a public address that redirects to one, is
+not caught. What holds a fetched file to its content is the checksum every
+such `ADD` line must carry.
+
+## What was checked, and where
+
+Each finding of the checks on Linux, with where it ran: GitHub's Linux
+machines, a throwaway Linux container, or the maintainer's own server.
+
+| Check | Finding | Where it ran |
+| --- | --- | --- |
+| L2 | With `BUILDKIT_SYNTAX=dockerfile.v0` the build fails: the builder asks Docker Hub for an image named `dockerfile.v0`. Without it, the frontend a `# syntax=` line names is fetched. The same with buildx 0.30.1, 0.34.1 and 0.39.1. A `Dockerfile.rego` inside the pack changes nothing | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L3 | Another app's cache namespace did not see the first app's cached file; the same app's next build did | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L4 | The iidfile equals `containerimage.config.digest`; `.Id` equals `containerimage.digest`; the same pack again is cached and both stay the same | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L4b | The same content with file times a day later: its `COPY` was cached | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L5 | With its reader killed, a silent step ran on for about 80 seconds, to its end; with the client itself killed, the build ended at once | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L6 | A step asking for 1.6 GB in a stand-in held to 1 GB was killed (`ResourceExhausted`, exit 102 after 3 s); the running app kept running and dockerd answered | A throwaway Linux container held to 1 GB (ARM64, 2026-11-27); on GitHub's Linux machines (x86-64, 2026-11-28) the step was killed after 1 second, not 3 |
+| L7 | A 512 MiB context grew Docker's root by at most 2.50 GiB on containerd's store and 1.50 GiB on overlay2 | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L8 | A private base resolved through the stand-in's login; no proxy value of `config.json` reached a step | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L9 | The materials name a local `zekno.invalid/` image, also behind `ONBUILD`. buildx reads a `--policy` file only from the context's folder, so a pack on standard input can be given none. BuildKit's source-policy file stopped both builds before any step and let the control build | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L10 | After `docker buildx history rm`, what the step printed was still in one file under Docker's root, on both stores | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L17 | The same files copied and the same stages read on the floor and the newest, both stores | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L18 | Passed: host network and insecure steps were refused; a build signed `none` had no address and reached nothing | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L19 | The builder takes the JSON form only when the whole rest of the line is the array; with anything after it the line is read in the shell form, and `<<#x` then starts a heredoc whose body holds the next lines, as zekno's reader reads it | A throwaway Linux container (ARM64, 2026-11-28) |
+| L20 | The JSON of `docker buildx history inspect` has no key that names the Dockerfile reader or its version, so the build record takes BuildKit's version | A throwaway Linux container (ARM64, 2026-11-28) |

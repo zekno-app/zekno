@@ -59,8 +59,15 @@ export async function drawScreen(name: string): Promise<Screen> {
       TMPDIR: folder,
     }
     delete env.NO_COLOR
+    // No env file: run from apps/cli, an inner bun would load .env.local.
     const child = Bun.spawn(
-      [process.execPath, join(import.meta.dir, "draw.ts"), name, out],
+      [
+        process.execPath,
+        "--no-env-file",
+        join(import.meta.dir, "draw.ts"),
+        name,
+        out,
+      ],
       { env, stdout: "pipe", stderr: "pipe" }
     )
     const timer = setTimeout(() => child.kill(), 180_000)

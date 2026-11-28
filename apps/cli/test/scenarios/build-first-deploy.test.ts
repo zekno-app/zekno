@@ -27,6 +27,9 @@ import { dirname, join } from "node:path"
 import type { Build, Envelope } from "@workspace/core"
 
 import { NOTHING_DONE } from "../../src/cli/errors"
+import { packFolder } from "../../src/pack/chunks"
+import { readIgnoreFile } from "../../src/pack/ignore"
+import { walkFolder } from "../../src/pack/walk"
 import { B24 } from "../../src/pack/words"
 import { readAgreed } from "../../src/profile/agreed"
 import { A12, A14, A18_IMAGE, A7, A8, A9 } from "../../src/settings/build-words"
@@ -60,6 +63,24 @@ const block = (asking: ReturnType<typeof answering>) =>
   asking.lines.find(([kind]) => kind === "buildSummary") ?? []
 
 const WEB = "FROM alpine:3.20\nEXPOSE 3000\nCOPY . /app\n"
+
+/** The fingerprint of the folder's pack with its ignore file, zekno's own files given as `own`. */
+async function packOf(m: Machine, own: string[]): Promise<string> {
+  const root = realpathSync(m.project)
+  const ignore = readIgnoreFile(root, {
+    builder: "dockerfile",
+    dockerfile: "Dockerfile",
+  })
+  const walk = walkFolder(root, {
+    dockerfile: "Dockerfile",
+    ignore,
+    include: [],
+    agreed: () => false,
+    zeknoHome: m.home,
+    own,
+  })
+  return (await packFolder(walk, { seal: null })).hash
+}
 
 function write(folder: string, files: Record<string, string>): void {
   for (const [name, text] of Object.entries(files)) {
@@ -156,6 +177,11 @@ describe("zekno deploy at a terminal, in a folder with only a Dockerfile", () =>
     const payload = payloadOf(signed.envelope)
     expect((payload.builds as Build[]).length).toBe(1)
     expect(payload.compose).toContain('"PORT": "3000"')
+    // The pack signed holds the .dockerignore written, and never the zekno.app.json written before it (CL2).
+    const pack = (payload.builds as Build[])[0]!.pack.hash
+    const settings = join(realpathSync(m.project), "zekno.app.json")
+    expect(pack).toBe(await packOf(m, [settings]))
+    expect(pack).not.toBe(await packOf(m, []))
   }, 60_000)
 
   test("it comes before the key question, and needs no keychain", async () => {

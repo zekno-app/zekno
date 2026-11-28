@@ -266,6 +266,7 @@ describe("the walk with the proposal (FR-002b)", () => {
       include: [],
       agreed: () => false,
       zeknoHome: join(root, "..", "no-such-home"),
+      own: [],
     })
     expect(
       found.entries.some((entry) => entry.name.startsWith("node_modules"))

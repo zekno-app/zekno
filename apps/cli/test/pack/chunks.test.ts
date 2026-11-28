@@ -77,6 +77,7 @@ function walk(): Walk {
     include: [],
     agreed: () => false,
     zeknoHome: home,
+    own: [],
   })
 }
 

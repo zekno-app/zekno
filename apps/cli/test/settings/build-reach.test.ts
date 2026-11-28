@@ -23,6 +23,7 @@ import { join } from "node:path"
 import { BuildStop, lineText } from "../../src/shared/build-lines"
 import {
   checkReach,
+  gitTop,
   rootReach,
   rootRefusal,
 } from "../../src/settings/build-reach"
@@ -221,13 +222,60 @@ describe("checkReach: the reader's check right after the schema", () => {
   })
 })
 
+describe("rootReach: a home folder kept in git (security review S1-3)", () => {
+  test("the reach is the settings file's folder, as outside a repository: a folder of the home's beside it is C22 in that form", () => {
+    const home = repository("home", "ada")
+    folder("home", "ada", ".config", "gh")
+    const project = folder("home", "ada", "Downloads", "proj")
+    folder("home", "ada", "Downloads", "proj", "app")
+    const file = join(project, FILE)
+    for (const root of ["../../.config/gh", "..", "../..", "../../.."])
+      expect({ root, reach: rootReach(file, root, gitTop, home) }).toEqual({
+        root,
+        reach: { id: "C22", repository: false },
+      })
+    expect(rootReach(file, ".", gitTop, home)).toEqual({ folder: project })
+    expect(rootReach(file, "app", gitTop, home)).toEqual({
+      folder: join(project, "app"),
+    })
+    // A link out of the settings file's folder, still inside the home: C23, as outside a repository.
+    symlinkSync(join(home, ".config"), join(project, "config"))
+    expect(rootReach(file, "config/gh", gitTop, home)).toEqual({ id: "C23" })
+  })
+
+  test("a repository whose top holds the home folder is held the same way", () => {
+    repository("Users")
+    const home = folder("Users", "ada")
+    const project = folder("Users", "ada", "proj")
+    expect(rootReach(join(project, FILE), "..", gitTop, home)).toEqual({
+      id: "C22",
+      repository: false,
+    })
+  })
+
+  test("a repository inside the home folder keeps its whole reach; checkReach and the reader take the home too", () => {
+    const home = repository("home", "ada")
+    const top = repository("home", "ada", "code", "repo")
+    const web = folder("home", "ada", "code", "repo", "apps", "web")
+    expect(rootReach(join(web, FILE), "../..", gitTop, home)).toEqual({
+      folder: top,
+    })
+    const project = folder("home", "ada", "proj")
+    expect(checkReach(join(project, FILE), built(".."), gitTop, home)).toEqual({
+      id: "C22",
+      service: "web",
+      repository: false,
+    })
+  })
+})
+
 describe("rootRefusal: never the home folder or zekno's own (C21b)", () => {
-  test("a home folder made a git repository: a root reaching it passes the reach, and is C21b, `is` the home", () => {
+  test("a home folder made a git repository: a root reaching it is beyond the reach (S1-3), and is C21b, `is` the home", () => {
     const home = repository("home", "ada")
     const zekno = folder("home", "ada", ".zekno")
     const project = folder("home", "ada", "code", "shop")
-    const reach = rootReach(join(project, FILE), "../..")
-    expect(reach).toEqual({ folder: home })
+    const reach = rootReach(join(project, FILE), "../..", gitTop, home)
+    expect(reach).toEqual({ id: "C22", repository: false })
     expect(rootRefusal(home, home, zekno)).toEqual({
       id: "C21b",
       folder: home,

@@ -13,11 +13,13 @@
  *
  * What is sent is what `docker build` would send, with the ignore file
  * applied as `pack/ignore.ts` matches it, narrowed by zekno's own rules:
- * zekno's own folder never, whatever the rules say; `.git` at any depth
- * unless `source.include` names it and the person agreed; a secret-looking
- * file (`pack/secret-looking.ts`) unless named and agreed. The Dockerfile and
- * the ignore file in use are always sent. Each entry left out is kept with
- * its rule, for B5.
+ * zekno's own folder never, whatever the rules say; zekno's own files (the
+ * settings file in use and zekno.json, `pack/own-files.ts`) never, by their
+ * real path, whatever the ignore file or `source.include` say; `.git` at any
+ * depth unless `source.include` names it and the person agreed; a
+ * secret-looking file (`pack/secret-looking.ts`) unless named and agreed. The
+ * Dockerfile and the ignore file in use are always sent. Each entry left out
+ * is kept with its rule, for B5.
  *
  * A name that is not valid UTF-8, holds a control character, or does not fit
  * the pack's form (core's `splitsAsUstar`, a folder's `/` counted) stops the
@@ -136,6 +138,7 @@ export function walkFolder(root: string, options: WalkOptions): Walk {
     (path): path is string => path !== null
   )
   const home = identityOf(options.zeknoHome)
+  const own = new Set(options.own)
   const entries: SentEntry[] = []
   const leftOut: LeftOut[] = []
   const secretsSent: NamedSecret[] = []
@@ -234,6 +237,11 @@ export function walkFolder(root: string, options: WalkOptions): Walk {
       stats.ino === home.ino
     ) {
       leftOut.push({ rule: "zekno", path: shown, why: "zekno_home" })
+      return
+    }
+    // Nothing on the way here is a link and the root is a real path, so the path found is the entry's real path.
+    if (!folder && own.has(child.abs.toString())) {
+      leftOut.push({ rule: "zekno", path: shown, why: "zekno_file" })
       return
     }
     const isAlways = always.includes(path)

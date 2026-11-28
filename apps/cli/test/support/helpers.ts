@@ -53,8 +53,14 @@ export function machine(options: { realDocker?: boolean } = {}) {
       },
     },
     localRunner: options.realDocker
-      ? [process.execPath, RUNNER_MAIN]
-      : ["env", `ZEKNO_DOCKER=${docker.path}`, process.execPath, RUNNER_MAIN],
+      ? [process.execPath, "--no-env-file", RUNNER_MAIN]
+      : [
+          "env",
+          `ZEKNO_DOCKER=${docker.path}`,
+          process.execPath,
+          "--no-env-file",
+          RUNNER_MAIN,
+        ],
   }
   return {
     home,

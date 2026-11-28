@@ -1,0 +1,32 @@
+{
+  "name": "settings-build",
+  "title": "The settings of an app built from source",
+  "command": "zekno settings",
+  "columns": 100,
+  "rows": null,
+  "alt": "zekno settings in shop's folder: the app, shop, read from zekno.app.json, and its two services. web: under Source the folder sent, the folder of zekno.app.json; under Build the builder, Dockerfile, the Dockerfile's path, the stage runner and a time limit of 60 minutes; its port, not published; its secrets and plain variables. worker: the same Source and Build, and its start command.",
+  "fixed": [],
+  "lines": [
+    [["dim","$ zekno settings"]],
+    [["","  "],["bold","shop"],["dim","  from zekno.app.json"]],
+    [],
+    [["","  "],["bold,brand","web"]],
+    [["","  "],["bold","Source"],["","        "],["dim","root"],["","        ."]],
+    [["","  "],["bold","Build"],["","         "],["dim","builder"],["","     Dockerfile"]],
+    [["","                "],["dim","dockerfile"],["","  Dockerfile"]],
+    [["","                "],["dim","stage"],["","       runner"]],
+    [["","                "],["dim","time limit"],["","  60 minutes"]],
+    [["","  "],["bold","Networking"],["","    "],["dim","port"],["","        3000, not published"]],
+    [["","  "],["bold","Variables"],["","     "],["dim","secrets"],["","     DATABASE_URL, SESSION_KEY"]],
+    [["","                "],["dim","plain"],["","       API_URL=https://api.shop.example.com"]],
+    [["","                            NODE_ENV=production"]],
+    [],
+    [["","  "],["bold,brand","worker"]],
+    [["","  "],["bold","Source"],["","        "],["dim","root"],["","        ."]],
+    [["","  "],["bold","Build"],["","         "],["dim","builder"],["","     Dockerfile"]],
+    [["","                "],["dim","dockerfile"],["","  Dockerfile"]],
+    [["","                "],["dim","stage"],["","       runner"]],
+    [["","                "],["dim","time limit"],["","  60 minutes"]],
+    [["","  "],["bold","Deploy"],["","        "],["dim","start"],["","       bun run worker"]]
+  ]
+}

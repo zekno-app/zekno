@@ -168,7 +168,7 @@ function imageOf(
  * settings' order, to be said on standard error.
  */
 export async function builtCompose(
-  deps: Pick<OpDeps, "home" | "keyStore" | "team">,
+  deps: Pick<OpDeps, "home" | "cwd" | "keyStore" | "team">,
   read: SettingsRead,
   link: ProjectLink | undefined
 ): Promise<{ text: string; lines: LineOf<"G22">[] }> {
@@ -177,6 +177,7 @@ export async function builtCompose(
     throw new BuildStop({ id: "C21c", app: where.app })
   const { groups } = readBuilds({
     home: deps.home,
+    cwd: deps.cwd,
     team: where.team ?? NO_TEAM,
     server: where.server ?? NO_SERVER,
     app: where.app,

@@ -45,6 +45,8 @@ $ zekno settings
   value that differs from your machine's last deploy of that app made from
   settings is marked: `! changed, not deployed (was 512m)`. Otherwise the
   first line is the file's name alone and nothing is marked.
+- `root` and `include` choose what is sent, which no signature records, so
+  neither is marked changed, not deployed.
 - What that deploy had and the file no longer has is shown and marked too,
   since the next deploy drops it. A setting no longer set reads as one left
   out, dim: `memory    no limit  ! changed, not deployed (was 512m)`. A plain
@@ -97,6 +99,13 @@ one, named as `<service>.<setting>`:
 | Setting | Also written | The value |
 | --- | --- | --- |
 | `image` | `source.image` | An image reference |
+| `root` | `source.root` | A folder inside this git repository, such as `.` or `apps/web` |
+| `builder` | `build.builder` | `dockerfile` |
+| `dockerfile` | `build.dockerfile` | A path inside the folder sent, such as `Dockerfile` or `docker/web.Dockerfile` |
+| `stage` | `build.stage` | The name after `AS` in a `FROM` line of the Dockerfile |
+| `build-timeout` | `build.timeout` | A number of seconds from `1` to `7200` |
+| `build-network` | `build.network` | `internet` or `none` |
+| `include` | `source.include` | Files to send although they look like secrets |
 | `start` | `deploy.start` | The start command, as one argument in quotes |
 | `restart` | `deploy.restart` | `no`, `on-failure` or `always` |
 | `memory` | `deploy.memory` | A size such as `512m` or `1g` |
@@ -215,6 +224,35 @@ volumes:
 - The start command is the list of its words. `port` alone is `expose`; with
   `publish` it is `ports`, such as `ports: ["8080:3000"]`.
 
+```text
+$ zekno settings compose
+services:
+  "web":
+    image: "zekno.invalid/shop:3f9a1c2b7d4e…"
+    pull_policy: "never"
+    expose: ["3000"]
+    environment:
+      "DATABASE_URL": "${DATABASE_URL}"
+      "SESSION_KEY": "${SESSION_KEY}"
+      "API_URL": "https://api.shop.example.com"
+      "NODE_ENV": "production"
+      "PORT": "3000"
+  "worker":
+    image: "zekno.invalid/shop:3f9a1c2b7d4e…"
+    pull_policy: "never"
+    command: ["bun", "run", "worker"]
+  web's image name comes from the code in this folder. A fresh build, made from any machine, changes it.
+```
+
+```text
+$ zekno settings compose
+services:
+  "web":
+    image: "zekno.invalid/shop:<made at deploy>"
+    pull_policy: "never"
+  web's image name is made at deploy, since web had a fresh build that prod-1 reports.
+```
+
 ## Starting a file: zekno settings init
 
 At a terminal, it asks for the image and the service's name:
@@ -239,6 +277,35 @@ $ zekno settings init
   which to deploy, or takes `-f <file>`.
 - Esc or Ctrl-C at a question: `Nothing was done.`, exit status 1. With no
   terminal it writes nothing and ends with exit status 1.
+
+```text
+$ zekno settings init
+? Build this folder on your server? This writes zekno.app.json.
+  ❯ Build, port 3000      the port the Dockerfile names
+    Build, another port
+    Build, no port        for a worker that nothing reaches
+    Run an image instead  asks for its name
+  ↑↓ move   enter choose   esc leave
+```
+
+```text
+$ zekno settings init
+Writes .dockerignore  drawn from .gitignore, plus dependency folders
+  ╭───────────────────────────────────────────────────────────────────────────╮
+  │ # Written by zekno deploy. What is listed here is not sent to the server. │
+  │ **/node_modules                                                           │
+  │ .next                                                                     │
+  │ **/.venv                                                                  │
+  ╰───────────────────────────────────────────────────────────────────────────╯
+? Build this folder on your server? This writes zekno.app.json and .dockerignore.
+```
+
+```text
+$ zekno settings init
+✔ Build  port 3000
+? Service name › web
+✔ Written zekno.app.json and .dockerignore  Run zekno deploy to use it.
+```
 
 ## Exit status of zekno settings
 

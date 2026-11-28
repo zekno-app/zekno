@@ -40,6 +40,7 @@ const walk = () =>
     include: [],
     agreed: () => false,
     zeknoHome: join(FIXTURE, "..", "no-zekno-home-here"),
+    own: [],
   })
 
 describe("the fingerprint fixture (SC-013)", () => {

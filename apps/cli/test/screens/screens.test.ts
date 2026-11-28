@@ -27,7 +27,12 @@ const text = (name: string) =>
 describe("the stored screens", () => {
   test("every screen drawn now is the screen stored; a drifted one is named with its first differing row", () => {
     const run = Bun.spawnSync(
-      [process.execPath, join(import.meta.dir, "capture.ts"), "--check"],
+      [
+        process.execPath,
+        "--no-env-file",
+        join(import.meta.dir, "capture.ts"),
+        "--check",
+      ],
       { stdout: "pipe", stderr: "pipe" }
     )
     // Each line that is not "in step", with the rows under it that say where it differs.

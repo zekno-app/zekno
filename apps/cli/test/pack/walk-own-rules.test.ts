@@ -2,8 +2,11 @@
  * Pass 1: zekno's own rules (specs/016-build-from-source, contracts/cli.md
  * CL2, "The root" and "Entries"; FR-015; tasks T116): zekno's own folder is
  * never sent, `.git` and secret-looking files are left out unless
- * `source.include` names them and the person agreed on this machine. Split
- * from walk.test.ts by subject. Every fixture is written at run time: the
+ * `source.include` names them and the person agreed on this machine, and
+ * zekno's own files (the settings file in use and zekno.json) are never
+ * sent, so a change to a setting that is not a build's builds nothing
+ * (SC-004). Split from walk.test.ts by subject. Every fixture is written at
+ * run time: the
  * repository's `.gitignore` ignores `.env*`, and it cannot hold a nested
  * `.git`. No sentence is checked.
  */
@@ -19,8 +22,15 @@ import {
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 
+import { factsOf } from "../../src/pack/facts"
 import { readIgnoreFile } from "../../src/pack/ignore"
-import { walkFolder, type Walk, type WalkOptions } from "../../src/pack/walk"
+import { limitsOf } from "../../src/pack/limits"
+import {
+  type LeftOut,
+  walkFolder,
+  type Walk,
+  type WalkOptions,
+} from "../../src/pack/walk"
 
 let root: string
 let elsewhere: string
@@ -60,10 +70,21 @@ function walk(options: Partial<WalkOptions> = {}): Walk {
     include: options.include ?? [],
     agreed: options.agreed ?? (() => false),
     zeknoHome: options.zeknoHome ?? join(elsewhere, "zekno-home"),
+    own: options.own ?? [],
   })
 }
 
 const names = (found: Walk) => found.entries.map((entry) => entry.name)
+
+/** zekno's own files as a deploy in the root gives them to the walk: the settings file and zekno.json there, by real path. */
+const OWN = () => [join(root, "zekno.app.json"), join(root, "zekno.json")]
+
+/** One of zekno's own files, as B5 lists it in `.git`'s group. */
+const ownFile = (path: string): LeftOut => ({
+  rule: "zekno",
+  path,
+  why: "zekno_file",
+})
 
 describe("zekno's own rules (CL2, FR-015)", () => {
   test("zekno's own folder inside the root is never sent, whatever the rules say", () => {
@@ -223,6 +244,7 @@ describe("zekno's own rules (CL2, FR-015)", () => {
         include: [],
         agreed: () => false,
         zeknoHome: join(elsewhere, "zekno-home"),
+        own: [],
       })
       expect({ folder, names: names(found) }).toEqual({
         folder,
@@ -265,5 +287,113 @@ describe("zekno's own rules (CL2, FR-015)", () => {
     expect(walk().leftOut).toEqual([
       { rule: "ignore_file", path: ".env", folder: false },
     ])
+  })
+})
+
+describe("zekno's own files: the settings file in use and zekno.json (CL2, SC-004)", () => {
+  test("are never sent: both are left out by zekno's own rule, and B5 lists them in .git's group", () => {
+    write("Dockerfile")
+    write("src/app.ts")
+    write(".git/HEAD", "ref: refs/heads/main\n")
+    write("zekno.app.json", "{}\n")
+    write("zekno.json", "{}\n")
+    const found = walk({ own: OWN() })
+    expect(names(found)).toEqual(["Dockerfile", "src/", "src/app.ts"])
+    expect(found.leftOut).toEqual([
+      { rule: "zekno", path: ".git", why: "git" },
+      ownFile("zekno.app.json"),
+      ownFile("zekno.json"),
+    ])
+    const facts = factsOf({
+      server: "dev",
+      app: "shop",
+      file: "zekno.app.json",
+      folders: [{ root, above: null, walk: found, limits: limitsOf(found) }],
+      builds: [],
+      port: [],
+      uncommitted: false,
+      fresh: false,
+      history: undefined,
+      kept: new Map(),
+    })
+    expect(facts.folders[0]!.rows).toContainEqual({
+      id: "B5",
+      groups: [
+        { rule: "zekno", paths: [".git", "zekno.app.json", "zekno.json"] },
+      ],
+      ignoreFile: null,
+    })
+  })
+
+  test("a settings file zekno.json names in a folder below is left out by its path", () => {
+    write("Dockerfile")
+    write("zekno.json", "{}\n")
+    write("deploy/zekno.app.json", "{}\n")
+    write("deploy/notes.txt")
+    const found = walk({
+      own: [join(root, "deploy", "zekno.app.json"), join(root, "zekno.json")],
+    })
+    expect(names(found)).toEqual(["Dockerfile", "deploy/", "deploy/notes.txt"])
+    expect(found.leftOut).toEqual([
+      ownFile("deploy/zekno.app.json"),
+      ownFile("zekno.json"),
+    ])
+  })
+
+  test("source.include naming them does not send them, agreed or not, and nothing is asked", () => {
+    write("Dockerfile")
+    write("zekno.app.json", "{}\n")
+    write("zekno.json", "{}\n")
+    for (const agreed of [() => false, () => true]) {
+      const found = walk({
+        own: OWN(),
+        include: ["zekno.app.json", "zekno.json"],
+        agreed,
+      })
+      expect(names(found)).toEqual(["Dockerfile"])
+      expect(found.leftOut).toEqual([
+        ownFile("zekno.app.json"),
+        ownFile("zekno.json"),
+      ])
+      expect(found.secretsSent).toEqual([])
+      expect(found.unagreed).toEqual([])
+    }
+  })
+
+  test("an ignore file that lists them changes nothing: each is left out once, by zekno's own rule", () => {
+    write("Dockerfile")
+    write(".dockerignore", "zekno.app.json\nzekno.json\n")
+    write("zekno.app.json", "{}\n")
+    write("zekno.json", "{}\n")
+    const found = walk({ own: OWN() })
+    expect(names(found)).toEqual([".dockerignore", "Dockerfile"])
+    expect(found.leftOut).toEqual([
+      ownFile("zekno.app.json"),
+      ownFile("zekno.json"),
+    ])
+  })
+
+  test("a settings file outside the folder sent changes nothing", () => {
+    write("web/Dockerfile")
+    write("web/index.html")
+    write("zekno.app.json", "{}\n")
+    write("zekno.json", "{}\n")
+    const sent = join(root, "web")
+    const walkOf = (own: string[]) =>
+      walkFolder(sent, {
+        dockerfile: "Dockerfile",
+        ignore: readIgnoreFile(sent, {
+          builder: "dockerfile",
+          dockerfile: "Dockerfile",
+        }),
+        include: [],
+        agreed: () => false,
+        zeknoHome: join(elsewhere, "zekno-home"),
+        own,
+      })
+    const found = walkOf(OWN())
+    expect(found).toEqual(walkOf([]))
+    expect(names(found)).toEqual(["Dockerfile", "index.html"])
+    expect(found.leftOut).toEqual([])
   })
 })

@@ -73,6 +73,7 @@ function walk(): Walk {
     include: [],
     agreed: () => false,
     zeknoHome: join(root, "..", "not-here"),
+    own: [],
   })
 }
 

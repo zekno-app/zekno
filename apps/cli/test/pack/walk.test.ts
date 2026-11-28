@@ -72,6 +72,7 @@ function walk(options: Partial<WalkOptions> = {}): Walk {
     include: options.include ?? [],
     agreed: options.agreed ?? (() => false),
     zeknoHome: options.zeknoHome ?? join(elsewhere, "zekno-home"),
+    own: options.own ?? [],
   })
 }
 

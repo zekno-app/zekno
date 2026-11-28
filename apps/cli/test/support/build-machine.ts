@@ -209,6 +209,7 @@ export async function buildingMachine() {
     `ZEKNO_DOCKER=${m.docker.path}`,
     `ZEKNO_RUNNER_UNPACKED=${tempDir("unpacked")}`,
     process.execPath,
+    "--no-env-file",
     RUNNER_MAIN,
   ]
   m.docker.script({ docker: { dockerRootDir: tempDir("docker-root") } })

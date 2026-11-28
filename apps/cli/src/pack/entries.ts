@@ -40,8 +40,9 @@ export type NotAFile = "fifo" | "socket" | "device" | "other"
  * out whole is not listed.
  *
  * - `ignore_file`: a pattern of the ignore file in use.
- * - `zekno`: zekno's own folder, or `.git` that `source.include` does not
- *   name (`why`).
+ * - `zekno`: zekno's own folder, `.git` that `source.include` does not
+ *   name, or one of zekno's own files: the settings file in use or
+ *   zekno.json (`why`).
  * - `secret_looking`: on the secret-looking list (`kind`); `named` is the
  *   entry of `source.include` that names it, when no one agreed to it here.
  * - `link`: `out` when it leads out of the folder sent.
@@ -56,7 +57,7 @@ export type LeftOut =
   | {
       readonly rule: "zekno"
       readonly path: string
-      readonly why: "git" | "zekno_home"
+      readonly why: "git" | "zekno_home" | "zekno_file"
     }
   | {
       readonly rule: "secret_looking"
@@ -116,4 +117,10 @@ export type WalkOptions = {
   readonly agreed: (path: string) => boolean
   /** zekno's own folder: `ZEKNO_HOME`, else `~/.zekno`. Never sent. */
   readonly zeknoHome: string
+  /**
+   * zekno's own files, as real paths (`pack/own-files.ts`): the settings
+   * file in use and zekno.json. Never sent, whatever the ignore file or
+   * `source.include` say: they are not the app's code.
+   */
+  readonly own: readonly string[]
 }

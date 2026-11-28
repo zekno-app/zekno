@@ -57,11 +57,12 @@ runner keeps each secret's latest record, so a deploy sends only the records
 it lacks. It answers two more requests in a session, `deploy` and `records`.
 It still opens no network port and makes no connection of its own.
 
-Deploy format 2 also has fields for builds from source and a command to run
-before a deploy. The runner carries out neither, and refuses a deploy that
-uses one. It takes a deploy in deploy format 1, through `apply`, only for the
-apps it held before it was updated that have had no deploy in format 2 since
-(see [What it refuses](#what-it-refuses)).
+Deploy format 2 also has fields for a command to run before a deploy. The
+runner does not carry it out, and refuses a deploy that uses it. It builds
+from source from protocol 6 (with a Dockerfile). It takes a deploy in deploy
+format 1, through `apply`, only for the apps it held before it was updated
+that have had no deploy in format 2 since (see
+[What it refuses](#what-it-refuses)).
 
 ### Protocol 4
 
@@ -96,6 +97,14 @@ the first time it is needed.
 The runner stops waiting for `docker compose up` after 30 minutes, and the
 result of `deploy` then says so, with `startLimit` (see
 [A start that does not finish](/docs/deploying#a-start-that-does-not-finish)).
+
+### Protocol 6
+
+Protocol 6 means the runner also builds an app from source with a Dockerfile:
+it checks the sealed code against the signature, then builds the image with
+the server's own Docker (see [Building from source](/docs/building)). A deploy
+can end with one more outcome, after its number is used: `build_failed`, with
+its reason.
 
 ### The session
 
@@ -384,50 +393,6 @@ sends a runner you built over SSH. Its SHA-256 is computed on your machine and
 checked on the server when it arrives; it must answer with the version the
 command-line tool carries; then it is put in place as the installer would. A
 runner already on the server is used as it is.
-
-### How releases are made
-
-A runner release is a GitHub Release of the
-[repository](https://github.com/zekno-app/zekno), started by pushing a tag
-`runner-v<version>`. There are two kinds, called environments:
-
-| | dev | prod |
-| --- | --- | --- |
-| Tag | `runner-v<x.y.z>-dev.<n>`, such as `runner-v0.1.0-dev.1` | `runner-v<x.y.z>`, such as `runner-v0.1.0` |
-| Cut from | a commit on `dev` | a commit on `main` |
-| On GitHub | a pre-release, never shown as the latest | a release |
-| Approval | none | waits for the maintainer in the GitHub Environment `prod` before anything is published |
-| Installed by | a command-line tool built from `dev` | a command-line tool built from `main` |
-
-A workflow in the repository runs on such a tag. It first stops the release
-when the tag is not a version, when the tagged commit is not on the branch for
-its kind, when the runner's own version is another, when the repository pins
-no Bun version, or, for prod, when the command-line tool on that commit
-carries a development version. Then it builds the runner for Linux on x86-64
-and ARM64 with the pinned Bun, checks that the x86-64 runner answers with the
-tag's version, and publishes four files: the two runners compressed with gzip,
-`SHA256SUMS` with the SHA-256 of each unpacked runner, and `RELEASE-NOTES.md`,
-which is also the release's text. A tag that already has a release gets no
-second one. Its actions are pinned to full commits. Every install skips the
-packages' own install scripts, and each job after the first checks the tag
-itself before it does anything else. It uses no secret beyond the token GitHub
-gives every workflow, and that token can write only in the job that publishes.
-The runner is built in a job that can read and not write; the packages and the
-built runner run only there. It hands the four files on to the publishing job,
-which checks out nothing, installs nothing and runs nothing it was handed: it
-checks that exactly the four files are there, within their sizes, and that the
-two runners unpack to what `SHA256SUMS` says, then publishes them. For a prod
-release the build runs at once, and publishing waits for the maintainer's
-approval. A build can still hand on files other than its source makes: that is
-what the second build catches, and no command-line tool installs a release
-before it.
-
-The workflow does not record checksums in the command-line tool. Only the
-maintainer's second build does, once a build of the same commit on their own
-machine gave the same files (see
-[How a release is trusted](/docs/servers#how-a-release-is-trusted)). The release
-procedure, from start to end, and how to withdraw a release, is
-`apps/runner/RELEASING.md` in the repository.
 
 ## What to know before you rely on it
 

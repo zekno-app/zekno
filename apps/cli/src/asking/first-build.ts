@@ -34,7 +34,8 @@
  * words are their rows' (settings/build-words.ts, pack/words.ts; T140,
  * T152); the block is drawn as `zekno add` draws its summary
  * (`Ui.buildSummary`, choice A-a (a)): A4 under the settings file, and the
- * proposed `.dockerignore` in a dim box with A5a under it.
+ * proposed `.dockerignore` in a dim box with A5a under it
+ * (`asking/first-build-blocks.ts`).
  */
 import { lstatSync, readdirSync, realpathSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
@@ -47,13 +48,12 @@ import {
   readDockerfile,
 } from "../dockerfile/instructions"
 import { DOCKERFILE_BYTES, DockerfileStop } from "../dockerfile/lex"
-import { factsOf } from "../pack/facts"
 import { readIgnoreFile } from "../pack/ignore"
 import { checkLimits, limitsOf } from "../pack/limits"
+import { ownFiles } from "../pack/own-files"
 import { type Proposal, proposalRules, proposeIgnore } from "../pack/propose"
 import { readOnce, type Seen, seenOf } from "../pack/spool"
 import { type Walk, walkFolder } from "../pack/walk"
-import { A5, A5a, YOUR_SERVER } from "../pack/words"
 import { agree } from "../profile/agreed"
 import { DEFAULT_COMPOSE } from "../project/file"
 import { sanitize } from "../server/sanitize"
@@ -74,11 +74,11 @@ import {
 import { SETTINGS_FILE } from "../settings/file"
 import { settingWords } from "../settings/setting-words"
 import { present } from "../settings/source"
-import { checkPort } from "../settings/values"
+import { checkTypedPort } from "../settings/values"
 import { createSettings } from "../settings/write"
 import { BuildStop, lineText } from "../shared/build-lines"
-import { folderBlock } from "../shared/build-summary"
-import type { BuildSummaryBlock, ListRow, Ui } from "../ui/types"
+import type { ListRow, Ui } from "../ui/types"
+import { ignoreBlock, sendsBlock } from "./first-build-blocks"
 
 /** The service the first deploy writes (lines.md A3, the boards approved on 2026-11-27). */
 export const FIRST_SERVICE = "web"
@@ -210,7 +210,8 @@ type Ready = {
 /**
  * Pass 1 of the folder for one Dockerfile, as a deploy would walk it: with
  * its ignore file, or, when the folder has none, the `.dockerignore`
- * proposed; then pass 1's stops (C1 to C4).
+ * proposed; zekno's own files left out, the settings file to be written
+ * among them; then pass 1's stops (C1 to C4).
  */
 function readyFor(
   folder: string,
@@ -228,6 +229,7 @@ function readyFor(
     include: [],
     agreed: () => false,
     zeknoHome: home,
+    own: ownFiles(join(folder, SETTINGS_FILE), folder),
   })
   checkLimits(walk, limitsOf(walk))
   return { dockerfile, port: portOf(reading), proposal, walk }
@@ -343,35 +345,6 @@ function answerRows(
   return [...building, last]
 }
 
-/** A2's block: B1 to B5's title and rows for the folder, `your server` in place of the server's name (pass 1, with the proposal). */
-function sendsBlock(walk: Walk): BuildSummaryBlock {
-  const facts = factsOf({
-    server: YOUR_SERVER,
-    app: "",
-    file: "",
-    folders: [{ root: walk.root, above: null, walk, limits: limitsOf(walk) }],
-    builds: [],
-    port: [],
-    uncommitted: false,
-    fresh: false,
-    history: undefined,
-    kept: new Map(),
-  })
-  return folderBlock(facts.folders[0]!)
-}
-
-/** A5's block: the proposed `.dockerignore`'s title, its lines in a box with A6 first, and A5a for each line dropped, all read from files, so cleaned. */
-function ignoreBlock(proposal: Proposal): BuildSummaryBlock {
-  const note = (path: string) => A5a({ id: "A5a", path: sanitize(path) })
-  return {
-    title: A5.text,
-    detail: A5.detail,
-    rows: [],
-    box: [lineText(proposal.first), ...proposal.lines.map(sanitize)],
-    notes: proposal.dropped.map(({ path }) => note(path)),
-  }
-}
-
 /**
  * The first question (CL6), in `folder`, whose profile folder is `home`:
  * A14 when it applies, the block of A1 to A6 (at `zekno settings init` only
@@ -436,7 +409,7 @@ export async function askFirstBuild(
       ? Number(
           await ui.ask({
             question: settingWords("port").question,
-            check: checkPort,
+            check: checkTypedPort,
             missing: new Left(),
             // The list and the port leave one line (A10).
             leaves: (typed) => A10({ id: "A10", port: Number(typed) }),

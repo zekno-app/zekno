@@ -227,7 +227,7 @@ async function packGroups(
  * anything stops it here; else when the deploy ends (`sendDeploy`).
  */
 export async function prepareBuild(
-  deps: Pick<OpDeps, "home">,
+  deps: Pick<OpDeps, "home" | "cwd">,
   input: {
     team: Pick<Team, "trust" | "store">
     server: Server
@@ -238,7 +238,11 @@ export async function prepareBuild(
 ): Promise<BuildPlan> {
   const { team, server, app, read } = input
   if (app.endsWith("-")) throw new BuildStop({ id: "C21c", app })
-  const { groups, walks } = readBuilds({ home: deps.home, ...input })
+  const { groups, walks } = readBuilds({
+    home: deps.home,
+    cwd: deps.cwd,
+    ...input,
+  })
   // CL7 step 4: pass 1's limits for each pack, then the pieces of them all (C1a, D9), before anything is read or sealed.
   const packed = [
     ...new Map(

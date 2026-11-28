@@ -65,7 +65,7 @@ describe("zekno settings compose for a built service (T124)", () => {
 
   const built = { build: { builder: "dockerfile" }, networking: { port: 3000 } }
 
-  /** The key of the folder's one Dockerfile build with no plain variable it reads, made as a deploy makes it with `fresh` null. */
+  /** The key of the folder's one Dockerfile build with no plain variable it reads, made as a deploy makes it with `fresh` null: zekno's own files are not packed. */
   async function keyOf(folder: string, home: string): Promise<string> {
     const root = realpathSync(folder)
     const walk = walkFolder(root, {
@@ -77,6 +77,7 @@ describe("zekno settings compose for a built service (T124)", () => {
       include: [],
       agreed: () => false,
       zeknoHome: home,
+      own: [join(root, "zekno.app.json"), join(root, "zekno.json")],
     })
     const pack = await packFolder(walk, { seal: null })
     return buildKey(

@@ -264,9 +264,10 @@ describe("zekno deploy with no terminal, and with --json (US2 sc8)", () => {
     m.err.length = 0
     m.out.length = 0
     expect(await m.zekno(...WHERE)).toBe(0)
+    // The settings file is zekno's own: never sent, and left out by zekno's own rule with .git's kind.
     expect(m.err.slice(0, 6)).toEqual([
-      "Sends 3 files, 1 MB to dev. Largest: src 1 MB.",
-      "Left out by zekno: .env, which look like they hold secrets.",
+      "Sends 2 files, 1 MB to dev. Largest: src 1 MB.",
+      "Left out by zekno: zekno.app.json; .env, which look like they hold secrets.",
       "web is built once, with Dockerfile.",
       "The Dockerfile of web starts from alpine:3.20, a tag that can point to another image at any time.",
       "To pin it, write alpine:3.20@sha256:<digest> in its FROM line.",
@@ -282,7 +283,7 @@ describe("zekno deploy with no terminal, and with --json (US2 sc8)", () => {
     m.err.length = 0
     m.out.length = 0
     expect(await m.zekno(...WHERE, "--json")).toBe(0)
-    expect(m.err[0]).toBe("Sends 3 files, 1 MB to dev. Largest: src 1 MB.")
+    expect(m.err[0]).toBe("Sends 2 files, 1 MB to dev. Largest: src 1 MB.")
     expect(m.out).toHaveLength(1)
     expect(JSON.parse(m.out[0]!)).toMatchObject({ outcome: "started" })
   }, 60_000)
@@ -298,7 +299,7 @@ describe("zekno deploy at a terminal (US2 sc5)", () => {
     expect(summary.slice(0, 3)).toEqual([
       "buildSummary",
       "Sends this folder to dev",
-      "files\t3 files, 1 MB",
+      "files\t2 files, 1 MB",
     ])
     expect(asking.asked.map(({ kind }) => kind)).toEqual(["confirm"])
     expect(m.err).toEqual([])

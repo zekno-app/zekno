@@ -90,7 +90,7 @@ function signedPack(stand: ReturnType<typeof server>): Build["pack"] {
   return (payloadOf(input.envelope).builds as Build[])[0]!.pack
 }
 
-/** The fingerprint of the folder's pack, `include`'s entries sent or not. */
+/** The fingerprint of the folder's pack, `include`'s entries sent or not, zekno's own files left out as a deploy leaves them. */
 async function packOf(
   m: Machine,
   include: string[],
@@ -106,6 +106,7 @@ async function packOf(
     include,
     agreed: () => sent,
     zeknoHome: m.home,
+    own: [join(root, "zekno.app.json"), join(root, "zekno.json")],
   })
   return (await packFolder(walk, { seal: null })).hash
 }

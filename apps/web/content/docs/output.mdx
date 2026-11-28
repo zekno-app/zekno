@@ -49,6 +49,11 @@ from the first version:
 | `settings set`, `settings unset` | `<service> · <label>  <old> → <new>`, then `Written  Run zekno deploy to use it.` | New |
 | `settings compose` | The Compose text, byte for byte | New |
 
+```text
+$ zekno deploy --json 2>/dev/null
+{"outcome":"build_failed","build":{"key":"3f9a1c2b7d4e…","reason":"step_failed"},"app":"shop","sequence":7,"server":"prod-1"}
+```
+
 Docker's output is not printed during a deploy. On a failed start in plain
 mode, the lines Docker reported are written to standard error after the
 failure sentence.

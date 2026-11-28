@@ -96,6 +96,54 @@ describe("C9: the file names zekno.invalid, any case, any port", () => {
   })
 })
 
+describe("C9: a name Compose's interpolation makes from the file (security review S1-2)", () => {
+  test.each([
+    ["a default", "${NOPE:-zekno.invalid}/other:k1"],
+    ["a default split in the name", "zekno.invali${NOPE:-d}/other:k1"],
+    ["a default without the colon", "${NOPE-zekno.invalid}/other"],
+    ["the word used when a variable is set", "${HOME:+zekno.invalid}/other"],
+    ["a variable not set, braced", "zekno.invalid${NOPE}/other"],
+    ["a variable not set, bare", "zekno.invalid$NOPE/other"],
+    ["a default inside a default", "${A:-${B:-zekno.invalid}}/other"],
+    ["two words, each taken or not", "zekno.invali${A:+q}${B:-d}/other"],
+    ["a port from a default, in capitals", "ZEKNO.INVALID:${P:-5000}/other"],
+  ])("%s", (_, image) => {
+    expect(line(`services:\n  web:\n    image: "${image}"\n`)).toEqual({
+      id: "C9",
+      file: FILE,
+      image,
+    })
+  })
+
+  test("anywhere in the text, as for a plain name", () => {
+    expect(
+      line(
+        "services:\n  web:\n    image: x/web:1\n    environment:\n      UP: ${NOPE:-zekno.invalid}/web\n"
+      )
+    ).toEqual({ id: "C9", file: FILE, image: "${NOPE:-zekno.invalid}/web" })
+  })
+
+  test("an escaped $, and names that interpolation never makes reserved, give no stop", () => {
+    for (const image of [
+      "$${NOPE:-zekno.invalid}/web",
+      "ghcr.io/acme/web:${TAG:-1}",
+      "${REGISTRY:-ghcr.io}/acme/web:${TAG}",
+      "zekno.invalid${NOPE:-x}/web",
+      "${UNCLOSED:-zekno.invalid",
+    ])
+      expect(line(`services:\n  web:\n    image: "${image}"\n`)).toBeUndefined()
+  })
+
+  test("a variable's value is not the file's: a name held whole by a variable passes C9", () => {
+    expect(line('services:\n  web:\n    image: "${IMG}"\n')).toBeUndefined()
+  })
+
+  test("defaults nested ten thousand deep are read without a fault", () => {
+    const deep = `${"${A:-".repeat(10_000)}x${"}".repeat(10_000)}/web`
+    expect(line(`services:\n  web:\n    image: "${deep}"\n`)).toBeUndefined()
+  })
+})
+
 describe("FR-074's exception: everything else is read as today", () => {
   test("a Compose file with images only gives no stop", () => {
     expect(line(COMPOSE_V1)).toBeUndefined()

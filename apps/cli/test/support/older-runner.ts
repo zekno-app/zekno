@@ -33,6 +33,7 @@ export const todaysRunner = (docker: string): string[] => [
   "env",
   `ZEKNO_DOCKER=${docker}`,
   process.execPath,
+  "--no-env-file",
   RUNNER_MAIN,
 ]
 

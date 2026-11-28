@@ -286,6 +286,12 @@ export function checkPort(text: string): string | undefined {
     : settingWords("port").rule
 }
 
+/** A port typed at a question (A11): today's two sentences when it is not one, `That is not a port.` then its rule. */
+export function checkTypedPort(text: string): string | undefined {
+  const rule = checkPort(text)
+  return rule === undefined ? undefined : `${settingWords("port").notA} ${rule}`
+}
+
 /** What is wrong with a secret's name: not the secret-name pattern of at most 128 characters (`form`), or a name zekno keeps for itself (`reserved`). */
 export function secretNameProblem(
   name: string

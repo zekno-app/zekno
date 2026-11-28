@@ -1,12 +1,14 @@
 /**
  * What the hosted service, when it exists, will read (specs/014-deploy-v2,
  * User Story 7, FR-051 and FR-052; design/lines.md M1 and M2 in the form the
- * board `Deploy2Refusals` draws, research R25). The README's note under "What
- * Zekno does not protect against" and the callout "Metadata" of the docs'
- * security page hold the maintainer's approved words: two leads and seven
- * items, in order. The words are compared without their bold marks, so an edit
- * that changes a word, drops an item or adds one fails here and names the
- * place. Nothing here starts a process.
+ * board `Deploy2Refusals` draws, research R25), with what building from
+ * source changes (specs/016-build-from-source, design/lines.md K8 in its step
+ * 1 form, as the boards `BuildReadme` and `BuildDocs` draw it; T179). The
+ * README's note under "What Zekno does not protect against" and the callout
+ * "Metadata" of the docs' security page hold the maintainer's approved words:
+ * three leads and eight items, in order. The words are compared without their
+ * bold marks, so an edit that changes a word, drops an item or adds one fails
+ * here and names the place. Nothing here starts a process.
  */
 import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
@@ -26,7 +28,7 @@ type Part = { kind: "lead" | "item"; text: string }
 const lead = (text: string): Part => ({ kind: "lead", text })
 const item = (text: string): Part => ({ kind: "item", text })
 
-/** The approved note, as the board draws it: its two leads and its seven items, in order. */
+/** The approved note, as the boards draw it: its three leads and its eight items, in order. */
 const APPROVED: Part[] = [
   lead(
     "The control plane, when it exists, will never see a secret's value. It will see:"
@@ -42,10 +44,14 @@ const APPROVED: Part[] = [
   ),
   item("Domains"),
   item(
-    "Build recipes and their arguments, pre-deploy commands, health-check paths"
+    "For each build: the Dockerfile's path and stage; the plain variables the build reads, with their values; its network and time limit; and whether a fresh build was asked for"
   ),
+  item("Pre-deploy commands and health-check paths"),
   item(
-    "The size and fingerprint of each source pack: enough to confirm a guess of the exact source (a public repository at a known commit), not to read it"
+    "The size, the number of pieces and the fingerprint of each build's code: enough to confirm a guess of the exact code (a public repository at a known commit), not to read it"
+  ),
+  lead(
+    "The code travels sealed for your server, and what the builder prints travels sealed for the person who deployed, or not at all."
   ),
 ]
 

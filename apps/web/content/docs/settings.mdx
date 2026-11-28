@@ -113,6 +113,18 @@ left out.
 | | `plain` | Values that are not secret, such as `{ "NODE_ENV": "production" }`. A name as for a secret, though a name `zekno` keeps for itself is allowed here. A value of one line with no control or invisible character (below), at most 4096 characters, which may be empty. A name cannot be both a secret and a plain variable of one service |
 | `volumes` | `<name>` | A named volume, and the absolute path in the container where it is mounted, such as `/data`. See [Volumes](#volumes) |
 
+| Set name | In the file | What it is | Not set |
+| --- | --- | --- | --- |
+| `root` | `source.root` | The folder to send, under Source | `.` (the folder of `zekno.app.json`) |
+| `builder` | `build.builder` | The builder | none: a built service has one |
+| `dockerfile` | `build.dockerfile` | The Dockerfile's path | none: set when written |
+| `stage` | `build.stage` | The Dockerfile's stage | the last stage |
+| `build-timeout` | `build.timeout` | The time limit | 30 minutes |
+| `build-network` | `build.network` | The network | internet |
+| `include` | `source.include` | Secret-looking files to send | none |
+
+<Screen name="settings-build" />
+
 - A service's name is lowercase letters, digits and hyphens, starts with a
   letter, and is at most 63 characters. A volume's name may also hold
   underscores.
@@ -165,10 +177,10 @@ container. Another file: JSON has no include, and `env_file`, `extends` and
 `include` are settings this `zekno` does not know. So `zekno.app.json` holds
 no secret and is safe to commit.
 
-**Settings this version does not have.** `source.build`, `deploy.predeploy`
-and `deploy.replicas` are names kept for settings this version of `zekno`
-does not have. A file that sets one is refused by every command that reads
-it, with two sentences that name it, and exit status 1:
+**Settings this version does not have.** `deploy.predeploy` and
+`deploy.replicas` are names kept for settings this version of `zekno` does
+not have. A file that sets one is refused by every command that reads it,
+with two sentences that name it, and exit status 1:
 
 ```text
 ✖ zekno.app.json sets replicas for web.

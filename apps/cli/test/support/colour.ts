@@ -29,8 +29,9 @@ export function drawnInColour(
     'const props = JSON.parse(process.argv.at(-1), (_, v) => (v && typeof v === "object" && typeof v.$date === "string" ? new Date(v.$date) : v))',
     `process.stdout.write(renderToString(createElement(Drawn, props), { columns: ${columns} }))`,
   ].join("\n")
+  // No env file: run from apps/cli, an inner bun would load .env.local.
   const run = Bun.spawnSync(
-    [process.execPath, "-e", script, JSON.stringify(props)],
+    [process.execPath, "--no-env-file", "-e", script, JSON.stringify(props)],
     { env: { ...process.env, FORCE_COLOR: "3" } }
   )
   if (run.exitCode !== 0) throw new Error(run.stderr.toString())

@@ -1,8 +1,9 @@
 /**
  * The pages of the docs (specs/013-docs-refresh, contracts/pages.md, "The
- * tests"): no page is too long, the page tree is the contract's, every link
- * leads to a page and a heading that exist, the move list points at real
- * places, no page, README or landing page names the desktop app or the
+ * tests"): no page is too long, and neither are the root's, the CLI's and the
+ * runner's READMEs (specs/016-build-from-source, T177), the page tree is the
+ * contract's, every link leads to a page and a heading that exist, the move
+ * list points at real places, no page, README or landing page names the desktop app or the
  * dashboard (both are plans the project keeps to itself), each page about the
  * CLI keeps its warning, and the pages and the stored screens agree
  * (contracts/screens.md). Heading ids are made the way the site makes them,
@@ -25,7 +26,8 @@ const MOVE_LIST = join(ROOT, "specs/013-docs-refresh/move-list.md")
 
 /**
  * The pages of the contract, with their titles, in the order of the tree:
- * seventeen, and the two of specs/015-domains-https (tasks T079, T080).
+ * seventeen, the two of specs/015-domains-https (tasks T079, T080), and the
+ * one of specs/016-build-from-source (task T177).
  */
 const CONTRACT: [file: string, title: string][] = [
   ["index", "Introduction"],
@@ -34,6 +36,7 @@ const CONTRACT: [file: string, title: string][] = [
   ["security", "Security model"],
   ["app", "The terminal app"],
   ["deploying", "Deploying"],
+  ["building", "Building from source"],
   ["servers", "Your key and servers"],
   ["secrets", "Secrets"],
   ["settings", "App settings"],
@@ -64,6 +67,7 @@ const META = {
     "---Using zekno---",
     "app",
     "deploying",
+    "building",
     "servers",
     "secrets",
     "settings",
@@ -80,6 +84,13 @@ const META = {
     "runner",
   ],
 }
+
+/** The READMEs held to the pages' 500 lines: the root's, the CLI's and the runner's. */
+const LONG_READMES = [
+  "README.md",
+  "apps/cli/README.md",
+  "apps/runner/README.md",
+]
 
 /** The pages that need not open with the CLI's warning: the introduction has a warning of its own. */
 const WITHOUT_CALLOUT = ["index"]
@@ -238,6 +249,16 @@ describe("the pages of the docs", () => {
       }))
       .filter(({ lines }) => lines > 500)
       .map(({ name, lines }) => `${name}.mdx has ${lines} lines`)
+    expect(long).toEqual([])
+  })
+
+  test("the root's, the CLI's and the runner's READMEs are no longer than 500 lines", () => {
+    const long = LONG_READMES.map((path) => ({
+      path,
+      lines: read(join(ROOT, path)).split("\n").length - 1,
+    }))
+      .filter(({ lines }) => lines > 500)
+      .map(({ path, lines }) => `${path} has ${lines} lines`)
     expect(long).toEqual([])
   })
 

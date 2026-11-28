@@ -46,6 +46,17 @@ of Home. Only `q` and `ctrl-c` work there.
   caption="The App screen for shop, opened with enter on it: its two deploys, the latest selected with its details, and its secrets by name and version, never a value."
 />
 
+```text
+  no.   result                             when
+❯ 7     ✖ build failed                     today 10:41
+  6     ● running now                      today 10:28
+  5     ✔ started                          today 09:12
+
+deploy 7  signed by Ada, from team list v2
+services  web, worker (built with Dockerfile)
+secrets   DATABASE_URL v1, SESSION_KEY v1
+```
+
 For an app with a domain, the App screen has a Domains box under Secrets:
 each domain, and under it its state after a mark, as
 [zekno domain](/docs/domains#zekno-domain) gives them, without the detail.
@@ -159,10 +170,18 @@ question is open, letter keys type into it.
   With both there and no `zekno.json`, `d` deploys nothing and says
   `This folder has zekno.app.json and compose.yaml. Run zekno link -f <file> here to say which.`
   Neither is ever picked over the other without you saying so.
+
+  ```text
+  ✖ This folder has a Dockerfile and no settings file.
+    Run zekno deploy here once to set it up.
+  ```
 - A folder with no `zekno.json` deploys its file to the selected app. Before
   the first deploy, the app asks whether to remember the folder; yes writes
   `zekno.json` naming that file, signed with your key, and records it as used
   here. With no app selected, it points you to `zekno link`.
+- The questions zekno asks once on this machine, such as whether to send a
+  folder and build it there, the app asks in the panel it uses for "Remember
+  this folder?".
 - A folder whose `zekno.json` is not signed by your team deploys nothing, and
   Home says why. One signed by your team that was not used here before is
   asked about when the app opens; until you say yes, `d` deploys nothing and
@@ -181,6 +200,23 @@ question is open, letter keys type into it.
 - The deploy screen shows a summary panel, a row of stages (checked, signed,
   sent, starting, then started or failed) and one live line. Docker's full
   output is shown on `o`, and on a failed start.
+
+  ```text
+  ✔ Checked   ✔ Signed   ⠹ Sent   ○ Building   ○ Starting
+  sending the code  6 of 18 MB
+  ✔ Checked   ✔ Signed   ⠹ Sent   ○ Building   ○ Starting
+  sending what prod-1 lacks  6 of 12 MB
+  ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
+  waiting for prod-1 to finish building blog  4 of 30 minutes
+  ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
+  #9 [build 4/7] RUN npm ci
+  ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
+  web  #9 [build 4/7] RUN npm ci
+  ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
+  web  reused the build of deploy 6, nothing sent
+  ✔ Checked   ✔ Signed   ✔ Sent   ✔ Built   ✔ Started   ⠹ Healthy
+  waiting for web to answer GET /health
+  ```
 - A deploy with a domain is checked as `zekno deploy` checks it (see
   [The check before a deploy](/docs/domains#the-check-before-a-deploy)). Each
   new domain that points to the server has its line above the panel, and the

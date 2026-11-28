@@ -40,7 +40,7 @@ if (kind === "stderr") {
     keyStore: memoryKeyStore(),
     connect,
     ui,
-    localRunner: [process.execPath, RUNNER_MAIN],
+    localRunner: [process.execPath, "--no-env-file", RUNNER_MAIN],
   }
   mkdirSync(deps.home, { recursive: true })
   if ((await run(["init", "--name", "Ada"], deps)) !== 0) process.exit(3)

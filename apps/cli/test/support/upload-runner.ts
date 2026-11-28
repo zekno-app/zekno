@@ -48,6 +48,7 @@ export async function buildingMachine(): Promise<Machine> {
     `ZEKNO_RUNNER_UNPACKED=${unpacked}`,
     `ZEKNO_RUNNER_PROC=${m.docker.procRoot}`,
     process.execPath,
+    "--no-env-file",
     RUNNER_MAIN,
   ]
   if ((await m.zekno("init", "--name", "Ada")) !== 0)

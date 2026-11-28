@@ -104,11 +104,11 @@ does today. The steps of that design are on
   checksums and says it has no published runner to install.
 - **Docker's messages are shown as they are.** An error from Docker can repeat
   a value that was filled in from a secret.
-- **App settings cover an image that is already built.** This version cannot
-  build an image from source, run a command before a deploy, or run several
-  copies of a service. A `zekno.app.json` that sets one of them is refused
-  with a sentence that names it. A Compose file written by hand can do what
-  Compose does.
+- **App settings cover an image that is already built, or one built on your
+  server from a folder of code.** This version cannot run a command before a
+  deploy, or run several copies of a service. A `zekno.app.json` that sets one
+  of them is refused with a sentence that names it. A Compose file written by
+  hand can do what Compose does.
 - **Domains come from a settings file, with certificates from Let's Encrypt
   only.** The server's ports 80 and 443 must be free, and the server holds the
   TLS keys of its domains. `zekno` never changes DNS: it checks it from your

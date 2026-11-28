@@ -318,7 +318,8 @@ describe("what checks L2 and L9 settled on 2026-11-28 (T139)", () => {
     expect((await historyOf(m)).entries).toEqual([])
     m.err.length = 0
     expect(await m.zekno("deploy", ...WHERE)).toBe(1)
-    expect(m.err[0]).toBe("Sends 2 files, 1 MB to dev.")
+    // The Dockerfile alone: the settings file is zekno's own, never sent.
+    expect(m.err[0]).toBe("Sends 1 file, 1 MB to dev.")
     expect(m.err.at(-1)).toBe(lineText((result as BuildStop).line))
   }, 60_000)
 

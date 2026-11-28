@@ -1,35 +1,44 @@
 /**
- * Check L17, in record mode (specs/016-build-from-source, T019;
- * contracts/cli.md CL2 and CL3, "Checked against BuildKit"; plan.md "Risks",
- * the row on the Dockerfile reader and the ignore rules). It runs only in
- * the Linux stand-in `gate.ts` names; without ZEKNO_LINUX_SERVER it prints
- * its one skip line. It asserts nothing about Docker: it prints one record
- * line, `L17 <engine> <store>: ...`, and fails only on its own fault (a step
- * of its own that could not be done, or something it made that it could not
- * remove). T163 turns it to assert against zekno's pass 1 and reader.
+ * Check L17, asserting (specs/016-build-from-source, T163; contracts/cli.md
+ * CL2 and CL3, "Checked against BuildKit"; quickstart.md US2, GitHub L17;
+ * plan.md "Risks", the row on the Dockerfile reader and the ignore rules).
+ * It runs only in the Linux stand-in `gate.ts` names; without
+ * ZEKNO_LINUX_SERVER it prints its one skip line. Its job is `checks`, at
+ * the floor and the newest on both stores.
  *
  * For each `ignore-*` fixture of `apps/runner/test/support/linux-server/
  * fixtures/`, written in the stand-in with the names the repository's
- * `.gitignore` keeps out of a commit, a link and an empty folder beside it:
- * the sorted list of what a `FROM scratch` build copies out with
- * `--output type=local`, and the stages `docker buildx build
- * --call=targets` lists (`file-choice.ts`). Both are the check's own
- * commands, never the runner's, and run on the stand-in's engine.
+ * `.gitignore` keeps out of a commit, a link and an empty folder beside it
+ * (T019's commands, `checks/file-choice.ts`): what a `FROM scratch` build
+ * copies out with `--output type=local`, and the stages `docker buildx build
+ * --call=targets` lists. The same fixture is written here in a temporary
+ * folder, and zekno's pass 1 (`pack/walk.ts` with `pack/ignore.ts`) and its
+ * Dockerfile reader read it (`support/linux-proof-file-choice.ts`). It
+ * prints its record line, `L17 <engine> <store>: ...`, then asserts: zekno
+ * sends what BuildKit copied, but the entries zekno's own rules leave out
+ * and the Dockerfile and ignore file it always sends; a pattern zekno cannot
+ * reproduce is refused by zekno, never guessed; the stages are the same.
  *
- * Every command runs in the stand-in. It removes what it made there, by
- * name: its folder, and the build records its builds left in its own
- * BUILDX_CONFIG. Every bun command in apps/cli is `bun --no-env-file ...`.
+ * Every build runs on the stand-in's own engine through `docker exec`,
+ * never on this machine's builder. It removes what it made in the stand-in,
+ * by name: its folder, and the build records its builds left in its own
+ * BUILDX_CONFIG; it touches nothing of this machine's Docker. Every bun
+ * command in apps/cli is `bun --no-env-file ...`.
  */
-import { describe, test } from "bun:test"
+import { describe, expect, test } from "bun:test"
 
 import {
   CHECK,
   cleanUpFileChoice,
   type FileChoiceMade,
-  observeFileChoice,
 } from "../../../runner/test/support/linux-server/checks/file-choice"
 import { gate } from "../../../runner/test/support/linux-server/gate"
 import { record } from "../../../runner/test/support/linux-server/jobs/record"
+import {
+  type BuildKitSeen,
+  compareFixture,
+  observeBuildKit,
+} from "../support/linux-proof-file-choice"
 
 const open = gate(CHECK)
 if (!open.ready) console.log(open.skip)
@@ -37,23 +46,41 @@ if (!open.ready) console.log(open.skip)
 const MINUTE = 60_000
 
 describe.skipIf(!open.ready)(
-  "L17: the files BuildKit copies and the stages it lists, for each ignore-* fixture (record mode)",
+  "L17: zekno's pass 1 and Dockerfile reader against what BuildKit copies and lists, for each ignore-* fixture",
   () => {
     test(
-      "records what BuildKit did",
+      "zekno sends what BuildKit copied, refuses what it cannot reproduce, and reads the same stages",
       async () => {
         if (!open.ready) return
         const made: FileChoiceMade = { refs: [] }
+        let observed: { buildx: string; seen: BuildKitSeen[] } | undefined
         let failure: { error: unknown } | undefined
         try {
-          record(CHECK, await observeFileChoice(open.inStandIn, made))
+          observed = await observeBuildKit(open.inStandIn, made)
         } catch (error) {
           failure = { error }
         }
         const left = await cleanUpFileChoice(open.inStandIn, made)
         if (failure !== undefined) throw failure.error
-        if (left.length > 0)
-          throw new Error(`L17 left in the stand-in: ${left.join("; ")}`)
+        expect(left).toEqual([])
+
+        const compared = observed!.seen.map((seen) => compareFixture(seen))
+        record(
+          CHECK,
+          [
+            `buildx ${observed!.buildx}`,
+            ...compared.map((each) => each.words),
+          ].join(" | ")
+        )
+        for (const each of compared)
+          expect({ fixture: each.name, differences: each.differences }).toEqual(
+            {
+              fixture: each.name,
+              differences: [],
+            }
+          )
+        // A refusal is allowed, never a guess; and some fixture is compared file by file.
+        expect(compared.some((each) => !each.refused)).toBe(true)
       },
       30 * MINUTE
     )

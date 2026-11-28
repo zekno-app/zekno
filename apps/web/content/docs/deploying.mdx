@@ -71,6 +71,19 @@ from     zekno.app.json  2 services: web, worker
 A deploy from a Compose file draws the panel as before. Plain output and
 `--json` are the same for both.
 
+<Screen name="deploy-build" />
+
+```text
+✔ Checked  ✔ Signed  ✔ Sent  ⠹ Building  ○ Starting
+  waiting for prod-1 to finish building blog  4 of 30 minutes
+```
+
+```text
+prod-1 is building blog. zekno sent the code of this deploy and waits up to 26 minutes for that build to end.
+Nothing of this deploy ran, and it used no deploy number. Run `zekno deploy` again: it sends the code from the start.
+prod-1 still lacks part of this deploy after zekno sent it three times. Nothing of this deploy ran, and it used no deploy number. Run `zekno deploy` again.
+```
+
 An app whose settings give it a domain or a health check is deployed with
 them. Before anything is signed, each domain new to the app is looked up from
 your machine, and a domain that does not point to the server stops the
@@ -87,6 +100,13 @@ deploy format that the runner refuses uses no number (see
 [The deploy it is made after](#the-deploy-it-is-made-after)), and so does a
 start the runner stopped waiting for (see
 [A start that does not finish](#a-start-that-does-not-finish)).
+
+<Screen name="build-failed" />
+
+```text
+✖ The build of web named an image built for another app, so it failed. shop still runs deploy 6.
+  One of its base images names an image under zekno.invalid, such as in an ONBUILD line. Start from other base images, then run zekno deploy again.
+```
 
 ```bash
 zekno deploy --app api --server prod -f compose.yaml
@@ -118,10 +138,30 @@ settings file is said next, before any other question.
   caption="A first deploy from nothing: your key, then the server prod-1 with the runner installed, then the app shop, one value asked for, and the deploy."
 />
 
+<Screen name="build-first-deploy" />
+
 Esc or Ctrl-C leaves any question. What was made before it is kept, and running
 `zekno deploy` again carries on from there. A detail given by a flag or by a
 linked folder is never asked for. With no terminal, `zekno deploy` asks nothing
 and stops as before.
+
+### zekno deploy --fresh
+
+```text
+$ zekno deploy --fresh
+…
+  The build of web is fresh: every base image is fetched again, and no cached step is used.
+╭─ Deploy 7 ───────────────────────────────────────────────────╮
+│ app       shop                                               │
+│ server    prod-1                                             │
+│ from      zekno.app.json  2 services: web, worker            │
+│ builds    web and worker, one fresh build with Dockerfile    │
+│ sends     1,204 files, 18 MB                                 │
+│ secrets   2                                                  │
+╰──────────────────────────────────────────────────────────────╯
+✔ Checked  ✔ Signed  ✔ Sent  ⠹ Building  ○ Starting
+  #9 [build 4/7] RUN npm ci
+```
 
 ### A start that does not finish
 
@@ -288,6 +328,27 @@ domains and health checks (see
 zekno rollback --app api --server prod --to 3
 ```
 
+```text
+$ zekno rollback --to 4
+  Rolling back shop to what deploy 4 ran.
+╭─ Deploy 7 ───────────────────────────────────────────────────╮
+│ app       shop                                               │
+│ server    prod-1                                             │
+│ secrets   2                                                  │
+╰──────────────────────────────────────────────────────────────╯
+✔ Checked  ✔ Signed  ✔ Sent  ✔ Reused  ✔ Started
+  web  reused the build of deploy 4, nothing sent
+✔ shop is live on prod-1 in 4.2s
+  zekno logs to watch it, zekno rollback to undo
+```
+
+```text
+prod-1 no longer keeps the build of deploy 1. To go back to it, deploy that code again from a checkout. Nothing was signed.
+prod-1 no longer keeps the build of deploy 1. Nothing of this rollback ran. To go back to it, deploy that code again from a checkout.
+The image prod-1 kept for deploy 4 has changed since it was built, so prod-1 will not run it. To go back to it, deploy that code again from a checkout. Nothing was signed.
+The image prod-1 kept for deploy 4 has changed since it was built, so prod-1 will not run it. Nothing of this rollback ran. To go back to it, deploy that code again from a checkout.
+```
+
 ## zekno status
 
 Reads what a server holds: its team list version, each app's last deploy and
@@ -314,6 +375,11 @@ whether they work: [zekno domain](/docs/domains#zekno-domain) checks that.
   caption="zekno status with one server: prod-1 is reachable at team list v2, shop is at deploy 1 and running, and its one secret is at version 1."
 />
 
+```text
+  deploy 8  ✖ build failed: out of memory
+  deploy 8  ✖ build failed: the runner restarted
+```
+
 ## zekno logs
 
 Prints an app's logs, read straight from its server. `--tail <n>` is how many
@@ -327,4 +393,23 @@ Nothing is written to disk.
 
 ```bash
 zekno logs --app api --server prod --tail 50 --no-follow
+```
+
+### zekno logs --build
+
+```text
+$ zekno logs --build
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.02kB done
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/node:22-slim
+#2 DONE 0.6s
+#3 [internal] load .dockerignore
+#3 transferring context: 74B done
+#3 DONE 0.0s
+#4 [build 1/7] FROM docker.io/library/node:22-slim
+#4 resolve docker.io/library/node:22-slim 0.1s done
+#5 [internal] load build context
+#5 transferring context: 18.04MB 0.4s done
+#5 DONE 0.4s
 ```

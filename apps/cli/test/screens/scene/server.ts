@@ -44,21 +44,32 @@ export const SHOP_COMPOSE = `services:
  * with the runner's folder named. Unnamed, a runner started as root keeps
  * its key and state in /var/lib/zekno (apps/runner/src/home/home.ts), shared
  * by every run; named, the screens are drawn the same as root and as anyone
- * else, and nothing is written outside the stand-in server's folder.
+ * else, and nothing is written outside the stand-in server's folder. The
+ * work folders of builds are in a temporary folder too, never under the
+ * home's `.local/state` (apps/runner/src/home/home.ts, `unpackedDir`), and
+ * the stand-in for Docker keeps its build clients under its own `proc`.
  */
-function runnerScript(server: StandInServer, docker: string): string {
-  return `#!/bin/sh\nexec env ZEKNO_DOCKER="${docker}" ZEKNO_RUNNER_HOME="${server.folder}" "${process.execPath}" "${RUNNER_MAIN}" "$@"\n`
+function runnerScript(
+  server: StandInServer,
+  docker: { path: string; procRoot: string }
+): string {
+  return `#!/bin/sh\nexec env ZEKNO_DOCKER="${docker.path}" ZEKNO_RUNNER_HOME="${server.folder}" ZEKNO_RUNNER_UNPACKED="${tempDir("unpacked")}" ZEKNO_RUNNER_PROC="${docker.procRoot}" "${process.execPath}" --no-env-file "${RUNNER_MAIN}" "$@"\n`
 }
 
 /**
  * A machine with nothing set up, whose project folder is `shop` holding
  * `compose`, and the stand-in server with the real runner as its release.
- * `inSsh` runs work with `ssh` meaning the stand-in.
+ * `inSsh` runs work with `ssh` meaning the stand-in. The folder is a new
+ * temporary one, or `folder` when given (the walkthrough's `~/code/shop`
+ * under a home of its own).
  */
-export function exampleWorld(compose: string | null = SHOP_COMPOSE) {
+export function exampleWorld(
+  compose: string | null = SHOP_COMPOSE,
+  folder?: string
+) {
   const m = machine()
-  const project = join(tempDir("projects"), EXAMPLE.app)
-  mkdirSync(project)
+  const project = folder ?? join(tempDir("projects"), EXAMPLE.app)
+  mkdirSync(project, { recursive: true })
   m.deps.cwd = project
   if (compose !== null) writeFileSync(join(project, "compose.yaml"), compose)
   const server = standInServer()
@@ -66,7 +77,7 @@ export function exampleWorld(compose: string | null = SHOP_COMPOSE) {
     version: runnerPackage.version,
     files: {
       "linux-x64": {
-        sha256: server.release(runnerScript(server, m.docker.path)),
+        sha256: server.release(runnerScript(server, m.docker)),
       },
       "linux-arm64": { sha256: null },
     },
@@ -96,8 +107,11 @@ export function exampleWorld(compose: string | null = SHOP_COMPOSE) {
 export type World = ReturnType<typeof exampleWorld>
 
 /** A world with the team made and `prod-1` added, as after `zekno init` and `zekno server add`. */
-export async function withServer(compose: string | null = SHOP_COMPOSE) {
-  const world = exampleWorld(compose)
+export async function withServer(
+  compose: string | null = SHOP_COMPOSE,
+  folder?: string
+) {
+  const world = exampleWorld(compose, folder)
   await world.zekno("init", "--name", EXAMPLE.member)
   await world.zekno(
     "server",

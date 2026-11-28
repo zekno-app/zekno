@@ -190,6 +190,50 @@ checkout. To try a runner you changed, build it and send it with
 `--runner-file` (below); it must answer with the version your `zekno`
 carries.
 
+### How releases are made
+
+A runner release is a GitHub Release of the
+[repository](https://github.com/zekno-app/zekno), started by pushing a tag
+`runner-v<version>`. There are two kinds, called environments:
+
+| | dev | prod |
+| --- | --- | --- |
+| Tag | `runner-v<x.y.z>-dev.<n>`, such as `runner-v0.1.0-dev.1` | `runner-v<x.y.z>`, such as `runner-v0.1.0` |
+| Cut from | a commit on `dev` | a commit on `main` |
+| On GitHub | a pre-release, never shown as the latest | a release |
+| Approval | none | waits for the maintainer in the GitHub Environment `prod` before anything is published |
+| Installed by | a command-line tool built from `dev` | a command-line tool built from `main` |
+
+A workflow in the repository runs on such a tag. It first stops the release
+when the tag is not a version, when the tagged commit is not on the branch for
+its kind, when the runner's own version is another, when the repository pins
+no Bun version, or, for prod, when the command-line tool on that commit
+carries a development version. Then it builds the runner for Linux on x86-64
+and ARM64 with the pinned Bun, checks that the x86-64 runner answers with the
+tag's version, and publishes four files: the two runners compressed with gzip,
+`SHA256SUMS` with the SHA-256 of each unpacked runner, and `RELEASE-NOTES.md`,
+which is also the release's text. A tag that already has a release gets no
+second one. Its actions are pinned to full commits. Every install skips the
+packages' own install scripts, and each job after the first checks the tag
+itself before it does anything else. It uses no secret beyond the token GitHub
+gives every workflow, and that token can write only in the job that publishes.
+The runner is built in a job that can read and not write; the packages and the
+built runner run only there. It hands the four files on to the publishing job,
+which checks out nothing, installs nothing and runs nothing it was handed: it
+checks that exactly the four files are there, within their sizes, and that the
+two runners unpack to what `SHA256SUMS` says, then publishes them. For a prod
+release the build runs at once, and publishing waits for the maintainer's
+approval. A build can still hand on files other than its source makes: that is
+what the second build catches, and no command-line tool installs a release
+before it.
+
+The workflow does not record checksums in the command-line tool. Only the
+maintainer's second build does, once a build of the same commit on their own
+machine gave the same files (see
+[How a release is trusted](#how-a-release-is-trusted)). The release
+procedure, from start to end, and how to withdraw a release, is
+`apps/runner/RELEASING.md` in the repository.
+
 ### How a release is trusted
 
 The checksums a build of `zekno` holds are written by one command only: the

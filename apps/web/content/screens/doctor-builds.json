@@ -1,0 +1,28 @@
+{
+  "name": "doctor-builds",
+  "title": "Every check passing, with builds",
+  "command": "zekno doctor",
+  "columns": 100,
+  "rows": null,
+  "alt": "zekno doctor when prod-1 holds an app built from source, every check good. On this machine: zekno and the runner it installs, the key in the system keychain, the profile verified, and this folder linked to shop on prod-1. On prod-1: reached over SSH, Docker with Compose, the runner; then that it builds, with Docker 29.8.2 and its build plugin on x86-64, the disk its builds take, its memory, and the free space on its disk. Then: no problems, no warnings.",
+  "fixed": [],
+  "lines": [
+    [["dim","$ zekno doctor"]],
+    [["","  "],["bold","This machine"]],
+    [["green","✔"],[""," zekno          0.1.0, installs runner 0.1.2-dev.1"]],
+    [["green","✔"],[""," Key            in your system keychain"]],
+    [["green","✔"],[""," Profile        verified, team list v2"]],
+    [["green","✔"],[""," This folder    linked to shop on prod-1, zekno.app.json is readable"]],
+    [],
+    [["","  "],["bold","prod-1"],["","  "],["dim","deploy@203.0.113.7"]],
+    [["green","✔"],[""," Reachable      over SSH"]],
+    [["green","✔"],[""," Docker         Compose 2.40.3"]],
+    [["green","✔"],[""," Runner         0.1.2-dev.1"]],
+    [["green","✔"],[""," Builds         Docker 29.8.2 with its build plugin, x86-64"]],
+    [["green","✔"],[""," Build disk     6 GB in built images and build cache"]],
+    [["green","✔"],[""," Memory         4 GB"]],
+    [["green","✔"],[""," Disk           133 GB free"]],
+    [],
+    [["","  "],["bold","No problems, no warnings."]]
+  ]
+}

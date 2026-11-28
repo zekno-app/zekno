@@ -7,21 +7,24 @@
  * the schema (`checkReach`): through real paths, a root is the settings
  * file's folder, one inside it, or, in a git repository, any folder inside
  * that repository's top, which is how far above the file it may go; outside
- * a repository, the file's folder or one inside it. Beyond that is C22, in
+ * a repository, the file's folder or one inside it. A repository whose top
+ * is the person's home folder, or holds it, counts as none (security review
+ * S1-3): a home folder kept in git would otherwise put every folder under it
+ * in reach of a stranger's settings file. Beyond that is C22, in
  * its form for a repository or for none; a link on the way that leads out
  * is C23. The top is the one `git/find.ts` finds from the files alone: git
  * is never run (plan item 9 (a)).
  *
  * `rootRefusal` is the check before signing (a deploy, `zekno settings
  * compose`, from step 2 `zekno settings plan`): a root that is, or holds,
- * the person's home folder or zekno's own (C21b). A home folder kept in git
- * would otherwise be in reach of a cloned settings file.
+ * the person's home folder or zekno's own (C21b), wherever the reach is.
  *
  * The folder is the person's, maybe a cloned repository's: nothing found in
  * it is run, and each part is resolved by the system as a walk would, so a
  * link is judged by where it really leads.
  */
 import { realpathSync } from "node:fs"
+import { homedir } from "node:os"
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path"
 
 import { findGit } from "../git/find"
@@ -71,20 +74,40 @@ function walk(start: string, root: string): string {
 }
 
 /**
+ * The repository's top whose whole reach a root may have, as a real path:
+ * undefined outside a repository, and when the top is the home folder `home`
+ * or holds it (a home folder kept in git, security review S1-3), so a
+ * settings file from an archive unpacked under the home folder reaches only
+ * its own folder, as outside a repository.
+ */
+function reachTop(
+  start: string,
+  home: string,
+  findTop: FindTop
+): string | undefined {
+  const top = findTop(start)
+  if (top === undefined) return undefined
+  const real = realpathSync(top)
+  return within(real, realOrNearest(home)) ? undefined : real
+}
+
+/**
  * Where `root` leads from the folder of the settings file `settingsFile`, or
- * C22 or C23. `findTop` finds the repository's top (`gitTop`).
+ * C22 or C23. `findTop` finds the repository's top (`gitTop`); `home` is the
+ * person's home folder.
  */
 export function rootReach(
   settingsFile: string,
   root: string,
-  findTop: FindTop = gitTop
+  findTop: FindTop = gitTop,
+  home: string = homedir()
 ): Reach {
   const start = realpathSync(dirname(settingsFile))
-  const top = findTop(start)
+  const top = reachTop(start, home, findTop)
   const repository = top !== undefined
   // The schema refuses these first (`root_form`); never followed if one reaches here.
   if (isAbsolute(root) || root.includes("\\")) return { id: "C22", repository }
-  const region = top === undefined ? start : realpathSync(top)
+  const region = top ?? start
   const real = walk(start, root)
   if (within(region, real)) return { folder: real }
   return within(region, resolve(start, root))
@@ -100,11 +123,12 @@ export function rootReach(
 export function checkReach(
   settingsFile: string,
   settings: Settings,
-  findTop: FindTop = gitTop
+  findTop: FindTop = gitTop,
+  home: string = homedir()
 ): BuildFault | undefined {
   for (const [service, settingsOf] of settings.services) {
     if (settingsOf.build === undefined) continue
-    const reach = rootReach(settingsFile, settingsOf.root ?? ".", findTop)
+    const reach = rootReach(settingsFile, settingsOf.root ?? ".", findTop, home)
     if ("id" in reach)
       return reach.id === "C22"
         ? { id: "C22", service, repository: reach.repository }
