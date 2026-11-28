@@ -88,9 +88,9 @@ export type Script = {
   du?: number
 }
 
-/** The failing step's error, by what BuildKit's error says (RB16). */
+/** The failing step's error, by what BuildKit's error says (RB16); `denied` is RB7's source policy stopping an image under `zekno.invalid/`. */
 export type BuildFailure =
-  "step" | "killed" | "no_space" | "exec_format" | "no_memory"
+  "step" | "killed" | "no_space" | "exec_format" | "no_memory" | "denied"
 
 /** What one `docker buildx build` does (specs/016-build-from-source, T063). Each is off when not said. */
 export type ScriptedBuild = {
@@ -155,6 +155,8 @@ export type ContextEntry = {
   size: number
   /** Seconds since 1970, as the header or the file says. */
   mtime: number
+  /** A tar entry's: whether its header's checksum is the sum of its bytes, the field read as spaces. */
+  checksum?: boolean
 }
 
 /** Docker's own record of a build (`buildx history`). */

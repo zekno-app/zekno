@@ -258,6 +258,8 @@ describe("what the runner keeps of one app", () => {
         reads(AppBuildsAnswerSchema, answer({ last: value })),
       ]).toEqual([value, true])
     expect(BUILD_REASONS).toContain("runner_restarted")
+    // Check L9 settled item 17 as (c) with (a) beside it.
+    expect(BUILD_REASONS).toContain("reserved_image")
     for (const value of [
       last({ outcome: "started" }),
       last({ reason: "exit code 1" }),

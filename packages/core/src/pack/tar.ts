@@ -5,7 +5,7 @@
  * same files give the same bytes on every machine (FR-016), and the runner
  * accepts nothing else (FR-030).
  */
-import { isWellFormed, utf8 } from "../crypto/encoding"
+import { fromUtf8, isWellFormed, utf8 } from "../crypto/encoding"
 import { LIMITS } from "../protocol/limits"
 import { CoreError } from "../protocol/result"
 
@@ -177,11 +177,90 @@ export function header(entry: TarEntry): Uint8Array {
   put("version", "00")
   put("devmajor", octal(0, 7))
   put("devminor", octal(0, 7))
-  // The checksum is the sum of every byte with its own field read as spaces.
-  put("checksum", "        ")
-  const sum = out.reduce((total, byte) => total + byte, 0)
-  put("checksum", `${sum.toString(8).padStart(6, "0")}\0 `)
+  writeChecksum(out)
   return out
+}
+
+/** Writes a header's checksum: the sum of every byte with its own field read as spaces. */
+function writeChecksum(out: Uint8Array): void {
+  out.set(utf8("        "), FIELD.checksum[0])
+  const sum = out.reduce((total, byte) => total + byte, 0)
+  out.set(utf8(`${sum.toString(8).padStart(6, "0")}\0 `), FIELD.checksum[0])
+}
+
+/** The bytes of a header's text field up to its first NUL. */
+function textField(block: Uint8Array, name: keyof typeof FIELD): Uint8Array {
+  const [start, length] = FIELD[name]
+  const bytes = block.subarray(start, start + length)
+  const nul = bytes.indexOf(0)
+  return nul === -1 ? bytes : bytes.subarray(0, nul)
+}
+
+/** A header's octal number field, read up to its first NUL; undefined when it is not one. */
+function octalField(
+  block: Uint8Array,
+  name: keyof typeof FIELD
+): number | undefined {
+  const text = fromUtf8(textField(block, name))
+  return text !== undefined && /^[0-7]{1,12}$/.test(text)
+    ? parseInt(text, 8)
+    : undefined
+}
+
+/**
+ * The entry a header block describes, read loosely: its kind, name, mode and
+ * size, or undefined when one cannot be read. It judges nothing else. The
+ * checker and `withTime` rebuild the header from the entry with `header` and
+ * compare all 512 bytes, which judges the rest.
+ */
+export function parseHeader(block: Uint8Array): TarEntry | undefined {
+  const flag = block[FIELD.typeflag[0]]
+  const kind = flag === 0x30 ? "file" : flag === 0x35 ? "folder" : undefined
+  const prefix = fromUtf8(textField(block, "prefix"))
+  const last = fromUtf8(textField(block, "name"))
+  const mode = octalField(block, "mode")
+  const size = octalField(block, "size")
+  if (kind === undefined || prefix === undefined || last === undefined)
+    return undefined
+  if (mode !== 0o644 && mode !== 0o755) return undefined
+  if (size === undefined) return undefined
+  const name = prefix === "" ? last : `${prefix}/${last}`
+  return { name, kind, mode, size }
+}
+
+/** The largest time a header's 11 octal digits hold, in seconds. */
+const LARGEST_TIME = 8 ** 11 - 1
+
+/**
+ * The same header with its time set to `seconds` and its checksum made
+ * again, nothing else changed (CO5; item 14 (A), as check L4b settled it on
+ * 2026-11-28). The runner uses it only after the check, as it streams the
+ * checked pack to the builder, so each file carries the build's start (RB7)
+ * and a web server in the image does not keep serving a stale file. BuildKit
+ * leaves file times out of its cache checksums, so the cache still holds. The
+ * checker refuses a header so
+ * changed, since it is no longer the one form. Throws `invalid_argument` for
+ * a block that is not a header of the one form (a header already given
+ * another time among them), and for a time that is not a whole number of
+ * seconds from 0 that the field holds. The block given is left as it was.
+ */
+export function withTime(block: Uint8Array, seconds: number): Uint8Array {
+  if (!Number.isSafeInteger(seconds) || seconds < 0 || seconds > LARGEST_TIME)
+    refuse("A header's time is a whole number of seconds that it can hold.")
+  if (!(block instanceof Uint8Array) || block.length !== BLOCK_BYTES)
+    refuse("A header is one block of 512 bytes.")
+  const entry = parseHeader(block)
+  let rebuilt: Uint8Array | undefined
+  try {
+    rebuilt = entry && header(entry)
+  } catch {
+    rebuilt = undefined
+  }
+  if (!rebuilt || !rebuilt.every((byte, i) => byte === block[i]))
+    refuse("The block is not a header of the one form.")
+  rebuilt.set(utf8(octal(seconds, 11)), FIELD.mtime[0])
+  writeChecksum(rebuilt)
+  return rebuilt
 }
 
 /** The zero bytes after `size` bytes of data, up to a whole block. */

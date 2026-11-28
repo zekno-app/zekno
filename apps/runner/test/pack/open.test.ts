@@ -11,8 +11,21 @@
  * Everything runs in this process: the team, the server's key and its state
  * are made here (`support/verified.ts`), the deploy is signed and verified
  * by core, and the pieces are made by core's writer and sealer
- * (`support/code-packs.ts`). The `# syntax=` rules (T074, T195) are not
- * here: they wait for check L2.
+ * (`support/code-packs.ts`).
+ *
+ * The `# syntax=` rule (T074, item 11 (a)) as check L2 settled it on
+ * 2026-11-28: on GitHub `ubuntu-24.04`, x86-64, run 46113655947 on commit
+ * `bfb4efb`, at the floor (29.5.0, buildx 0.34.1) and the newest (29.10.1,
+ * buildx 0.39.1) on both stores, and on 29.4.3 and Ubuntu's 29.1.3 with
+ * buildx 0.30.1, a `# syntax=` line with `BUILDKIT_SYNTAX=dockerfile.v0`
+ * was not built ("resolve image config for
+ * docker-image://docker.io/library/dockerfile.v0:latest: pull access
+ * denied"), and without the argument the frontend the line names was
+ * fetched; the Mac's ARM64 stand-in saw the same (results/phase-0-github.md,
+ * results/phase-0-mac.md). So every such line is `unsupported_version`
+ * before the number, in every build. So are the two other forms BuildKit's
+ * `DetectSyntax` reads, `// syntax=` and a whole file that is a JSON object
+ * (read in BuildKit's source in review on 2026-11-28; no check ran them).
  */
 import { describe, expect, test } from "bun:test"
 import {
@@ -255,5 +268,93 @@ describe("checkBuild (K14d, under the deploy lock alone)", () => {
     const w = await ready([...without, file("Dockerfile", whole)])
     expect(check(w)).toEqual({ dockerfile: whole })
     expect(existsSync(w.building)).toBe(true)
+  })
+})
+
+describe("checkBuild: a # syntax= line (T074, item 11 (a))", () => {
+  const UNSUPPORTED = {
+    outcome: "refused",
+    reason: "unsupported_version",
+  } as const
+  const without = () => project().filter((each) => each.name !== "Dockerfile")
+
+  test("on line 1, after the first instruction, last, in any case and spacing: unsupported_version, and building/<app>/ deleted", async () => {
+    const dockerfiles = [
+      "# syntax=docker/dockerfile:1\nFROM scratch\n",
+      "FROM scratch\n# syntax=docker/dockerfile:1\nCOPY . /app\n",
+      "FROM scratch\nCOPY . /app\n#syntax=x",
+      "#SYNTAX=docker/dockerfile:1.7\nFROM scratch\n",
+      "# Syntax = docker/dockerfile:1\nFROM scratch\n",
+      "  #\tsyntax\t=\tx\nFROM scratch\n",
+      "﻿# syntax=docker/dockerfile:1\nFROM scratch\n",
+      "FROM scratch\r\n# syntax=x\r\nCOPY . /app\r\n",
+      "# escape=`\n# syntax=x\nFROM scratch\n",
+      "FROM scratch\nRUN echo a \\\n# syntax=x\n  && echo b\n",
+    ]
+    for (const dockerfile of dockerfiles) {
+      const w = await ready([...without(), file("Dockerfile", dockerfile)])
+      expect(check(w)).toEqual(UNSUPPORTED)
+      expect(existsSync(w.building)).toBe(false)
+    }
+  })
+
+  test("the other forms BuildKit's DetectSyntax reads: // syntax=, and a whole file that is a JSON object, after a #! line too", async () => {
+    const dockerfiles = [
+      "//syntax=attacker.example/frontend\nFROM scratch\n",
+      "// syntax = attacker.example/frontend\n",
+      "FROM scratch\n// SYNTAX=x\n",
+      '{"syntax":"attacker.example/frontend"}\n',
+      '#!/bin/sh\n{"syntax":"attacker.example/frontend"}\n',
+      '﻿ \n{"syntax": "docker/dockerfile:1"}',
+    ]
+    for (const dockerfile of dockerfiles) {
+      const w = await ready([...without(), file("Dockerfile", dockerfile)])
+      expect([dockerfile, check(w)]).toEqual([dockerfile, UNSUPPORTED])
+      expect(existsSync(w.building)).toBe(false)
+    }
+  })
+
+  test("in a Dockerfile under its signed path, in a pack of two pieces", async () => {
+    const w = await ready(
+      [
+        folder("deploy/"),
+        file("deploy/Dockerfile.prod", `${DOCKERFILE}# syntax=x\n`),
+        file("zeros.bin", new Uint8Array(LIMITS.chunkBytes)),
+      ],
+      { dockerfile: "deploy/Dockerfile.prod" }
+    )
+    expect(w.pieces).toHaveLength(2)
+    expect(check(w)).toEqual(UNSUPPORTED)
+    expect(existsSync(w.building)).toBe(false)
+  })
+
+  test("lines that are not one: a comment that names syntax otherwise, the words inside an instruction, another file's line", async () => {
+    const dockerfiles = [
+      "# syntaxes differ\nFROM scratch\n",
+      "# syntax: docker/dockerfile:1\nFROM scratch\n",
+      "#syntax\nFROM scratch\n",
+      "# check=skip=all\n# escape=\\\nFROM scratch\n",
+      "FROM scratch\nRUN echo '# syntax=x'\n",
+      'FROM scratch\nLABEL note="# syntax=x"\n',
+      "## syntax=x\nFROM scratch\n",
+      "/// syntax=x\nFROM scratch\n",
+      'FROM scratch\n{"syntax":"x"}\n',
+      "#!/bin/sh\nFROM scratch\n",
+    ]
+    for (const dockerfile of dockerfiles) {
+      const w = await ready([...without(), file("Dockerfile", dockerfile)])
+      expect(check(w)).toEqual({
+        dockerfile: new TextEncoder().encode(dockerfile),
+      })
+      expect(existsSync(w.building)).toBe(true)
+    }
+    // Another file of the pack may hold one: only the Dockerfile signed is read.
+    const w = await ready([
+      ...project(),
+      file("Dockerfile.dev", "# syntax=docker/dockerfile:1\nFROM scratch\n"),
+    ])
+    expect(check(w)).toEqual({
+      dockerfile: new TextEncoder().encode(DOCKERFILE),
+    })
   })
 })

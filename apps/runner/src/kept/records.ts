@@ -4,11 +4,12 @@
  * says of each build it keeps, in its side file `kept/<app>/<key>.json`,
  * mode 600: the key and the two digests, the builder, the versions of
  * Docker Engine, buildx and BuildKit (`builder/facts.ts`), what read the
- * instructions, whether a cached step other than `FROM` was used, the base
- * images by digest, the processor and when it was built. The server's word,
- * shown as such, never signed. Never a line the builder printed: each value
- * passes core's strict schema before it is written, and again when it is
- * read.
+ * instructions (for a Dockerfile, the reader built into BuildKit, with
+ * BuildKit's version), whether a cached step other than `FROM` was used,
+ * the base images by digest, the processor and when it was built. The
+ * server's word, shown as such, never signed. Never a line the builder
+ * printed: each value passes core's strict schema before it is written, and
+ * again when it is read.
  *
  * Written at B3 and removed once its image leaves `drop` (RB14 step 2), each
  * by a caller holding the state lock (RB1: S covers every read-then-write of
@@ -137,17 +138,27 @@ export function recordedKeys(dir: string, app: string): string[] {
   }
 }
 
+/**
+ * What read a build's instructions, as B3 knows it: the Dockerfile reader
+ * built into BuildKit, whose version `recordOf` takes from the facts; or the
+ * Railpack frontend, by its digest (step 2).
+ */
+export type ReaderInput =
+  | { readonly kind: "dockerfile" }
+  | { readonly kind: "railpack"; readonly frontend: string }
+
 /** What B3 knows of a build that succeeded, for its record. */
 export type RecordInput = {
   readonly key: string
   /** The manifest and config digests `meta.json` gave (RB11). */
   readonly digests: { readonly manifest: string; readonly config: string }
   /**
-   * What read the build's instructions: Docker's built-in Dockerfile reader
-   * with its version, read from Docker's record of the build before that
-   * record is removed (RB12); or the Railpack frontend, by its digest.
+   * What read the build's instructions. A Dockerfile build names no
+   * version here: every `# syntax=` line is refused (item 11 (a)), so the
+   * reader is always the one built into BuildKit, and check L20 found no
+   * key of `docker buildx history inspect` that names it or a version.
    */
-  readonly reader: BuildRecord["reader"]
+  readonly reader: ReaderInput
   /** The Railpack version the deploy signed, for a Railpack build; else null. */
   readonly railpack: string | null
   /** The versions `dockerFacts` read (RB5). */
@@ -163,21 +174,27 @@ export type RecordInput = {
 /**
  * The record of one build (CO14), or undefined when a version of Docker was
  * not read or a value does not fit the schema: the runner never writes a
- * record it cannot hold to its rules. The builder is the reader's kind; the
- * bases are sorted, each once.
+ * record it cannot hold to its rules. The builder is the reader's kind; a
+ * Dockerfile build's reader version is BuildKit's from the facts, the same
+ * as `docker.buildkit` (RB11). Nothing of it is read from Docker's record
+ * of the build. The bases are sorted, each once.
  */
 export function recordOf(input: RecordInput): BuildRecord | undefined {
   const { engine, buildx, buildkit } = input.facts
   if (engine === null || buildx === null || buildkit === null) return undefined
+  const reader: BuildRecord["reader"] =
+    input.reader.kind === "dockerfile"
+      ? { kind: "dockerfile", version: buildkit }
+      : { kind: "railpack", frontend: input.reader.frontend }
   try {
     return readBuildRecord({
       key: input.key,
       manifest: input.digests.manifest,
       config: input.digests.config,
-      builder: input.reader.kind,
+      builder: reader.kind,
       railpack: input.railpack,
       docker: { engine, buildx, buildkit },
-      reader: input.reader,
+      reader,
       cache: input.cache,
       bases: [...new Set(input.bases)].sort(),
       arch: input.arch,

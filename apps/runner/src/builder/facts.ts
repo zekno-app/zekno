@@ -13,9 +13,10 @@
  * runner holds the deploy lock and never the state lock (RB1). A call that
  * hangs is stopped at its limit and counts as no answer.
  *
- * The engine's floor is 29.5.0 (item 11). The buildx floor waits for check
- * L2 (T074), and the newest versions covered for a build with secrets
- * (`docker_unchecked`, item 12 (i)) for its own check: neither is here.
+ * The engine's floor is 29.5.0 (item 11). The buildx floor is 0.34.1 (item
+ * 11 (a), as check L2 settled it on 2026-11-28): the build plugin the floor
+ * engine was checked with. The newest versions covered for a build with
+ * secrets (`docker_unchecked`, item 12 (i)) are step 1b's, not here.
  */
 import { DOCKER_VERSION, type Arch } from "@workspace/core"
 
@@ -23,6 +24,9 @@ import { runDocker } from "../docker/run"
 
 /** The oldest Docker Engine a build may run on (item 11). */
 export const ENGINE_FLOOR = "29.5.0"
+
+/** The oldest buildx a build may run with: the one the floor engine was checked with (item 11 (a), check L2). */
+export const BUILDX_FLOOR = "0.34.1"
 
 /** What Docker says of itself, each null (or false) when it did not say or its answer did not read. */
 export type DockerFacts = {
@@ -91,6 +95,7 @@ function before(
 }
 
 const FLOOR = readVersion(ENGINE_FLOOR)!.numbers
+const PLUGIN_FLOOR = readVersion(BUILDX_FLOOR)!.numbers
 
 /** The processor as core names it: Docker on Linux says `aarch64` where images say `arm64`. */
 function archOf(value: unknown): Arch {
@@ -204,10 +209,14 @@ export async function dockerFacts(
 }
 
 /**
- * Whether a build can run (RB5, in this order): no engine answer is
- * `no_docker`; an engine below `ENGINE_FLOOR` is `docker_too_old` with the
- * engine's and buildx's versions; buildx missing or failing, or a builder
- * whose driver is not `docker`, is `no_build_plugin`; else `yes`.
+ * Whether a build can run (RB5, in this order, so `builder`'s `can` is the
+ * first of `no_docker`, `docker_too_old`, `no_build_plugin`, RB17): no
+ * engine answer is `no_docker`; an engine below `ENGINE_FLOOR` is
+ * `docker_too_old` with the engine's and buildx's versions; buildx missing,
+ * failing or not read is `no_build_plugin`; buildx below `BUILDX_FLOOR` is
+ * `docker_too_old` with both versions; a builder whose driver is not
+ * `docker` is `no_build_plugin`; else `yes`. Versions are compared by their
+ * three numbers, so `0.34.1-desktop.1` is at the floor.
  */
 export function canBuild(facts: DockerFacts): CanBuild {
   const engine = facts.engine === null ? undefined : readVersion(facts.engine)
@@ -217,7 +226,13 @@ export function canBuild(facts: DockerFacts): CanBuild {
       can: "docker_too_old",
       docker: { engine: engine.text, buildx: facts.buildx },
     }
-  if (facts.buildx === null || facts.driver !== "docker")
-    return { can: "no_build_plugin" }
+  const buildx = facts.buildx === null ? undefined : readVersion(facts.buildx)
+  if (buildx === undefined) return { can: "no_build_plugin" }
+  if (before(buildx.numbers, PLUGIN_FLOOR))
+    return {
+      can: "docker_too_old",
+      docker: { engine: engine.text, buildx: buildx.text },
+    }
+  if (facts.driver !== "docker") return { can: "no_build_plugin" }
   return { can: "yes" }
 }

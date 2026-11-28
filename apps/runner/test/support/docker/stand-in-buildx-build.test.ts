@@ -208,6 +208,21 @@ describe("buildx build", () => {
     ])
   })
 
+  test("each tar entry says whether its header's checksum holds (T080)", async () => {
+    const w = setUp()
+    const input = pack()
+    // The first header's time changed without its checksum made again.
+    input.set(new TextEncoder().encode("17000000000\0"), 136)
+    expect((await finished(start(w, { input }))).code).toBe(0)
+    const [run] = w.docker.model().builds
+    expect(run!.entries.map(({ name, checksum }) => [name, checksum])).toEqual([
+      ["app/", false],
+      ["app/run.sh", true],
+      ["builder.dockerfile", true],
+    ])
+    expect(run!.entries[0]!.mtime).toBe(0o17000000000)
+  }, 20_000)
+
   test("the ref file appears at the start, or only after the first vertex, as scripted", async () => {
     for (const refAt of ["start", "first_vertex"] as const) {
       const w = setUp({ refAt })

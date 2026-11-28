@@ -18,7 +18,10 @@ import { ImageRefSchema } from "./image-ref"
 /**
  * Why a build failed or was stopped, chosen by the runner from what it did and
  * saw (CO10, FR-031a). `runner_restarted` is only ever in the state and in
- * `builds`, never in a `deploy` answer (RB16).
+ * `builds`, never in a `deploy` answer (RB16). `reserved_image` is a build
+ * whose recorded materials name an image under `zekno.invalid/`: check L9
+ * settled item 17 on 2026-11-28 as (c) with (a) beside it, so the runner's
+ * source policy stops such a build and this reason fails one it let through.
  */
 export const BUILD_REASONS = [
   "step_failed",
@@ -29,6 +32,7 @@ export const BUILD_REASONS = [
   "cache_used",
   "team_changed",
   "runner_restarted",
+  "reserved_image",
 ] as const
 export type BuildReason = (typeof BUILD_REASONS)[number]
 

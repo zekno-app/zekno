@@ -26,6 +26,7 @@ import {
   recordOf,
   removeRecord,
   writeRecord,
+  type RecordInput,
 } from "../../src/kept/records"
 import { tempDir } from "../support/helpers"
 
@@ -35,7 +36,10 @@ const K1 = hex("1")
 const K2 = hex("2")
 const K3 = hex("3")
 
-/** A Dockerfile build's record, as B3 writes it. */
+/**
+ * A Dockerfile build's record, as B3 writes it: the reader is the one built
+ * into BuildKit, so its version is BuildKit's (RB11, CO14).
+ */
 const record = (
   key: string,
   change: Partial<BuildRecord> = {}
@@ -46,7 +50,7 @@ const record = (
   builder: "dockerfile",
   railpack: null,
   docker: { engine: "29.6.1", buildx: "0.34.1", buildkit: "0.31.1" },
-  reader: { kind: "dockerfile", version: "1.20.1" },
+  reader: { kind: "dockerfile", version: "0.31.1" },
   cache: false,
   bases: [`docker.io/library/node:22@${digest("c")}`],
   arch: "amd64",
@@ -161,7 +165,7 @@ describe("writeRecord and readRecords", () => {
     const dir = tempDir("records")
     const line = "#9 [build 4/7] RUN npm ci\n#9 ERROR: process did not complete"
     for (const bad of [
-      record(K1, { reader: { kind: "dockerfile", version: `1.20.1 ${line}` } }),
+      record(K1, { reader: { kind: "dockerfile", version: `0.31.1 ${line}` } }),
       record(K1, { bases: [line] }),
       record(K1, {
         docker: { engine: line, buildx: "0.34.1", buildkit: "0.31.1" },
@@ -226,15 +230,15 @@ describe("recordOf", () => {
     policy: true,
     maxUsedSpace: true,
   }
-  const input = {
+  const input: RecordInput = {
     key: K1,
     digests: { manifest: digest("a"), config: digest("b") },
-    reader: { kind: "dockerfile", version: "1.20.1" } as const,
+    reader: { kind: "dockerfile" },
     railpack: null,
     facts,
     cache: false,
     bases: [`docker.io/library/node:22@${digest("c")}`],
-    arch: "amd64" as const,
+    arch: "amd64",
     built: new Date("2026-11-28T10:00:00.000Z"),
   }
 
@@ -255,6 +259,26 @@ describe("recordOf", () => {
     )
   })
 
+  test("a Dockerfile build's reader is the one built into BuildKit: its version is BuildKit's from facts.ts, never read from Docker's record of the build (check L20)", () => {
+    const newer = { ...facts, buildkit: "0.32.0-rc1" }
+    const made = recordOf({ ...input, facts: newer })
+    expect(made?.reader).toEqual({ kind: "dockerfile", version: "0.32.0-rc1" })
+    expect(made?.docker.buildkit).toBe("0.32.0-rc1")
+    // Read back equal once written, as `builds` gives it.
+    const dir = tempDir("records")
+    writeRecord(dir, "web", made!)
+    expect(readRecords(dir, "web", [K1])).toEqual([made!])
+    // A Railpack build's reader is its frontend, by digest, and no version.
+    expect(
+      recordOf({
+        ...input,
+        reader: { kind: "railpack", frontend: digest("f") },
+        railpack: "0.9.2",
+        facts: newer,
+      })?.reader
+    ).toEqual({ kind: "railpack", frontend: digest("f") })
+  })
+
   test("the bases are sorted and each kept once", () => {
     const a = `docker.io/library/alpine:3.20@${digest("d")}`
     const b = `docker.io/library/node:22@${digest("c")}`
@@ -271,10 +295,15 @@ describe("recordOf", () => {
     expect(
       recordOf({ ...input, facts: { ...facts, engine: null } })
     ).toBeUndefined()
+    // A BuildKit version outside the pattern, which the reader's version then is too.
+    expect(
+      recordOf({ ...input, facts: { ...facts, buildkit: "#9 ERROR" } })
+    ).toBeUndefined()
     expect(
       recordOf({
         ...input,
-        reader: { kind: "dockerfile", version: "#9 ERROR" },
+        reader: { kind: "railpack", frontend: "#9 ERROR" },
+        railpack: "0.9.2",
       })
     ).toBeUndefined()
     expect(recordOf({ ...input, built: new Date(Number.NaN) })).toBeUndefined()

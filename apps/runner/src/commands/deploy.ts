@@ -22,7 +22,11 @@
  * when one is not, whether Docker can build and the disk holds it); K15 and
  * K16 here; K14d in `deploy-build.ts` (the code checked); K17 here, which
  * writes the number with the state's `building` when a build is not kept;
- * then U and R in `deploy-after.ts`, before the answer. A deploy of an app
+ * then B1 and B2 in `deploy-build.ts` (each build not kept, under the
+ * watches), and B3, U and R in `deploy-after.ts`, before the answer. Each
+ * build's state, the builder's lines and the step that failed go to
+ * `onBuild` as events (CO11), none after the answer. Every version-2 deploy
+ * first tries the records earlier builds left (RB12). A deploy of an app
  * with no build asks Docker nothing more than before.
  */
 import {
@@ -35,6 +39,7 @@ import {
   verifyDeployV2,
   withBuilding,
   type Building,
+  type DeployV2,
   type RunnerDeployRequest,
   type RunnerReport,
   type SecretRecord,
@@ -43,7 +48,7 @@ import {
   type VerifiedDeployV2,
 } from "@workspace/core"
 
-import type { StatFs } from "../disk/free"
+import { removeLeftRefs } from "../builder/history"
 import { writeState } from "../home/home"
 import {
   readRecord,
@@ -63,7 +68,13 @@ import {
   withState,
 } from "./commands"
 import { afterNumber } from "./deploy-after"
-import { buildingOf, checkCode, planBuilds } from "./deploy-build"
+import {
+  checkCode,
+  planBuilds,
+  type BuildPlan,
+  type BuildSeams,
+  type BuildSink,
+} from "./deploy-build"
 
 /** The ciphertext hash the signed listing names for a supplied record: the name of its file. */
 const listedHash = (verified: VerifiedDeployV2, record: SecretRecord) =>
@@ -114,10 +125,14 @@ type Checked = {
   state: StoredRunnerState
 }
 
-/** What in-process tests give a deploy (K14c's free space), as they give `up` its limit. */
-export type DeployOptions = {
-  /** Stands for `fs.statfsSync` on each place a build writes to (RB6). */
-  readonly statfs?: StatFs
+/**
+ * Where a deploy's build events go, and what in-process tests give a deploy
+ * (K14c's free space, RB10's bounds, the program that holds a build's
+ * limit), as they give `up` its limit.
+ */
+export type DeployOptions = BuildSeams & {
+  /** Takes each build event (CO11), as the session writes it; none once the answer is given. */
+  readonly onBuild?: BuildSink
 }
 
 /**
@@ -173,6 +188,35 @@ function check(
   return beyondLimits(dir, verified) ?? verified
 }
 
+/** A run token: 32 hex characters from 16 random bytes (CO13, RB15). */
+export const runToken = (): string =>
+  Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("hex")
+
+/**
+ * The state's `building` that K17 writes with the number (CO13; RB3, RB15):
+ * for the builds not kept, their keys, in key order, and as `limit` the sum
+ * of their signed timeouts; phase `building`, a new run token, the time now
+ * and no stop. Null when nothing is built, so a deploy whose builds are all
+ * kept, or that has none, never sets it.
+ */
+export function buildingOf(
+  deploy: Pick<DeployV2, "app" | "sequence">,
+  plan: Pick<BuildPlan, "toBuild">,
+  now: Date = new Date()
+): Building | null {
+  if (plan.toBuild.length === 0) return null
+  return {
+    app: deploy.app,
+    sequence: deploy.sequence,
+    keys: plan.toBuild.map((build) => build.key),
+    since: now.toISOString(),
+    limit: plan.toBuild.reduce((sum, build) => sum + build.timeout, 0),
+    phase: "building",
+    run: runToken(),
+    stopped: null,
+  }
+}
+
 /**
  * The answer to a deploy that finds the deploy lock held (specs/016-build-
  * from-source, contracts/runner.md RB1; core.md CO10): `busy` at once, with
@@ -201,7 +245,7 @@ function busyAnswer(dir: string): RunnerReport {
  * lock is held. A `sync` takes the state lock only, so it may land between
  * K14 and K17: K17 then runs K4 to K16 again against the state it reads.
  */
-export function deploy(
+export async function deploy(
   dir: string,
   input: string,
   onProgress?: (line: string) => void,
@@ -210,6 +254,40 @@ export function deploy(
   limitMs?: number,
   options: DeployOptions = {}
 ): Promise<RunnerReport> {
+  // Nothing is sent after the answer (CO11): a builder's line read late is dropped here.
+  let open = true
+  const onBuild: BuildSink = (event) => {
+    if (open) options.onBuild?.(event)
+  }
+  try {
+    return await deployLocked(dir, input, {
+      onProgress,
+      onHealth,
+      onBuild,
+      limitMs,
+      options,
+    })
+  } finally {
+    open = false
+  }
+}
+
+/** What `deploy` hands on to the steps under the deploy lock. */
+type DeployHooks = {
+  readonly onProgress?: (line: string) => void
+  readonly onHealth: (service: string) => void
+  readonly onBuild: BuildSink
+  readonly limitMs?: number
+  readonly options: DeployOptions
+}
+
+/** K1, then K2 to the answer under the deploy lock (`deploy`). */
+function deployLocked(
+  dir: string,
+  input: string,
+  hooks: DeployHooks
+): Promise<RunnerReport> {
+  const { onProgress, onHealth, onBuild, limitMs, options } = hooks
   // K1. The request: at most a message's size, and exactly its schema.
   const request = parseMessage(RunnerDeployRequestSchema, input)
   if (!request.ok) return Promise.resolve(refused("invalid_request"))
@@ -236,6 +314,10 @@ export function deploy(
       })
       if (isReport(first)) return first
       const { app } = first.verified.deploy
+
+      // The records earlier builds left, tried first at every version-2 deploy before K17 (RB12; history.ts).
+      // A runner that finds no ref left makes no call.
+      await removeLeftRefs(dir)
 
       // K14a to K14c, under the deploy lock alone (deploy-build.ts): which builds are kept, and, only when one
       // is not, whether Docker can build and the disk holds it. A deploy with no build asks Docker nothing.
@@ -315,17 +397,23 @@ export function deploy(
         return accepted
       }
 
-      // The number is used. B1 and B2 come here for `plan.toBuild` (T086, deploy-build.ts), then B3 (T087,
-      // deploy-after.ts), once the build command is settled (T073, after check L2). Then U and R (deploy-after.ts),
-      // and the answer.
+      // The number is used. B1 and B2 for `plan.toBuild` (deploy-build.ts), B3, U and R (deploy-after.ts), then
+      // the answer.
       return afterNumber(dir, {
         verified: accepted.verified,
         secrets: accepted.secrets,
         plan,
         building: accepted.building,
+        serverSecretKey: first.key,
         onProgress,
         onHealth,
+        onBuild,
         limitMs,
+        seams: {
+          statfs: options.statfs,
+          bounds: options.bounds,
+          timeoutProgram: options.timeoutProgram,
+        },
       })
     },
     () => busyAnswer(dir)

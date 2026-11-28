@@ -3,16 +3,19 @@
  * FR-034a, FR-078): what `docker version`, `docker buildx version`,
  * `docker context show`, `docker buildx inspect` and buildx's help texts
  * say, read through the stand-in for Docker as Docker 29 prints them, and
- * `canBuild`'s answer from those facts. The buildx floor is not here: it
- * waits for check L2 (T074). Real Docker: job `older-engine` (B5) on
- * 29.4.3, Ubuntu's `docker.io` with and without its buildx, and
- * `floor-no-buildx`.
+ * `canBuild`'s answer from those facts. The buildx floor, 0.34.1 (T074),
+ * is item 11 (a) as check L2 settled it on 2026-11-28 (GitHub
+ * `ubuntu-24.04`, x86-64, run 46113655947 on `bfb4efb`): the build plugin
+ * the floor engine, 29.5.0, was checked with. Real Docker: job
+ * `older-engine` (B5) on 29.4.3, Ubuntu's `docker.io` with and without its
+ * buildx (0.30.1), and `floor-no-buildx`.
  */
 import { afterEach, describe, expect, test } from "bun:test"
 import { chmodSync, realpathSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import {
+  BUILDX_FLOOR,
   canBuild,
   dockerFacts,
   ENGINE_FLOOR,
@@ -262,6 +265,65 @@ describe("canBuild", () => {
     ).toEqual({
       can: "docker_too_old",
       docker: { engine: "29.1.3", buildx: null },
+    })
+  })
+
+  test("buildx one patch below 0.34.1 is docker_too_old, with both versions; at it and above, yes (T074)", () => {
+    expect(BUILDX_FLOOR).toBe("0.34.1")
+    for (const buildx of ["0.34.0", "0.33.9", "0.30.1", "0.34.0-desktop.1"])
+      expect(canBuild({ ...ABLE, buildx })).toEqual({
+        can: "docker_too_old",
+        docker: { engine: "29.6.1", buildx },
+      })
+    // Exactly the floor, and above it by any part, compared as numbers.
+    for (const buildx of [
+      "0.34.1",
+      "0.34.1-desktop.1",
+      "0.34.2",
+      "0.35.0",
+      "0.39.1",
+      "1.0.0",
+    ])
+      expect(canBuild({ ...ABLE, buildx })).toEqual({ can: "yes" })
+  })
+
+  test("the order: no engine, an engine too old, buildx missing or unread, buildx too old, then the driver", () => {
+    // An engine too old names the engine, whatever buildx is.
+    expect(canBuild({ ...ABLE, engine: "29.4.3", buildx: "0.30.1" })).toEqual({
+      can: "docker_too_old",
+      docker: { engine: "29.4.3", buildx: "0.30.1" },
+    })
+    // A buildx that does not read is no plugin at all.
+    expect(canBuild({ ...ABLE, buildx: "latest" })).toEqual({
+      can: "no_build_plugin",
+    })
+    // buildx too old comes before a builder that is not docker's (RB17: docker_too_old before no_build_plugin).
+    expect(
+      canBuild({ ...ABLE, buildx: "0.30.1", driver: "docker-container" })
+    ).toEqual({
+      can: "docker_too_old",
+      docker: { engine: "29.6.1", buildx: "0.30.1" },
+    })
+  })
+})
+
+describe("dockerFacts and the buildx floor (T074)", () => {
+  test("Ubuntu's buildx 0.30.1 on an engine at the floor: docker_too_old with docker.buildx", async () => {
+    standIn({ engine: "29.5.0", buildx: "0.30.1" })
+    const facts = await dockerFacts(home())
+    expect(canBuild(facts)).toEqual({
+      can: "docker_too_old",
+      docker: { engine: "29.5.0", buildx: "0.30.1" },
+    })
+  })
+
+  test("buildx v0.34.1 as Docker's own package prints it, and v0.34.0 one patch below", async () => {
+    standIn({ buildx: "v0.34.1" })
+    expect(canBuild(await dockerFacts(home()))).toEqual({ can: "yes" })
+    standIn({ buildx: "v0.34.0" })
+    expect(canBuild(await dockerFacts(home()))).toEqual({
+      can: "docker_too_old",
+      docker: { engine: "29.6.1", buildx: "0.34.0" },
     })
   })
 })

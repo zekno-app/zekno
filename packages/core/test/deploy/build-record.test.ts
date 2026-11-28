@@ -82,6 +82,8 @@ describe("the values the record, the report and the state share", () => {
       "cache_used",
       "team_changed",
       "runner_restarted",
+      // Check L9 settled item 17 as (c) with (a) beside it (T055).
+      "reserved_image",
     ])
     expect(ARCHES).toEqual(["amd64", "arm64", "other"])
   })

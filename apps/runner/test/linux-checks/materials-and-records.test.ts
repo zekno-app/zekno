@@ -15,7 +15,9 @@
  * source, written by the check outside the pack, two ways: by buildx's
  * `--policy` where `docker buildx build --help` lists it (buildx reads that
  * file from the context's folder, and a pack on standard input has none),
- * and always by BuildKit's source-policy file. For each way the record says
+ * and always by BuildKit's source-policy file, with RB7's exact list: its
+ * `--policy reset=true` too where buildx lists `--policy`, as every build
+ * of the runner passes both. For each way the record says
  * whether a base outside `zekno.invalid/` still builds (the control), and
  * whether both builds were stopped.
  *
@@ -238,11 +240,12 @@ async function observeL9(run: InStandIn, made: Made): Promise<string> {
   }
   const path = `${L9.root}/policy/source-policy.json`
   await writeInStandIn(run, path, SOURCE_POLICY)
+  // RB7's exact list: the runner passes `--policy reset=true` beside the variable wherever buildx lists `--policy`.
   ways.push(
     await policed(
-      `BuildKit's source-policy file (${SOURCE_POLICY_VARIABLE})${listed ? "" : "; docker buildx build --help lists no --policy"}`,
+      `BuildKit's source-policy file (${SOURCE_POLICY_VARIABLE})${listed ? ", with --policy reset=true as RB7 passes it" : "; docker buildx build --help lists no --policy"}`,
       "source-policy",
-      {},
+      { policyReset: listed },
       withBuildEnvRun(run, SOURCE_POLICY_VARIABLE, path)
     )
   )

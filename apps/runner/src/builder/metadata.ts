@@ -15,14 +15,22 @@
  * the two digests, else the tag is not this build's (`step_failed`), and the
  * image's architecture must be the server's (`wrong_processor`).
  *
+ * Item 17 (a), kept beside (c) as check L9 settled it on 2026-11-28 (RB11
+ * third bullet): a material that names an image under `zekno.invalid/`, an
+ * image a runner built, fails the build as `reserved_image`. Without a
+ * policy, L9's materials named the local image, for a `FROM` and behind
+ * `ONBUILD`; so a build the source policy (`policy.ts`) let through still
+ * fails here. `checkBuiltImage` holds both, in RB16's order.
+ *
  *   const meta = readMeta(work)
- *   const image = await checkImage(dir, app, key, meta.digests, facts.arch)
+ *   const image = await checkBuiltImage(dir, app, key, meta, facts.arch)
  */
 import {
   builtImageName,
   DIGEST,
   isImageRef,
   LIMITS,
+  namesReservedRegistry,
   type Arch,
 } from "@workspace/core"
 import {
@@ -49,6 +57,8 @@ export type Meta = {
   readonly digests?: Digests
   /** The base images by digest, each held to core's reference pattern, sorted, each once, at most 16 (CO14). */
   readonly bases: readonly string[]
+  /** Present when a material names an image under `zekno.invalid/` (item 17 (a)): the build fails as `reserved_image`. */
+  readonly reserved?: true
 }
 
 type Raw = Record<string, unknown>
@@ -106,6 +116,31 @@ const decoded = (text: string) => {
 
 /** BuildKit names an image a build used as a package URL: `pkg:docker/<name>@<tag or digest>?platform=…`. */
 const IMAGE_MATERIAL = "pkg:docker/"
+/** BuildKit's own name for an image source, as its source policy reads it. */
+const IMAGE_SOURCE = "docker-image://"
+
+/**
+ * True when `material` names an image whose registry is `zekno.invalid`, in
+ * any case and with or without a port (core's `namesReservedRegistry`), as
+ * a package URL (`pkg:docker/zekno.invalid/blog@<tag or digest>`) or as an
+ * image source (`docker-image://zekno.invalid/blog:<tag>`), whether or not
+ * it carries a digest. A name with no registry part (`busybox`) is Docker
+ * Hub's, never reserved.
+ */
+function namesReserved(material: unknown): boolean {
+  if (!isObject(material) || typeof material.uri !== "string") return false
+  const { uri } = material
+  const rest = uri.startsWith(IMAGE_MATERIAL)
+    ? uri.slice(IMAGE_MATERIAL.length)
+    : uri.startsWith(IMAGE_SOURCE)
+      ? uri.slice(IMAGE_SOURCE.length)
+      : undefined
+  if (rest === undefined) return false
+  const name = decoded(rest.split(/[?#@]/)[0]!)
+  if (name === undefined) return false
+  const slash = name.indexOf("/")
+  return slash > 0 && namesReservedRegistry(name.slice(0, slash))
+}
 
 /**
  * One material as a reference by digest, `<host>/<path>[:<tag>]@sha256:<64
@@ -145,7 +180,9 @@ function materialsOf(provenance: unknown): unknown[] {
 /**
  * Reads `<work>/meta.json` (at most 1 MiB, only the fields used), then
  * deletes it, whatever it held. A file missing, too long, not JSON or a
- * link gives no digests and no bases.
+ * link gives no digests and no bases. `reserved` when any material, among
+ * all of them and not only the 16 kept, names an image under
+ * `zekno.invalid/`.
  */
 export function readMeta(work: string): Meta {
   const path = join(work, "meta.json")
@@ -165,15 +202,18 @@ export function readMeta(work: string): Meta {
   const manifest = digestIn(parsed["containerimage.digest"])
   const config = digestIn(parsed["containerimage.config.digest"])
   const bases = new Set<string>()
+  let reserved = false
   for (const material of materialsOf(parsed["buildx.build.provenance"])) {
     const base = baseOf(material)
     if (base !== undefined) bases.add(base)
+    if (namesReserved(material)) reserved = true
   }
   return {
     ...(manifest === undefined || config === undefined
       ? {}
       : { digests: { manifest, config } }),
     bases: [...bases].sort().slice(0, LIMITS.baseDigestsPerBuild),
+    ...(reserved ? { reserved: true as const } : {}),
   }
 }
 
@@ -186,6 +226,10 @@ export type ImageCheck =
       readonly reason: "wrong_processor"
       readonly arch: { readonly image: Arch; readonly server: Arch }
     }
+
+/** What `checkBuiltImage` found: `checkImage`'s answer, or `reserved_image` (item 17 (a)). */
+export type BuiltImageCheck =
+  ImageCheck | { readonly ok: false; readonly reason: "reserved_image" }
 
 /** An image's `.Architecture`, as Go names processors, read as CO10's `Arch`. */
 const archOf = (word: string): Arch =>
@@ -234,4 +278,32 @@ export async function checkImage(
       arch: { image, server: serverArch },
     }
   return { ok: true, arch: image }
+}
+
+/**
+ * RB11 for a build that ended well, from what `readMeta` gave: the tag held
+ * to the digests and the server's processor (`checkImage`), then the
+ * materials (item 17 (a)), in RB16's order: `wrong_processor` first, then
+ * `reserved_image`, then `step_failed`. The tag is inspected either way: a
+ * failed deploy's images are removed by it (RB11).
+ */
+export async function checkBuiltImage(
+  dir: string,
+  app: string,
+  key: string,
+  meta: Pick<Meta, "digests" | "reserved">,
+  serverArch: Arch,
+  options: { timeoutMs?: number } = {}
+): Promise<BuiltImageCheck> {
+  const image = await checkImage(
+    dir,
+    app,
+    key,
+    meta.digests,
+    serverArch,
+    options
+  )
+  if (!image.ok && image.reason === "wrong_processor") return image
+  if (meta.reserved === true) return { ok: false, reason: "reserved_image" }
+  return image
 }

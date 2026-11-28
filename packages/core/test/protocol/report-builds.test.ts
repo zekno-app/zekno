@@ -258,6 +258,22 @@ describe("the outcome build_failed (T046)", () => {
     expect(reads(failed("killed"))).toBe(false)
   })
 
+  test("reserved_image reads, as check L9 settled item 17 on 2026-11-28, with neither arch nor team", () => {
+    // (c) with (a) beside it: a build whose materials name an image under
+    // zekno.invalid/ fails with this reason (FR-031a).
+    expect(BUILD_REASONS).toContain("reserved_image")
+    expect(reads(failed("reserved_image"))).toBe(true)
+    expect(
+      reads(
+        failed("reserved_image", { arch: { image: "amd64", server: "amd64" } })
+      )
+    ).toBe(false)
+    expect(reads(failed("reserved_image", { team: { version: 3 } }))).toBe(
+      false
+    )
+    expect(reads(failed("reserved_images"))).toBe(false)
+  })
+
   test("arch exactly with wrong_processor, each from the list", () => {
     expect(reads(failed("wrong_processor", { arch: undefined }))).toBe(false)
     for (const image of ARCHES)

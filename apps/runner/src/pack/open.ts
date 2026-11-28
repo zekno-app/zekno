@@ -18,16 +18,25 @@
  * same envelope sent again gets `pack_missing` and each full check costs a
  * full upload.
  *
+ * Item 11 (a), as check L2 settled it on 2026-11-28 (RB4): a Dockerfile in
+ * which core's `syntaxLinesOf` finds a line is `unsupported_version`, in
+ * every build, a build with secrets among them (T195), wherever the line
+ * stands. It finds each form BuildKit's `DetectSyntax` reads: `# syntax=`,
+ * `// syntax=`, and a whole file that is a JSON object.
+ * `BUILDKIT_SYNTAX=dockerfile.v0` made the builder look for an image of that
+ * name, so the line cannot be made harmless and is refused, here as zekno
+ * refuses it before signing (B15).
+ *
  * Nothing opened is ever written (FR-031): the opened bytes are held only
  * as long as the checker needs them, and the Dockerfile, at most 1 MiB, in
- * memory for the `# syntax=` rules of T074 (after check L2) and T195 (a
- * build with secrets, step 1b). Neither rule is here yet.
+ * memory for the `# syntax=` rule.
  */
 import {
   createPackChecker,
   LIMITS,
   openPiece,
   pieceLength,
+  syntaxLinesOf,
   type Build,
   type Envelope,
   type RunnerReport,
@@ -56,6 +65,10 @@ import { readStagedDeploy, stagedFor, type DeployOfPieces } from "./stage"
 export const DOCKERFILE_BYTES = 1024 * 1024
 
 const MISMATCH: RunnerReport = { outcome: "refused", reason: "pack_mismatch" }
+const SYNTAX_LINE: RunnerReport = {
+  outcome: "refused",
+  reason: "unsupported_version",
+}
 
 /**
  * The deploy staged pieces belong to, as `pack` names it in
@@ -154,18 +167,31 @@ export async function moveToBuilding(
   )
 }
 
-/** What `checkBuild` gives a build whose pieces passed: its Dockerfile, for the `# syntax=` rules (T074, T195). */
+/** What `checkBuild` gives a build whose pieces passed: its Dockerfile, which held no `# syntax=` line. */
 export type CheckedBuild = {
   /** The entry under the signed Dockerfile name, whole; null for a build that names none. */
   readonly dockerfile: Uint8Array | null
 }
 
 /**
+ * True when `dockerfile` would choose the builder's reader (core's
+ * `syntaxLinesOf`: a `# syntax=` or `// syntax=` line wherever it stands,
+ * or a whole file that is a JSON object), read as zekno reads it before
+ * signing: UTF-8 with a byte order mark kept, so a first line that starts
+ * with one is still found.
+ */
+export function hasSyntaxLine(dockerfile: Uint8Array): boolean {
+  const text = new TextDecoder("utf-8", { ignoreBOM: true }).decode(dockerfile)
+  return syntaxLinesOf(text).length > 0
+}
+
+/**
  * A sealed piece in `building/<app>/`: a plain file (a link is not
  * followed), no longer than a sealed piece may be, read whole. Undefined
- * for anything else, or a file that is not there.
+ * for anything else, or a file that is not there. The second pass reads
+ * each piece again with it, as it streams the pack to the builder.
  */
-function readPiece(path: string): Uint8Array | undefined {
+export function readPiece(path: string): Uint8Array | undefined {
   let handle: number
   try {
     handle = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW)
@@ -234,7 +260,6 @@ function checkPieces(
   if (!checker.end().ok) return undefined
   if (named === undefined) return { dockerfile: null }
   if (dockerfile === undefined) return undefined
-  // T074 (after check L2) and T195 (step 1b) refuse a `# syntax=` line of it here.
   return { dockerfile: new Uint8Array(Buffer.concat(dockerfile)) }
 }
 
@@ -248,8 +273,10 @@ function checkPieces(
  * does not open, opens to another length or was sealed for another server's
  * key (FR-026); a pack not in the one form or whose fingerprint differs;
  * and a Dockerfile build without a regular file under exactly its signed
- * name, or with one past 1 MiB. On `pack_mismatch`, and when anything
- * throws, `building/<app>/` is deleted. Nothing is written.
+ * name, or with one past 1 MiB. Then a Dockerfile with a `# syntax=` line
+ * is `unsupported_version` (item 11 (a)), before the number, in every
+ * build. On either refusal, and when anything throws, `building/<app>/` is
+ * deleted. Nothing is written.
  *
  * CO5 writes `openPiece(verified, sealed, length)`; the server's secret key
  * is an argument of its own, here as there.
@@ -269,9 +296,15 @@ export function checkBuild(
     rmSync(folder, { recursive: true, force: true })
     throw error
   }
-  if (checked !== undefined) return checked
-  rmSync(folder, { recursive: true, force: true })
-  return MISMATCH
+  if (checked === undefined) {
+    rmSync(folder, { recursive: true, force: true })
+    return MISMATCH
+  }
+  if (checked.dockerfile !== null && hasSyntaxLine(checked.dockerfile)) {
+    rmSync(folder, { recursive: true, force: true })
+    return SYNTAX_LINE
+  }
+  return checked
 }
 
 /** Deletes `building/<app>/`: a refusal before the number leaves no piece moved there (RB3). */

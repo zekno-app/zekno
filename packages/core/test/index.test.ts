@@ -63,7 +63,13 @@ const VALUES: readonly [string, Record<string, unknown>, readonly string[]][] =
     [
       "deploy/build-names.ts",
       buildNamesFile,
-      ["isNeverGivenArg", "isCredentialName", "SYNTAX_LINE", "isSyntaxLine"],
+      [
+        "isNeverGivenArg",
+        "isCredentialName",
+        "SYNTAX_LINE",
+        "isSyntaxLine",
+        "syntaxLinesOf",
+      ],
     ],
     ["deploy/carried-out.ts", carriedOutFile, ["CARRIED_OUT"]],
     ["deploy/gate.ts", gateFile, ["admitPiece", "stillAllowed"]],
@@ -103,6 +109,7 @@ const VALUES: readonly [string, Record<string, unknown>, readonly string[]][] =
         "TAR_END",
         "PACK_TIME",
         "createTarWriter",
+        "withTime",
       ],
     ],
     ["pack/check.ts", checkFile, ["createPackChecker"]],
@@ -157,9 +164,11 @@ describe("the public names of feature 016, step 1", () => {
         ])
   })
 
-  test("withTime is exported only if check L4b added it", () => {
-    // Item 14 (A): the runner restamps times only if L4b shows BuildKit needs it.
-    expect("withTime" in core).toBe("withTime" in tarFile)
+  test("withTime is exported, as check L4b settled item 14 as (A)", () => {
+    // L4b, 2026-11-28: file times are not in BuildKit's cache checksums, so
+    // the runner gives each file the build's start time.
+    expect(typeof core.withTime).toBe("function")
+    expect(core.withTime).toBe(tarFile.withTime)
   })
 
   test("every type is exported too, each the one its own file holds", () => {

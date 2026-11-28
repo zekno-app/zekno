@@ -121,6 +121,19 @@ describe("a state with builds and a build in progress", () => {
     })
     expect(readRunnerState(value)).toEqual(value as StoredRunnerState)
   })
+
+  test("a last build that failed on a reserved image reads, as check L9 settled item 17", async () => {
+    const state = await builtState()
+    const value = withWeb(state, {
+      last: {
+        sequence: 7,
+        outcome: "build_failed",
+        reason: "reserved_image",
+        at: AT,
+      },
+    })
+    expect(readRunnerState(value)).toEqual(value as StoredRunnerState)
+  })
 })
 
 describe("the rules of each field", () => {

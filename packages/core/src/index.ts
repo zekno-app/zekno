@@ -133,6 +133,7 @@ export {
   isNeverGivenArg,
   isSyntaxLine,
   SYNTAX_LINE,
+  syntaxLinesOf,
 } from "./deploy/build-names"
 export {
   CARRIED_OUT,
@@ -163,6 +164,7 @@ export {
   paddingFor,
   splitsAsUstar,
   TAR_END,
+  withTime,
 } from "./pack/tar"
 export { createPackChecker, type PackItem } from "./pack/check"
 export {

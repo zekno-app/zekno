@@ -8,7 +8,7 @@
  * number of entries, the signed size and the signed fingerprint. Anything
  * else is `pack_mismatch`.
  */
-import { fromUtf8, toHex } from "../crypto/encoding"
+import { toHex } from "../crypto/encoding"
 import { hashStream } from "../crypto/hash"
 import { LIMITS } from "../protocol/limits"
 import {
@@ -24,7 +24,7 @@ import {
   header,
   paddingFor,
   parentOf,
-  type TarEntry,
+  parseHeader,
 } from "./tar"
 
 /** What the checker gives, in the pack's order, so the runner can write the code out in the same pass. */
@@ -44,48 +44,6 @@ export interface PackChecker {
 }
 
 const HEX64 = /^[0-9a-f]{64}$/
-
-// Where a header's fields sit (ustar): name, mode, size, typeflag, prefix.
-const NAME: readonly [number, number] = [0, 100]
-const MODE: readonly [number, number] = [100, 108]
-const SIZE: readonly [number, number] = [124, 136]
-const TYPEFLAG = 156
-const PREFIX: readonly [number, number] = [345, 500]
-
-/** The bytes of a text field up to its first NUL. */
-function field(block: Uint8Array, [start, end]: readonly [number, number]) {
-  const bytes = block.subarray(start, end)
-  const nul = bytes.indexOf(0)
-  return nul === -1 ? bytes : bytes.subarray(0, nul)
-}
-
-/** An octal number field, read up to its first NUL; undefined when it is not one. */
-function octal(block: Uint8Array, at: readonly [number, number]) {
-  const text = fromUtf8(field(block, at))
-  return text !== undefined && /^[0-7]{1,12}$/.test(text)
-    ? parseInt(text, 8)
-    : undefined
-}
-
-/** The entry a header describes, read loosely: `header` judges it by rebuilding. */
-function parse(block: Uint8Array): TarEntry | undefined {
-  const kind =
-    block[TYPEFLAG] === 0x30
-      ? "file"
-      : block[TYPEFLAG] === 0x35
-        ? "folder"
-        : undefined
-  const prefix = fromUtf8(field(block, PREFIX))
-  const last = fromUtf8(field(block, NAME))
-  const mode = octal(block, MODE)
-  const size = octal(block, SIZE)
-  if (kind === undefined || prefix === undefined || last === undefined)
-    return undefined
-  if (mode !== 0o644 && mode !== 0o755) return undefined
-  if (size === undefined) return undefined
-  const name = prefix === "" ? last : `${prefix}/${last}`
-  return { name, kind, mode, size }
-}
 
 function isZero(bytes: Uint8Array): boolean {
   return bytes.every((byte) => byte === 0)
@@ -166,7 +124,8 @@ export function createPackChecker(signed: {
     }
     if (entries >= LIMITS.packEntries)
       return fail(`more than ${LIMITS.packEntries} entries`)
-    const entry = parse(block)
+    // Read loosely, then judged whole by rebuilding it.
+    const entry = parseHeader(block)
     if (!entry) return fail("a header is not one the pack holds")
     let rebuilt: Uint8Array
     try {

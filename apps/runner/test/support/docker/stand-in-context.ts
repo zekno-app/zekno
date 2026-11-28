@@ -31,6 +31,16 @@ function paxPath(data: Uint8Array): string | undefined {
   return undefined
 }
 
+/** Whether a header's checksum field holds the sum of its 512 bytes, the field itself counted as spaces. */
+function checksumHolds(header: Uint8Array): boolean {
+  const field = text(header, 148, 8).trim()
+  if (!/^[0-7]{1,7}$/.test(field)) return false
+  let sum = 0
+  for (const [at, byte] of header.entries())
+    sum += at >= 148 && at < 156 ? 0x20 : byte
+  return Number.parseInt(field, 8) === sum
+}
+
 /** The entries of a tar, in order, up to its end blocks or as far as it goes. */
 export function tarEntries(bytes: Uint8Array): ContextEntry[] {
   const entries: ContextEntry[] = []
@@ -56,6 +66,7 @@ export function tarEntries(bytes: Uint8Array): ContextEntry[] {
       mode: octal(header, 100, 8) & 0o7777,
       size,
       mtime: octal(header, 136, 12),
+      checksum: checksumHolds(header),
     })
     longName = undefined
   }

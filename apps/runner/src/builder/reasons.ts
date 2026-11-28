@@ -5,15 +5,18 @@
  * that holds winning, in RB16's order:
  *
  *   time_limit, out_of_disk, team_changed, cache_used, wrong_processor,
- *   out_of_memory, step_failed
+ *   reserved_image, out_of_memory, step_failed
  *
  * The builder's text only helps choose among them: it is never returned,
  * never kept, and a step's own command never chooses (the text before
  * BuildKit's "did not complete successfully:" is read past). `step_failed`
  * covers every other failure, a piece that no longer matches on the second
- * pass among them. `reserved_image` joins after `wrong_processor` only if
- * check L9 settles item 17 so (T082); `runner_restarted` is written by the
- * restart path (RB15), never here.
+ * pass among them. `reserved_image` is the materials check's (item 17 (a),
+ * kept beside (c) as check L9 settled it on 2026-11-28; `metadata.ts`), and
+ * a build RB7's source policy stopped before any step, its error naming a
+ * `docker-image://zekno.invalid/` source denied by policy, as RB16 reads it
+ * (a reading to confirm, tasks.md open notes; E20's "used, or asked for").
+ * `runner_restarted` is written by the restart path (RB15), never here.
  *
  *   reasonOf({ atLimit: true, error: "… no space left on device" })  // "time_limit"
  */
@@ -36,6 +39,8 @@ export type Seen = {
   readonly cached?: boolean
   /** RB11's architecture check found another processor's image. */
   readonly wrongArch?: boolean
+  /** RB11's materials check found an image under `zekno.invalid/` (`metadata.ts`, item 17 (a)); the source policy's denial is read from the error. */
+  readonly reservedImage?: boolean
   /** The failing step's error, as `progress.ts` keeps it: only helps choose. */
   readonly error?: string
   /** The end of the last error the builder gave, as `progress.ts` keeps it: only helps choose. */
@@ -64,6 +69,13 @@ const says = (seen: Seen, words: RegExp) =>
 const NO_SPACE = /no space left on device/i
 /** ENOEXEC as Go words it: a binary of another processor. */
 const EXEC_FORMAT = /exec format error/i
+/**
+ * RB7's source policy stopping an image under `zekno.invalid/`, as check L9
+ * recorded BuildKit's words on 2026-11-28: `source
+ * "docker-image://zekno.invalid/…" denied by policy`.
+ */
+const RESERVED_DENIED =
+  /source "docker-image:\/\/zekno\.invalid\/[^"]*" denied by policy/i
 /** ENOMEM as Go words it (check L6, map-checks T6), or a step killed as the kernel kills one out of memory (128 + 9). */
 const NO_MEMORY = /cannot allocate memory|\bexit code: 137\b/i
 
@@ -74,6 +86,7 @@ export function reasonOf(seen: Seen): DeployReason {
   if (seen.teamChanged) return "team_changed"
   if (seen.fresh && seen.cached) return "cache_used"
   if (seen.wrongArch || says(seen, EXEC_FORMAT)) return "wrong_processor"
+  if (seen.reservedImage || says(seen, RESERVED_DENIED)) return "reserved_image"
   if (says(seen, NO_MEMORY)) return "out_of_memory"
   return "step_failed"
 }

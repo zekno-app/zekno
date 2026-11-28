@@ -75,7 +75,9 @@ describe("K17: the number used, with `building` for the builds not kept", () => 
     expect(seen[at]!.state.team).toEqual(w.newer.trust)
     for (const call of w.docker.calls()) expect(call.stateLock).toBe(false)
 
-    // The next deploy that builds: another run token.
+    // The next deploy that builds: another run token. Deploy 2 built and kept the image, so its tag is
+    // retagged by hand first, and the same build is not kept (K14a) and is built again.
+    w.docker.image(builtImageName(APP, first.key))
     const second = await withBuild(w, { previous: 2 })
     stage(w, second.envelope, 2, second.pieces)
     const again = await send(w, second.input)

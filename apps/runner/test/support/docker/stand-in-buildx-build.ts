@@ -86,6 +86,12 @@ const FAILURES: Record<BuildFailure, { log: string; error: string }> = {
     error:
       "failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: cannot allocate memory",
   },
+  // As check L9 recorded it on 2026-11-28, here on the step's vertex.
+  denied: {
+    log: "",
+    error:
+      'zekno.invalid/blog:k1: failed to resolve source metadata for zekno.invalid/blog:k1: could not resolve image due to policy: source "docker-image://zekno.invalid/blog:k1" denied by policy: source denied by policy',
+  },
 }
 
 /** busybox 1.36.1, as the Linux checks pin it. */

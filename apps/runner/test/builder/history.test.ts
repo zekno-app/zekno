@@ -1,9 +1,10 @@
 /**
- * Docker's own record of a build (specs/016-build-from-source, T077;
+ * Docker's own record of a build (specs/016-build-from-source, T077, T086;
  * contracts/runner.md RB12; FR-031b): the ref file buildx leaves in the
  * runner's private `BUILDX_CONFIG` names the build, whenever it shows; the
  * record's state; its removal, the ref file kept when the removal fails,
- * and nothing removed that has no ref file here. Docker is a stand-in
+ * every ref left tried again at the next deploy, and nothing removed that
+ * has no ref file here. Docker is a stand-in
  * script that records its calls; a build client is a promise the test ends.
  * Whether the record's bytes leave Docker's storage is check L10's, on
  * real Docker.
@@ -26,6 +27,7 @@ import {
   recordState,
   refFile,
   refsNow,
+  removeLeftRefs,
   removeRecord,
   type BuildRef,
 } from "../../src/builder/history"
@@ -317,7 +319,7 @@ describe("removeRecord", () => {
     ])
   })
 
-  test("a ref whose names do not fit is never passed to Docker", async () => {
+  test("a ref whose names do not fit is never passed to Docker, nor removed at the next deploy", async () => {
     const docker = standIn()
     const dir = home()
     writeRef(dir, "-rf")
@@ -335,9 +337,47 @@ describe("removeRecord", () => {
         1000
       )
     ).toBe("unknown")
+    expect(await removeLeftRefs(dir)).toEqual([])
     expect(docker.calls()).toEqual([])
     expect(
       existsSync(join(dir, "buildx", "refs", "default", "default", "-rf"))
     ).toBe(true)
+  })
+})
+
+describe("removeLeftRefs, at the next deploy (T086)", () => {
+  test("every ref an earlier build left is removed, each by its builder, its file deleted", async () => {
+    const docker = standIn()
+    const dir = home()
+    writeRef(dir, ID)
+    writeRef(dir, OTHER, "desktop-linux")
+    expect(await removeLeftRefs(dir)).toEqual([])
+    expect(docker.calls()).toEqual([
+      `buildx history rm --builder default ${ID} | ${dir}`,
+      `buildx history rm --builder desktop-linux ${OTHER} | ${dir}`,
+    ])
+    expect(leftRefs(dir)).toEqual([])
+  })
+
+  test("one whose removal fails again keeps its file and is named, and the others are still tried; the deploy after removes it", async () => {
+    const docker = standIn()
+    docker.script("rm.code", "1")
+    const dir = home()
+    writeRef(dir, ID)
+    writeRef(dir, OTHER)
+    const still = await removeLeftRefs(dir)
+    expect(still.map((ref) => ref.id)).toEqual([ID, OTHER].sort())
+    expect(docker.calls()).toHaveLength(2)
+    expect(leftRefs(dir)).toEqual(still)
+    docker.script("rm.code", "0")
+    expect(await removeLeftRefs(dir)).toEqual([])
+    expect(leftRefs(dir)).toEqual([])
+  })
+
+  test("a runner that finds no ref left makes no call", async () => {
+    const docker = standIn()
+    expect(await removeLeftRefs(home())).toEqual([])
+    expect(await removeLeftRefs(tempDir("history-none"))).toEqual([])
+    expect(docker.calls()).toEqual([])
   })
 })

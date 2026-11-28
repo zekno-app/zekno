@@ -16,7 +16,7 @@
  *   if (ref) await removeRecord(ref)                  // B2, whatever the outcome
  *
  * When a removal fails, the ref file stays, and the next deploy tries every
- * ref left first (`leftRefs`, T086). Each Docker call goes through
+ * ref left first (`removeLeftRefs`, T086). Each Docker call goes through
  * `runDocker`, with a time limit.
  */
 import { lstatSync, readdirSync, rmSync } from "node:fs"
@@ -199,4 +199,21 @@ export async function removeRecord(
     return false
   }
   return true
+}
+
+/**
+ * The records earlier builds left, tried first at every version-2 deploy
+ * once it holds the deploy lock, before K17, whether it builds or not (RB12,
+ * "the next deploy tries every ref left in the folder first"; T086): each
+ * ref whose removal failed, or whose record RB15 took as stale (item 28
+ * (b)), is removed with `removeRecord`. One whose removal fails again keeps
+ * its file, so `builder`'s `stale` drops only once a removal succeeds. A
+ * runner that finds no ref left makes no call. Gives the refs still left.
+ * Never throws.
+ */
+export async function removeLeftRefs(dir: string): Promise<BuildRef[]> {
+  const still: BuildRef[] = []
+  for (const ref of leftRefs(dir))
+    if (!(await removeRecord(ref).catch(() => false))) still.push(ref)
+  return still
 }

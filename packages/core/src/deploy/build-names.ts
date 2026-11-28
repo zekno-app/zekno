@@ -46,18 +46,60 @@ export function isNeverGivenArg(name: string, builder: BuilderName): boolean {
 }
 
 /**
- * A Dockerfile line that would choose the builder's reader (CO6, FR-025).
- * `\s` also matches a byte order mark, so a first line that starts with one
- * is found too. No global flag, so the pattern keeps no position between
- * calls.
+ * A Dockerfile line that would choose the builder's reader (CO6, FR-025):
+ * `# syntax=`, and `// syntax=`, the second comment form BuildKit's
+ * `DetectSyntax` reads when it finds no first. `\s` also matches a byte
+ * order mark, so a first line that starts with one is found too. No global
+ * flag, so the pattern keeps no position between calls.
  */
-export const SYNTAX_LINE = /^\s*#\s*syntax\s*=/i
+export const SYNTAX_LINE = /^\s*(?:#|\/\/)\s*syntax\s*=/i
 
 /**
- * True for one line of a Dockerfile that is a `# syntax=` line. zekno's
- * reader (CL3) and the runner (RB4) apply it to every line, wherever it
- * stands, not only before the first instruction (CO6).
+ * True for one line of a Dockerfile that is a `# syntax=` or `// syntax=`
+ * line. zekno's reader (CL3) and the runner (RB4) apply it to every line,
+ * wherever it stands, not only before the first instruction (CO6).
  */
 export function isSyntaxLine(line: string): boolean {
   return SYNTAX_LINE.test(line)
+}
+
+/** The white space Go's JSON reader skips before a value. */
+const JSON_SPACE = /^[ \t\r\n]*/
+
+/**
+ * The line, from 1, where a Dockerfile's text starts a JSON object, or
+ * undefined. BuildKit's `DetectSyntax` reads a whole file that is the
+ * object `{"syntax": "<image>"}` as the third form of the line, once a
+ * byte order mark and a first line that starts with `#!` are dropped. No
+ * instruction starts with `{`, so any such file counts, whatever it holds.
+ */
+function jsonObjectLine(text: string): number | undefined {
+  let rest = text.startsWith("﻿") ? text.slice(1) : text
+  let line = 1
+  const end = rest.indexOf("\n")
+  if (rest.startsWith("#!")) {
+    if (end === -1) return undefined
+    rest = rest.slice(end + 1)
+    line += 1
+  }
+  const space = JSON_SPACE.exec(rest)![0]
+  if (rest[space.length] !== "{") return undefined
+  return line + (space.match(/\n/g)?.length ?? 0)
+}
+
+/**
+ * The lines of a Dockerfile's text, from 1, sorted, that would choose the
+ * builder's reader in any form BuildKit reads (CO6): each line split at a
+ * line feed that `isSyntaxLine` matches, wherever it stands, and the line
+ * where a file that is a JSON object starts. zekno's reader (CL3) and the
+ * runner (RB4) both refuse a Dockerfile with any, so they stay one rule.
+ */
+export function syntaxLinesOf(text: string): number[] {
+  const lines = text
+    .split("\n")
+    .flatMap((line, at) => (isSyntaxLine(line) ? [at + 1] : []))
+  // A line that starts an object is never a syntax line, so none is said twice.
+  const json = jsonObjectLine(text)
+  if (json === undefined) return lines
+  return [...lines, json].sort((a, b) => a - b)
 }

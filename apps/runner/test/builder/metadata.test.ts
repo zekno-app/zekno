@@ -4,8 +4,9 @@
  * FR-066): the two digests and the base images read from `meta.json`, which
  * is deleted once read; the tag's `.Id` held to one of the two digests and
  * its architecture to the server's. Docker is a stand-in script that answers
- * `image inspect` as the test writes it. Real Docker: L4 (identity, both
- * stores), L9 (materials), B1 (ARM64).
+ * `image inspect` as the test writes it. A material under `zekno.invalid/`
+ * fails the build as `reserved_image` (T082, item 17 (a)). Real Docker: L4
+ * (identity, both stores), L9 (materials), B1 (ARM64).
  */
 import { afterEach, describe, expect, test } from "bun:test"
 import {
@@ -18,7 +19,11 @@ import {
 } from "node:fs"
 import { join } from "node:path"
 
-import { checkImage, readMeta } from "../../src/builder/metadata"
+import {
+  checkBuiltImage,
+  checkImage,
+  readMeta,
+} from "../../src/builder/metadata"
 import { tempDir } from "../support/helpers"
 
 const saved = process.env.ZEKNO_DOCKER
@@ -319,5 +324,86 @@ describe("checkImage", () => {
       reason: "wrong_processor",
       arch: { image: "other", server: "other" },
     })
+  })
+})
+
+/**
+ * Item 17 (a), kept beside (c) as check L9 settled it on 2026-11-28 (T082):
+ * without a policy, L9's materials named the local image
+ * (`pkg:docker/zekno.invalid/check-other@k1?platform=linux%2Famd64`), for a
+ * `FROM` and behind `ONBUILD`, at the floor and the newest on both stores.
+ */
+describe("a material under zekno.invalid/ (reserved_image)", () => {
+  const digests = { manifest: MANIFEST, config: CONFIG }
+  const RESERVED = [
+    material(`pkg:docker/zekno.invalid/blog@sha256:${hex("9")}`, hex("9")),
+    material("pkg:docker/zekno.invalid/check-other@k1?platform=linux%2Famd64"),
+    material("pkg:docker/ZEKNO.INVALID/blog@k1", hex("9")),
+    material("pkg:docker/zekno.invalid:5000/blog@k1", hex("9")),
+    material("pkg:docker/zekno.invalid%2Fblog@k1", hex("9")),
+    material("docker-image://zekno.invalid/check-other:k1"),
+  ]
+
+  test("each form of the name marks the build reserved, and is never a base", () => {
+    for (const each of RESERVED) {
+      const dir = work(
+        META([material("pkg:docker/alpine@3.20", hex("6")), each])
+      )
+      expect(readMeta(dir)).toEqual({
+        digests,
+        bases: [`docker.io/library/alpine:3.20@sha256:${hex("6")}`],
+        reserved: true,
+      })
+      expect(existsSync(join(dir, "meta.json"))).toBe(false)
+    }
+  })
+
+  test("a reserved material past the 16 kept still counts", () => {
+    const twenty = Array.from({ length: 20 }, (_, index) =>
+      material(`pkg:docker/example.com/base${index}@1`, hex(String(index % 10)))
+    )
+    const dir = work(META([...twenty, RESERVED[0]]))
+    const meta = readMeta(dir)
+    expect(meta.bases).toHaveLength(16)
+    expect(meta.reserved).toBe(true)
+  })
+
+  test("names that only look like it are not reserved", () => {
+    const dir = work(
+      META([
+        material("pkg:docker/example.com/zekno.invalid/blog@1", hex("1")),
+        material("pkg:docker/zekno.invalid@1", hex("2")),
+        material("pkg:docker/zekno.invalid.example.com/blog@1", hex("3")),
+        material("https://zekno.invalid/file.tar.gz", hex("4")),
+      ])
+    )
+    expect(readMeta(dir).reserved).toBeUndefined()
+  })
+
+  test("checkBuiltImage: a reserved material is reserved_image, after wrong_processor and before step_failed", async () => {
+    const meta = { digests, reserved: true as const }
+    standIn(`${MANIFEST} amd64\n`)
+    expect(await checkBuiltImage(HOME, "blog", KEY, meta, "amd64")).toEqual({
+      ok: false,
+      reason: "reserved_image",
+    })
+    // The tag is still asked about: a failed deploy's images are removed by it.
+    const calls = standIn(`${MANIFEST} arm64\n`)
+    expect(await checkBuiltImage(HOME, "blog", KEY, meta, "amd64")).toEqual({
+      ok: false,
+      reason: "wrong_processor",
+      arch: { image: "arm64", server: "amd64" },
+    })
+    expect(calls()).toHaveLength(1)
+    standIn(`sha256:${hex("b")} amd64\n`)
+    expect(await checkBuiltImage(HOME, "blog", KEY, meta, "amd64")).toEqual({
+      ok: false,
+      reason: "reserved_image",
+    })
+    // Without it, checkImage's answer.
+    standIn(`${MANIFEST} amd64\n`)
+    expect(
+      await checkBuiltImage(HOME, "blog", KEY, { digests }, "amd64")
+    ).toEqual({ ok: true, arch: "amd64" })
   })
 })

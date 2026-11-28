@@ -12,9 +12,8 @@
  *   `packs/`, after U and before the answer, for an app that has builds in
  *   the state or a deploy that built; an app with none makes today's calls.
  *
- * B1 to B3 wait for the build command (T086, T087 after check L2), so a
- * deploy with a build not kept goes from K17 to U with no image: `up`
- * fails (E08), and U still clears its `building`.
+ * A deploy with a build not kept builds it first (B1 to B3, T086, T087):
+ * U then finds `building` at phase `starting`, and clears it.
  */
 import { describe, expect, test } from "bun:test"
 import { builtImageName } from "@workspace/core"
@@ -92,17 +91,16 @@ describe("U: what the deploy leaves in the state", () => {
     expect(state.building).toBeNull()
   }, 30_000)
 
-  test("a build not kept: `building` is cleared once U has run, so a later request that takes the deploy lock records no restart", async () => {
+  test("a build not kept: built, `up` finds `building` at phase starting, and it is cleared once U has run, so a later request that takes the deploy lock records no restart", async () => {
     const w = await ready()
     const first = await withBuild(w)
     stage(w, first.envelope, 1, first.pieces)
     const { result } = await send(w, first.input)
-    // No build yet (T086): the image is not there, so `up` fails (E08).
-    expect(result).toEqual({ outcome: "start_failed", app: APP, sequence: 2 })
-    // K17 wrote `building`, and the state `up` found still had it.
+    expect(result).toEqual({ outcome: "started", app: APP, sequence: 2 })
+    // K17 wrote `building`, B3 moved it to `starting`, and the state `up` found still had it.
     expect(upCall(w)!.state.building).toMatchObject({
       sequence: 2,
-      phase: "building",
+      phase: "starting",
     })
     const after = stateOf(w.home)
     expect(after.building).toBeNull()
@@ -111,7 +109,11 @@ describe("U: what the deploy leaves in the state", () => {
     expect(await ask(w, "proxy")).toEqual({ proxy: "none" })
     const later = stateOf(w.home)
     expect(later.building).toBeNull()
-    expect(webOf(later)).toBeUndefined()
+    expect(webOf(later)!.last).toMatchObject({
+      sequence: 2,
+      outcome: "built",
+      reason: null,
+    })
   }, 30_000)
 
   test("a deploy with no build, of an app that has builds: it becomes the running deploy, the built images stay kept", async () => {

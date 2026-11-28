@@ -54,12 +54,21 @@ const QUEUE_LINES = 1024
 
 /**
  * Bytes of frames written but not yet taken by the reader, past which a
- * frame that does not wait for the reader (Docker's progress during a deploy)
- * is dropped. Bun holds what standard output cannot take yet, with no limit
- * of its own. Results are never dropped: after each one the session waits
- * until it has left.
+ * frame that does not wait for the reader (Docker's progress during a deploy,
+ * a builder's `build_line`) is dropped. Bun holds what standard output cannot
+ * take yet, with no limit of its own. Results are never dropped: after each
+ * one the session waits until it has left.
  */
-const UNSENT_BYTES = 8 * 1024 * 1024
+export const UNSENT_BYTES = 8 * 1024 * 1024
+
+/**
+ * Frames never dropped, however far behind the reader is: a result, and
+ * during a deploy that builds the failed step (`build_error`, CO11: "never
+ * dropped") and each build's state (`build`, said once per state). Each is
+ * small, and one per build at most.
+ */
+const isKept = (frame: SessionFrame) =>
+  "result" in frame || frame.event === "build_error" || frame.event === "build"
 
 /** Where the frames of a session go. */
 export type FrameSink = {
@@ -71,11 +80,19 @@ export type FrameSink = {
   gone: AbortSignal
 }
 
+/** What `stdoutSink` writes to: standard output, or a stand-in in tests. */
+export type FrameOutput = {
+  write(line: string): boolean
+  on(event: "drain" | "error", listener: () => void): unknown
+}
+
 /**
  * Frames on standard output, one line each. Once the reader has gone, frames
  * are dropped quietly: a deploy in progress still finishes.
  */
-export function stdoutSink(): FrameSink {
+export function stdoutSink(
+  out: FrameOutput = process.stdout as FrameOutput
+): FrameSink {
   const waiting: (() => void)[] = []
   const gone = new AbortController()
   let backedUp = false
@@ -90,22 +107,22 @@ export function stdoutSink(): FrameSink {
     gone.abort()
     release()
   }
-  process.stdout.on("drain", release)
+  out.on("drain", release)
   // Without this, a write to a closed connection would end the process in the middle of a deploy.
   // Bun reports a reader that went away (EPIPE) here, and from then on takes every write without a word.
-  process.stdout.on("error", lost)
+  out.on("error", lost)
   return {
     write(frame) {
       if (gone.signal.aborted) return
       const line = `${JSON.stringify(frame)}\n`
       if (
         backedUp &&
-        !("result" in frame) &&
+        !isKept(frame) &&
         unsent + Buffer.byteLength(line) > UNSENT_BYTES
       )
         return
       try {
-        if (!process.stdout.write(line)) backedUp = true
+        if (!out.write(line)) backedUp = true
         if (backedUp) unsent += Buffer.byteLength(line)
       } catch {
         lost()
@@ -199,11 +216,15 @@ async function handle(
       case "deploy":
         // A deploy of version 2: Docker's lines as `apply` sends them, and
         // each service whose health the deploy waits for as the wait begins.
+        // Since protocol 6, each build's state, the builder's lines and the
+        // step that failed (CO11), none after the answer.
         return await deploy(
           dir,
           text,
           (line) => sink.write({ event: "progress", line }),
-          (service) => sink.write({ event: "health", service })
+          (service) => sink.write({ event: "health", service }),
+          undefined,
+          { onBuild: (event) => sink.write(event) }
         )
       case "records":
         return records(dir, text)

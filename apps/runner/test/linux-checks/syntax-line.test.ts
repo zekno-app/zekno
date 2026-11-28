@@ -13,7 +13,12 @@
  * a tar on standard input with RB7's list (`rb7.ts`): once with
  * `--build-arg BUILDKIT_SYNTAX=dockerfile.v0`, once without (the control).
  * For each: built, or the builder's first error, and whether the registry
- * was asked for the frontend. Then the pack without that line, so that only
+ * was asked for the frontend. Then the two other forms BuildKit's
+ * `DetectSyntax` reads, each naming the same frontend, built as the runner
+ * builds (no `BUILDKIT_SYNTAX`): a first line `//syntax=`, and a Dockerfile
+ * that is the JSON object `{"syntax": ...}`; the runner and zekno refuse
+ * both before the number (core's `syntaxLinesOf`), and the record says
+ * whether BuildKit read them. Then the pack without that line, so that only
  * a policy can stop it: alone, with a deny-all `Dockerfile.rego` beside the
  * Dockerfile, and with it and `--policy reset=true` where `docker buildx
  * build --help` lists `--policy`. Where the engine has no buildx, the record
@@ -80,6 +85,20 @@ const PACKS = {
     },
     HELLO,
   ],
+  cstyle: [
+    {
+      path: "Dockerfile",
+      data: `//syntax=${inRegistry(FRONTEND_NAME)}\n${BODY}`,
+    },
+    HELLO,
+  ],
+  json: [
+    {
+      path: "Dockerfile",
+      data: `${JSON.stringify({ syntax: inRegistry(FRONTEND_NAME) })}\n`,
+    },
+    HELLO,
+  ],
   plain: [{ path: "Dockerfile", data: BODY }, HELLO],
   rego: [
     { path: "Dockerfile", data: BODY },
@@ -136,15 +155,21 @@ async function observe(run: InStandIn, made: Made): Promise<string> {
     made.results.push(built)
     return built
   }
-  const asking = async (key: string, more: Partial<Rb7Options>) => {
+  const asking = async (
+    key: string,
+    more: Partial<Rb7Options>,
+    files: readonly PackFile[] = PACKS.syntax
+  ) => {
     const mark = await registry.mark()
-    const built = await build(key, PACKS.syntax, more)
+    const built = await build(key, files, more)
     const asked = await registry.requestsSince(mark, FRONTEND)
     return `${outcomeWords(built)}, ${requestWords(asked, FRONTEND)}`
   }
 
   const v0 = await asking("dockerfile-v0", { syntax: true })
   const control = await asking("control", {})
+  const cstyle = await asking("cstyle", {}, PACKS.cstyle)
+  const json = await asking("json", {}, PACKS.json)
   const plain = await build("plain", PACKS.plain)
   const rego = await build("rego", PACKS.rego)
   const reset = listed
@@ -156,6 +181,8 @@ async function observe(run: InStandIn, made: Made): Promise<string> {
     `buildx ${buildxVersionOf(version.stdout) ?? firstLine(version)}`,
     `# syntax= line with BUILDKIT_SYNTAX=dockerfile.v0: ${v0}`,
     `without it (the control): ${control}`,
+    `a first line //syntax=, as the runner builds: ${cstyle}`,
+    `a Dockerfile that is {"syntax": ...}, as the runner builds: ${json}`,
     `deny-all Dockerfile.rego: the pack without it ${outcomeWords(plain)}, with it ${outcomeWords(rego)}, ${reset}`,
   ].join("; ")
 }
