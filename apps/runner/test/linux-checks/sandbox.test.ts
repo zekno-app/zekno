@@ -1,10 +1,12 @@
 /**
  * Check L18, asserting from its first run (specs/016-build-from-source,
- * T020; FR-033, SC-008; quickstart.md phase 0, item 3; contracts/runner.md
- * RB7, "Never passed"). It runs only in the Linux stand-in `gate.ts` names;
- * without ZEKNO_LINUX_SERVER it prints its one skip line.
+ * T020, T158; FR-033, SC-008; quickstart.md phase 0, item 3;
+ * contracts/runner.md RB7, "Never passed"). It runs only in the Linux
+ * stand-in `gate.ts` names; without ZEKNO_LINUX_SERVER it prints its one
+ * skip line. At the floor and the newest, on both stores.
  *
- * With RB7's list (`rb7.ts`), Dockerfiles holding `RUN --network=host`,
+ * With the list the runner builds, `src/builder/args.ts`'s, as `rb7.ts`
+ * gives it since T158, Dockerfiles holding `RUN --network=host`,
  * `RUN --security=insecure`, `RUN --device=<a device of the stand-in that a
  * container does not get>` and `RUN --mount=type=ssh`, each step printing
  * its interfaces, `ip -o addr`, `/dev`, `CapEff`, `SSH_AUTH_SOCK` and any

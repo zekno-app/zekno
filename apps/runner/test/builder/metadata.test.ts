@@ -158,10 +158,20 @@ describe("readMeta", () => {
     ])
   })
 
+  test("a file with the manifest digest alone: that digest stands for both, as buildx 0.39.1 writes it on the containerd store", () => {
+    const dir = work({
+      "containerimage.descriptor": { digest: MANIFEST },
+      "containerimage.digest": MANIFEST,
+    })
+    expect(readMeta(dir).digests).toEqual({
+      manifest: MANIFEST,
+      config: MANIFEST,
+    })
+  })
+
   test("a missing or malformed digest gives no digests", () => {
     for (const meta of [
       { "containerimage.config.digest": CONFIG },
-      { "containerimage.digest": MANIFEST },
       {
         "containerimage.digest": "sha256:abc",
         "containerimage.config.digest": CONFIG,

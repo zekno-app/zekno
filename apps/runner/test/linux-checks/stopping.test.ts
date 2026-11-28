@@ -1,280 +1,478 @@
 /**
- * Check L5, in record mode (specs/016-build-from-source, T013; FR-039,
- * plan item 27; contracts/runner.md RB15; research map-runner E04 and
- * E04c). It runs only in the Linux stand-in `gate.ts` names; without
- * ZEKNO_LINUX_SERVER it prints its one skip line. It asserts nothing about
- * Docker: it prints one record line, `L5 <engine> <store>: ...`, and fails
- * only on its own fault (a step of its own that could not be done, or
- * something it started or made that it could not stop or remove). In
- * `checks` at the floor on both stores.
+ * Check L5, asserting through the runner's restart path (specs/016-build-
+ * from-source, T160; contracts/runner.md RB7 "The client's time limit" and
+ * RB15; quickstart.md US3, "Linux stand-in (L5)"; item 27 (a), as L5
+ * settled it on 2026-11-28). It runs only in the Linux stand-in `gate.ts`
+ * names; without ZEKNO_LINUX_SERVER it prints its one skip line. In `checks`
+ * at the floor on both stores.
  *
- * Inside the stand-in, a small parent process stands for the runner
- * (`parent-process.ts`): it starts `docker buildx build` with RB7's list
- * (`rb7.ts`) on a pack whose step sleeps 90 seconds, prints nothing, then
- * writes a marker into a cache mount; it reads the client's output. Ten
- * seconds after the step started, the parent is killed with SIGKILL, so
- * only the client's reader goes. Recorded: whether the client is alive 5
- * and 60 seconds later, and what holds the run's `ZEKNO_BUILD_RUN`;
- * Docker's record of the build (`docker buildx history ls` and `inspect`,
- * by the ref buildx keeps for it, and the metadata file's when written) as
- * `Running`, `Completed` or `Error`, and when; whether the marker exists
- * afterwards. Once more with the client itself killed. Plan item 27 reads
- * the first: (a) if the silent step outlives its runner, else (c).
+ * One runner of the check's own (`through-runner/`), set up for a team made
+ * in the run; each deploy signed in the test and sent to a session started
+ * in the background (`background.ts`), so the runner can be killed with
+ * SIGKILL while the deploy holds the number. Four kills, each followed by
+ * what must take the build up:
  *
- * It kills what it started, by the entries of their environment, and
- * removes, by name, the records by their refs, the images, the build cache
- * it made, the base when it pulled it, and its folder, also after a failure.
+ * 1. During a silent step (a 600-second limit): the client is
+ *    `/usr/bin/timeout -k 2 <seconds left> docker buildx build ...`, the list
+ *    after `docker` the one args.ts builds, and it outlives its runner; the
+ *    next request that takes the deploy lock, the same deploy sent again
+ *    (`replayed`), takes it up.
+ * 2. During a silent step signed with a 30-second limit: no request comes,
+ *    and the client stops at its limit by `timeout` alone; then `status`
+ *    alone, asked until the build is cleared, takes it up.
+ * 3. Between the number and the client's start (the runner stopped with
+ *    SIGSTOP the moment its state holds the build, then killed): the next
+ *    request that takes the deploy lock takes it up.
+ * 4. The same, taken up by `status` alone.
+ *
+ * After each: no process carries the run token, Docker's record of the
+ * build is gone and its ref file too, no image of the run is left, and the
+ * state's build is cleared with `last` recording `runner_restarted`. It
+ * prints its record line, `L5 <engine> <store>: ...`, then asserts. Every
+ * command runs in the stand-in; it stops every process of the runs it
+ * started, and removes what it and the runner made, by name, also after a
+ * failure.
  */
-import { describe, test } from "bun:test"
+import { describe, expect, test } from "bun:test"
 
-import {
-  inspectRecord,
-  recordState,
-  refIds,
-  secondsBetween,
-  type RecordState,
-} from "../support/linux-server/build-runs/build-records"
-import {
-  progressOf,
-  stepRunning,
-} from "../support/linux-server/build-runs/build-progress"
-import {
-  prepare,
-  recordCheck,
-  type Made,
-} from "../support/linux-server/build-runs/check-made"
-import { ensureImage } from "../support/linux-server/build-runs/check-images"
-import { gate } from "../support/linux-server/gate"
-import { firstLine } from "../support/linux-server/host/host-lists"
-import {
-  killNowArgs,
-  launchArgs,
-  markerArgs,
-  type Moment,
-  PARENT_ENTRY,
-  PARENT_FILES,
-  pidIn,
-  putFile,
-  scenarioWords,
-  stoppingDockerfile,
-} from "../support/linux-server/checks/parent-process"
-import { loadPins } from "../support/linux-server/pins"
-import {
-  builtName,
-  firstError,
-  type InStandIn,
-  newRunToken,
-  packOf,
-  rb7Args,
-  rb7Command,
-  rb7Env,
-  type Rb7Options,
-  refOf,
-} from "../support/linux-server/build-runs/rb7"
+import { BASE, buildLines, requestLine, RUNNER } from "../support/real-build"
+import { policyListed } from "../support/linux-server/build-runs/builder-output"
+import { newRunToken } from "../support/linux-server/build-runs/rb7"
 import {
   alive,
-  procAt,
   stopTagged,
   tagged,
 } from "../support/linux-server/build-runs/stand-in-processes"
+import {
+  expectedList,
+  silentFiles,
+  timeoutClientOf,
+  workOf,
+} from "../support/linux-server/checks/stopping-client"
+import { gate } from "../support/linux-server/gate"
+import { record } from "../support/linux-server/jobs/record"
+import type { InStandIn } from "../support/linux-server/build-runs/rb7"
+import {
+  cmdlineOf,
+  framesSoFar,
+  frozenAt,
+  killNow,
+  launch,
+  pidOf,
+} from "../support/linux-server/through-runner/background"
+import {
+  builtTags,
+  readsEnv,
+  recordCount,
+  refFiles,
+  sessionOf,
+  stateNow,
+} from "../support/linux-server/through-runner/calls"
+import {
+  lastBuildOf,
+  tagOf,
+} from "../support/linux-server/through-runner/places"
+import {
+  throughRunner,
+  type RunnerWorld,
+} from "../support/linux-server/through-runner/world"
 
 const CHECK = "L5"
 const open = gate(CHECK)
 if (!open.ready) console.log(open.skip)
 
 const MINUTE = 60_000
-const ROOT = "/tmp/zekno-check-stopping"
-const FIXTURES = loadPins().images.fixtures.image
-/** How long the step may take to start, the base being there already. */
-const START_MS = 3 * MINUTE
-/** How long after the kill the record is watched for its end: the step ends 80 seconds after it. */
-const END_MS = 150_000
+const ROOT = "/tmp/zekno-check-stopping-runner"
+const APP = "check-stopping"
+/** How long the silent step sleeps: longer than any wait here. */
+const STEP_SECONDS = 300
+/** The signed limit of check 2, which `timeout` must hold alone. */
+const SHORT_LIMIT = 30
+/** Grace past the limit and `-k 2`, for the looks every second and a loaded machine. */
+const LIMIT_SLACK_MS = 20_000
 
-async function must(run: InStandIn, args: readonly string[]): Promise<string> {
-  const answer = await run(args)
-  if (answer.code !== 0)
-    throw new Error(`${args.slice(0, 3).join(" ")}: ${firstLine(answer)}`)
-  return answer.stdout
+type Building = { sequence: number; run: string; phase: string }
+
+type Killed = {
+  readonly key: string
+  readonly sequence: number
+  readonly run: string
+  /** The same deploy's session text with no piece, to send it again. */
+  readonly again: string
+  /** The client's arguments, read before the kill (checks 1 and 2). */
+  readonly cmdline?: readonly string[]
+  /** What carried the run token a moment after the kill. */
+  readonly outlived: readonly string[]
+  /** Checks 3 and 4: the tries until the runner was stopped before any client started. */
+  readonly tries?: number
+  /** Check 2: seconds from first seeing the client to its end, with no request. */
+  readonly stoppedAfter?: number
 }
 
-const read = async (run: InStandIn, path: string) =>
-  (await run(["cat", path])).stdout
+type Recovered = {
+  readonly answer?: Record<string, unknown>
+  readonly statuses?: number
+  readonly carrying: readonly string[]
+  readonly building: unknown
+  readonly last: Record<string, unknown> | null
+  readonly records: number
+  readonly refs: readonly string[]
+  readonly image: boolean
+}
 
-/** Waits until `ready` gives a value, looking each second up to `ms`. */
-async function until<T>(ms: number, ready: () => Promise<T | undefined>) {
+const entryOf = (token: string) => `ZEKNO_BUILD_RUN=${token}`
+
+/** The processes alive that carry `token`. */
+const carrying = async (run: InStandIn, token: string) =>
+  (await tagged(run, [entryOf(token)])).filter(alive)
+
+/** Looks every half second until `ready` gives a value, up to `ms`; throws `why` past it. */
+async function until<T>(
+  ms: number,
+  why: string,
+  ready: () => Promise<T | undefined>
+): Promise<T> {
   const end = performance.now() + ms
   for (;;) {
     const value = await ready()
-    if (value !== undefined || performance.now() > end) return value
-    await Bun.sleep(1000)
+    if (value !== undefined) return value
+    if (performance.now() > end) throw new Error(why)
+    await Bun.sleep(500)
   }
 }
 
-/** One kill: of the parent (`the reader`), or of the client itself. */
-async function scenario(
-  run: InStandIn,
-  made: Made,
-  base: string,
-  who: "parent" | "client"
-): Promise<string> {
-  const killed = who === "parent" ? "the reader" : "the client itself"
-  const dir = `${ROOT}/${who}`
-  const home = `${dir}/home`
-  const work = `${dir}/work`
-  const token = newRunToken()
-  const marker = `zekno-check-stopping-${token.slice(0, 12)}-${who}`
-  const entry = `ZEKNO_BUILD_RUN=${token}`
-  const tags = [entry, `${PARENT_ENTRY}=${marker}`]
-  made.homes.set(home, [])
-  made.tags.push(...tags)
-  // What is left of this run is stopped before the next starts, whatever it saw.
-  const ending = async (words: string) => {
-    await stopTagged(run, tags)
-    return words
-  }
-  await must(run, ["mkdir", "-p", home, work])
-  await putFile(
-    run,
-    `${dir}/${PARENT_FILES.pack}`,
-    packOf([{ path: "Dockerfile", data: stoppingDockerfile(base, marker) }])
-  )
-  const options: Rb7Options = {
-    app: "check-stopping",
-    key: who,
-    dockerfile: "Dockerfile",
-    network: "default",
-    work,
-  }
-  made.images.push(builtName(options))
-  const env = rb7Env({ home, run: token })
-  await must(
-    run,
-    launchArgs(marker, dir, rb7Command(rb7Args(options), env, { work }))
-  )
+/** The check's world and what it started, so everything is stopped whatever happens. */
+function stopping(run: InStandIn, world: RunnerWorld) {
+  const tokens: string[] = []
+  const runners: number[] = []
+  let count = 0
 
-  const pids = await until(30_000, async () => {
-    const parent = pidIn(await read(run, `${dir}/${PARENT_FILES.parent}`))
-    const client = pidIn(await read(run, `${dir}/${PARENT_FILES.client}`))
-    return parent && client ? { parent, client } : undefined
-  })
-  if (pids === undefined)
-    return ending(`${killed}: the parent did not start the client within 30 s`)
-  const seen = () => read(run, `${dir}/${PARENT_FILES.seen}`)
-  const running = await until(START_MS, async () => {
-    const text = await seen()
-    if (stepRunning(progressOf(text), marker)) return true
-    if (!alive(await procAt(run, pids.client))) return false
-    return undefined
-  })
-  if (running !== true)
-    return ending(
-      `${killed}: the silent step did not run (${
-        running === false
-          ? "the client ended first"
-          : "not started within 3 minutes"
-      }: ${firstError({ code: 1, stdout: "", stderr: await seen() })})`
+  const building = async (): Promise<Building | undefined> => {
+    const state = await stateNow(run, world.places)
+    const now = state.building as Building | null
+    return now === null ? undefined : now
+  }
+
+  /** A deploy whose step prints nothing, sent in the background; its runner's pid. */
+  async function send(limit: number, freeze: boolean) {
+    const token = newRunToken().slice(0, 12)
+    const signed = await world.sign(
+      APP,
+      silentFiles(BASE, token, STEP_SECONDS),
+      {
+        timeout: limit,
+      }
     )
-
-  await Bun.sleep(10_000)
-  const target = who === "parent" ? pids.parent : pids.client
-  if (!alive(await procAt(run, target)))
-    return ending(
-      `${killed}: it had ended before the kill, 10 s after the step started`
+    count += 1
+    const files = await launch(
+      run,
+      world.places,
+      `deploy-${count}`,
+      signed.text(),
+      {
+        freeze,
+      }
     )
-  const linesRead = (await seen())
-    .split("\n")
-    .filter((line) => line !== "").length
-  const killedAt = (await must(run, killNowArgs(target))).trim()
-  const kill = performance.now()
-  const ref = await until(10_000, async () => (await refIds(run, home))[0])
-  made.homes.get(home)?.push(ref)
-  const stateNow = async (): Promise<RecordState | undefined> =>
-    ref === undefined ? undefined : recordState(run, home, ref)
-
-  const moments: Moment[] = []
-  for (const after of [5, 60]) {
-    await Bun.sleep(Math.max(0, kill + after * 1000 - performance.now()))
-    moments.push({
-      after,
-      client: await procAt(run, pids.client),
-      carrying: await tagged(run, [entry]),
-      record: await stateNow(),
-    })
+    const pid = await pidOf(run, files)
+    runners.push(pid)
+    return { token, signed, files, pid }
   }
-  let state = moments.at(-1)?.record
-  while (state?.status === "Running" && performance.now() - kill < END_MS) {
+
+  /** Checks 1 and 2: killed while the client runs the silent step. */
+  async function duringStep(limit: number): Promise<Killed> {
+    const { token, signed, files, pid } = await send(limit, false)
+    const seen = await until(
+      5 * MINUTE,
+      "the silent step never ran",
+      async () => {
+        const now = await building()
+        if (now === undefined) return undefined
+        if (!tokens.includes(now.run)) tokens.push(now.run)
+        const holders = await carrying(run, now.run)
+        const lines = buildLines((await framesSoFar(run, files)).events)
+        const step = lines.some((line) => line.includes(`RUN : ${token}`))
+        return holders.length > 0 && step ? { now, holders } : undefined
+      }
+    )
+    const firstSeen = performance.now()
     await Bun.sleep(5000)
-    state = await stateNow()
-  }
-  const ended =
-    state !== undefined && state.status !== "Running"
-      ? {
-          status: state.status,
-          seconds: secondsBetween(killedAt, state.completedAt),
-        }
-      : undefined
-  const runningAfter = Math.round((performance.now() - kill) / 1000)
-  const marked = (await run(markerArgs(marker))).stdout.trim() !== ""
-  const last = await procAt(run, pids.client)
-  const meta = await run(["cat", `${work}/meta.json`])
-  let metadata = "no metadata file"
-  if (meta.code === 0) {
-    let named: string | undefined
-    try {
-      named = refOf(JSON.parse(meta.stdout) as Record<string, unknown>)
-    } catch {
-      named = undefined
-    }
-    metadata =
-      named === undefined
-        ? "a metadata file naming no ref"
-        : named === ref
-          ? "the metadata file names the same ref"
-          : `the metadata file names another ref, ${named}`
-    made.homes.get(home)?.push(named)
-  }
-  const inspect =
-    ref === undefined ? "no ref was kept" : await inspectRecord(run, home, ref)
-
-  await stopTagged(run, tags)
-  // Its record is let end, so it can be removed by its ref.
-  if (ref !== undefined)
-    await until(30_000, async () =>
-      (await stateNow())?.status === "Running" ? undefined : true
+    const client = (await carrying(run, seen.now.run)).find(
+      (proc) => proc.comm === "timeout"
     )
-  return scenarioWords({
-    killed,
-    linesRead,
-    moments,
-    ...(ended === undefined ? { runningAfter } : { ended }),
-    marker: marked,
-    last,
-    metadata,
-    inspect,
-  })
+    const cmdline =
+      client === undefined ? undefined : await cmdlineOf(run, client.pid)
+    await killNow(run, pid)
+    world.used(APP, seen.now.sequence)
+    await Bun.sleep(3000)
+    const outlived = (await carrying(run, seen.now.run)).map(
+      (proc) => proc.comm
+    )
+    let stoppedAfter: number | undefined
+    if (limit === SHORT_LIMIT) {
+      // No request arrives: only `timeout` can stop the client.
+      await until(
+        (SHORT_LIMIT + 2) * 1000 + LIMIT_SLACK_MS + 30_000,
+        "the client outlived its signed limit with no request",
+        async () =>
+          (await carrying(run, seen.now.run)).length === 0 ? true : undefined
+      )
+      stoppedAfter = Math.round((performance.now() - firstSeen) / 1000)
+    }
+    return {
+      key: signed.key,
+      sequence: seen.now.sequence,
+      run: seen.now.run,
+      again: signed.text(false),
+      cmdline,
+      outlived,
+      stoppedAfter,
+    }
+  }
+
+  /** Checks 3 and 4: killed between the number and the client's start; tried again, taken up each time, while a client got there first. */
+  async function beforeClient(
+    takeUp: (killed: Killed) => Promise<Recovered>
+  ): Promise<Killed> {
+    for (let tries = 1; ; tries++) {
+      const { signed, files, pid } = await send(600, true)
+      await until(
+        2 * MINUTE,
+        "the runner was never stopped at its number",
+        () => frozenAt(run, files)
+      )
+      const now = await building()
+      if (now === undefined)
+        throw new Error("the runner stopped with no build in its state")
+      if (!tokens.includes(now.run)) tokens.push(now.run)
+      // A client the runner had forked just before it stopped shows by now.
+      await Bun.sleep(2000)
+      const holders = (await carrying(run, now.run)).map((proc) => proc.comm)
+      await killNow(run, pid)
+      world.used(APP, now.sequence)
+      const killed = {
+        key: signed.key,
+        sequence: now.sequence,
+        run: now.run,
+        again: signed.text(false),
+        outlived: holders,
+        tries,
+      }
+      if (holders.length === 0 || tries === 3) return killed
+      await takeUp(killed)
+    }
+  }
+
+  /** What is left of the killed deploy. */
+  async function left(
+    killed: Killed
+  ): Promise<Omit<Recovered, "answer" | "statuses">> {
+    const state = await stateNow(run, world.places)
+    return {
+      carrying: (await carrying(run, killed.run)).map((proc) => proc.comm),
+      building: state.building,
+      last: lastBuildOf(state, APP),
+      records: (await recordCount(run, world.places)) - world.w.records,
+      refs: await refFiles(run, world.places),
+      image: (await builtTags(run, APP)).includes(tagOf(APP, killed.key)),
+    }
+  }
+
+  /** The next request that takes the deploy lock: the same deploy sent again, with no piece; its number is used, so `replayed`. */
+  async function byDeploy(killed: Killed): Promise<Recovered> {
+    const frames = await sessionOf(run, world.places, killed.again, 5 * MINUTE)
+    return { answer: frames.results.at(-1), ...(await left(killed)) }
+  }
+
+  /** `status` alone, asked every five seconds until the build is cleared, for up to three minutes. */
+  async function byStatus(killed: Killed): Promise<Recovered> {
+    let statuses = 0
+    const end = performance.now() + 3 * MINUTE
+    do {
+      statuses += 1
+      await sessionOf(run, world.places, requestLine("status"), 2 * MINUTE)
+      if ((await building()) === undefined) break
+      await Bun.sleep(5000)
+    } while (performance.now() < end)
+    return { statuses, ...(await left(killed)) }
+  }
+
+  /** Stops every runner started that still runs, and every process of the runs; gives those that would not stop. */
+  async function stopAll(): Promise<string[]> {
+    const stayed: string[] = []
+    for (const pid of runners) {
+      // Only while that pid is still the runner: a pid freed may be another process's now.
+      const args = await cmdlineOf(run, pid)
+      if (args?.includes(RUNNER)) await killNow(run, pid)
+    }
+    if (tokens.length > 0)
+      for (const proc of await stopTagged(run, tokens.map(entryOf)))
+        stayed.push(`process ${proc.pid} (${proc.comm})`)
+    return stayed
+  }
+
+  return { duringStep, beforeClient, byDeploy, byStatus, stopAll }
 }
 
-async function observe(run: InStandIn, made: Made): Promise<string> {
-  const prepared = await prepare(run, made, ROOT)
-  if ("none" in prepared) return prepared.none
-  const base = await ensureImage(run, FIXTURES)
-  made.bases.push(base)
-  return [
-    prepared.buildx,
-    await scenario(run, made, base.image, "parent"),
-    await scenario(run, made, base.image, "client"),
-  ].join(" | ")
+type Seen = {
+  readonly policyReset: boolean
+  readonly checks: readonly {
+    readonly name: string
+    readonly killed: Killed
+    readonly recovered: Recovered
+  }[]
+}
+
+async function observe(run: InStandIn, world: RunnerWorld): Promise<Seen> {
+  const help = await run([
+    ...readsEnv(world.places),
+    "docker",
+    "buildx",
+    "build",
+    "--help",
+  ])
+  const s = stopping(run, world)
+  const checks: Seen["checks"][number][] = []
+  let failure: { error: unknown } | undefined
+  try {
+    const one = await s.duringStep(600)
+    checks.push({
+      name: "during a silent step, then the next deploy",
+      killed: one,
+      recovered: await s.byDeploy(one),
+    })
+    const two = await s.duringStep(SHORT_LIMIT)
+    checks.push({
+      name: "during a silent step with a 30-second limit, then status alone",
+      killed: two,
+      recovered: await s.byStatus(two),
+    })
+    const three = await s.beforeClient(s.byDeploy)
+    checks.push({
+      name: "between the number and the client, then the next deploy",
+      killed: three,
+      recovered: await s.byDeploy(three),
+    })
+    const four = await s.beforeClient(s.byStatus)
+    checks.push({
+      name: "between the number and the client, then status alone",
+      killed: four,
+      recovered: await s.byStatus(four),
+    })
+  } catch (error) {
+    failure = { error }
+  }
+  // Whatever happened, no process of the runs is left before the world is removed.
+  const stayed = await s.stopAll()
+  if (failure !== undefined) throw failure.error
+  if (stayed.length > 0)
+    throw new Error(`L5 could not stop ${stayed.join(", ")}`)
+  return { policyReset: policyListed(help.stdout), checks }
+}
+
+function seenWords(seen: Seen): string {
+  return seen.checks
+    .map(({ name, killed, recovered }) => {
+      const client = timeoutClientOf(killed.cmdline ?? [])
+      return [
+        `${name}${killed.tries === undefined ? "" : ` (try ${killed.tries})`}:`,
+        killed.cmdline === undefined
+          ? "no client read"
+          : client === undefined
+            ? `the client ran as ${killed.cmdline.slice(0, 5).join(" ")}`
+            : `the client ran under timeout -k 2 ${client.seconds}`,
+        `after the kill ${killed.outlived.length === 0 ? "nothing carried the token" : `carried by ${killed.outlived.join(", ")}`}`,
+        ...(killed.stoppedAfter === undefined
+          ? []
+          : [
+              `it stopped ${killed.stoppedAfter} s after it was seen, with no request`,
+            ]),
+        recovered.answer === undefined
+          ? `${recovered.statuses ?? 0} status requests`
+          : `the deploy again answered ${String(recovered.answer.outcome)} ${String(recovered.answer.reason ?? "")}`,
+        `then ${recovered.carrying.length} carrying the token, last ${String(recovered.last?.reason ?? recovered.last?.outcome ?? "none")}, ${recovered.records} records and ${recovered.refs.length} ref files left, ${recovered.image ? "an image" : "no image"}`,
+      ].join(" ")
+    })
+    .join(" | ")
 }
 
 describe.skipIf(!open.ready)(
-  "L5: whether the builder stops when the program that started it goes (record mode)",
+  "L5: a runner killed during its build, taken up by the next deploy and by status alone (asserts)",
   () => {
     test(
-      "records the client, the build's record and the marker after its reader, then the client itself, is killed",
+      "every client of the run stopped, its record and image gone, runner_restarted recorded; the client held to its limit by timeout",
       async () => {
-        if (open.ready) await recordCheck(CHECK, open.inStandIn, observe)
+        if (!open.ready) return
+        const run = open.inStandIn
+        const seen = await throughRunner(
+          run,
+          { root: ROOT, apps: [APP] },
+          (world) => observe(run, world)
+        )
+        record(CHECK, seenWords(seen))
+
+        for (const { name, killed, recovered } of seen.checks) {
+          expect({
+            name,
+            ...recovered,
+            answer: undefined,
+            statuses: undefined,
+          }).toEqual({
+            name,
+            answer: undefined,
+            statuses: undefined,
+            carrying: [],
+            building: null,
+            last: {
+              sequence: killed.sequence,
+              outcome: "build_failed",
+              reason: "runner_restarted",
+              at: expect.any(String),
+            },
+            records: 0,
+            refs: [],
+            image: false,
+          })
+          if (recovered.answer !== undefined)
+            expect({ name, answer: recovered.answer }).toMatchObject({
+              name,
+              answer: { outcome: "refused", reason: "replayed" },
+            })
+        }
+        const [one, two, three, four] = seen.checks
+        for (const { killed } of [one!, two!]) {
+          const client = timeoutClientOf(killed.cmdline ?? [])
+          expect(client).toBeDefined()
+          expect(client!.list).toEqual(
+            expectedList({
+              app: APP,
+              key: killed.key,
+              network: "default",
+              context: "default",
+              policyReset: seen.policyReset,
+              work: workOf(client!.list) ?? "(no work folder)",
+            })
+          )
+          // The silent step outlived its runner (item 27 (a)).
+          expect(killed.outlived.length).toBeGreaterThan(0)
+        }
+        expect(
+          timeoutClientOf(one!.killed.cmdline ?? [])!.seconds
+        ).toBeLessThanOrEqual(600)
+        expect(
+          timeoutClientOf(two!.killed.cmdline ?? [])!.seconds
+        ).toBeLessThanOrEqual(SHORT_LIMIT)
+        expect(two!.killed.stoppedAfter!).toBeLessThanOrEqual(
+          SHORT_LIMIT + 2 + LIMIT_SLACK_MS / 1000
+        )
+        for (const { killed } of [three!, four!])
+          expect({
+            tries: killed.tries,
+            outlived: killed.outlived,
+          }).toMatchObject({
+            outlived: [],
+          })
       },
-      25 * MINUTE
+      30 * MINUTE
     )
   }
 )

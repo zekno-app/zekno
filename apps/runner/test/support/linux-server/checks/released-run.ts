@@ -12,7 +12,8 @@
  * version-2 deploy per context, each made with `../deploy-v2.ts`. For each:
  * the outcome, whether Compose built the image, the images and containers
  * new after it, and the number the runner's state shows. It asserts
- * nothing.
+ * nothing. A step of the check's own, `deps.after`, runs after the cases
+ * and before the state is read: FR-083's requests (`released-fr083.ts`).
  *
  * Every command runs in the stand-in, through `gate.ts`. The removal goes
  * by name: each app's containers by its Compose project, its network and
@@ -25,6 +26,9 @@ import {
   createTeam,
   generateMemberKeyPair,
   proposeRoster,
+  type Envelope,
+  type Signer,
+  type TeamTrust,
 } from "@workspace/core"
 import { join } from "node:path"
 
@@ -84,9 +88,20 @@ export type ReleasedMade = {
   readonly cases: string[]
 }
 
+/** What a step after the Compose cases needs of the runner 0.1.1 set up here (FR-083, `released-fr083.ts`). */
+export type ReleasedContext = {
+  readonly trust: TeamTrust
+  readonly signer: Signer
+  readonly serverId: string
+  readonly serverKey: string
+  readonly rosters: readonly Envelope[]
+}
+
 export type ReleasedDeps = {
   /** runner-release.json as commit `ee40f7d` recorded it. */
   readonly recorded: () => string
+  /** Runs once the Compose cases are sent, before the state is read; its words end the record line. */
+  readonly after?: (context: ReleasedContext) => Promise<string>
 }
 
 /** `git show ee40f7d:apps/cli/src/version/runner-release.json`, read only; a failure stops with one line. */
@@ -263,6 +278,13 @@ export async function observeReleased(
   const done = []
   for (const item of BUILD_CASES)
     done.push(await deployCase(run, made, item, deploy))
+  const after = await deps.after?.({
+    trust: added.trust,
+    signer,
+    serverId: setup.serverId as string,
+    serverKey: setup.serverPublicKey as string,
+    rosters,
+  })
   const status = (await run(runnerCommand("status"))).stdout
   return [
     `runner ${VERSION} for linux-${arch}, SHA-256 as ${RECORDED_AT} recorded, at ${RUNNER}, version ${firstLine(version) || "not read"}`,
@@ -270,6 +292,7 @@ export async function observeReleased(
     ...done.map((seen) =>
       caseWords({ ...seen, sequence: sequenceOf(status, appOf(seen.item.key)) })
     ),
+    ...(after === undefined ? [] : [after]),
   ].join("; ")
 }
 

@@ -156,6 +156,37 @@ describe("observeReleased", () => {
     ])
   })
 
+  test("a step of the check's own runs after the cases, before the state is read, with the team and the server; its words end the record", async () => {
+    const { run, calls } = fakeStandIn()
+    let given: Record<string, unknown> | undefined
+    let at = -1
+    const seen = await observeReleased(
+      run,
+      { started: false, cases: [] },
+      {
+        ...deps,
+        after: async (context) => {
+          given = { ...context }
+          at = calls.length
+          return "FR-083: asked"
+        },
+      }
+    )
+    expect(Object.keys(given!).sort()).toEqual([
+      "rosters",
+      "serverId",
+      "serverKey",
+      "signer",
+      "trust",
+    ])
+    expect((given!.rosters as unknown[]).length).toBe(2)
+    expect(
+      calls.slice(0, at).filter((call) => call.args.at(-1) === "session")
+    ).toHaveLength(3)
+    expect(calls.slice(at).map((call) => call.args.at(-1))).toEqual(["status"])
+    expect(seen.split("; ").at(-1)).toBe("FR-083: asked")
+  })
+
   test("a SHA-256 that is not the recorded one stops with one line, before anything is placed", async () => {
     const { run, calls } = fakeStandIn((args) =>
       args[0] === "sh" && args[2]?.includes("curl ")

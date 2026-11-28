@@ -1,0 +1,342 @@
+/**
+ * One runner in the Linux stand-in, for a check that goes through it
+ * (specs/016-build-from-source, T158 to T160), as the gated real-Docker set
+ * holds its own (`test/support/real-build-world.ts`), for the check's folder
+ * and apps: set up for a team made in the run, deploys signed in the test
+ * and sent as zekno sends them, pieces by `pack` first, and the removal by
+ * name of what the check and the runner made.
+ *
+ *   const seen = await throughRunner(open.inStandIn, { root, apps }, async (world) => {
+ *     const first = await world.deploy("check-x", files)
+ *     return { outcome: first.result.outcome }
+ *   })
+ *   expect(seen).toEqual(...)
+ *
+ * `deployWith` signs several builds in one deploy, or none with a Compose
+ * text of its own (T164, T167); `signDeploy` gives the sealed pieces too,
+ * for a check that stages them on a session of their own (L7).
+ *
+ * `setUp` refuses, before it makes anything, a stand-in that holds already
+ * what the check would make; `cleanUp` then removes nothing. Every call is
+ * `calls.ts`'s, in the stand-in.
+ */
+import { expect } from "bun:test"
+import {
+  buildKey,
+  createSigner,
+  createTeam,
+  generateMemberKeyPair,
+  proposeRoster,
+  type Envelope,
+  type ServerPublicKey,
+  type Signer,
+  type TeamTrust,
+} from "@workspace/core"
+
+import {
+  dockerfileBuild,
+  packOf,
+  sealAll,
+  type PackFile,
+} from "../../code-packs"
+import { buildDeployV2, payloadOf } from "../../deploy-v2"
+import { BASE, buildLines, deployText, type Inventory } from "../../real-build"
+import { inventoryOf, must } from "../../real-build-calls"
+import { cacheRecords, removeCacheMade } from "../build-runs/build-cache"
+import type { InStandIn } from "../build-runs/rb7"
+import { firstLine } from "../host/host-lists"
+import { builtTags, recordCount, runnerJson, sessionOf } from "./calls"
+import {
+  appsOf,
+  inventoryChanges,
+  leftoverWhy,
+  placesOf,
+  prepareScript,
+  removalCalls,
+  removeScript,
+} from "./places"
+
+const MINUTE = 60_000
+
+export type Team = { signer: Signer; trust: TeamTrust; rosters: Envelope[] }
+
+export type WorldInput = {
+  /** The check's folder in the stand-in, `/tmp/zekno-check-<name>`. */
+  readonly root: string
+  /** The apps the check deploys, each `check-...`. */
+  readonly apps: readonly string[]
+}
+
+/** A Dockerfile build's change from `dockerfileBuild`'s defaults: its time limit, network, variables, fresh. */
+export type Change = Parameters<typeof dockerfileBuild>[2]
+
+/** One build of a deploy: its files, and its change from `dockerfileBuild`'s defaults. */
+export type BuildInput = {
+  readonly files: readonly PackFile[]
+  readonly change?: Change
+}
+
+/**
+ * What a deploy signs: its builds, none or several, and a Compose text of
+ * its own in place of the one that runs each built image (check L1's, with
+ * no build).
+ */
+export type DeployInput = {
+  readonly builds: readonly BuildInput[]
+  readonly compose?: string
+}
+
+/** The world of the check `input` names, in the stand-in reached by `run`. */
+export function runnerWorld(run: InStandIn, input: WorldInput) {
+  const places = placesOf(input.root)
+  const apps = appsOf(input.apps)
+  const w = {
+    serverId: "",
+    serverKey: "" as ServerPublicKey,
+    team: undefined as Team | undefined,
+    /** Each app's last number. */
+    sequences: new Map<string, number>(),
+    /** Docker's build records before the check: each deploy leaves as many. */
+    records: 0,
+    /** Whether the work folders' parent was there before: then the check leaves it. */
+    unpackedThere: true,
+    /** Whether the base was in the stand-in's images before: then the check leaves it. */
+    basePresent: true,
+    /** The build cache's records before the check; undefined until read, and then nothing is removed. */
+    cacheBefore: undefined as string[] | undefined,
+    /** The stand-in's lists before the check, once nothing it would make was found there. */
+    before: undefined as Inventory | undefined,
+  }
+
+  const lastOf = (app: string) => w.sequences.get(app) ?? 0
+
+  /** The check's folder made empty, what was there before, and the runner set up and synced. */
+  async function setUp(): Promise<void> {
+    const before = await inventoryOf(run)
+    const why = leftoverWhy(before, apps)
+    if (why !== undefined) throw new Error(why)
+    w.before = before
+    const prepared = await must(run, ["sh", "-c", prepareScript(places)])
+    w.unpackedThere = prepared.stdout.trim().endsWith("there")
+    const base = ["docker", "image", "inspect", "--format", "{{.Id}}", BASE]
+    w.basePresent = (await run(base)).code === 0
+    w.cacheBefore = (await cacheRecords(run, places.reads)).map(
+      (record) => record.id
+    )
+    w.records = await recordCount(run, places)
+
+    const signer = createSigner(generateMemberKeyPair().secretKey)
+    const team = await createTeam({ founderName: "Ada", signer })
+    const setup = await runnerJson(run, places, "setup", {
+      founding: team.envelope,
+      teamCode: team.confirmationCode,
+    })
+    if (typeof setup.serverPublicKey !== "string")
+      throw new Error(`setup was refused: ${JSON.stringify(setup)}`)
+    w.serverId = String(setup.serverId)
+    w.serverKey = setup.serverPublicKey as ServerPublicKey
+    const added = await proposeRoster({
+      trust: team.trust,
+      servers: [{ name: "stand-in", publicKey: w.serverKey }],
+      signer,
+    })
+    w.team = {
+      signer,
+      trust: added.trust,
+      rosters: [team.envelope, added.envelope],
+    }
+    const synced = await runnerJson(run, places, "sync", {
+      rosters: w.team.rosters,
+    })
+    if (synced.outcome !== "ok")
+      throw new Error(`sync was refused: ${JSON.stringify(synced)}`)
+  }
+
+  /** Removes by name what the check and the runner made; gives what it could not remove, and what changed in the stand-in's lists. */
+  async function cleanUp(): Promise<string[]> {
+    if (w.before === undefined) return []
+    const left: string[] = []
+    const tags: string[] = []
+    for (const app of apps)
+      tags.push(...(await builtTags(run, app).catch(() => [] as string[])))
+    for (const call of removalCalls(apps, tags)) {
+      const answer = await run(call, { timeoutMs: 2 * MINUTE })
+      // A project the runner never started is no fault; an image left is.
+      if (answer.code !== 0 && call[1] === "image")
+        left.push(`${call.join(" ")}: ${firstLine(answer)}`)
+    }
+    const base = ["docker", "image", "inspect", "--format", "{{.Id}}", BASE]
+    if (!w.basePresent && (await run(base)).code === 0) {
+      const removed = await run(["docker", "image", "rm", BASE])
+      if (removed.code !== 0) left.push(`${BASE}: ${firstLine(removed)}`)
+    }
+    if (w.cacheBefore !== undefined)
+      left.push(...(await removeCacheMade(run, places.reads, w.cacheBefore)))
+    const removed = await run([
+      ...["sh", "-c"],
+      removeScript(places, w.unpackedThere),
+    ])
+    if (removed.code !== 0)
+      left.push(`the check's folder: ${firstLine(removed)}`)
+    left.push(...inventoryChanges(w.before, await inventoryOf(run)))
+    return left
+  }
+
+  /**
+   * A deploy of `app` with the Dockerfile builds `deploy` names and no
+   * route, signed by the team's signer against the app's last number (or
+   * `previous`): each build's key in the order given, what zekno sends, the
+   * sealed pieces each once, and its session's text, with its pieces first
+   * unless `send` is false.
+   */
+  async function signDeploy(
+    app: string,
+    deploy: DeployInput,
+    options: { previous?: number } = {}
+  ) {
+    if (!apps.includes(app))
+      throw new Error(`${app} is not an app of the check`)
+    const team = w.team!
+    const made = deploy.builds.map((build) => {
+      const pack = packOf(build.files)
+      const pieces = sealAll(pack.tar, w.serverKey)
+      const recipe = dockerfileBuild(
+        { hash: pack.hash, size: pack.tar.length },
+        pieces,
+        build.change ?? {}
+      )
+      return { pieces, recipe }
+    })
+    const { envelope, records } = await buildDeployV2({
+      trust: team.trust,
+      serverId: w.serverId,
+      signer: team.signer,
+      previous: options.previous ?? lastOf(app),
+      app,
+      builds: made.map((each) => each.recipe),
+      ...(deploy.compose === undefined ? {} : { compose: deploy.compose }),
+    })
+    // No build names a secret, so the listing does not change a key (CO4).
+    const keys = made.map((each) => buildKey(each.recipe, []))
+    const signed = (payloadOf(envelope).builds ?? []) as { key: string }[]
+    if (
+      JSON.stringify(signed.map((build) => build.key)) !==
+      JSON.stringify([...keys].sort())
+    )
+      throw new Error("the keys signed are not the builds' keys")
+    const sealed: Uint8Array[] = []
+    const seen = new Set<string>()
+    for (const piece of made.flatMap((each) => each.pieces))
+      if (!seen.has(piece.fingerprint)) {
+        seen.add(piece.fingerprint)
+        sealed.push(piece.sealed)
+      }
+    const input = { rosters: team.rosters, envelope, records }
+    return {
+      keys,
+      input,
+      sealed,
+      text: (send = true) => deployText(input, send ? sealed : []),
+    }
+  }
+
+  /** `signDeploy` of one Dockerfile build of `files`: its one key first. */
+  async function sign(
+    app: string,
+    files: readonly PackFile[],
+    change: Change = {},
+    options: { previous?: number } = {}
+  ) {
+    const signed = await signDeploy(
+      app,
+      { builds: [{ files, change }] },
+      options
+    )
+    return { ...signed, key: signed.keys[0]! }
+  }
+
+  /** `signDeploy`'s deploy sent on a session of its own, read to its end; the app's last number follows its answer. */
+  async function deployWith(
+    app: string,
+    deploy: DeployInput,
+    options: { send?: boolean; previous?: number } = {}
+  ) {
+    const signed = await signDeploy(app, deploy, options)
+    const frames = await sessionOf(
+      run,
+      places,
+      signed.text(options.send !== false)
+    )
+    expect(frames.unreadable).toEqual([])
+    // To place a failure: ZEKNO_CHECK_SHOW=1 prints what each deploy sent back.
+    if (process.env.ZEKNO_CHECK_SHOW === "1")
+      console.log(JSON.stringify([frames.results, frames.events]))
+    const result = frames.results.at(-1)!
+    if (typeof result.sequence === "number")
+      w.sequences.set(app, result.sequence)
+    return {
+      ...frames,
+      result,
+      keys: signed.keys,
+      staged: frames.results.slice(0, -1),
+      states: frames.events.filter((event) => event.event === "build"),
+      lines: buildLines(frames.events),
+    }
+  }
+
+  /** `deployWith` of one Dockerfile build of `files`: its one key first. */
+  async function deploy(
+    app: string,
+    files: readonly PackFile[],
+    change: Change = {},
+    options: { send?: boolean; previous?: number } = {}
+  ) {
+    const sent = await deployWith(app, { builds: [{ files, change }] }, options)
+    return { ...sent, key: sent.keys[0]! }
+  }
+
+  /** Notes a number the runner used for `app` without answering it, as when it was killed. */
+  function used(app: string, sequence: number): void {
+    if (sequence > lastOf(app)) w.sequences.set(app, sequence)
+  }
+
+  return {
+    places,
+    w,
+    setUp,
+    cleanUp,
+    signDeploy,
+    sign,
+    deployWith,
+    deploy,
+    used,
+  }
+}
+
+export type RunnerWorld = ReturnType<typeof runnerWorld>
+
+/**
+ * Sets the world up, runs `observe` in it, removes what was made, then
+ * fails with `observe`'s own error, or with what stayed; else gives what
+ * `observe` gave, for the check to assert.
+ */
+export async function throughRunner<T>(
+  run: InStandIn,
+  input: WorldInput,
+  observe: (world: RunnerWorld) => Promise<T>
+): Promise<T> {
+  const world = runnerWorld(run, input)
+  let seen: { value: T } | undefined
+  let failure: { error: unknown } | undefined
+  try {
+    await world.setUp()
+    seen = { value: await observe(world) }
+  } catch (error) {
+    failure = { error }
+  }
+  const left = await world.cleanUp()
+  if (failure !== undefined) throw failure.error
+  if (left.length > 0)
+    throw new Error(`${input.root} left in the stand-in: ${left.join("; ")}`)
+  return seen!.value
+}

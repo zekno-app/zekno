@@ -1,8 +1,9 @@
 /**
- * Check L18's builds in the stand-in (specs/016-build-from-source, T020;
- * FR-033, SC-008; contracts/runner.md RB7, "Never passed"): each with RB7's
- * list (`rb7.ts`), as `apps/runner/test/linux-checks/sandbox.test.ts` runs
- * them. What each step prints, and the judgement, are `sandbox-probe.ts`'s.
+ * Check L18's builds in the stand-in (specs/016-build-from-source, T020,
+ * T158; FR-033, SC-008; contracts/runner.md RB7, "Never passed"): each with
+ * the list `src/builder/args.ts` builds (`rb7.ts`), as
+ * `apps/runner/test/linux-checks/sandbox.test.ts` runs them. What each step
+ * prints, and the judgement, are `sandbox-probe.ts`'s.
  *
  * First the stand-in's own addresses, devices and capability set, read with
  * its `ip -o addr`, `ls /dev` and `/proc/self/status`; then the control, a

@@ -4,7 +4,8 @@
  *
  * `readMeta` reads the build's `--metadata-file`, `<work>/meta.json`: the
  * manifest digest (`containerimage.digest`) and the config digest
- * (`containerimage.config.digest`), never the iidfile, since which of the
+ * (`containerimage.config.digest`; where the file has none, the manifest
+ * digest again), never the iidfile, since which of the
  * two `docker image inspect` gives as `.Id` depends on the image store
  * (map-runner E01, check L4); and the base images of the provenance
  * materials, by digest, at most 16. The file also holds the build arguments
@@ -200,7 +201,15 @@ export function readMeta(work: string): Meta {
   }
   if (!isObject(parsed)) return { bases: [] }
   const manifest = digestIn(parsed["containerimage.digest"])
-  const config = digestIn(parsed["containerimage.config.digest"])
+  // buildx 0.39.1 with the containerd image store writes the manifest digest
+  // alone, and `.Id` is that digest (seen in the Linux stand-in, 2026-11-28).
+  // With no config digest in the file at all, the one digest stands for
+  // both, as it does on the other store, where buildx gives the two equal.
+  // One that is there and malformed still gives no digests.
+  const config =
+    "containerimage.config.digest" in parsed
+      ? digestIn(parsed["containerimage.config.digest"])
+      : manifest
   const bases = new Set<string>()
   let reserved = false
   for (const material of materialsOf(parsed["buildx.build.provenance"])) {

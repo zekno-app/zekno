@@ -49,9 +49,12 @@ export function contextArgs(folder: string): string[] {
   ]
 }
 
-export const DISK_SCRIPT = [
-  "samples=$1 out=$2 context=$3",
-  "shift 3",
+/**
+ * The places, read from the arguments up to `--` (which is dropped), and
+ * `sample`, which appends `df -B1` of each to `$samples` with the time, or
+ * `absent`. Shared by L7's script through the runner (`disk-runner.ts`).
+ */
+export const SAMPLE_LINES: readonly string[] = [
   "places=",
   'while [ "$#" -gt 0 ] && [ "$1" != -- ]; do places="$places $1"; shift; done',
   "shift",
@@ -65,17 +68,33 @@ export const DISK_SCRIPT = [
   "    fi",
   '  done >> "$samples"',
   "}",
+]
+
+/** A sample now, then one each second in the background until `$sampler` is killed. */
+export const SAMPLER_LINES: readonly string[] = [
   "sample",
   "( while :; do sleep 1; sample; done ) < /dev/null > /dev/null 2>&1 &",
   "sampler=$!",
-  "start=$(date +%s.%N)",
-  '(cd "$context" && exec tar --format=ustar -cf - -- *) | "$@" > "$out" 2>&1',
+]
+
+/** The sampler stopped, a last sample, and the client's status with when it started and ended. */
+export const END_LINES: readonly string[] = [
   "code=$?",
   "end=$(date +%s.%N)",
   'kill "$sampler" 2> /dev/null || :',
   'wait "$sampler" 2> /dev/null || :',
   "sample",
   'echo "$code $start $end"',
+]
+
+export const DISK_SCRIPT = [
+  "samples=$1 out=$2 context=$3",
+  "shift 3",
+  ...SAMPLE_LINES,
+  ...SAMPLER_LINES,
+  "start=$(date +%s.%N)",
+  '(cd "$context" && exec tar --format=ustar -cf - -- *) | "$@" > "$out" 2>&1',
+  ...END_LINES,
 ].join("\n")
 
 export type Place = { readonly label: string; readonly path: string }

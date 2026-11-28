@@ -3,8 +3,16 @@
  * (specs/016-build-from-source, T009; quickstart.md, "Phase 0" and "The
  * jobs"; research/map-checks.md part 7): `record`, which prints what it saw
  * and fails only on its own fault, or `assert`; and its file, or, while it
- * has none, the task that writes it. All record but L18, which asserts from
- * its first run (quickstart.md, phase 0, item 3).
+ * has none, the task that writes it. L18 asserts from its first run
+ * (quickstart.md, phase 0, item 3); each task of phase 5 that turns a check
+ * to assert changes its line (T158 L2, T159 L3, L4 and L4b, T160 L5, T161
+ * L6 and L7, T162 L8, L9 and L10, T164 L1). A check that asserts may still
+ * only be observed where its job's row says so (`jobs.ts`, `observedHere`):
+ * there it records.
+ *
+ * L7 has two parts: its disk part, and the check of US9's kept images
+ * (T167), which quickstart.md's table gives no row of its own; both run in
+ * `checks` at the floor on both stores, where L7 runs.
  *
  * A task that writes a check puts its file in place of its own name, on its
  * check's line, and that removes the check's skip line from run-checks.ts. A
@@ -70,44 +78,47 @@ export type Check =
 
 export const MODES: Readonly<Record<CheckId, Check>> = {
   L1: {
-    mode: "record",
+    mode: "assert",
     at: "apps/runner/test/linux-checks/released-runner.test.ts",
   },
   L2: {
-    mode: "record",
+    mode: "assert",
     at: "apps/runner/test/linux-checks/syntax-line.test.ts",
   },
   L3: {
-    mode: "record",
+    mode: "assert",
     at: "apps/runner/test/linux-checks/cache-and-identity.test.ts",
   },
   L4: {
-    mode: "record",
+    mode: "assert",
     at: "apps/runner/test/linux-checks/cache-and-identity.test.ts",
   },
   L4b: {
-    mode: "record",
+    mode: "assert",
     at: "apps/runner/test/linux-checks/cache-and-identity.test.ts",
   },
-  L5: { mode: "record", at: "apps/runner/test/linux-checks/stopping.test.ts" },
+  L5: { mode: "assert", at: "apps/runner/test/linux-checks/stopping.test.ts" },
   L6: {
-    mode: "record",
+    mode: "assert",
     at: "apps/runner/test/linux-checks/memory-and-disk.test.ts",
   },
   L7: {
-    mode: "record",
-    at: "apps/runner/test/linux-checks/memory-and-disk.test.ts",
+    mode: "assert",
+    parts: {
+      disk: "apps/runner/test/linux-checks/memory-and-disk.test.ts",
+      "kept images": "apps/runner/test/linux-checks/kept-images.test.ts",
+    },
   },
   L8: {
-    mode: "record",
+    mode: "assert",
     at: "apps/runner/test/linux-checks/registry-and-proxies.test.ts",
   },
   L9: {
-    mode: "record",
+    mode: "assert",
     at: "apps/runner/test/linux-checks/materials-and-records.test.ts",
   },
   L10: {
-    mode: "record",
+    mode: "assert",
     at: "apps/runner/test/linux-checks/materials-and-records.test.ts",
   },
   L11: { mode: "record", at: "T165" },

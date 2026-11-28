@@ -204,3 +204,22 @@ export function runsHere(
     )
   return idsOf(job, leg).includes(id)
 }
+
+/**
+ * Whether the check `id` is only observed in the job run-checks.ts started
+ * this file in: the job's row says it is (`older-engine`: L2, L3 and L4 on
+ * engines below the floor, where the runner refuses every build). There a
+ * check that asserts through the runner records what Docker itself does
+ * instead, and asserts nothing. Run by hand, with no `ZEKNO_CHECK_JOB`, it
+ * asserts.
+ */
+export function observedHere(
+  id: CheckId,
+  env: Readonly<Record<string, string | undefined>> = process.env
+): boolean {
+  const name = env.ZEKNO_CHECK_JOB
+  if (name === undefined || name === "") return false
+  return jobNamed(name).runs.some(
+    (run) => run.id === id && run.note === "observed"
+  )
+}

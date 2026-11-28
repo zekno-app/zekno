@@ -1,269 +1,207 @@
 /**
- * Check L8, in record mode (specs/016-build-from-source, T015; FR-036,
- * plan items 3 (a) and 13; research map-checks L8). It runs only in the
- * Linux stand-in `gate.ts` names; without ZEKNO_LINUX_SERVER it prints its
- * one skip line. It asserts nothing about Docker: it prints one record
- * line, `L8 <engine> <store>: ...`, and fails only on its own fault (a step
- * of its own that could not be done, or something it made that it could
- * not remove).
+ * Check L8, asserting through the runner (specs/016-build-from-source,
+ * T162; FR-036, plan items 3 (a) and 13; contracts/runner.md RB7, the ten
+ * proxy names). It runs only in the Linux stand-in `gate.ts` names; without
+ * ZEKNO_LINUX_SERVER it prints its one skip line. `jobs.ts` runs it in
+ * `checks` at the floor and the newest, on both stores.
  *
- * The check's registry (`registry.ts`) runs with an htpasswd file: a user
- * and a password made in the run, the bcrypt line by Bun's own
- * `Bun.password`. The stand-in's Docker logs in (`docker login
- * --password-stdin`, the password never in an argument), and a small image
- * of the fixtures' base is pushed as `check/base:1`. The client's
- * `~/.docker/config.json` in the stand-in then gets `proxies.default`, its
- * five keys set to marker values. One build with RB7's list (`rb7.ts`, the
- * ten proxy names passed empty): `FROM 127.0.0.1:5000/check/base@<digest>`
- * and a step that prints `env`. The record says whether the private base
- * resolved, and whether any marker, or any of the ten names with a value,
- * reached the step.
+ * Through the runner itself (`through-runner/`), with a runner of its own
+ * set up for a team made in the run, the deploy signed in the test. The
+ * runner's Docker configuration, a folder of the check's that stands in
+ * for the server's (`proxies-runner.ts`), is logged in to the check's
+ * registry (`registry.ts`, run with an htpasswd file of a user and a
+ * password made in the run, the password never in an argument), which
+ * holds a small image of the fixtures' base as `check/base:1`. Then that
+ * configuration's `config.json` gets `proxies.default`, its five keys set
+ * to marker values. The deploy's Dockerfile starts `FROM
+ * 127.0.0.1:5000/check/base@<digest>` and a step prints its environment.
+ *
+ * Asserted: the deploy builds and starts, so the private base resolved
+ * through the runner's login; the step's environment was seen in the
+ * builder's lines; no marker of `config.json`, and none of the ten proxy
+ * names with a value, in either case, reached the step. The record line,
+ * `L8 <engine> <store>: ...`, never holds a marker.
  *
  * Every command runs in the stand-in. It removes what it made there, by
- * name, also after a failure: its images, the login (`docker logout`), the
- * proxies in `config.json` (and the file, when the check made it), the
- * registry and its data, its folder, and its build records.
+ * name, also after a failure: the base it pushed and pulled, the small
+ * image, the registry and its files, and, through the world, the runner's
+ * app, images and folder, the login and the proxies with it.
  */
-import { describe, test } from "bun:test"
+import { describe, expect, test } from "bun:test"
 
 import {
-  CLIENT_CONFIG,
   ENV_BEGIN,
   ENV_END,
   htpasswdLine,
   loginArgs,
-  proxyDockerfile,
   proxyFindings,
   proxyMarkers,
   type ProxyMarkers,
   proxyWords,
-  withoutProxies,
   withProxies,
 } from "../support/linux-server/checks/client-config"
+import {
+  configIn,
+  proxyFiles,
+  stepOutputOf,
+  withDockerConfig,
+} from "../support/linux-server/checks/proxies-runner"
 import { gate } from "../support/linux-server/gate"
 import { firstLine } from "../support/linux-server/host/host-lists"
 import { randomHex } from "../support/linux-server/build-runs/marker-search"
 import {
   hide,
   linesBetween,
-  stepOutput,
 } from "../support/linux-server/build-runs/rawjson-logs"
 import {
-  builtName,
-  buildxVersionOf,
-  type Built,
-  type InStandIn,
-  newRunToken,
-  outcomeWords,
-  rb7Build,
-  rb7Command,
-  rb7Env,
-  type Rb7Options,
-  refOf,
   removeImages,
-  removeRecords,
+  type InStandIn,
 } from "../support/linux-server/build-runs/rb7"
 import { record } from "../support/linux-server/jobs/record"
 import {
   inRegistry,
   REGISTRY,
+  type Registry,
+  requestWords,
   smallImage,
   startRegistry,
   stopRegistry,
 } from "../support/linux-server/build-runs/registry"
 import {
   readInStandIn,
-  removeInStandIn,
   writeInStandIn,
 } from "../support/linux-server/build-runs/stand-in-files"
+import {
+  throughRunner,
+  type RunnerWorld,
+} from "../support/linux-server/through-runner/world"
 
 const CHECK = "L8"
 const open = gate(CHECK)
 if (!open.ready) console.log(open.skip)
 
 const MINUTE = 60_000
-const ROOT = "/tmp/zekno-check-registry-proxies"
-const HOME = `${ROOT}/home`
+const ROOT = "/tmp/zekno-check-registry-runner"
 const APP = "check-registry-proxies"
 const SOURCE = "zekno-check-registry-proxies-source:1"
-const BASE = "check/base:1"
+const BASE_NAME = "check/base:1"
+const BASE_REPOSITORY = "check/base"
 
-/** What the check made, for the removal. */
-type Made = {
-  readonly options: Rb7Options[]
-  readonly results: Built[]
-  /** Set before `docker login`: config.json's text then, or undefined when there was none. */
-  config?: { readonly before: string | undefined }
-  loggedIn: boolean
-  registry: boolean
-  digest?: string
+/** What L8 saw of the deploy FROM the private base. */
+type Seen = {
+  readonly result: Record<string, unknown>
+  readonly states: readonly unknown[]
+  readonly asked: readonly string[]
+  readonly findings: ReturnType<typeof proxyFindings> | undefined
 }
 
-async function must(run: InStandIn, args: readonly string[]): Promise<void> {
-  const answer = await run(args)
-  if (answer.code !== 0)
-    throw new Error(`${args.join(" ")}: ${firstLine(answer)}`)
-}
-
-/** Runs the build and gives what the record line says. */
-async function observe(
+/** The private base pushed, the runner's login and proxies, and one deploy FROM that base. */
+async function deployFromBase(
   run: InStandIn,
-  made: Made,
-  markers: ProxyMarkers
-): Promise<string> {
-  const token = newRunToken()
-  await must(run, ["rm", "-rf", ROOT])
-  await must(run, ["mkdir", "-p", HOME])
-  const version = await run(
-    rb7Command(
-      ["docker", "buildx", "version"],
-      rb7Env({ home: HOME, run: token })
-    )
-  )
-  if (version.code !== 0)
-    return `no buildx (${firstLine(version)}); nothing built`
-
-  const user = `check-${randomHex(4)}`
-  const password = randomHex()
-  made.registry = true
-  const registry = await startRegistry(run, {
-    htpasswd: await htpasswdLine(user, password),
-  })
-
-  const before = await readInStandIn(run, CLIENT_CONFIG)
-  // Refuses a config.json that already has proxies before anything changes it.
-  withProxies(before, markers)
-  made.config = { before }
-  made.loggedIn = true
-  const login = await run(loginArgs(user, REGISTRY), {
-    stdin: { text: password },
-  })
-  if (login.code !== 0)
-    throw new Error(`docker login ${REGISTRY} failed: ${firstLine(login)}`)
-
+  world: RunnerWorld,
+  markers: ProxyMarkers,
+  registry: Registry,
+  pushed: { base?: string }
+): Promise<Seen> {
   const image = await smallImage(run, SOURCE)
+  let digest: string | undefined
   try {
-    made.digest = (await registry.push(image.name, BASE)).digest
+    digest = (await registry.push(image.name, BASE_NAME)).digest
   } finally {
     await image.remove()
   }
-  if (made.digest === undefined)
-    throw new Error(`docker push ${inRegistry(BASE)} printed no digest`)
-
-  const now = await readInStandIn(run, CLIENT_CONFIG)
-  await writeInStandIn(run, CLIENT_CONFIG, withProxies(now, markers))
-
-  const options: Rb7Options = {
-    app: APP,
-    key: "private-base",
-    dockerfile: "Dockerfile",
-    network: "default",
-    work: `${ROOT}/private-base`,
-  }
-  made.options.push(options)
-  const base = `${REGISTRY}/check/base@${made.digest}`
-  const built = await rb7Build(run, {
-    options,
-    home: HOME,
-    run: token,
-    files: [{ path: "Dockerfile", data: proxyDockerfile(base, token) }],
-  })
-  made.results.push(built)
-  const output = stepOutput(built.answer.stderr)
-  const env = linesBetween(output, ENV_BEGIN, ENV_END)
-  return [
-    `buildx ${buildxVersionOf(version.stdout) ?? firstLine(version)}`,
-    `FROM ${REGISTRY}/check/base by digest, through the registry's login: ${
-      built.built ? "the private base resolved, built" : outcomeWords(built)
-    }`,
-    `config.json's proxies: ${proxyWords(
-      env === undefined ? undefined : proxyFindings(output, env, markers)
-    )}`,
-  ].join("; ")
-}
-
-/** Takes the proxies out of config.json, and the file when the check made it and nothing else is left. */
-async function restoreConfig(
-  run: InStandIn,
-  config: NonNullable<Made["config"]>
-): Promise<void> {
-  const now = await readInStandIn(run, CLIENT_CONFIG)
-  if (now === undefined) return
-  const kept = withoutProxies(now, config.before === undefined)
-  if (kept === undefined) await removeInStandIn(run, CLIENT_CONFIG)
-  else if ("proxies" in (JSON.parse(now) as object))
-    await writeInStandIn(run, CLIENT_CONFIG, kept)
-}
-
-/** Removes, by name, what the check made in the stand-in; gives what it could not. */
-async function cleanUp(run: InStandIn, made: Made): Promise<string[]> {
-  const left = await removeImages(run, [
-    ...made.options.map(builtName),
-    SOURCE,
-    inRegistry(BASE),
-    ...(made.digest === undefined
-      ? []
-      : [`${REGISTRY}/check/base@${made.digest}`]),
-  ])
-  const records = await removeRecords(
+  if (digest === undefined)
+    throw new Error(`docker push ${inRegistry(BASE_NAME)} printed no digest`)
+  const base = `${REGISTRY}/${BASE_REPOSITORY}@${digest}`
+  pushed.base = base
+  // The proxies come after the push, as the server's would be there before any deploy.
+  const config = configIn(world.places.docker)
+  await writeInStandIn(
     run,
-    HOME,
-    made.results.map((built) => refOf(built.metadata))
+    config,
+    withProxies(await readInStandIn(run, config), markers)
   )
-  if (records.length > 0)
-    console.log(
-      `L8 could not remove its build records ${records.join(", ")}; they go with the stand-in`
-    )
-  if (made.loggedIn) {
-    const logout = await run(["docker", "logout", REGISTRY])
-    if (logout.code !== 0)
-      left.push(`the login to ${REGISTRY} (${firstLine(logout)})`)
+  const mark = await registry.mark()
+  const sent = await world.deploy(APP, proxyFiles(base, randomHex()))
+  const output = stepOutputOf(sent.lines)
+  const env = linesBetween(output, ENV_BEGIN, ENV_END)
+  return {
+    result: sent.result,
+    states: sent.states.map((state) => state.state),
+    asked: await registry.requestsSince(mark, BASE_REPOSITORY),
+    findings:
+      env === undefined ? undefined : proxyFindings(output, env, markers),
   }
-  if (made.config !== undefined)
-    try {
-      await restoreConfig(run, made.config)
-    } catch (error) {
-      left.push(`the proxies in ${CLIENT_CONFIG} (${(error as Error).message})`)
-    }
-  if (made.registry)
-    try {
-      await stopRegistry(run)
-    } catch (error) {
-      left.push((error as Error).message)
-    }
-  const folder = await run(["rm", "-rf", ROOT])
-  if (folder.code !== 0) left.push(`${ROOT} (${firstLine(folder)})`)
-  return left
+}
+
+/** The registry with an htpasswd file, the runner's login, the deploy; then the base and the registry removed, whatever happened. */
+async function privateBase(
+  run: InStandIn,
+  world: RunnerWorld,
+  markers: ProxyMarkers
+): Promise<Seen> {
+  const asRunner = withDockerConfig(run, world.places.docker)
+  const user = `check-${randomHex(4)}`
+  const password = randomHex()
+  const pushed: { base?: string } = {}
+  let seen: Seen | undefined
+  let failure: { error: unknown } | undefined
+  try {
+    const registry = await startRegistry(asRunner, {
+      htpasswd: await htpasswdLine(user, password),
+    })
+    const login = await asRunner(loginArgs(user, REGISTRY), {
+      stdin: { text: password },
+    })
+    if (login.code !== 0)
+      throw new Error(`docker login ${REGISTRY} failed: ${firstLine(login)}`)
+    seen = await deployFromBase(run, world, markers, registry, pushed)
+  } catch (error) {
+    failure = { error }
+  }
+  // The base as the build pulled it, by name; then the registry and its files.
+  const left =
+    pushed.base === undefined ? [] : await removeImages(run, [pushed.base])
+  await stopRegistry(run)
+  if (failure !== undefined) throw failure.error
+  if (left.length > 0) throw new Error(`L8 could not remove ${left.join(", ")}`)
+  return seen!
 }
 
 describe.skipIf(!open.ready)(
-  "L8: a private base through the registry's login, and config.json's proxies kept out of the step (record mode)",
+  "L8: a private base through the runner's login, and config.json's proxies kept out of the step, through the runner (asserts)",
   () => {
     test(
-      "records what the builder did",
+      "builds FROM the private base, and no proxy marker or proxy name with a value reaches the step",
       async () => {
         if (!open.ready) return
+        const run = open.inStandIn
         const markers = proxyMarkers(randomHex(4))
-        const values = Object.values(markers)
-        const made: Made = {
-          options: [],
-          results: [],
-          loggedIn: false,
-          registry: false,
-        }
-        let failure: { error: unknown } | undefined
-        try {
-          record(
-            CHECK,
-            hide(await observe(open.inStandIn, made, markers), values)
+        const seen = await throughRunner(
+          run,
+          { root: ROOT, apps: [APP] },
+          (world) => privateBase(run, world, markers)
+        )
+        record(
+          CHECK,
+          hide(
+            [
+              `FROM ${REGISTRY}/${BASE_REPOSITORY} by digest, through the runner's login: ${String(seen.result.outcome)}, ${seen.states.join(" then ")}`,
+              `the registry after the deploy: ${requestWords(seen.asked, BASE_REPOSITORY)}`,
+              `config.json's proxies: ${proxyWords(seen.findings)}`,
+            ].join("; "),
+            Object.values(markers)
           )
-        } catch (error) {
-          failure = { error }
-        }
-        const left = await cleanUp(open.inStandIn, made)
-        if (failure !== undefined) throw failure.error
-        if (left.length > 0)
-          throw new Error(`L8 left in the stand-in: ${left.join("; ")}`)
+        )
+        expect(seen.result).toEqual({
+          outcome: "started",
+          app: APP,
+          sequence: 1,
+        })
+        expect(seen.states).toEqual(["building", "built"])
+        expect(seen.findings).toBeDefined()
+        expect(seen.findings!.markers).toEqual([])
+        expect(seen.findings!.valued).toEqual([])
       },
       20 * MINUTE
     )

@@ -53,9 +53,18 @@ const MARKER = /^([a-z0-9]+(?:-[a-z0-9]+)*-)([0-9a-f]{16})([0-9a-f]{16})$/
 export function printingDockerfile(base: string, marker: string): string {
   if (!IMAGE_BY_DIGEST.test(base))
     throw new Error(`${JSON.stringify(base)} is not an image by digest`)
+  return `FROM ${base}\nRUN ${printCommand(marker)}\n`
+}
+
+/**
+ * The shell command that prints `marker` (of `newMarker`) on a line of its
+ * own while never holding it: `printf` joins its prefix and the two halves
+ * of its hex.
+ */
+export function printCommand(marker: string): string {
   const parts = MARKER.exec(marker)
   if (!parts) throw new Error("the marker is not one newMarker made")
-  return `FROM ${base}\nRUN printf '%s%s%s\\n' ${parts[1]} ${parts[2]} ${parts[3]}\n`
+  return `printf '%s%s%s\\n' ${parts[1]} ${parts[2]} ${parts[3]}`
 }
 
 /** A place searched: its path in the stand-in, and what a record calls it. */

@@ -18,6 +18,7 @@ import {
   MAC_ONLY,
   MACOS_LABEL,
   idsOf,
+  observedHere,
   runsHere,
   type Job,
 } from "./jobs"
@@ -208,6 +209,29 @@ describe("modes.ts", () => {
       }
   })
 
+  test("L7 runs in two parts, its disk and US9's kept images (T167), both where L7 runs", () => {
+    expect(unitsOf("L7")).toEqual([
+      {
+        label: "L7 (disk part)",
+        place: "apps/runner/test/linux-checks/memory-and-disk.test.ts",
+      },
+      {
+        label: "L7 (kept images part)",
+        place: "apps/runner/test/linux-checks/kept-images.test.ts",
+      },
+    ])
+    const plan = planChecks("checks", "floor", "overlay2")
+    expect(plan.files.get("apps/runner")).toEqual(
+      expect.arrayContaining([
+        "./test/linux-checks/memory-and-disk.test.ts",
+        "./test/linux-checks/kept-images.test.ts",
+      ])
+    )
+    expect(
+      planChecks("checks", "newest", "containerd").files.get("apps/runner")
+    ).not.toContain("./test/linux-checks/kept-images.test.ts")
+  })
+
   test("a check is run whole or by its parts; a part it does not have is refused", () => {
     expect(unitsOf("B1").map((unit) => unit.label)).toEqual([
       "B1 (Dockerfile part)",
@@ -239,11 +263,26 @@ describe("modes.ts", () => {
       expect(file).not.toMatch(FILE_FORM)
   })
 
-  test("all record but L18, which asserts from its first run (quickstart.md, phase 0, item 3)", () => {
+  test("L18 asserts from its first run (quickstart.md, phase 0, item 3), and each check its task turned to assert; the rest record", () => {
+    // T158: L2. T159: L3, L4 and L4b. T160: L5. T161: L6 and L7. T162: L8, L9 and L10. T164: L1.
+    const asserting: readonly CheckId[] = [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L4b",
+      "L5",
+      "L6",
+      "L7",
+      "L8",
+      "L9",
+      "L10",
+      "L18",
+    ]
     for (const id of CHECK_IDS)
       expect({ id, mode: MODES[id].mode }).toEqual({
         id,
-        mode: id === "L18" ? "assert" : "record",
+        mode: asserting.includes(id) ? "assert" : "record",
       })
   })
 
@@ -419,6 +458,21 @@ describe("jobs.ts, asked by a check file", () => {
       "checks has no leg on older and containerd"
     )
     expect(() => runsHere("L2", { ZEKNO_CHECK_JOB: "nightly" })).toThrow(
+      "is no job of linux checks"
+    )
+  })
+
+  test("observedHere: only where the job's row says observed (older-engine's L2, L3 and L4); by hand, never", () => {
+    const job = (name: string) => ({ ZEKNO_CHECK_JOB: name })
+    for (const id of ["L2", "L3", "L4"] as const) {
+      expect(observedHere(id, job("older-engine"))).toBe(true)
+      expect(observedHere(id, job("checks"))).toBe(false)
+      expect(observedHere(id, {})).toBe(false)
+    }
+    expect(observedHere("L4b", job("older-engine"))).toBe(false)
+    expect(observedHere("L5", job("checks"))).toBe(false)
+    expect(observedHere("B5", job("older-engine"))).toBe(false)
+    expect(() => observedHere("L2", job("nightly"))).toThrow(
       "is no job of linux checks"
     )
   })

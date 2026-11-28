@@ -1,39 +1,41 @@
 /**
- * RB7's argument list and environment, exactly as contracts/runner.md,
- * "RB7. The build command, a Dockerfile", writes them, for the Linux checks
- * (specs/016-build-from-source, T011). Written once here until
- * `apps/runner/src/builder/args.ts` exists; T158 then makes `rb7Args`
- * return what args.ts builds. Pure: `rb7.ts` re-exports all of it and runs
- * the build in the stand-in; a check imports from `rb7.ts`.
+ * RB7's argument list and environment for the Linux checks
+ * (specs/016-build-from-source, T011, T158; contracts/runner.md, "RB7. The
+ * build command, a Dockerfile"). Since T158 the list is the one the runner
+ * itself builds: `rb7Args` gives `docker` and what `src/builder/args.ts`
+ * (`dockerfileArgs`) gives for the same network, fresh build, plain
+ * variables, target, builder and `--policy reset=true`. Step 1b's slots,
+ * which args.ts leaves empty in step 1, and check L9's source policy
+ * arguments, are put in at RB7's places. Pure: `rb7.ts` re-exports all of it
+ * and runs the build in the stand-in; a check imports from `rb7.ts`.
  *
  *   rb7Args({ app, key, dockerfile, network, work, ...})   // ["docker", "buildx", "build", ..., "-"]
  *   rb7Env({ home, run })                                  // the whole environment but the secrets
  *   rb7Command(list, env, { work, timeoutSeconds })        // ["timeout", ..., "env", "-i", ..., ...list]
  *   rb7Command(list, env, { ..., secretFiles })            // ["sh", "-c", <reads the files, then the same>, "sh", ...files]
  *
- * Every list is held to RB7's "Never passed" (`neverPassedIn`); a flag a
- * check adds goes before the final `-` with `withExtra`. A secret's value
- * is never in an argument: `ZEKNO_BUILD_SECRET_<i>` is read in the stand-in
- * from the i-th of `secretFiles`, which is removed before buildx starts.
+ * A check names its builds with short words (`k1`, `control`); core names
+ * a built image only by a 64-hex key, so the tag holds `buildKeyOf(key)`,
+ * the same for the same word, and `builtName` gives that tag.
+ *
+ * Item 11 (a), as check L2 settled it on 2026-11-28: `BUILDKIT_SYNTAX` is
+ * never passed, with any value. Every list is held to RB7's "Never passed"
+ * (`neverPassedIn`); a flag a check adds goes before the final `-` with
+ * `withExtra`. A secret's value is never in an argument:
+ * `ZEKNO_BUILD_SECRET_<i>` is read in the stand-in from the i-th of
+ * `secretFiles`, which is removed before buildx starts.
  */
+import { createHash } from "node:crypto"
+
+import { builtImageName } from "@workspace/core"
+
+import { dockerfileArgs, PROXY_NAMES } from "../../../../src/builder/args"
 import { PACK_PATH } from "./pack-tar"
 import { q } from "../stand-in/shell"
 
-export type Network = "default" | "none"
+export { PROXY_NAMES }
 
-/** Item 13 (a): both cases of each name, passed empty. */
-export const PROXY_NAMES = [
-  "HTTP_PROXY",
-  "HTTPS_PROXY",
-  "FTP_PROXY",
-  "NO_PROXY",
-  "ALL_PROXY",
-  "http_proxy",
-  "https_proxy",
-  "ftp_proxy",
-  "no_proxy",
-  "all_proxy",
-] as const
+export type Network = "default" | "none"
 
 export type Rb7Options = {
   /** `--builder`: the current context's name, `default` in the stand-in. */
@@ -45,8 +47,6 @@ export type Rb7Options = {
   readonly network: Network
   /** `BUILDKIT_CACHE_MOUNT_NS=zekno-<app>` and the tag's name. */
   readonly app: string
-  /** `--build-arg BUILDKIT_SYNTAX=dockerfile.v0` (item 11 (c)); never with secrets. */
-  readonly syntax?: boolean
   /** The signed plain variables, in their order (FR-036a). */
   readonly args?: readonly (readonly [name: string, value: string])[]
   /** Step 1b's secret names; the i-th is read from `ZEKNO_BUILD_SECRET_<i>`. */
@@ -57,9 +57,9 @@ export type Rb7Options = {
   readonly fresh?: boolean
   /** `--policy reset=true`, where the stand-in's buildx lists it (`policyListed`). */
   readonly policyReset?: boolean
-  /** Item 17 (c)'s source policy, the arguments check L9 settles. */
+  /** Check L9's source policy arguments, in record mode until T162 turns it. */
   readonly sourcePolicy?: readonly string[]
-  /** The build key: `--tag zekno.invalid/<app>:<key>`. */
+  /** The check's word for the build: the tag is `zekno.invalid/<app>:<buildKeyOf(key)>`. */
   readonly key: string
   /** The build's own work folder in the stand-in; it receives `meta.json`. */
   readonly work: string
@@ -69,9 +69,11 @@ export type Rb7Options = {
 const APP_NAME = /^[a-z0-9][a-z0-9-]{0,62}$/
 /** An environment variable's name (core's `SECRET_NAME`). */
 const VARIABLE = /^[A-Za-z_][A-Za-z0-9_]*$/
-const WORD = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 const TAG = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$/
 const HEX32 = /^[0-9a-f]{32}$/
+const HEX64 = /^[0-9a-f]{64}$/
+/** What follows the last signed argument in args.ts's list: `--provenance=false` to `-`. */
+const TAIL_LENGTH = 8
 /** A folder of the stand-in that a check may make and remove. */
 const CHECK_FOLDER =
   /^\/tmp\/zekno-check-[a-z0-9-]+(?:\/[A-Za-z0-9_][A-Za-z0-9._-]*)*$/
@@ -127,20 +129,28 @@ export function neverPassedIn(args: readonly string[]): string[] {
         value.split("/").includes(".."))
     )
       found.push(`--file ${value ?? ""}`)
-    else if (
-      flag === "--build-arg" &&
-      value?.startsWith("BUILDKIT_SYNTAX=") &&
-      value !== "BUILDKIT_SYNTAX=dockerfile.v0"
-    )
+    else if (flag === "--build-arg" && value?.startsWith("BUILDKIT_SYNTAX="))
       found.push(`--build-arg ${value}`)
   }
   if (args.at(-1) !== "-") found.push("a context other than -")
   return found
 }
 
-/** The name RB7 tags a build with: `zekno.invalid/<app>:<key>`. */
+/**
+ * The 64-hex build key a check's word stands for in a tag: the word itself
+ * when it is one, else the hex of its SHA-256, so the same word always
+ * names the same image. Core names a built image by no other key.
+ */
+export function buildKeyOf(key: string): string {
+  checked(key, TAG, "the key")
+  if (HEX64.test(key)) return key
+  return createHash("sha256").update(`zekno-check/${key}`).digest("hex")
+}
+
+/** The name RB7 tags a build with, as core makes it: `zekno.invalid/<app>:<buildKeyOf(key)>`. */
 export function builtName(options: Pick<Rb7Options, "app" | "key">): string {
-  return `zekno.invalid/${checked(options.app, APP_NAME, "the app")}:${checked(options.key, TAG, "the key")}`
+  checked(options.app, APP_NAME, "the app")
+  return builtImageName(options.app, buildKeyOf(options.key))
 }
 
 function held(list: string[]): string[] {
@@ -149,61 +159,61 @@ function held(list: string[]): string[] {
   return list
 }
 
-/** RB7's argument list, in the contract's order; anything it does not allow throws. */
+/**
+ * RB7's argument list: `docker` and what args.ts builds for these options,
+ * which refuses any value core would not have signed. The secrets and the
+ * salt host follow the signed arguments, and L9's source policy arguments
+ * come just before `--provenance=false`, as RB7 orders them. The work folder
+ * is a check's, under `/tmp/zekno-check-*`. Anything RB7 never passes throws.
+ */
 export function rb7Args(options: Rb7Options): string[] {
-  const builder = checked(options.builder ?? "default", WORD, "the builder")
   checked(options.dockerfile, PACK_PATH, "the Dockerfile's path")
-  if (options.target !== undefined) checked(options.target, WORD, "the target")
-  if (options.network !== "default" && options.network !== "none")
-    throw new Error(
-      `the network is default or none, never ${JSON.stringify(options.network)}`
-    )
+  checkFolder(options.work, "the work folder")
   const secrets = options.secrets ?? []
-  if (options.syntax && secrets.length > 0)
-    throw new Error("BUILDKIT_SYNTAX is never passed with secrets")
   for (const name of secrets) checked(name, VARIABLE, "the secret")
   if (new Set(secrets).size !== secrets.length)
     throw new Error("a secret is named twice")
-  for (const [name, value] of options.args ?? []) {
-    checked(name, VARIABLE, "the variable")
-    if (
-      /^BUILDKIT_/i.test(name) ||
-      PROXY_NAMES.some((proxy) => proxy.toLowerCase() === name.toLowerCase())
-    )
-      throw new Error(`${name} is not a variable a deploy signs`)
-    if (value.includes("\0")) throw new Error(`${name}'s value holds a NUL`)
-  }
   if (options.salt !== undefined) checked(options.salt, HEX32, "the salt")
-  checkFolder(options.work, "the work folder")
-  return held([
-    ...["docker", "buildx", "build"],
-    ...["--builder", builder],
-    ...["--file", options.dockerfile],
-    ...(options.target === undefined ? [] : ["--target", options.target]),
-    ...["--network", options.network],
-    ...["--build-arg", `BUILDKIT_CACHE_MOUNT_NS=zekno-${options.app}`],
-    ...(options.syntax ? ["--build-arg", "BUILDKIT_SYNTAX=dockerfile.v0"] : []),
-    ...PROXY_NAMES.flatMap((name) => ["--build-arg", `${name}=`]),
-    ...(options.args ?? []).flatMap(([name, value]) => [
-      "--build-arg",
-      `${name}=${value}`,
-    ]),
+  const args = options.args ?? []
+  const list = [
+    "docker",
+    ...dockerfileArgs({
+      app: checked(options.app, APP_NAME, "the app"),
+      build: {
+        key: buildKeyOf(options.key),
+        builder: {
+          name: "dockerfile",
+          dockerfile: options.dockerfile,
+          target: options.target ?? null,
+        },
+        args: args.map(([name, value]) => ({ name, value })),
+        network: options.network,
+        // A fresh build is one whose `fresh` names the deploy's own number.
+        fresh: options.fresh ? 1 : null,
+      },
+      sequence: 1,
+      context: options.builder ?? "default",
+      policyReset: options.policyReset ?? false,
+      work: options.work,
+    }),
+  ]
+  const afterArgs =
+    list.indexOf(`BUILDKIT_CACHE_MOUNT_NS=zekno-${options.app}`) +
+    1 +
+    2 * (PROXY_NAMES.length + args.length)
+  list.splice(
+    afterArgs,
+    0,
     ...secrets.flatMap((name, at) => [
       "--secret",
       `id=${name},env=ZEKNO_BUILD_SECRET_${at}`,
     ]),
     ...(options.salt === undefined
       ? []
-      : ["--add-host", `zekno-${options.salt}:127.0.0.1`]),
-    ...(options.fresh ? ["--no-cache", "--pull"] : []),
-    ...(options.policyReset ? ["--policy", "reset=true"] : []),
-    ...(options.sourcePolicy ?? []),
-    ...["--provenance=false", "--sbom=false"],
-    ...["--tag", builtName(options)],
-    ...["--metadata-file", `${options.work}/meta.json`],
-    "--progress=rawjson",
-    "-",
-  ])
+      : ["--add-host", `zekno-${options.salt}:127.0.0.1`])
+  )
+  list.splice(list.length - TAIL_LENGTH, 0, ...(options.sourcePolicy ?? []))
+  return held(list)
 }
 
 /** `list` with `extra` before its final `-`, held to RB7's "Never passed". */

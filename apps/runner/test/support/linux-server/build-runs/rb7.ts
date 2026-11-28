@@ -1,10 +1,12 @@
 /**
  * RB7's build command in the Linux stand-in (specs/016-build-from-source,
- * T011; contracts/runner.md, "RB7. The build command, a Dockerfile"), until
- * `apps/runner/src/builder/args.ts` exists (T158). The one file a check
- * imports for a build: it re-exports the argument list and environment
- * (`rb7-args.ts`), the pack (`pack-tar.ts`) and the reading of what buildx
- * printed (`builder-output.ts`), and runs one build in the stand-in.
+ * T011, T158; contracts/runner.md, "RB7. The build command, a Dockerfile"),
+ * with the argument list `apps/runner/src/builder/args.ts` builds. The one
+ * file a check imports for a build: it re-exports the argument list and
+ * environment (`rb7-args.ts`), the pack (`pack-tar.ts`) and the reading of
+ * what buildx printed (`builder-output.ts`), and runs one build in the
+ * stand-in. A check that goes through the runner itself uses
+ * `../through-runner/` instead.
  *
  * How to use, in a check file whose gate is open:
  *
@@ -55,6 +57,7 @@ export {
 } from "./builder-output"
 export { PACK_PATH, packOf, type PackFile } from "./pack-tar"
 export {
+  buildKeyOf,
   builtName,
   checkFolder,
   DOCKER_ENV_NAMES,

@@ -25,6 +25,7 @@ import {
   listWords,
   newMarker,
   PATTERN_FILE,
+  printCommand,
   printingDockerfile,
   randomHex,
   SEARCH_SCRIPT,
@@ -96,6 +97,20 @@ describe("printingDockerfile", () => {
     expect(lines[1]).toStartWith("RUN printf '%s%s%s\\n' zekno-l10- ")
     const printed = Bun.spawnSync(["sh", "-c", lines[1]!.slice("RUN ".length)])
     expect(printed.stdout.toString()).toBe(`${marker}\n`)
+  })
+
+  test("printCommand: the step's command alone, for a step that does more after it", () => {
+    const marker = newMarker("zekno-l6")
+    const command = printCommand(marker)
+    expect(command).not.toContain(marker)
+    expect(printingDockerfile(BASE, marker)).toBe(
+      `FROM ${BASE}\nRUN ${command}\n`
+    )
+    const printed = Bun.spawnSync(["sh", "-c", `${command} && echo after`])
+    expect(printed.stdout.toString()).toBe(`${marker}\nafter\n`)
+    expect(() => printCommand("zekno-l6-short")).toThrow(
+      "not one newMarker made"
+    )
   })
 
   test("refuses a base not by digest, and a marker newMarker did not make", () => {
