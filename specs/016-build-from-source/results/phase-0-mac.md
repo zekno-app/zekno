@@ -183,3 +183,34 @@ The L checks now go through the runner compiled from the working tree and assert
 - **L7, the disk**: through the runner, a pack of 512 MiB grew the disk by at most 2.01 GiB on the containerd store, 101% of the 2 GiB floor, and stayed below the floor on overlay2. The check holds the containerd leg to that until the floor or the measure changes.
 - **T167's kept images**: five deploys that each change the code kept three images, with none stray; a deploy of two builds whose second fails left nothing of itself; a fresh deploy's record showed no cached step.
 
+## Added on 2026-11-29: the proofs, from zekno over SSH into the stand-in
+
+The proofs of step 1 (T157, T168 to T172) run zekno itself, in the test's process, with a throwaway home and a key held in memory, over SSH to the runner compiled from the working tree inside the stand-in. Run on the Mac's stand-in on commit `ae608c5` plus the working tree that became the next commits; the runner answers version 0.1.2-dev.1. Every `down` said nothing was left, and 18 host build records before and after.
+
+| Job | Engine | Store | Tests |
+|---|---|---|---|
+| `proof` | floor | containerd | 17 pass |
+| `proof` | newest, after an engine swap | containerd | 17 pass |
+| `checks` | floor | containerd | 18 pass, 2 skip; then 2 pass, 1 skip (L17 asserts, and the fingerprint) |
+| `checks` | floor | overlay2 | 18 pass, 2 skip; then 2 pass, 1 skip |
+| `older-engine` | older (29.4.3) | containerd | 3 pass, 2 skip; then 5 pass, 2 skip |
+| `older-engine` | distro (29.1.3, buildx 0.30.1) | containerd | 3 pass, 2 skip; then 4 pass, 3 skip |
+| `older-engine` | distro-no-buildx | containerd | 3 pass, 2 skip; then 4 pass, 3 skip |
+| `older-engine` | floor-no-buildx | containerd | 3 pass, 2 skip; then 6 pass, 1 skip |
+| `released` | floor | containerd | 2 pass |
+| `memory` | floor, held to 1 GB | containerd | 1 pass, 1 skip |
+| the runner's real builds, after the security fixes | floor | containerd | 9 pass |
+
+What the proofs said, from their record lines, each cut short here (the domain's name and the doctor part left out):
+
+```text
+Mac stand-in, ARM64, 2026-11-29: B4 (proof part) floor containerd: linux-proof-dockerfile: deploy 1 built for arm64 and started in 5 s; deploy 2 built and started in 11 s; deploy 3 reused its build in 1 s; the domain answered over HTTPS
+Mac stand-in, ARM64, 2026-11-29: B4 (proof part) floor containerd: linux-proof-failed: deploy 7 build_failed step_failed, the app untouched; deploy 8 stopped at its 30-second limit, answered 31 s after it started
+Mac stand-in, ARM64, 2026-11-29: B4 (proof part) floor containerd: linux-proof-rollback: deploys 5 to 7 build_failed step_failed, deploys 2 to 4 kept; rollback --to 3 ran deploy 3's image as deploy 8, no pack; NODE_ENV alone changed: reused, no pack; API_URL changed: B23, built again
+```
+
+- **The first run of the proofs failed two steps, on one cause.** After `zekno domain add` the next deploy sent the code and built again, and a second image was kept: the settings file was part of the pack, so any change to it changed the pack. zekno's own files, the settings file read and `zekno.json`, are now never sent, and are listed under zekno's own rule. The table is the run after that change.
+- **Ubuntu's buildx 0.30.1 and the build history.** On the `distro` engine, `docker buildx history ls`, typed by hand in the stand-in, answered `rpc error: code = Unavailable desc = error reading from server: EOF`, and the daemon was gone afterwards (`docker info` could not connect, no `dockerd` process). The same call from a proof helper had ended the daemon mid-proof before it was taken out of the helpers. The runner asks Docker for the build history only after the floor check; the `distro` leg passing shows the daemon alive after `builder`, a refused deploy and `zekno doctor --builds`.
+- **A base named by another image's digest** (security review S1-1), by hand at the floor on both stores: `FROM docker.io/library/busybox@sha256:<the digest of an image built here>` stopped with `not found` before any step. Docker did not take the local image.
+- **Not run here**: job `arm64` (GitHub's `ubuntu-24.04-arm`), job `macos`, and L11 with its client container.
+

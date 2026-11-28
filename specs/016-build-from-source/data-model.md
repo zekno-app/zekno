@@ -64,7 +64,7 @@ The folder's files as zekno packed them: "the same bytes for the same files on e
 | Part | Rule |
 |---|---|
 | Form | POSIX ustar. Regular files (`0`) and folders (`5`) only. No pax, no long-name extension, no link. |
-| Which files | what `docker build .` would send from the folder, with `.dockerignore` applied by zekno (the Dockerfile's own ignore file wins), minus links, special files, zekno's own folder, and `.git` and secret-looking files not named and agreed to (`.git` counts as secret-looking, CL2); the Dockerfile and the ignore file in use are always sent, a Dockerfile build's under exactly the name signed |
+| Which files | what `docker build .` would send from the folder, with `.dockerignore` applied by zekno (the Dockerfile's own ignore file wins), minus links, special files, zekno's own folder, zekno's own files (the settings file read and `zekno.json`, beside it or in use, by real path, whatever `.dockerignore` or `source.include` says), and `.git` and secret-looking files not named and agreed to (`.git` counts as secret-looking, CL2); the Dockerfile and the ignore file in use are always sent, a Dockerfile build's under exactly the name signed |
 | Folders | every folder that holds a sent entry, and every folder the ignore rules keep, is an entry with a trailing `/` |
 | Order | strictly increasing by the UTF-8 bytes of the name (never JavaScript's `<`); each entry's parent is an earlier entry; no folder has the name of an earlier file |
 | Names | valid UTF-8 as on disk, relative, no empty, `.` or `..` part, no control character; split into a `prefix` of at most 155 bytes and a `name` of at most 100 at a `/`, a folder's trailing `/` counted (`splitsAsUstar`, item 16) |

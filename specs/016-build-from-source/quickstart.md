@@ -219,7 +219,9 @@ Mac network, 2026-11-27: busybox:1.36.1 busybox@sha256:73aaf090f3d85aa34ee199857
 
 ### Counts
 
+- At the end of step 1, with the runner at 0.1.2-dev.1 (T103, T175, T187; 2026-11-28, late), each whole suite with a failing `docker` first on `PATH`, which was never started, and other work on the branch in progress beside it: runner 1,609 pass, 45 skip, 0 fail in 182 files ("The runner at the end of step 1", below); CLI 3,773 pass, 12 skip, 3 fail in 260 files. The three are work in progress of other tasks at the time of the run: the README's note under "What Zekno does not protect against" (`test/docs/metadata-note.test.ts`), and two of `test/screens/screens.test.ts`, since five new recipes had no stored screen yet (one test ran out of its 300 s drawing every screen). `screens --check` then said `doctor` and `server-add` in step, captured again at 0.1.2-dev.1. CL14's tests are `test/scenarios/build-unchanged.test.ts`, 10 pass: each scene run by zekno 0.1.1 with runner 0.1.1 from their tag and by this zekno with this runner. A deploy, a deploy with `--json` and a rollback of an app that does not build (a Compose file, and a settings file, of images) print 0.1.1's lines, send the same requests (none of `builder`, `builds`, `pack`), use no `fetch` and make no profile entry 0.1.1 did not (none under `tmp/`, `builds/`, `agreed.json`); `zekno status`, `status --json` and `zekno doctor` print 0.1.1's lines and add one `builds` with no input; C8, C9, C26, G16 and G18 each against what 0.1.1 said; none of them in a frozen scene; the frozen scenes as at the release but for `ADDED_TO_HELP`'s lines.
 - Core at the end of phase 1 (T058, 2026-11-28): 869 tests in 61 files, all passing; every source module loads when imported first. The runner's and the CLI's own tests that pin protocol 5 or state mark 4 failed until phases 2 and 3 moved them.
+- After the proofs, the security review's fixes, the docs and the stored screens (2026-11-29), each whole suite with a failing `docker` first on `PATH`: core 887 pass in 62 files; runner 1,628 pass, 45 skip, 0 fail in 184 files; CLI 3,845 pass, 48 skip in 275 files, with one stored screen that read a time of 0.000 or 0.001 by the millisecond, since made the same every time (5 of 5 runs after). The skips are the tests that need a real Docker or the Linux stand-in. In the Mac's stand-in every leg run was green: results/phase-0-mac.md, "the proofs, from zekno over SSH into the stand-in".
 - After the CLI's upload, rollback, status, doctor and screens, and the checks through the runner (2026-11-28, night), each whole suite with a failing `docker` first on `PATH`: runner 1,608 pass, 45 skip, 0 fail in 182 files; CLI 3,760 pass, 12 skip, 1 fail in 258 files, the docs test that wants every flag of the help named on a page (red until T179). In the Mac's stand-in every leg run was green: results/phase-0-mac.md, "the checks assert, through the runner".
 - After the runner's build and the first words (2026-11-28, evening), each whole suite with a failing `docker` first on `PATH`: core 887 pass in 62 files; runner 1,527 pass, 42 skip, 0 fail in 167 files; CLI 3,547 pass, 12 skip, 2 fail in 232 files. The two: the docs test that wants every flag of the help named on a page (red until T179), and one timed test of the app's reads that passes when run alone. In the Mac's stand-in (floor, containerd) the runner's real builds passed, 9 of 9, and job `checks` passed with L2's and L9's wider runs.
 - The runner and the CLI after the first pass of phases 2 and 3 (2026-11-28, commit `d4f0bdf`), each whole suite with a failing `docker` first on `PATH`: runner 1,329 pass, 29 skip, 0 fail in 139 files; CLI 3,394 pass, 12 skip, 0 fail in 216 files. The skips are the tests that need a real Docker. The commit before it, `185ca34`, which differs only in tests and one file split, in the stand-in on the Mac (floor, containerd): job `checks` 15 pass and 1 skip, jobs `released` and `memory` pass, nothing left in Docker.
@@ -262,6 +264,48 @@ The pins: `pins.json` is pinned from two networks. The workflow has no step that
 ### Added on 2026-11-28
 
 The stand-in now installs git at a pinned version, and L19 and L20 are new record checks. They ran in the Mac's ARM64 stand-in on 2026-11-28, containerd store, L14 at the floor and L19 and L20 at the floor and the newest, on commit `bfb4efb` plus the working tree that became the next commit; the record lines are in the last section of [results/phase-0-mac.md](results/phase-0-mac.md), and GitHub's x86-64 run of the three follows the next push. L14, with git: the builder's fetch of a git address reached the listener, and the build secret named `GIT_AUTH_TOKEN` reached it as a credential, over plain HTTP, which is what FR-037b refuses a credential name for. L19: the builder takes the JSON form only when the whole rest of the line is the array; with anything after it the line is read in the shell form, and `<<#x` then starts a heredoc whose body holds the next lines, as zekno's reader reads it (CL3). L20: the JSON of `docker buildx history inspect` has no key that names the Dockerfile reader or its version, so the build record takes BuildKit's version (CO14, RB11).
+
+### The runner at the end of step 1 (T103, 2026-11-28)
+
+On the Mac, at version 0.1.2-dev.1, with a failing `docker` first on `PATH` and neither `ZEKNO_LINUX_SERVER` nor `ZEKNO_REAL_DOCKER` set: the whole suite of `apps/runner`, 1,609 pass, 45 skip, 0 fail in 182 files (625 s, with the CLI's tests running beside it). The skips are the Linux checks, the real builds (T102) and the real-proxy tests, each with its one line; the failing `docker` was never started. The compiled runner answers `{"version":"0.1.2-dev.1","protocol":6}` (`test/compiled/compiled.test.ts`, T175). Typecheck, lint and Prettier's check of every runner file pass. No runner file new or changed since `dev` passes 500 lines, no folder is named `build`, and no `package.json` gained a dependency: the one change to any of them is the runner's version.
+
+What each runner rule rests on, by check (contracts/runner.md). Each check below asserts through the runner in the Linux stand-in; so far that has run on the Mac only (ARM64, 2026-11-28, results/phase-0-mac.md, last section). GitHub's run 46113655947 (x86-64) recorded the same checks before the runner built, and its run on the commit to tag is M6.
+
+| Rule | What it rests on | Check |
+|---|---|---|
+| RB4: every syntax line refused before the number | the builder fetches the frontend a `# syntax=`, `//syntax=` or `{"syntax": …}` line names, on every engine tried | L2 |
+| RB5: the buildx floor 0.34.1 | the buildx the floor engine was checked with; 0.30.1 and 0.39.1 behave the same | L2 (B5, T171, asserts the refusals below the floor) |
+| RB6: the disk floor | a 512 MiB pack grew the disk by 2.01 GiB on the containerd store, 1.50 GiB on overlay2 | L7 |
+| RB7: the build command | no host network, device, insecure step or SSH agent; no proxy value reaches a step and a private base resolves through the login; the source-policy file holds with `--policy reset=true`; the client under `/usr/bin/timeout -k 2`; each file given the build's start time; another app's cache space unseen | L18, L8, L9, L5, L4b, L3 |
+| RB9 and RB16: the bounded reasons | `out_of_memory` in a stand-in held to 1 GB, `out_of_disk` at the floor, `reserved_image` for a build the source policy stops | L6, L7, L9 |
+| RB10 and RB15: the time limit, stopping, a restart | a silent step outlives its reader, not the client | L5 |
+| RB11: the image | the iidfile and `.Id` on both stores; the newest engine's result file with one digest on containerd; five builds keep three | L4; L2, L8 and L9 on the newest engine; L7's kept images part (T167) |
+| RB12: Docker's record | what a step printed stays on disk after `history rm`; no record key names the reader's version | L10, L20 (record) |
+| RB13 and RB18: Compose text, and runner 0.1.1 | runner 0.1.1 lets Compose build a signed Compose text; this runner starts with `--no-build` | L1 |
+| RB14: kept images and the cache | images of the last three good deploys only, none stray | L7's kept images part (T167) |
+| RB1 to RB3, RB17 | no check of Docker: the scenarios on the Mac with the stand-in for Docker | none |
+
+### Release notes of 0.1.2-dev.1, a draft for M7 (T175)
+
+For the maintainer to approve, then add at M7 to the notes file the second build writes (`apps/runner/RELEASING.md`, parts 7 and 8). No row of `design/lines.md` holds these words but the second item of "What changed", which is K37's, itself a draft of 2026-11-28 that names the notes. The "Tried on" lines come from the records above. The Mac's runs were of this branch's runner, on commits `db1b00c` and `a01aaf5` with the working tree that became the next commits, before its version was set; the run of `linux checks` on the commit to tag (M6) is added when it is read.
+
+```markdown
+## What changed since 0.1.1
+
+- Protocol 6. When a deploy signed by a team member asks for it, the runner builds the image on the server from a folder that has a Dockerfile, then runs it. A build needs Docker Engine 29.5 or newer with its build plugin, buildx 0.34.1 or newer. A deploy that builds nothing works as before.
+- Runner 0.1.1 lets Docker Compose build an image on the server when a signed Compose file asks for one: zekno's checks on Linux saw it do so. From protocol 6 the runner never builds from Compose text, and zekno refuses such a file before signing.
+- The runner's state is now marked 5. Runner 0.1.1 put back by hand after this runner wrote its state refuses every request rather than read it wrongly. The way back is to update the runner again.
+- A zekno from before this release stops before signing against this runner, and says to update zekno.
+- On a machine that deploys, an older zekno reads the history of an app whose build failed (`build_failed`) as damaged. Update zekno on every machine that deploys to a server with this runner.
+- Pre-alpha and unaudited, as before.
+
+## Tried on
+
+- 2026-11-28: the runner's own builds (a build that answers; nothing sent when nothing changed; a failed step, a time limit, the wrong processor, a team list change and the disk floor each leaving the running app as it was; five builds keeping three; a fresh build) on Ubuntu 24.04 in a container on Docker Desktop on an Apple-silicon Mac, ARM64, as root: 9 of 9 passed with Docker Engine 29.5.0 and buildx 0.34.1 on the containerd store, and 9 of 9 with Docker Engine 29.10.1 and buildx 0.39.1 on each of the containerd and overlay2 stores.
+- 2026-11-28: the Linux checks through the runner on the same system, ARM64, as root: every check that ran passed, with 29.5.0 on both stores, 29.10.1 on both stores, 29.5.0 held to 1 GB of memory, and beside runner 0.1.1 itself.
+- 2026-11-28: GitHub's `linux checks`, run 46113655947, on Ubuntu 24.04, x86-64, as root: what Docker itself does, recorded before the runner built; every job green.
+- Not tried: a real server (the one proof on the maintainer's own server comes after step 2); the runner's own builds on x86-64, until the run on the commit to tag; the floor engine with the overlay2 store for the runner's own builds; a server below the floor, where the runner refuses every build (job `older-engine`, B5).
+```
 
 ## Maintainer steps
 
