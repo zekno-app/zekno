@@ -17,9 +17,10 @@
  * `NOTHING_MORE` (B25, B27; `asking/first-deploy.ts`). With no terminal the
  * rule is the operation's (`ops/deploy-build.ts` `checkAgreed`, C19).
  *
- * The block itself is drawn by the screens of phase 4 (tasks T141), from
- * the plan's facts. No sentence is written here: a question is its line's
- * id until the words tasks (FR-092).
+ * The block itself is drawn before them (`commands/deploy.ts`
+ * `buildSummary`, tasks T141), from the plan's facts. A question is its
+ * line's words (pack/words.ts), the question bold first, then what it
+ * means, then `(y/N)`; B26 has its own form for `.git` (tasks T152).
  */
 import { Left, NOTHING_DONE } from "../cli/errors"
 import { agreedPath } from "../ops/deploy-build"

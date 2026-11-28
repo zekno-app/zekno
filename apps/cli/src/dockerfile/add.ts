@@ -19,8 +19,10 @@
  *
  * The check is lexical: a name that resolves to such an address on the
  * server, and a redirect from a public address, are not caught (CL3); the
- * checksum is what holds a fetch to its content.
+ * checksum is what holds a fetch to its content. The address and the
+ * instruction a stop names are cleaned with `sanitize` where it is made.
  */
+import { sanitize } from "../server/sanitize"
 import type { Target } from "../server/transport"
 import { BuildStop } from "../shared/build-lines"
 import { type BuildArgs, PLATFORMS, stageScope } from "./expand"
@@ -140,14 +142,16 @@ export function checkAdds(check: AddCheck): void {
             throw new BuildStop({
               id: "C11",
               service,
-              instruction: `ADD ${source}`,
+              instruction: sanitize(`ADD ${source}`),
               line: command.line,
               variable: variableOf(source, found),
             })
           }
           const hosts = remoteHosts(found.value)
           if (hosts === undefined) continue
-          const line = { service, url: found.value, line: command.line }
+          // Read from the file: cleaned before a person is shown it.
+          const url = sanitize(found.value)
+          const line = { service, url, line: command.line }
           if (hosts.some((host) => isRefusedHost(host, check.server)))
             throw new BuildStop({ id: "C13", ...line })
           if (command.checksum === null)

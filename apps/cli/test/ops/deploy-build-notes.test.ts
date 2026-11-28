@@ -27,6 +27,7 @@ import {
   type DeployPlan,
 } from "../../src/ops/deploy"
 import { agree, AGREED_FILE, readAgreed } from "../../src/profile/agreed"
+import { lineText } from "../../src/shared/build-lines"
 import {
   builderAnswer,
   buildsAnswer,
@@ -143,7 +144,9 @@ describe("B8 and B20 once, kept in agreed.json (D4)", () => {
     const stand = server(m, true)
     m.err.length = 0
     expect(await m.zekno("deploy", "--app", "shop", "--server", "dev")).toBe(1)
-    expect(m.err).toEqual(["F4"])
+    expect(m.err.at(-1)).toBe(
+      lineText({ id: "F4", server: "dev", engine: "28.5.1" })
+    )
     expect(stand.inputs("deploy")).toEqual([])
     expect(readAgreed(m.home).notes).toBeUndefined()
     expect(await notesNow(m)).toEqual(["B8", "B20", "B21"])

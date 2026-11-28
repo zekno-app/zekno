@@ -16,7 +16,7 @@ import { builtImageName, type Envelope } from "@workspace/core"
 
 import { openTeam } from "../../src/cli/context"
 import { prepareDeploy, sendDeploy } from "../../src/ops/deploy"
-import type { BuildLine } from "../../src/shared/build-lines"
+import { type BuildLine, lineText } from "../../src/shared/build-lines"
 import { readDeployEntry } from "../../src/shared/history"
 import {
   builderAnswer,
@@ -133,7 +133,11 @@ describe("step 8: builder", () => {
     })
     m.err.length = 0
     expect(await m.zekno("deploy", ...WHERE)).toBe(1)
-    expect(m.err).toEqual(["F4"])
+    // The summary's sentences come first, before anything is signed (B29); F4 ends the run.
+    expect(m.err.at(-1)).toBe(
+      lineText({ id: "F4", server: "dev", engine: "28.5.1" })
+    )
+    expect(m.err.at(-1)).toStartWith("dev runs Docker 28.5.1, ")
     expect(stand.commands()).toEqual(["version", "status", "builder"])
     const team = await openTeam(m.deps)
     expect(

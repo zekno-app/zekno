@@ -3,9 +3,9 @@
  * lines.md J15 to J18; contracts/cli.md CL1; tasks T137): `enter` on a row
  * of a built service opens its value as the file holds it, the value is
  * checked by the rules `zekno settings set` uses (settings/build-values.ts),
- * and `y` asks to write it. Until the words tasks a refusal, and the row's
- * label and question in the panel, are said by the line's id (FR-092): ids
- * are checked here, never words. The reducer only; nothing reads a file.
+ * and `y` asks to write it. A refusal, and the row's label and question in
+ * the panel, are said in their rows' words (G1 to G8, G17, G20; tasks T146).
+ * The reducer only; nothing reads a file.
  */
 import { describe, expect, test } from "bun:test"
 
@@ -82,18 +82,25 @@ describe("a Build row changed on the settings screen (J18)", () => {
       now: "docker/Dockerfile",
       sha256: SHA,
     })
-    expect(open("build-timeout")).toMatchObject({ typed: "600", now: "600" })
+    // A time limit opens in seconds, as `set` takes it; its value now reads as G10 reads it.
+    expect(open("build-timeout")).toMatchObject({
+      typed: "600",
+      now: "10 minutes",
+    })
     expect(open("include")?.typed).toBe(".env.build, keys/deploy.pem")
     expect(open("builder")).toMatchObject({
       stage: "typing",
       typed: "dockerfile",
     })
-    // Not set: empty, and its value now is the id of its row (G4) until the words tasks.
-    expect(open("stage")).toMatchObject({ typed: "", now: "G4" })
-    expect(open("root")).toMatchObject({ typed: "", now: "G1" })
+    // Not set: empty, and its value now is its row's words for that (G4, G1).
+    expect(open("stage")).toMatchObject({ typed: "", now: "the last stage" })
+    expect(open("root")).toMatchObject({
+      typed: "",
+      now: ". (the folder of zekno.app.json)",
+    })
   })
 
-  test("a value its rule refuses keeps the question open, with the line's id; nothing is asked", () => {
+  test("a value its rule refuses keeps the question open, with the line's words; nothing is asked", () => {
     const state = play(
       onRow(ROW.stage),
       K.enter,
@@ -103,7 +110,8 @@ describe("a Build row changed on the settings screen (J18)", () => {
     expect(changeOf(state.state)).toMatchObject({
       stage: "typing",
       typed: "not a stage",
-      reason: "G20",
+      reason:
+        "That is not a stage name. Use the name after AS in a FROM line of the Dockerfile.",
     })
     expect(state.effects).toEqual([])
   })
@@ -112,7 +120,8 @@ describe("a Build row changed on the settings screen (J18)", () => {
     const state = play(onRow(ROW.builder), K.enter, ...erase(10), K.enter)
     expect(changeOf(state.state)).toMatchObject({
       stage: "typing",
-      reason: "G17",
+      reason:
+        "A service needs an image or a build, so build.builder cannot be unset. To run an image instead, run `zekno settings set web.image <image>`.",
     })
   })
 
@@ -150,14 +159,16 @@ describe("a Build row changed on the settings screen (J18)", () => {
     })
   })
 
-  test("the panel names the row by its id, as its label and its question, until the words tasks", () => {
+  test("the panel names the row by its change label and asks its question (G3, J18)", () => {
     const change = changeOf(play(onRow(ROW.dockerfile), K.enter).state)!
     const drawn = boxLines("web", change, themeFor("dark"), 60).map((line) =>
       line.map((piece) => piece.text).join("")
     )
-    expect(drawn.some((line) => line.endsWith("web · G3"))).toBe(true)
-    expect(drawn.some((line) => line.includes("G3 › docker/Dockerfile"))).toBe(
+    expect(drawn.some((line) => line.endsWith("web · Dockerfile path"))).toBe(
       true
     )
+    expect(
+      drawn.some((line) => line.includes("Dockerfile path › docker/Dockerfile"))
+    ).toBe(true)
   })
 })

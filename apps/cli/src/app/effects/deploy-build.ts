@@ -36,8 +36,14 @@ import {
 import type { BuildCallbacks } from "../../ops/deploy-send-build"
 import { agree, type AgreedEntry } from "../../profile/agreed"
 import type { DeploySource } from "../../settings/types"
-import { lineText, type BuildLine, type LineOf } from "../../shared/build-lines"
+import {
+  BuildStop,
+  lineText,
+  type BuildLine,
+  type LineOf,
+} from "../../shared/build-lines"
 import type { BuildFailure } from "../../shared/deploy-build"
+import type { AppEvent } from "../state/events"
 
 /**
  * J10, when `d` is pressed in a folder that is not linked and has a
@@ -134,6 +140,44 @@ export function builderText(line: BuildLine): string | undefined {
   return line.id === "D4" || line.id === "D5" || line.id === "D17"
     ? line.line
     : undefined
+}
+
+/** The faults of the settings file, said in today's form, as today's faults are: a notice, not the panel (lines.md part C). */
+const SETTINGS_FAULTS = new Set<BuildLine["id"]>([
+  "C22",
+  "C23",
+  "C24",
+  "C25",
+  "C26",
+  "C27",
+  "C28",
+  "C29",
+])
+
+/**
+ * A stop before signing a deploy that builds, found while the app prepared
+ * it (CL7 steps 1 to 4): the events that draw the deploy panel with
+ * `✖ Checked` and the stop's sentence under the stage row, as lines.md part
+ * C and 015's stops have it (tasks T152, T154); `from`, the file the panel
+ * names. Undefined for any other failure, a fault of the settings file among
+ * them, which the app says as a notice as before.
+ */
+export function stoppedBeforeSigning(
+  where: { server: string; app: string; from: string },
+  error: unknown,
+  at = Date.now()
+): AppEvent[] | undefined {
+  if (!(error instanceof BuildStop) || SETTINGS_FAULTS.has(error.line.id))
+    return undefined
+  return [
+    { type: "deploy-started", ...where, at },
+    {
+      type: "deploy-ended",
+      outcome: "error",
+      notice: { tone: "error", text: error.message },
+      at,
+    },
+  ]
 }
 
 /**

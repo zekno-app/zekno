@@ -1,10 +1,12 @@
 /**
  * Before the session, a deploy that builds (specs/016-build-from-source,
- * contracts/cli.md CL7 steps 1 to 4; tasks T126). Each stop is said by its
- * line's id, with exit status 1, before any connection is opened: the
- * stand-in server records no request, and nothing is left in this run's
- * folder, C1a for the pieces of the whole deploy among them (decided
- * 2026-11-28, D9). Two services of one folder make one pack and one build,
+ * contracts/cli.md CL7 steps 1 to 4; tasks T126, T139). Each stop is its
+ * line, said as its words or, for a row phase 4 has not written yet, its id,
+ * with exit status 1, before any connection is opened: the stand-in server
+ * records no request, and nothing is left in this run's folder, C1a for the
+ * pieces of the whole deploy among them (decided 2026-11-28, D9), and B15
+ * for a `# syntax=` line wherever it stands (plan item 11 (a), as check L2
+ * settled it on 2026-11-28). Two services of one folder make one pack and one build,
  * and one key's services share one build with the longest limit (D8). Every
  * fixture is written at run time in a temporary folder, with a temporary
  * `ZEKNO_HOME` and `memoryKeyStore()`; no test reaches the real keychain or
@@ -25,7 +27,11 @@ import { dirname, join } from "node:path"
 import { LIMITS } from "@workspace/core"
 
 import { prepareDeploy } from "../../src/ops/deploy"
-import { exitStatusOf, type BuildLineId } from "../../src/shared/build-lines"
+import {
+  BuildStop,
+  exitStatusOf,
+  type BuildLineId,
+} from "../../src/shared/build-lines"
 import { standInSessions } from "../support/build-session"
 import { answering, ready } from "../support/helpers"
 
@@ -73,20 +79,39 @@ const built = (build: Record<string, unknown> = {}, more = {}) => ({
 const runFolders = (m: Machine): string[] =>
   existsSync(join(m.home, "tmp")) ? readdirSync(join(m.home, "tmp")) : []
 
-/** Runs `zekno deploy` with no terminal and expects the stop `id`: exit status 1, no connection, no run folder kept. */
+/** The stop the operations end with for `zekno deploy <args>`, a `BuildStop`, read again so its line can be checked. */
+async function stopOf(m: Machine, args: readonly string[]): Promise<BuildStop> {
+  const flag = (name: string) => args[args.indexOf(name) + 1]!
+  const stop = await prepareDeploy(m.deps, {
+    app: flag("--app"),
+    server: flag("--server"),
+    fresh: args.includes("--fresh"),
+  }).catch((error: unknown) => error)
+  expect(stop).toBeInstanceOf(BuildStop)
+  return stop as BuildStop
+}
+
+/**
+ * Runs `zekno deploy` with no terminal and expects the stop `id`: exit status
+ * 1, one line on standard error, which is the stop's own text, no
+ * connection, no run folder kept. Returns the stop.
+ */
 async function stops(
   m: Machine,
   id: BuildLineId,
   args: string[] = ["--app", "shop", "--server", "dev"]
-): Promise<void> {
+): Promise<BuildStop> {
   const session = standInSessions(m.deps, {})
   m.err.length = 0
   expect(await m.zekno("deploy", ...args)).toBe(1)
-  expect(m.err).toEqual([id])
+  const stop = await stopOf(m, args)
+  expect<string>(stop.line.id).toBe(id)
+  expect(m.err).toEqual([stop.message])
   expect(exitStatusOf(id)).toBe(1)
   expect(session.asked).toEqual([])
   expect(session.connections()).toBe(0)
   expect(runFolders(m)).toEqual([])
+  return stop
 }
 
 describe("each stop before the session, by its id, exit status 1, nothing asked of the server", () => {
@@ -95,6 +120,78 @@ describe("each stop before the session, by its id, exit status 1, nothing asked 
     await stops(m, "C21", ["--app", "shop", "--server", "dev", "--fresh"])
     const n = await folderWith({}, { web: { source: { image: "nginx:1" } } })
     await stops(n, "C21", ["--app", "shop", "--server", "dev", "--fresh"])
+  }, 60_000)
+
+  test("B15: a `# syntax=` line refuses the build before signing, at the top or after the first instruction, by the first line found (item 11 (a))", async () => {
+    const top = await stops(
+      await folderWith(
+        { Dockerfile: "# syntax=docker/dockerfile:1\nFROM alpine:3.20\n" },
+        { web: built() }
+      ),
+      "B15"
+    )
+    expect(top.line).toEqual({
+      id: "B15",
+      service: "web",
+      line: 1,
+      server: "dev",
+    })
+    // Its refusal's words (T154): with no terminal one line on standard error, as `stops` checks.
+    expect(top.message).toBe(
+      "The Dockerfile of web asks for another Dockerfile version with # syntax= (line 1). dev builds only with the version built into its Docker. Remove that line, then deploy again. Nothing was signed."
+    )
+    // BuildKit reads a `# syntax=` line after the first instruction as a comment; the runner refuses it all the same (RB4).
+    const later = await stops(
+      await folderWith(
+        {
+          Dockerfile:
+            "FROM alpine:3.20\nRUN true\n  #  SYNTAX = example/frontend\n# syntax=x\n",
+        },
+        { web: built() }
+      ),
+      "B15"
+    )
+    expect(later.line).toEqual({
+      id: "B15",
+      service: "web",
+      line: 3,
+      server: "dev",
+    })
+    // The other forms BuildKit's DetectSyntax reads, refused as the runner refuses them (core's syntaxLinesOf).
+    for (const [Dockerfile, line] of [
+      ["FROM alpine:3.20\n//syntax=attacker.example/frontend\n", 2],
+      ['#!/bin/sh\n{"syntax":"attacker.example/frontend"}\n', 2],
+    ] as const) {
+      const other = await stops(
+        await folderWith({ Dockerfile }, { web: built() }),
+        "B15"
+      )
+      expect(other.line).toMatchObject({ service: "web", line })
+    }
+  }, 60_000)
+
+  test("B15 in every build: the second service's own Dockerfile, and none for a line that only names syntax", async () => {
+    const second = await stops(
+      await folderWith(
+        {
+          Dockerfile: DOCKERFILE,
+          "Dockerfile.api": "FROM alpine:3.20\n# syntax=docker/dockerfile:1\n",
+        },
+        {
+          web: built({ dockerfile: "Dockerfile" }),
+          api: built({ dockerfile: "Dockerfile.api" }),
+        }
+      ),
+      "B15"
+    )
+    expect(second.line).toMatchObject({ service: "api", line: 2 })
+    const plain = await folderWith(
+      { Dockerfile: "FROM alpine:3.20\n# the syntax of this file is plain\n" },
+      { web: built() }
+    )
+    const plan = await prepareDeploy(plain.deps, { app: "shop", server: "dev" })
+    expect(plan.build?.builds.length).toBe(1)
+    plan.build?.run.remove()
   }, 60_000)
 
   test("C21 at a terminal too: --fresh reaches the deploy that asks what is missing (CL12)", async () => {
@@ -110,7 +207,15 @@ describe("each stop before the session, by its id, exit status 1, nothing asked 
     expect(
       await m.zekno("deploy", "--app", "shop", "--server", "dev", "--fresh")
     ).toBe(1)
-    expect(m.err).toEqual(["C21"])
+    const stop = await stopOf(m, [
+      "--app",
+      "shop",
+      "--server",
+      "dev",
+      "--fresh",
+    ])
+    expect(stop.line).toEqual({ id: "C21", app: "shop" })
+    expect(m.err).toEqual([stop.message])
     expect(session.connections()).toBe(0)
     expect(runFolders(m)).toEqual([])
   }, 60_000)
@@ -225,11 +330,7 @@ describe("each stop before the session, by its id, exit status 1, nothing asked 
     // 32 pieces of data and the pack's own blocks make 33; just under 32 pieces with them make 32.
     sparse(join(m.project, "a", "big.bin"), 32 * PIECE)
     sparse(join(m.project, "b", "big.bin"), 32 * PIECE - 4096)
-    await stops(m, "C1a")
-    const stop = await prepareDeploy(m.deps, {
-      app: "shop",
-      server: "dev",
-    }).catch((error: unknown) => error)
+    const stop = await stops(m, "C1a")
     expect(stop).toMatchObject({
       line: {
         id: "C1a",

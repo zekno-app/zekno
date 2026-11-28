@@ -518,7 +518,6 @@ function faulty(): SettingsCase[] {
     json({ zekno: 2, [S]: 1, services: { [S]: S } }),
     later("is written for a later version of zekno.", "Update zekno to use it.")
   )
-
   // Keys this zekno does not know (SV6), and later settings (SL1 to SL5).
   const unknownSection = web({ deploy: { [S]: 1 } })
   add(
@@ -630,11 +629,12 @@ function faulty(): SettingsCase[] {
     web({ deploy: [S] }),
     form("web, deploy: use an object.")
   )
-  // specs/016-build-from-source, CL1: neither an image nor a build is C26 (SV7 changed, plan item 21 (a)), said by its id until the words tasks (FR-092).
   add(
-    "a service with no image",
+    "a service with no image: C26, SV7 changed (specs/016-build-from-source)",
     json({ zekno: 1, services: { web: { deploy: { start: S } } } }),
-    { fault: "C26" }
+    form(
+      `web, source.image: a service needs an image or a build, such as ${IMAGE}.`
+    )
   )
   add(
     "an image that is not a reference",

@@ -16,6 +16,7 @@ import {
 } from "node:fs"
 import { join } from "node:path"
 
+import { G16, G18 } from "../../src/settings/build-words"
 import { checkSettings } from "../../src/settings/schema"
 import { settingsText } from "../../src/settings/text"
 import type { ServiceSettings, Settings } from "../../src/settings/types"
@@ -651,11 +652,11 @@ describe("zekno settings set and unset (T051)", () => {
       out: [],
       err: [`Unexpected "extra" after \`zekno settings set\`.${HELP_LINE}`],
     })
-    // specs/016-build-from-source, CL1: no such setting is G18, by its id until the words tasks (CS5 changed, plan item 21 (a)).
+    // specs/016-build-from-source, CL1: no such setting is G18, in its words, without the help line (CS5 changed, plan item 21 (a); T146).
     expect(await piped(m, "settings", "set", "web.memroy", "1g")).toEqual({
       code: 2,
       out: [],
-      err: ["G18"],
+      err: [G18],
     })
     // Domains are a setting since specs/015-domains-https (CL1); replicas are still a later one.
     expect(await piped(m, "settings", "set", "web.replicas", "2")).toEqual({
@@ -666,7 +667,7 @@ describe("zekno settings set and unset (T051)", () => {
     expect(fileOf(m)).toBe(DESIGN_FILE)
   })
 
-  test("the file and what the change would make: SH1, CS4, CS8, CS15, CS16, CS17, each with its status", async () => {
+  test("the file and what the change would make: SH1, CS4, CS8, CS15 (G16 since specs/016-build-from-source, T146), CS16, CS17, each with its status", async () => {
     expect(
       await piped(machine(), "settings", "set", "web.memory", "1g")
     ).toEqual({ code: 1, out: [], err: [SH1] })
@@ -681,11 +682,10 @@ describe("zekno settings set and unset (T051)", () => {
       out: ["web · memory limit is 1g already. Nothing was written."],
       err: [],
     })
-    // specs/016-build-from-source, CL1: CS15 became G16, by its id until the words tasks.
     expect(await piped(m, "settings", "unset", "web.image")).toEqual({
       code: 2,
       out: [],
-      err: ["G16"],
+      err: [G16({ id: "G16", service: "web" })],
     })
     expect(await piped(m, "settings", "unset", "worker.memory")).toEqual({
       code: 0,

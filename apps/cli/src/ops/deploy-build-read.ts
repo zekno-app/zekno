@@ -5,8 +5,9 @@
  * before anything under it is walked; pass 1 (`pack/walk.ts`); the
  * Dockerfile under exactly its name (C20); `build.dockerfile` left out while
  * the folder sent holds several Dockerfiles in FR-004's sense (C21a); the
- * Dockerfile read (CL3: the plain variables it is given, its images, its
- * `ADD` lines). Then the services grouped into builds: more than 8 is C17,
+ * Dockerfile read (CL3: a `# syntax=` line refused in every build, B15, as
+ * check L2 settled plan item 11 as (a) on 2026-11-28; the plain variables it
+ * is given, its images, its `ADD` lines). Then the services grouped into builds: more than 8 is C17,
  * the values given across them past 64 KiB C16. `ops/deploy-build.ts` runs
  * these steps and the next.
  *
@@ -32,6 +33,7 @@ import {
 } from "../pack/walk"
 import { isAgreed } from "../profile/agreed"
 import type { Server } from "../profile/profile"
+import { shownPath } from "../project/shown"
 import { buildStop } from "../settings/build-faults"
 import { rootReach, rootRefusal } from "../settings/build-reach"
 import { DEFAULT_DOCKERFILE } from "../settings/build-shape"
@@ -168,7 +170,7 @@ function walkOf(
   return walk
 }
 
-/** Step 3 for one built service: C21b, pass 1, C20, C21a, then CL3's reading and stops. */
+/** Step 3 for one built service: C21b, pass 1, C20, C21a, then CL3's reading and stops, B15 first. */
 function readService(
   reading: Reading,
   service: string,
@@ -191,7 +193,11 @@ function readService(
 
   const dockerfile = build.dockerfile ?? DEFAULT_DOCKERFILE
   const walk = walkOf(reading, reach.folder, dockerfile, settings.include ?? [])
-  requireDockerfile(walk, { file: read.shown, service, folder: root })
+  requireDockerfile(walk, {
+    file: read.shown,
+    service,
+    folder: shownPath(reach.folder),
+  })
   if (build.dockerfile === undefined) {
     const dockerfiles = severalDockerfiles(walk)
     if (dockerfiles.length > 0)
@@ -204,6 +210,16 @@ function readService(
   }
 
   const parsed = readDockerfile(dockerfileBytes(walk, dockerfile), dockerfile)
+  // Item 11 (a): every line core's `syntaxLinesOf` finds, wherever it stands, is refused before signing, as the runner
+  // refuses it (RB4). Step 1 has no build secret, so it is always B15's refusal; H20's comes with step 1b.
+  const syntax = parsed.syntaxLines[0]
+  if (syntax !== undefined)
+    throw new BuildStop({
+      id: "B15",
+      service,
+      line: syntax,
+      server: reading.server.name,
+    })
   const reads = buildReads({
     app,
     service,

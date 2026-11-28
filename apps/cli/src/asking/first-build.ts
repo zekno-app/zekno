@@ -25,13 +25,16 @@
  * question (A17).
  *
  * `zekno settings init` asks the same question, as A18, with `Run an image
- * instead` in place of `Don't build`, which goes on to today's IN1; then
- * today's service name question (G25).
+ * instead` in place of `Don't build`, which goes on to today's IN1; before
+ * it, only A5's block when a `.dockerignore` is proposed (G25, as the board
+ * `BuildFirstDeploy` draws it); then today's service name question (G25).
  *
  * The folder is the person's, maybe a cloned repository's: it is walked as a
- * deploy walks it, a link never followed and nothing found there run. No
- * sentence is written here: a line is its id until the words tasks (T140,
- * T152; FR-092), and a row its id with the answer it stands for.
+ * deploy walks it, a link never followed and nothing found there run. The
+ * words are their rows' (settings/build-words.ts, pack/words.ts; T140,
+ * T152); the block is drawn as `zekno add` draws its summary
+ * (`Ui.buildSummary`, choice A-a (a)): A4 under the settings file, and the
+ * proposed `.dockerignore` in a dim box with A5a under it.
  */
 import { lstatSync, readdirSync, realpathSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
@@ -44,46 +47,44 @@ import {
   readDockerfile,
 } from "../dockerfile/instructions"
 import { DOCKERFILE_BYTES, DockerfileStop } from "../dockerfile/lex"
+import { factsOf } from "../pack/facts"
 import { readIgnoreFile } from "../pack/ignore"
 import { checkLimits, limitsOf } from "../pack/limits"
 import { type Proposal, proposalRules, proposeIgnore } from "../pack/propose"
 import { readOnce, type Seen, seenOf } from "../pack/spool"
 import { type Walk, walkFolder } from "../pack/walk"
+import { A5, A5a, YOUR_SERVER } from "../pack/words"
 import { agree } from "../profile/agreed"
 import { DEFAULT_COMPOSE } from "../project/file"
 import { sanitize } from "../server/sanitize"
 import { rootRefusal } from "../settings/build-reach"
+import {
+  A1,
+  A10,
+  A12,
+  A14,
+  A15_COLLAPSED,
+  A18_IMAGE,
+  A3,
+  A4,
+  A7,
+  A8,
+  A9,
+} from "../settings/build-words"
 import { SETTINGS_FILE } from "../settings/file"
 import { settingWords } from "../settings/setting-words"
 import { present } from "../settings/source"
 import { checkPort } from "../settings/values"
 import { createSettings } from "../settings/write"
-import { BuildStop, type BuildLine, lineText } from "../shared/build-lines"
-import type { ListRow, Ui } from "../ui/types"
+import { BuildStop, lineText } from "../shared/build-lines"
+import { folderBlock } from "../shared/build-summary"
+import type { BuildSummaryBlock, ListRow, Ui } from "../ui/types"
 
 /** The service the first deploy writes (lines.md A3, the boards approved on 2026-11-27). */
 export const FIRST_SERVICE = "web"
 
 /** The Dockerfile zekno reads when the settings name none (data-model.md). */
 const DOCKERFILE = "Dockerfile"
-
-/**
- * The answers' rows, each its line's id and the answer it stands for, until
- * the words tasks write their labels (A8, A9, A18; T140).
- */
-export const FIRST_BUILD_ROWS = {
-  /** A8: the port the Dockerfile names. */
-  port: "A8:port",
-  another: "A8:another",
-  none: "A8:none",
-  no: "A8:no",
-  /** A9: the Dockerfile names no port. */
-  withPort: "A9:port",
-  noneWithout: "A9:none",
-  noWithout: "A9:no",
-  /** A18's last row, in place of `Don't build`. */
-  image: "A18:image",
-} as const
 
 /** What the first question was answered: a build of `dockerfile` with its port and the `.dockerignore` proposed, or, at `zekno settings init`, an image instead. */
 export type FirstBuild =
@@ -241,15 +242,22 @@ function portAt(read: () => DockerfileReading): number | null {
   }
 }
 
-/** A14: which Dockerfile, its rows the paths; A15 is what it leaves behind. */
+/** A14: which Dockerfile, its rows the paths with the port each names; A15 is what it leaves behind. */
 function whichDockerfile(
   ui: Ui,
   offered: { path: string; port: number | null }[]
 ): Promise<string> {
   return ui.choose({
-    question: lineText({ id: "A14", dockerfiles: offered }),
-    rows: offered.map(({ path }) => ({ value: path, label: sanitize(path) })),
-    collapsed: lineText({ id: "A15", dockerfile: "" }),
+    question: A14.question,
+    rows: offered.map(({ path, port }) => {
+      const detail = A14.detail(port)
+      return {
+        value: path,
+        label: sanitize(path),
+        ...(detail === undefined ? {} : { detail }),
+      }
+    }),
+    collapsed: A15_COLLAPSED,
     missing: new Left(),
   })
 }
@@ -301,38 +309,74 @@ async function chooseDockerfile(
   return readyFor(folder, home, path, reading)
 }
 
-/** The rows of A7 (or A18): A8's when the Dockerfile names a port, else A9's; then `Don't build`, or at init `Run an image instead`. */
+type Answer = number | null | "another" | "no" | "image"
+
+/**
+ * The rows of A7 (or A18): A8's when the Dockerfile names a port, else A9's;
+ * then `Don't build`, or at init `Run an image instead`. A port chosen
+ * leaves A10's line (`✔ Build  port 3000`); the rows that ask a port, or go
+ * on to the image's question, leave none, and `Don't build` leaves nothing
+ * once it says `Nothing was done.`.
+ */
 function answerRows(
   port: number | null,
   mode: "deploy" | "init"
-): ListRow<number | null | "another" | "no" | "image">[] {
-  const rows = FIRST_BUILD_ROWS
-  const building: ListRow<number | null | "another" | "no" | "image">[] =
-    port === null
-      ? [
-          { value: "another", label: rows.withPort },
-          { value: null, label: rows.noneWithout },
-        ]
-      : [
-          { value: port, label: rows.port },
-          { value: "another", label: rows.another },
-          { value: null, label: rows.none },
-        ]
-  const last =
+): ListRow<Answer>[] {
+  const leaves = (chosen: number | null) =>
+    A10({ id: "A10", port: chosen }).label
+  const words = port === null ? A9 : A8(port)
+  const building: ListRow<Answer>[] = [
+    ...(port === null
+      ? []
+      : [{ value: port, ...A8(port).port, leaves: leaves(port) }]),
+    {
+      value: "another",
+      ...(port === null ? A9.port : A8(port).another),
+      asksNext: true,
+    },
+    { value: null, ...words.none, leaves: leaves(null) },
+  ]
+  const last: ListRow<Answer> =
     mode === "init"
-      ? { value: "image" as const, label: rows.image }
-      : {
-          value: "no" as const,
-          label: port === null ? rows.noWithout : rows.no,
-        }
+      ? { value: "image", ...A18_IMAGE, asksNext: true }
+      : { value: "no", ...words.no, asksNext: true }
   return [...building, last]
+}
+
+/** A2's block: B1 to B5's title and rows for the folder, `your server` in place of the server's name (pass 1, with the proposal). */
+function sendsBlock(walk: Walk): BuildSummaryBlock {
+  const facts = factsOf({
+    server: YOUR_SERVER,
+    app: "",
+    file: "",
+    folders: [{ root: walk.root, above: null, walk, limits: limitsOf(walk) }],
+    builds: [],
+    port: [],
+    uncommitted: false,
+    fresh: false,
+    history: undefined,
+    kept: new Map(),
+  })
+  return folderBlock(facts.folders[0]!)
+}
+
+/** A5's block: the proposed `.dockerignore`'s title, its lines in a box with A6 first, and A5a for each line dropped, all read from files, so cleaned. */
+function ignoreBlock(proposal: Proposal): BuildSummaryBlock {
+  const note = (path: string) => A5a({ id: "A5a", path: sanitize(path) })
+  return {
+    title: A5.text,
+    detail: A5.detail,
+    rows: [],
+    box: [lineText(proposal.first), ...proposal.lines.map(sanitize)],
+    notes: proposal.dropped.map(({ path }) => note(path)),
+  }
 }
 
 /**
  * The first question (CL6), in `folder`, whose profile folder is `home`:
- * A14 when it applies, A1 to A6 shown by id, then A7 (or A18 at `zekno
- * settings init`) and A11 for a port. `Don't build`, Esc and Ctrl-C leave
- * (`Left`); nothing is written here.
+ * A14 when it applies, the block of A1 to A6 (at `zekno settings init` only
+ * A5's, G25), then A7 (or A18 at `zekno settings init`) and A11 for a port.
+ * `Don't build`, Esc and Ctrl-C leave (`Left`); nothing is written here.
  */
 export async function askFirstBuild(
   ui: Ui,
@@ -346,23 +390,43 @@ export async function askFirstBuild(
     throw new BuildStop({ ...refused, service: FIRST_SERVICE })
   const ready = await chooseDockerfile(ui, cwd, home)
   const { port, proposal } = ready
-  const shown: BuildLine[] = [{ id: "A1" }, { id: "A2" }, { id: "A3" }]
-  if (port !== null) shown.push({ id: "A4", service: FIRST_SERVICE, port })
-  if (proposal !== undefined)
-    shown.push(
-      { id: "A5", lines: [...proposal.lines] },
-      proposal.first,
-      ...proposal.dropped.map(({ path }) => ({ id: "A5a" as const, path }))
-    )
-  for (const line of shown) ui.note(lineText(line))
+  const settings = A3(FIRST_SERVICE, ready.dockerfile, port)
+  const proposed = proposal === undefined ? [] : [ignoreBlock(proposal)]
+  if (mode === "deploy")
+    ui.buildSummary({
+      lead: [A1],
+      blocks: [
+        sendsBlock(ready.walk),
+        {
+          title: settings.title,
+          rows: [],
+          service: { name: settings.service, rows: settings.rows },
+          notes:
+            port === null
+              ? []
+              : [A4({ id: "A4", service: FIRST_SERVICE, port })],
+        },
+        ...proposed,
+      ],
+      warnings: [],
+      notes: [],
+      plain: [],
+    })
+  // G25: `zekno settings init` shows only the proposed `.dockerignore` before its question.
+  else if (proposed.length > 0)
+    ui.buildSummary({
+      lead: [],
+      blocks: proposed,
+      warnings: [],
+      notes: [],
+      plain: [],
+    })
 
   const ignore = proposal !== undefined
   const answer = await ui.choose({
-    question: lineText(
-      mode === "init" ? { id: "A18", ignore } : { id: "A7", ignore }
-    ),
+    question: A7({ ignore }),
     rows: answerRows(port, mode),
-    collapsed: lineText({ id: "A10", port: null }),
+    collapsed: A10({ id: "A10", port: null }).collapsed,
     missing: new Left(),
   })
   if (answer === "no") throw new Left()
@@ -374,6 +438,8 @@ export async function askFirstBuild(
             question: settingWords("port").question,
             check: checkPort,
             missing: new Left(),
+            // The list and the port leave one line (A10).
+            leaves: (typed) => A10({ id: "A10", port: Number(typed) }),
           })
         )
       : answer
@@ -384,8 +450,7 @@ export async function askFirstBuild(
  * Writes what the first question's yes writes, in `folder`: `zekno.app.json`
  * with one built `service` (builder `dockerfile`, the Dockerfile, the port),
  * never over a file there (IN4), and the `.dockerignore` proposed, never over
- * one there. The `.dockerignore`'s first line is A6, a comment: its id after
- * `# ` until the words tasks (T140).
+ * one there. The `.dockerignore`'s first line is A6, a comment.
  */
 export function writeFirstBuild(
   folder: string,
@@ -407,7 +472,7 @@ export function writeFirstBuild(
   const { proposal } = choice
   if (proposal === undefined) return
   const path = join(folder, ".dockerignore")
-  const text = [`# ${lineText(proposal.first)}`, ...proposal.lines].join("\n")
+  const text = [lineText(proposal.first), ...proposal.lines].join("\n")
   try {
     writeFileSync(path, `${text}\n`, { mode: 0o644, flag: "wx" })
   } catch {
@@ -427,7 +492,7 @@ export async function firstBuild(
   const choice = await askFirstBuild(ui, deps, "deploy")
   if (choice.kind !== "build") throw new Left()
   writeFirstBuild(deps.cwd, choice, FIRST_SERVICE)
-  ui.success(lineText({ id: "A12", ignore: choice.proposal !== undefined }))
+  ui.success(A12({ id: "A12", ignore: choice.proposal !== undefined }))
   agree(deps.home, "folders", {
     folder: realpathSync(deps.cwd),
     settings: realpathSync(join(deps.cwd, SETTINGS_FILE)),

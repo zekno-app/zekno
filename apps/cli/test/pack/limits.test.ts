@@ -21,7 +21,11 @@ import { dirname, join } from "node:path"
 
 import { LIMITS } from "@workspace/core"
 
-import { BuildStop, type BuildLine } from "../../src/shared/build-lines"
+import {
+  BuildStop,
+  lineText,
+  type BuildLine,
+} from "../../src/shared/build-lines"
 import { readIgnoreFile } from "../../src/pack/ignore"
 import {
   checkLimits,
@@ -77,7 +81,9 @@ function stopOf(work: () => unknown): BuildLine {
     work()
   } catch (error) {
     expect(error).toBeInstanceOf(BuildStop)
-    expect((error as BuildStop).message).toBe((error as BuildStop).line.id)
+    expect((error as BuildStop).message).toBe(
+      lineText((error as BuildStop).line)
+    )
     return (error as BuildStop).line
   }
   throw new Error("expected a stop")

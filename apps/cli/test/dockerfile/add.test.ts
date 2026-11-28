@@ -324,3 +324,26 @@ describe("the server as zekno knows it", () => {
     ).toEqual(["local"])
   })
 })
+
+describe("text from the Dockerfile in a stop is cleaned where the line is made", () => {
+  /** A link that goes elsewhere (OSC 8) and a write to the clipboard (OSC 52). */
+  const LINK = "\u001b]8;;https://evil.example\u0007here\u001b]8;;\u0007"
+  const CLIP = "\u001b]52;c;aGk=\u0007"
+
+  test("C12 and C13's address and C11's instruction hold no control character", () => {
+    const c12 = stopOf(add(`https://example.com/${LINK}${CLIP}.tgz`, false))
+    expect(c12).toEqual({
+      id: "C12",
+      service: "web",
+      url: "https://example.com/here.tgz",
+      line: 2,
+    })
+    const c13 = stopOf(add(`http://10.0.0.5/${LINK}`))
+    expect(c13).toMatchObject({ id: "C13", url: "http://10.0.0.5/here" })
+    const c11 = stopOf(add(`https://\${HOST}/${CLIP}x`, false))
+    expect(c11).toMatchObject({
+      id: "C11",
+      instruction: "ADD https://${HOST}/x",
+    })
+  })
+})

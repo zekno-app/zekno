@@ -19,7 +19,9 @@
  * - `build_failed`: its lead by reason (E1 to E13), with which deploy the app
  *   still runs, asked of the runner on the same session; E7 in place of E1
  *   when the step is a `COPY` or `ADD` of a file zekno's own secret-looking
- *   rule left out. E20 waits for check L9 (tasks T139).
+ *   rule left out; E20 for `reserved_image`, an image under `zekno.invalid/`
+ *   the build used or asked for (plan item 17 (c), (a) beside it, as check L9
+ *   settled it on 2026-11-28).
  *
  * Every text is said by its row of design/lines.md, never in words (FR-092).
  */
@@ -39,6 +41,7 @@ import {
   type SecretKind,
 } from "../shared/build-lines"
 import type { DeployInfo } from "../shared/deploy"
+import { tooOld } from "../shared/docker-floors"
 import {
   type BuildFailure,
   FAILED_LINES,
@@ -298,6 +301,8 @@ function leadOf(
       }
     case "cache_used":
       return { id: "E12", ...lead }
+    case "reserved_image":
+      return { id: "E20", ...lead }
     case "team_changed":
       return {
         id: "E13",
@@ -382,9 +387,10 @@ export function leftOutCopied(
  * A refusal of a deploy that builds, as it is said (CL7, "The answer"): F11
  * for `malformed` from a runner below protocol 6, which cannot read a deploy
  * with builds; R14 with the free disk and the floor the runner reported for
- * `low_disk` (`server`, the server's name); every other refusal as
- * `deployAnswer` made it, R11 to R13 among them (cli/errors.ts). R12a, for
- * the build plugin, follows check L2 (tasks T139).
+ * `low_disk` (`server`, the server's name); R12a for `docker_too_old` when
+ * only the build plugin is below 0.34.1 (plan item 11 (a), as check L2
+ * settled it on 2026-11-28; shared/docker-floors.ts); every other refusal as
+ * `deployAnswer` made it, R11 to R13 among them (cli/errors.ts).
  */
 export function buildRefusal(
   error: unknown,
@@ -399,5 +405,11 @@ export function buildRefusal(
     return new BuildStop({ id: "F11" })
   if (error.reason === "low_disk" && error.disk !== undefined)
     return new BuildStop({ id: "R14", server, ...error.disk })
+  if (
+    error.reason === "docker_too_old" &&
+    error.docker !== undefined &&
+    tooOld(error.docker) === "buildx"
+  )
+    return new BuildStop({ id: "R12a" })
   return error
 }

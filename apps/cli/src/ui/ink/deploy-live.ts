@@ -26,13 +26,19 @@ import type { Store } from "./store"
 /** How often, at most, the live line under a running deploy is redrawn. */
 const LIVE_LINE_MS = 100
 
-/** The summary's `from` row of a deploy from a settings file (DP3); nothing for any other deploy, whose summary is as before. */
+/**
+ * The summary's `from` row of a deploy from a settings file (DP3), and the
+ * `builds` and `sends` rows of a deploy that builds (specs/016-build-from-source,
+ * B28); nothing for any other deploy, whose summary is as before.
+ */
 const fromOf = (
   start: DeployStart
-): Pick<DeployProgress, "from" | "fromDetail"> =>
-  start.from === undefined
+): Pick<DeployProgress, "from" | "fromDetail" | "buildRows"> => ({
+  ...(start.from === undefined
     ? {}
-    : { from: start.from.file, fromDetail: start.from.detail }
+    : { from: start.from.file, fromDetail: start.from.detail }),
+  ...(start.buildRows === undefined ? {} : { buildRows: start.buildRows }),
+})
 
 /**
  * The deploy `start` names, drawn on `store` as it runs. `add` writes its

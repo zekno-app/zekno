@@ -6,9 +6,10 @@
  * server's identity, the app and its domains as in 015 (step 7):
  *
  * 8. `builder` (core.md CO12): `docker_too_old` stops before signing with F4,
- *    naming the engine. F4a, for a build plugin below its floor, waits for
- *    check L2 (tasks T139). `no_build_plugin` and `low_disk` are left to the
- *    runner (R13, R14), with no number used.
+ *    naming the engine, or F4a when only the build plugin is below 0.34.1
+ *    (plan item 11 (a), as check L2 settled it on 2026-11-28;
+ *    shared/docker-floors.ts). `no_build_plugin` and `low_disk` are left to
+ *    the runner (R13, R14), with no number used.
  * 9. `builds` with `apps: [app]`. Each build signs, for its base key, the
  *    newer fresh generation of the one `builds` reports and the newest this
  *    machine's history holds for that server, app and base key, or null when
@@ -44,6 +45,7 @@ import type { Server } from "../profile/profile"
 import { type Session, UNEXPECTED } from "../server/session"
 import { composeText } from "../settings/compose"
 import { BuildStop, type LineOf } from "../shared/build-lines"
+import { tooOld } from "../shared/docker-floors"
 import { newestFresh } from "../shared/history-builds"
 import type { BuildPlan } from "./deploy-build"
 
@@ -94,17 +96,16 @@ export async function buildsInSession(input: {
   fresh: boolean
 }): Promise<SessionBuilds> {
   const { session, team, server, app, build } = input
-  // Step 8 (FR-034a). F4a, the build plugin's own floor, waits for check L2 (T139): the runner of step 1 says
-  // `docker_too_old` for the engine alone.
+  // Step 8 (FR-034a): F4 for the engine below 29.5.0, F4a for the build plugin below 0.34.1 (item 11 (a)).
   const builder = await session.request("builder", RunnerBuilderSchema, {
     input: {},
   })
   if (builder.can === "docker_too_old")
-    throw new BuildStop({
-      id: "F4",
-      server: server.name,
-      engine: builder.docker.engine ?? "",
-    })
+    throw new BuildStop(
+      tooOld(builder.docker) === "buildx"
+        ? { id: "F4a", server: server.name, buildx: builder.docker.buildx! }
+        : { id: "F4", server: server.name, engine: builder.docker.engine ?? "" }
+    )
 
   // Step 9: what the runner keeps of this app, the server's word, never signed.
   const answer = await session.request("builds", RunnerBuildsSchema, {

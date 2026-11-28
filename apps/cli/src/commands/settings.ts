@@ -21,6 +21,7 @@ import {
   writeSettingChange,
 } from "../ops/settings"
 import { sanitize } from "../server/sanitize"
+import { G25 } from "../settings/build-words"
 import { SETTINGS_FILE } from "../settings/file"
 import { checkImage, checkServiceName } from "../settings/values"
 import { lineText } from "../shared/build-lines"
@@ -156,7 +157,10 @@ export async function settingsInit(deps: Deps): Promise<number> {
   if (building?.kind === "build") {
     writeFirstBuild(deps.cwd, building, await askService(deps))
     if (building.proposal === undefined) deps.ui.success(IN3.text, IN3.detail)
-    else deps.ui.success(lineText({ id: "G25", ignore: true }))
+    else {
+      const written = G25({ id: "G25", ignore: true })
+      deps.ui.success(written.text, written.detail)
+    }
   } else {
     const image = await deps.ui.ask({
       question: IN1,

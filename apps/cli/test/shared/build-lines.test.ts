@@ -2,8 +2,9 @@
  * The lines of feature 016 by their id (specs/016-build-from-source,
  * contracts/cli.md CL11; plan.md step 1 item 3; FR-092; tasks T104): each
  * id's exit status as CL11's table gives it, a stop and a refused setting
- * holding one line, and, until the words tasks, the id as the text said. No
- * sentence is written or checked here: only ids.
+ * holding one line, and its text: its row's words once phase 4 wrote them
+ * (test/shared/build-text.test.ts pins them), else its id. No sentence is
+ * checked here: only ids.
  */
 import { describe, expect, test } from "bun:test"
 
@@ -28,15 +29,29 @@ const STATUS_ONE = {
     ...["C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19"],
     ...["C20", "C21", "C21a", "C21b", "C21c", "D20"],
     ...["F1", "F4", "F5", "G43", "G44"],
+    // Item 11 (a), as check L2 settled it on 2026-11-28: B15's refusal of a `# syntax=` line, F4a for the build plugin.
+    ...["B15", "F4a"],
   ],
   // design/lines.md part C: said when the file is read, "Exit status 1, as a fault in the settings".
   "a fault of the settings file": [
     ...["C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29"],
   ],
-  // The lead of each reason (E1, E2, E7 to E13; E14 goes, item 23).
-  build_failed: [...["E1", "E2", "E7", "E8", "E9", "E10", "E11", "E12", "E13"]],
-  // R11 to R14, F11 for `malformed` from a runner below protocol 6, and E15 or E15a once the wait ran out.
-  "a runner's refusal": ["R11", "R12", "R13", "R14", "F11", "E15", "E15a"],
+  // The lead of each reason (E1, E2, E7 to E13; E14 goes, item 23), and E20 for `reserved_image` (item 17, check L9).
+  build_failed: [
+    ...["E1", "E2", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E20"],
+  ],
+  // R11 to R14, R12a for the build plugin (item 11 (a)), F11 for `malformed` from a runner below protocol 6, and E15 or
+  // E15a once the wait ran out.
+  "a runner's refusal": [
+    "R11",
+    "R12",
+    "R12a",
+    "R13",
+    "R14",
+    "F11",
+    "E15",
+    "E15a",
+  ],
   "zekno logs --build with nothing saved": ["E17"],
 } as const
 
@@ -59,7 +74,7 @@ const NO_STATUS = [
   ...["D17", "D19"],
   ...["E3", "E4", "E6"],
   ...["G12", "G13", "G22", "G25", "G28", "G29", "G30", "G33", "G34", "G35"],
-  ...["G36", "G37", "G38", "G39", "G39a"],
+  ...["G34a", "G36", "G37", "G38", "G39", "G39a"],
   ...["J10", "J19"],
 ] as const
 
@@ -77,14 +92,13 @@ const listsEveryId: Same<(typeof ALL)[number], BuildLineId> = true
 
 /**
  * Rows the union leaves out, each with why: steps 1b and 2 add theirs when
- * they are built; the rows a check settles wait for it (T139, never
- * guessed); rows removed on 2026-11-27; and rows kept as today's lines, said
- * where today's code says them.
+ * they are built; rows removed on 2026-11-27; and rows kept as today's
+ * lines, said where today's code says them. The rows checks L2 and L9
+ * settled on 2026-11-28 are in the union since T139.
  */
 const LEFT_OUT = {
   "step 1b": ["B19", "F3", "F4b", "R12b", "G45", "G46", "H4", "H9", "H20"],
   "step 2": ["F2", "G21", "G23", "G24", "G31", "G40", "I1", "I24", "I26"],
-  "settled by check L2 or L9 (T139)": ["B15", "F4a", "R12a", "G34a", "E20"],
   removed: ["C30", "E14", "R15"],
   kept: ["A11", "A13", "A16", "A17", "B25", "B27", "D11", "D18", "E5"],
   "kept, of part F and G": ["F6", "F7", "F10", "F12", "F14", "G15", "G27"],
@@ -126,7 +140,7 @@ describe("CL11: the exit status of each id", () => {
   })
 })
 
-describe("BuildStop and BuildValueRefused: one line each, its id as the message until the words tasks (FR-092)", () => {
+describe("BuildStop and BuildValueRefused: one line each, its text as the message (FR-092)", () => {
   const c1: BuildLine = {
     id: "C1",
     bytes: 734_000_000,
@@ -141,13 +155,16 @@ describe("BuildStop and BuildValueRefused: one line each, its id as the message 
     expect(stop).toBeInstanceOf(CliError)
     expect(stop).not.toBeInstanceOf(WrongInput)
     expect(stop.line).toBe(c1)
-    expect(stop.message).toBe("C1")
+    expect(stop.message).toBe(lineText(c1))
   })
 
-  test("F1 with and without the runner's version", () => {
+  test("F1 with and without the runner's version: its words (T143)", () => {
     for (const version of ["0.1.1", undefined]) {
       const stop = new BuildStop({ id: "F1", server: "prod-1", version })
-      expect(stop.message).toBe("F1")
+      expect(stop.message).toBe(
+        lineText({ id: "F1", server: "prod-1", version })
+      )
+      expect(stop.message).toStartWith("The runner on prod-1 is ")
       expect(stop.line).toEqual({ id: "F1", server: "prod-1", version })
     }
   })
@@ -157,7 +174,8 @@ describe("BuildStop and BuildValueRefused: one line each, its id as the message 
     expect(refused).toBeInstanceOf(WrongInput)
     expect(refused).not.toBeInstanceOf(CliError)
     expect(refused.line).toEqual({ id: "G20", refused: "builder" })
-    expect(refused.message).toBe("G20")
+    // Its row's words (T146).
+    expect(refused.message).toBe("That is not a builder. Use dockerfile.")
   })
 
   test("only a line of status 1 makes a BuildStop, and only one of status 2 a BuildValueRefused (checked by the compiler)", () => {
@@ -180,7 +198,7 @@ describe("BuildStop and BuildValueRefused: one line each, its id as the message 
   })
 })
 
-describe("lineText: what a line says until the words tasks", () => {
+describe("lineText: a row whose words are a later task's says its id", () => {
   test("its id, and none of its values", () => {
     const line: BuildLine = {
       id: "D19",
@@ -190,9 +208,10 @@ describe("lineText: what a line says until the words tasks", () => {
       limit: 1800,
     }
     expect(lineText(line)).toBe("D19")
-    expect(lineText({ id: "B13" })).toBe("B13")
-    expect(
-      lineText({ id: "R14", server: "prod-1", free: 1_400_000_000, floor: 2e9 })
-    ).toBe("R14")
+    // C1a waits for the maintainer's look at the draft of 2026-11-28 (T152); D20 is T153's.
+    expect(lineText({ id: "C1a", pieces: 76, bound: 64, folders: 3 })).toBe(
+      "C1a"
+    )
+    expect(lineText({ id: "D20", server: "prod-1" })).toBe("D20")
   })
 })

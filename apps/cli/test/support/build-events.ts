@@ -11,7 +11,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 
-import type { AppBuildsAnswer, Envelope } from "@workspace/core"
+import type { AppBuildsAnswer, Envelope, RunnerBuilder } from "@workspace/core"
 
 import { type Deps, openTeam } from "../../src/cli/context"
 import { prepareDeploy, sendDeploy } from "../../src/ops/deploy"
@@ -191,15 +191,20 @@ export const keeps = (
 })
 
 /**
- * The stand-in: `builder` can build; `builds` answers that the app runs
- * `running` (asked at step 9, and again after a failed build); `deploy`
- * answers with `frames` for the deploy signed. `status` reports `number()`
- * for shop, so each deploy here takes the next number.
+ * The stand-in: `builder` can build, or answers with `builder`'s changes;
+ * `builds` answers that the app runs `running` (asked at step 9, and again
+ * after a failed build); `deploy` answers with `frames` for the deploy
+ * signed. `status` reports `number()` for shop, so each deploy here takes
+ * the next number.
  */
 export function server(
   m: Machine,
   frames: (signed: ReturnType<typeof signedOf>, count: number) => Frames,
-  options: { running?: number | null; number?: () => number } = {}
+  options: {
+    running?: number | null
+    number?: () => number
+    builder?: Partial<RunnerBuilder>
+  } = {}
 ) {
   const numbers = standInSessions(m.deps, {
     rewrite:
@@ -219,7 +224,7 @@ export function server(
           },
   })
   const script: FrameScript = {
-    builder: () => [{ result: builderAnswer() }],
+    builder: () => [{ result: builderAnswer(options.builder) }],
     builds: () => [{ result: keeps(options.running ?? null) }],
     deploy: (input, count) => frames(signedOf(input), count),
   }

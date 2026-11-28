@@ -329,8 +329,8 @@ function live(
         }
         const report = parseMessage(RunnerReportSchema, value.result)
         if (report.ok && report.value.outcome === "refused") {
-          const { reason, disk } = report.value
-          throw new RunnerRefused(reason!, undefined, disk)
+          const { reason, disk, docker } = report.value
+          throw new RunnerRefused(reason!, undefined, disk, docker)
         }
         const parsed = parseMessage(schema, value.result)
         if (!parsed.ok) throw new CliError(UNEXPECTED)

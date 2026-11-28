@@ -2,8 +2,9 @@
  * The lines of feature 016 that zekno's logic says, by their row in
  * specs/016-build-from-source/design/lines.md, each with the values its
  * sentence needs (plan.md step 1 item 3; tasks T104). No sentence is written
- * here: until the words tasks, the text of a line is its id (FR-092), so a
- * logic test checks which line is said, never its words.
+ * here: a line says its row's words (shared/build-text.ts, written by the
+ * words tasks of phase 4, T140 to T156), and a row whose words are a later
+ * task's says its id (FR-092), so a logic test checks which line is said.
  *
  * A stop is a `BuildStop` (exit status 1) and a setting `zekno settings set`
  * or `unset` refuses is a `BuildValueRefused` (exit status 2), as CL11's
@@ -11,8 +12,7 @@
  *
  * Left out, each to be added beside its part by the task that needs it:
  * rows of steps 1b and 2 (parts H and I, B19, F2, F3, F4b, R12b, G21, G23,
- * G24, G31, G40, G45, G46); rows a check settles (B15, F4a, R12a, G34a, E20:
- * T139, after L2 and L9); rows removed on 2026-11-27 (C30, E14, R15); rows
+ * G24, G31, G40, G45, G46); rows removed on 2026-11-27 (C30, E14, R15); rows
  * kept as today's lines, said where today's code says them; and a line's
  * plain form, which is the same line with no terminal (B29, D10, E18, G32,
  * G42). The stage row's labels (D1, D7, D8's time) and the settings' row
@@ -22,6 +22,7 @@
 import type { Arch, BuildReason, BuildRecord } from "@workspace/core"
 
 import { CliError, WrongInput } from "../cli/errors"
+import { sentenceOf } from "./build-text"
 
 /** A line with no value: its sentence is fixed. */
 type Fixed = Record<never, never>
@@ -96,6 +97,12 @@ interface BuildLineValues {
   B13: Fixed
   /** One line for each base image named without a digest. */
   B14: { service: string; image: string }
+  /**
+   * A `# syntax=` line in a build that reads no secret: refused before
+   * signing in every build (plan item 11 (a), as check L2 settled it on
+   * 2026-11-28). `line`: the first line core's `syntaxLinesOf` finds, from 1.
+   */
+  B15: { service: string; line: number; server: string }
   B16: { service: string; name: string }
   B17: { service: string; name: string }
   B18: { service: string; name: string; app: string }
@@ -166,6 +173,8 @@ interface BuildLineValues {
   // The runner's refusals (CL7, "The answer"; core.md CO10).
   R11: Fixed
   R12: Fixed
+  /** `docker_too_old` for the build plugin, below 0.34.1 (plan item 11 (a)). */
+  R12a: Fixed
   R13: Fixed
   /** The free disk and the floor the runner reports. */
   R14: { server: string; free: number; floor: number }
@@ -207,6 +216,8 @@ interface BuildLineValues {
   E12: Failed
   /** The team list's version, the signer, and the deploy that was not started. */
   E13: Failed & { team: number; signer: string; deploy: number }
+  /** `reserved_image`: the build used, or asked for, an image under `zekno.invalid/` (plan item 17 (c), (a) beside it, as check L9 settled it on 2026-11-28). */
+  E20: Failed
   E15: { server: string; app: string; seconds: number; limit: number }
   E15a: { server: string; app: string; phase: "stopping" | "starting" }
   E17: { app: string }
@@ -216,6 +227,8 @@ interface BuildLineValues {
   F1: { server: string; version: string | undefined }
   /** The engine's version, as `builder` reports it. */
   F4: { server: string; engine: string }
+  /** The build plugin's version, as `builder` reports it, below 0.34.1 (plan item 11 (a)). */
+  F4a: { server: string; buildx: string }
   F5: { file: string; service: string }
   F11: Fixed
 
@@ -257,6 +270,8 @@ interface BuildLineValues {
   G30: { deploy: number; ended: BuildReason | "dropped" }
   G33: { engine: string; arch: Arch }
   G34: { server: string; engine: string }
+  /** The build plugin's version, below 0.34.1 (plan item 11 (a)). */
+  G34a: { server: string; buildx: string }
   G35: { server: string }
   G36: { server: string; version: string }
   /** What images and the build cache take. */
@@ -290,13 +305,15 @@ const STOPS = [
   // Every new stop before signing, item 23's new stops (C21a to C21c, D20), and C1a (decided 2026-11-28, D9).
   ...["C1", "C1a", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"],
   ...["C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19", "C20"],
-  ...["C21", "C21a", "C21b", "C21c", "D20", "F1", "F4", "F5", "G43", "G44"],
+  ...["C21", "C21a", "C21b", "C21c", "D20", "F1", "F4", "F4a", "F5", "G43"],
+  // G44, and B15's refusal of a `# syntax=` line (plan item 11 (a)).
+  ...["G44", "B15"],
   // A fault of the settings file, said when it is read (lines.md part C).
   ...["C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29"],
   // `build_failed`: the lead of each reason.
-  ...["E1", "E2", "E7", "E8", "E9", "E10", "E11", "E12", "E13"],
+  ...["E1", "E2", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E20"],
   // A runner's refusal, a `busy` whose wait ran out among them.
-  ...["R11", "R12", "R13", "R14", "F11", "E15", "E15a"],
+  ...["R11", "R12", "R12a", "R13", "R14", "F11", "E15", "E15a"],
   // `zekno logs --build` with nothing saved.
   "E17",
 ] as const satisfies readonly BuildLineId[]
@@ -326,9 +343,9 @@ export function exitStatusOf(id: BuildLineId): 1 | 2 | undefined {
   return undefined
 }
 
-/** What a line says. Until the words tasks, its id: no sentence is written in a logic task (FR-092). */
+/** What a line says: its row's words, or its id while they are a later task's (FR-092). */
 export function lineText(line: BuildLine): string {
-  return line.id
+  return sentenceOf(line) ?? line.id
 }
 
 /** A stop that ends the run with exit status 1, holding the line said (CL11). */

@@ -20,11 +20,15 @@
  *   neither a stage nor a reference, and a file with no stage at all.
  *
  * B14 is said for each base image of a stage that is built, named without a
- * digest. The port is the first `EXPOSE` of the chosen stage's chain.
+ * digest. The port is the first `EXPOSE` of the chosen stage's chain. Text
+ * read from the file that a stop names (C11's instruction, C18's stages) is
+ * cleaned with `sanitize` where the stop is made: a person's terminal acts
+ * on control characters, and a cloned project's Dockerfile is not theirs.
  */
 import { namesReservedRegistry } from "@workspace/core"
 
 import { CliError } from "../cli/errors"
+import { sanitize } from "../server/sanitize"
 import { BuildStop, type LineOf } from "../shared/build-lines"
 import {
   type BuildArgs,
@@ -115,7 +119,10 @@ export function targetStage(
     id: "C18",
     service,
     stage,
-    stages: reading.stages.flatMap(({ name }) => (name === null ? [] : [name])),
+    // Read from the file: cleaned before a person is shown them.
+    stages: reading.stages.flatMap(({ name }) =>
+      name === null ? [] : [sanitize(name)]
+    ),
   })
 }
 
@@ -179,7 +186,7 @@ function namedBy(
   return { kind: "image", name, digest: reference.digest !== null }
 }
 
-/** C11 for a word of an image place. */
+/** C11 for a word of an image place; the instruction, read from the file, cleaned before a person is shown it. */
 const unresolved = (
   check: ImageCheck,
   instruction: string,
@@ -190,7 +197,7 @@ const unresolved = (
   new BuildStop({
     id: "C11",
     service: check.service,
-    instruction,
+    instruction: sanitize(instruction),
     line,
     variable: variableOf(word, found),
   })

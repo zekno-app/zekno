@@ -33,6 +33,7 @@ import {
   buildFolderHere,
   nextBuildQuestion,
   readForApp,
+  stoppedBeforeSigning,
 } from "./deploy-build"
 import { sendAsEvents } from "./deploy-events"
 import { linkedElsewhere, notConnected, NOT_IN_USE } from "./links"
@@ -315,11 +316,22 @@ export function createDeploys(context: Context) {
       })
       return undefined
     }
+    // specs/016-build-from-source, lines.md part C: a build's stop before signing is drawn in the panel, with `✖ Checked`.
+    const where = {
+      server: effect.server,
+      app,
+      from: shownPath(source.read.path),
+    }
     const planned = await prepareDeploy(ops, {
       app,
       server: effect.server,
       read: source.read,
+    }).catch((error: unknown) => {
+      const stopped = stoppedBeforeSigning(where, error)
+      if (stopped === undefined) throw error
+      for (const event of stopped) dispatch(event)
     })
+    if (planned === undefined) return undefined
     // specs/016-build-from-source, J12: B24 and B26, one at a time, before anything is signed; each yes is kept, so the
     // deploy is prepared again with it and the next one is asked. Its sealed pieces go: the next plan seals again.
     const question = nextBuildQuestion(planned)

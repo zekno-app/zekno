@@ -269,10 +269,11 @@ describe("applyChange on design.md's settings", () => {
     expect(settingsText(noVolumes)).not.toContain("volumes")
   })
 
-  // specs/016-build-from-source, CL1: CS15 became G16, said by its id until the words tasks (FR-092), for apps that do not build too.
+  // specs/016-build-from-source, CL1: CS15 became G16, said in its words (T146), for apps that do not build too.
   test("G16: the image of a service with no build cannot be unset", () => {
     expect(refusal(DESIGN_SETTINGS, "web.image", undefined)).toEqual({
-      refused: "G16",
+      refused:
+        "A service needs an image or a build, so source.image cannot be unset. To build it instead, run `zekno settings set web.builder dockerfile`.",
       status: 2,
       line: { id: "G16", service: "web" },
     })

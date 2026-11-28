@@ -19,8 +19,8 @@
  *    reads them from there); then each build's base key, core's `baseKey`.
  *
  * A deploy with no built service takes none of these steps. The summary's
- * facts are made with them (`ops/deploy-build-facts.ts`) for the screens of
- * phase 4 to draw (T141), and what its notes B8 and B20 said is kept once
+ * facts are made with them (`ops/deploy-build-facts.ts`), said before the
+ * session by `commands/deploy.ts` (T141), and what its notes B8 and B20 said is kept once
  * the deploy is signed and sent (`keepNotes`, D4). Its questions are asked
  * at a terminal (`asking/build-yes.ts`); with none, `checkAgreed` keeps the
  * rule (C19). The session's part is `ops/deploy-build-session.ts`.

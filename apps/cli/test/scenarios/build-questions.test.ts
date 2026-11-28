@@ -1,7 +1,7 @@
 /**
  * The questions before signing a deploy that builds (specs/016-build-from-source,
  * contracts/cli.md CL5, "The questions" and "Kept answers"; FR-015a, FR-015b;
- * tasks T127), at a stand-in terminal and with no terminal: B24 once for a
+ * tasks T127, T152), at a stand-in terminal and with no terminal: B24 once for a
  * folder whose settings file came with it, B26 for each secret-looking file
  * `source.include` names and once for each `.git` entry, C19 with no
  * terminal, and a yes kept in `agreed.json` only when typed (what the notes
@@ -28,6 +28,7 @@ import { NOTHING_DONE } from "../../src/cli/errors"
 import { packFolder } from "../../src/pack/chunks"
 import { readIgnoreFile } from "../../src/pack/ignore"
 import { walkFolder } from "../../src/pack/walk"
+import { B24, B26, C19 } from "../../src/pack/words"
 import { readAgreed } from "../../src/profile/agreed"
 import {
   builderAnswer,
@@ -36,7 +37,9 @@ import {
   standInSessions,
   started,
 } from "../support/build-session"
+import { pins } from "../support/build-rows"
 import { answering, ready } from "../support/helpers"
+import { showsStart, terminal } from "../support/terminal"
 
 type Machine = Awaited<ReturnType<typeof ready>>
 
@@ -109,13 +112,27 @@ async function packOf(
 
 const agreedFile = (m: Machine) => join(m.home, "agreed.json")
 
+/** B24, B26 for the private key and C19, word for word (test/pack/words.test.ts pins them against lines.md). */
+const ASK_FOLDER = B24({ id: "B24", server: "dev" })
+const ASK_KEY = B26({
+  id: "B26",
+  server: "dev",
+  file: "zekno.app.json",
+  path: "certs/server.key",
+  kind: "private_key",
+})
+/** B26's form for `.git` or a path under it (T152, plan item 23). */
+const ASK_GIT = (path: string) =>
+  B26({ id: "B26", server: "dev", file: "zekno.app.json", path, kind: "git" })
+const NAMED = (path: string) => C19({ id: "C19", file: "zekno.app.json", path })
+
 describe("at a terminal", () => {
   test("a settings file that came with the folder: B24 once, before the session, and kept for the next deploy", async () => {
     const m = await cloned({})
     const stand = server(m)
     const asking = answering(m, [{ yes: true }])
     expect(await m.zekno("deploy", ...WHERE)).toBe(0)
-    expect(asking.asked).toEqual([{ kind: "confirm", question: "B24" }])
+    expect(asking.asked).toEqual([{ kind: "confirm", question: ASK_FOLDER }])
     expect(readAgreed(m.home).folders).toEqual([
       {
         folder: realpathSync(m.project),
@@ -147,8 +164,8 @@ describe("at a terminal", () => {
     const asking = answering(m, [{ yes: true }, { yes: true }])
     expect(await m.zekno("deploy", ...WHERE)).toBe(0)
     expect(asking.asked).toEqual([
-      { kind: "confirm", question: "B24" },
-      { kind: "confirm", question: "B26" },
+      { kind: "confirm", question: ASK_FOLDER },
+      { kind: "confirm", question: ASK_KEY },
     ])
     expect(readAgreed(m.home).files).toEqual([
       { folder: realpathSync(m.project), path: "certs/server.key" },
@@ -185,11 +202,15 @@ describe("at a terminal", () => {
     const stand = server(m)
     const asking = answering(m, [{ yes: true }, { yes: true }, { yes: true }])
     expect(await m.zekno("deploy", ...WHERE)).toBe(0)
+    // B26's form for `.git`, each entry by its path (T152).
     expect(asking.asked).toEqual([
-      { kind: "confirm", question: "B24" },
-      { kind: "confirm", question: "B26" },
-      { kind: "confirm", question: "B26" },
+      { kind: "confirm", question: ASK_FOLDER },
+      { kind: "confirm", question: ASK_GIT(".git/HEAD") },
+      { kind: "confirm", question: ASK_GIT(".git/config") },
     ])
+    expect(ASK_GIT(".git/config")).toBe(
+      "Send .git/config to dev? It carries the repository's history and configuration, and zekno.app.json names it."
+    )
     expect(
       readAgreed(m.home)
         .files.map((entry) => entry.path)
@@ -197,6 +218,27 @@ describe("at a terminal", () => {
     ).toEqual(include)
     expect(signedPack(stand).hash).toBe(await packOf(m, include, true))
   }, 60_000)
+
+  test("B26's form for `.git` at a stand-in terminal 100 columns wide: the question first, then what it means, then (y/N) (T152)", async () => {
+    const question = B26({
+      id: "B26",
+      server: "prod-1",
+      file: "zekno.app.json",
+      path: ".git",
+      kind: "git",
+    })
+    pins("B26", `? ${question} (y/N)`)
+    const t = terminal(100, 10)
+    const asked = t.ui.confirm(question, NOTHING_DONE, { leave: true })
+    await showsStart(t, "? Send .git to prod-1?")
+    expect(t.lines()).toEqual([
+      "? Send .git to prod-1? It carries the repository's history and configuration, and zekno.app.json",
+      "  names it. (y/N)",
+    ])
+    t.keys("y")
+    expect(await asked).toBe(true)
+    await t.ui.close()
+  })
 })
 
 describe("with no terminal", () => {
@@ -208,7 +250,8 @@ describe("with no terminal", () => {
     const stand = server(m)
     m.err.length = 0
     expect(await m.zekno("deploy", ...WHERE)).toBe(1)
-    expect(m.err).toEqual(["C19"])
+    // The summary's sentences come first (B29); C19 ends the run.
+    expect(m.err.at(-1)).toBe(NAMED("certs/server.key"))
     expect(stand.connections()).toBe(0)
     // Its sealed pieces went with this run's folder.
     expect(readdirSync(join(m.home, "tmp"))).toEqual([])
@@ -220,7 +263,7 @@ describe("with no terminal", () => {
     const gitStand = server(git)
     git.err.length = 0
     expect(await git.zekno("deploy", ...WHERE)).toBe(1)
-    expect(git.err).toEqual(["C19"])
+    expect(git.err.at(-1)).toBe(NAMED(".git/config"))
     expect(gitStand.connections()).toBe(0)
   }, 60_000)
 
@@ -242,7 +285,7 @@ describe("with no terminal", () => {
     const stand = server(m)
     m.err.length = 0
     expect(await m.zekno("deploy", ...WHERE)).toBe(1)
-    expect(m.err).toEqual(["C19"])
+    expect(m.err.at(-1)).toBe(NAMED("certs/server.key"))
     expect(stand.connections()).toBe(0)
   }, 60_000)
 
@@ -279,7 +322,7 @@ describe("with no terminal", () => {
     )
     server(m)
     expect(await m.zekno("deploy", ...WHERE, "--yes")).toBe(1)
-    expect(m.lastErr()).toBe("C19")
+    expect(m.lastErr()).toBe(NAMED("certs/server.key"))
     expect(existsSync(agreedFile(m))).toBe(false)
 
     answering(m, [{ yes: true }, "leave"])

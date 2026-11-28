@@ -185,6 +185,20 @@ describe("core's isSyntaxLine on every line, apart from the lexer (CO6)", () => 
     expect(read.directives.syntax).toBe("docker/dockerfile:1")
     expect(read.syntaxLines).toEqual([1, 4])
   })
+
+  test("the other forms BuildKit's DetectSyntax reads: // syntax=, and a file that is a JSON object, after a #! line too", () => {
+    expect(
+      lex("//syntax=attacker.example/frontend\nFROM scratch\n").syntaxLines
+    ).toEqual([1])
+    expect(lex("FROM scratch\n// SYNTAX = x\n").syntaxLines).toEqual([2])
+    expect(lex('{"syntax":"attacker.example/frontend"}\n').syntaxLines).toEqual(
+      [1]
+    )
+    expect(
+      lex('#!/bin/sh\n{"syntax":"attacker.example/frontend"}\n').syntaxLines
+    ).toEqual([2])
+    expect(lex('FROM scratch\n{"syntax":"x"}\n').syntaxLines).toEqual([])
+  })
 })
 
 describe("heredocs are never read as instructions", () => {

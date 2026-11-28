@@ -36,9 +36,9 @@ export const FAILED_LINES = 40
 /** The reasons a deploy's answer gives a failed build (core.md CO10): never `runner_restarted`, which only `builds` reports. */
 export type FailedReason = Exclude<BuildReason, "runner_restarted">
 
-/** The leads of a failed build, one for each reason (E1, E2, E7 to E13; E20 waits for check L9, T139). */
+/** The leads of a failed build, one for each reason (E1, E2, E7 to E13, and E20 for `reserved_image`, plan item 17). */
 export type FailedLead = LineOf<
-  "E1" | "E2" | "E7" | "E8" | "E9" | "E10" | "E11" | "E12" | "E13"
+  "E1" | "E2" | "E7" | "E8" | "E9" | "E10" | "E11" | "E12" | "E13" | "E20"
 >
 
 /**
@@ -119,7 +119,7 @@ export function withBuildLine(
  * The lines a failed build ends with, in the order part E draws them: its
  * lead, the panel's step, error and last lines (E3), the count when the
  * builder wrote more (E4), and, after E1 or E2, where the whole output is
- * (E6): the leads E7 to E13 carry their own line of what to do. E5, the
+ * (E6): the leads E7 to E13 and E20 carry their own line of what to do. E5, the
  * number used, is today's line, said by the screens as today.
  */
 export function failureLines(failure: BuildFailure): BuildLine[] {

@@ -7,6 +7,7 @@
  */
 import { PROXY_LABEL } from "../domains/words"
 import { sanitize } from "../server/sanitize"
+import { BUILDX_FLOOR } from "../shared/docker-floors"
 import { CLI_VERSION } from "../version/version"
 import type { CheckId, CheckLine, CheckResult } from "./doctor"
 
@@ -153,6 +154,17 @@ export const LOG_IN_WITH_HOME = "Log in as a user with a home folder"
  */
 export const seeWhyHere = (server: string): string =>
   `Run zekno status --server ${server} to see why`
+
+/**
+ * G34a of specs/016-build-from-source/design/lines.md (tasks T154; plan item
+ * 11 (a), as check L2 settled it on 2026-11-28): the `Builds` line's detail
+ * when the build plugin is below its floor, and its next step. The line
+ * itself comes with the doctor's build rows (tasks T136, T147).
+ */
+export const buildPluginOld = (buildx: string): string =>
+  `build plugin ${buildx}, older than the ${BUILDX_FLOOR} building needs`
+export const updateBuildPlugin = (server: string): string =>
+  `Update Docker's build plugin (docker-buildx-plugin) on ${server}`
 
 /** A size of free space as a person reads it: `133 GB`, `102 MB`. */
 export function freeText(kib: number): string {

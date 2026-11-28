@@ -8,12 +8,13 @@
  * change concerns a build.
  *
  * A value refused is exit status 2: G20 in its form, or an id of its own for
- * a rule with no row yet (build-faults.ts). Until the words tasks the text of
- * a refusal, and a change's label, is a line's id (FR-092); a value is shown
- * as the file holds it, a setting not set by the id of its row (G1 to G8).
+ * a rule with no row yet (build-faults.ts), whose text stays its id until
+ * its row (T156). A change's label is its row's (G1 to G8, and `source` for
+ * G12 and G13); a value reads as G10 reads it, a setting not set by its
+ * row's words for that (settings/build-words.ts; tasks T146).
  */
 import { sanitize } from "../server/sanitize"
-import type { LineOf } from "../shared/build-lines"
+import { lineText, type LineOf } from "../shared/build-lines"
 import type { BuildSettingName, OwnBuildLine } from "./build-faults"
 import { rootReach } from "./build-reach"
 import {
@@ -26,6 +27,13 @@ import {
   STAGE,
   timeoutOf,
 } from "./build-shape"
+import {
+  BUILD_SETTING_WORDS,
+  builderShown,
+  builtWith,
+  SOURCE_LABEL,
+  timeLimitShown,
+} from "./build-words"
 import { checkSettings, isSettings } from "./schema"
 import { settingsText } from "./text"
 import type {
@@ -51,27 +59,27 @@ export type Refusal = {
   line?: RefusedLine
 }
 
-/** Each setting's row in design/lines.md (G1 to G8): its label and its value when not set, until the words tasks (FR-092). */
-const ROW: Record<BuildSettingName, string> = {
-  root: "G1",
-  builder: "G2",
-  dockerfile: "G3",
-  stage: "G4",
-  "build-timeout": "G5",
-  "build-network": "G6",
-  include: "G8",
-}
-
 /** Whether a setting's path is one of the Build section's. */
 export const isBuildPath = (path: SettingPath): path is BuildPath =>
-  Object.hasOwn(ROW, path.key)
+  Object.hasOwn(BUILD_SETTING_WORDS, path.key)
 
-/** A setting's row (G1 to G8): its label and its question on the settings screen until the words tasks (J18; FR-092). */
-export const buildRowId = (key: BuildSettingName): string => ROW[key]
+/** A setting's words on the settings screen (J18): its label after `<svc> · ` and its question (G1 to G8). */
+export const buildSettingWords = (
+  key: BuildSettingName
+): { label: string; question: string } => {
+  const { label, question } = BUILD_SETTING_WORDS[key]
+  return { label, question }
+}
+
+/** What a refused line says: a row's words (G16, G17, G20), or the id of a rule with no row yet (T156). */
+const refusedText = (line: RefusedLine): string =>
+  line.id === "G16" || line.id === "G17" || line.id === "G20"
+    ? lineText(line)
+    : line.id
 
 /** A refusal saying `line`, exit status 2. */
 const refuse = (line: RefusedLine): Refusal => ({
-  refused: line.id,
+  refused: refusedText(line),
   status: 2,
   line,
 })
@@ -102,16 +110,21 @@ function valueOf(
 }
 
 /**
- * How a setting reads in a change line and in CS8 and CS16, cleaned: its
- * value as the file holds it (paths to include joined with `, `), or, not
- * set, the id of its row, whose "Not set" column the words tasks draw.
+ * How a setting reads in a change line and in CS8 and CS16, cleaned: as G10
+ * reads it (the builder `Dockerfile`, a time limit in minutes when whole), a
+ * path, a stage or the network as the file holds it, paths to include joined
+ * with `, `; not set, its row's words for that (G14: `30 minutes`,
+ * `internet`).
  */
 export function buildShown(
   service: ServiceSettings | undefined,
   key: BuildSettingName
 ): string {
   const value = valueOf(service, key)
-  if (value === undefined) return ROW[key]
+  if (value === undefined) return BUILD_SETTING_WORDS[key].notSet
+  if (key === "builder") return builderShown(service!.build!.builder)
+  if (key === "build-timeout" && typeof value === "number")
+    return timeLimitShown(value)
   return sanitize(Array.isArray(value) ? value.join(", ") : String(value))
 }
 
@@ -267,20 +280,24 @@ export function buildChange(
   settingsFile?: string
 ): Change | Refusal {
   const [svc, service] = settings.services[index]!
-  const label = ROW[path.key]
+  const { label } = BUILD_SETTING_WORDS[path.key]
   const now = buildShown(service, path.key)
   const done = (
     next: ServiceSettings,
     typed: string | number | readonly string[] | undefined,
-    line?: LineOf<"G12" | "G13">
+    line?: LineOf<"G12">
   ): Change | Refusal => {
     const checked = readBack(settings, index, next, file)
     if (isRefusal(checked)) return checked
     return {
       path,
-      label: line?.id ?? label,
-      now: line === undefined ? now : sanitize(service.image ?? now),
-      next: buildShown(checked.services[index]![1], path.key),
+      // G12: the image becomes a build, in one change line labelled `source`.
+      label: line === undefined ? label : SOURCE_LABEL,
+      now: line === undefined ? now : line.image,
+      next:
+        line === undefined
+          ? buildShown(checked.services[index]![1], path.key)
+          : builtWith(line.dockerfile),
       ...(typed === undefined ? {} : { value: typed }),
       settings: checked,
       ...(line === undefined ? {} : { line }),
@@ -374,9 +391,9 @@ export function imageChange(
   if (isRefusal(checked)) return checked
   return {
     path,
-    label: line.id,
-    now: sanitize(service.build.builder),
-    next: sanitize(value),
+    label: SOURCE_LABEL,
+    now: builtWith(line.dockerfile),
+    next: line.image,
     value,
     settings: checked,
     line,

@@ -101,11 +101,14 @@ export const SV6 = (n: number, svc?: string, section?: string): PlaceRule => {
   const place = section === undefined ? svc : `${svc}, ${section}`
   return at(place, `a setting this zekno does not know (line ${n}).`)
 }
-/** SV7 */
+/**
+ * SV7, changed by specs/016-build-from-source (design/lines.md C26; plan item
+ * 21 (a)): said to apps that do not build too, with no terminal too.
+ */
 export const SV7 = (svc: string): PlaceRule =>
   at(
     `${svc}, source.image`,
-    "a service needs an image, such as ghcr.io/acme/web:1.4.2."
+    "a service needs an image or a build, such as ghcr.io/acme/web:1.4.2."
   )
 /** SV8 */
 export const SV8 = (svc: string): PlaceRule =>

@@ -1,5 +1,6 @@
 import { R9 } from "../domains/words"
 import type { BuildLineId } from "../shared/build-lines"
+import { R11, R12, R13 } from "../shared/build-words"
 
 /** Something the person can fix: shown as one sentence, exit status 1. */
 export class CliError extends Error {}
@@ -9,13 +10,19 @@ export class CliError extends Error {}
  * answer with. The sentence is `explain`'s unless the caller knows a better
  * one, such as `explainDeploy`'s for the deploy it signed. `disk`: with
  * `low_disk`, the free disk and the floor the runner reported, in bytes
- * (specs/016-build-from-source, CO10), which R14 says.
+ * (specs/016-build-from-source, CO10), which R14 says. `docker`: with
+ * `docker_too_old`, the versions the runner found, which tell R12 from R12a
+ * (plan item 11 (a)).
  */
 export class RunnerRefused extends CliError {
   constructor(
     readonly reason: string,
     message: string = explain(reason),
-    readonly disk?: { readonly free: number; readonly floor: number }
+    readonly disk?: { readonly free: number; readonly floor: number },
+    readonly docker?: {
+      readonly engine: string
+      readonly buildx: string | null
+    }
   ) {
     super(message)
   }
@@ -103,17 +110,21 @@ const REASONS: Record<string, string> = {
 /**
  * Protocol 6's refusals (specs/016-build-from-source, contracts/core.md
  * CO10; contracts/cli.md CL7, "The answer"), to a `deploy` or a `pack`: the
- * row of that feature's design/lines.md each says. `pack_missing` says D20,
- * the line of pieces still missing once the rounds of CL7 step 12 are spent.
- * Until the words tasks, the message is the row's id (FR-092): no sentence
- * is written in a logic task.
+ * sentence of that feature's design/lines.md each says, R11 to R13 in 014's
+ * R-line pattern (shared/build-words.ts; tasks T143). `docker_too_old` is
+ * R12 here, and R12a once the deploy that builds sees the build plugin is the
+ * part below its floor (ops/deploy-send-build.ts, `buildRefusal`). R14 needs
+ * the server's name with the free disk, so `low_disk` is said by its id here
+ * and in its words by `buildRefusal`; `pack_missing` says D20, the line of
+ * pieces still missing once the rounds of CL7 step 12 are spent, by its id
+ * until its task (T153).
  */
-const BUILD_REFUSALS: Record<string, BuildLineId> = {
-  pack_mismatch: "R11",
-  docker_too_old: "R12",
-  no_build_plugin: "R13",
-  low_disk: "R14",
-  pack_missing: "D20",
+const BUILD_REFUSALS: Record<string, string> = {
+  pack_mismatch: R11,
+  docker_too_old: R12,
+  no_build_plugin: R13,
+  low_disk: "R14" satisfies BuildLineId,
+  pack_missing: "D20" satisfies BuildLineId,
 }
 
 export function explain(reason: string): string {
@@ -145,11 +156,18 @@ const VERSION_TWO: Record<string, string> = {
 const UNREADABLE =
   "The runner could not read this deploy. Nothing of it ran. Run zekno status to compare its version with this zekno's."
 
+/**
+ * R7, for a deploy the runner does not carry out. specs/016-build-from-source
+ * keeps it as F11, also said for `malformed` from a runner below protocol 6
+ * to a deploy with builds (design/lines.md F11).
+ */
+export const UNSUPPORTED =
+  "The runner on that server does not carry out everything this deploy asks for. Nothing of it ran. Run zekno status to compare its version with this zekno's."
+
 /** Sentences for a deploy of either format, for reasons that until feature 014 were said only by their word (R7, R8). */
 const EITHER_FORMAT: Record<string, string> = {
   /** R7 */
-  unsupported_version:
-    "The runner on that server does not carry out everything this deploy asks for. Nothing of it ran. Run zekno status to compare its version with this zekno's.",
+  unsupported_version: UNSUPPORTED,
   malformed: UNREADABLE,
   wrong_payload_type: UNREADABLE,
 }

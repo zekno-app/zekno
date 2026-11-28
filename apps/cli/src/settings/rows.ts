@@ -18,6 +18,8 @@
 import { healthOf } from "../domains/routes"
 import { sanitize } from "../server/sanitize"
 import { buildRows } from "./build-rows"
+import { DEFAULT_DOCKERFILE } from "./build-shape"
+import { builtWith } from "./build-words"
 import {
   deployedOf,
   markOf,
@@ -253,8 +255,11 @@ export function removedServices(
     .filter(([name]) => !now.has(name))
     .map(([name, service]) => ({
       name: sanitize(name),
-      // A built service by its builder as G10 reads it, by its id until the words tasks (specs/016-build-from-source, FR-092).
-      was: sanitize(service.image ?? "G10"),
+      // A built service by its source as G12 and G13 word it, `built with Dockerfile` (specs/016-build-from-source, T146).
+      was: sanitize(
+        service.image ??
+          builtWith(service.build?.dockerfile ?? DEFAULT_DOCKERFILE)
+      ),
     }))
 }
 

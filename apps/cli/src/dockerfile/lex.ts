@@ -13,14 +13,15 @@
  *   whose lines are never read as instructions.
  *
  * The file is held to 1 MiB and 20,000 lines. Apart from the lexer, core's
- * `isSyntaxLine` is applied to every line, wherever it stands, as the runner
- * applies it (core.md CO6; RB4), so a `# syntax=` line BuildKit reads as a
- * comment is still found.
+ * `syntaxLinesOf` reads the whole file, as the runner reads it (core.md CO6;
+ * RB4): a `# syntax=` or `// syntax=` line wherever it stands, so one
+ * BuildKit reads as a comment is still found, and a file that is a JSON
+ * object.
  *
  * Its stops have no row in design/lines.md yet (T156): until then the text
  * said is the id (FR-092), exit status 1.
  */
-import { isSyntaxLine } from "@workspace/core"
+import { syntaxLinesOf } from "@workspace/core"
 
 import { CliError } from "../cli/errors"
 import { isSpace, NO_VARIABLES, shellProcess } from "./shell"
@@ -102,7 +103,7 @@ export type Instruction = Command & {
 export type Lexed = {
   readonly directives: Directives
   readonly instructions: readonly Instruction[]
-  /** The lines core's `isSyntaxLine` matches, wherever they stand, from 1 (CO6). */
+  /** The lines core's `syntaxLinesOf` finds, wherever they stand, from 1 (CO6). */
   readonly syntaxLines: readonly number[]
 }
 
@@ -310,9 +311,7 @@ export function lexDockerfile(bytes: Uint8Array, file: string): Lexed {
     line,
     newline: at < physical.length - 1 || text.endsWith("\n"),
   }))
-  const syntaxLines = text
-    .split("\n")
-    .flatMap((line, at) => (isSyntaxLine(line) ? [at + 1] : []))
+  const syntaxLines = syntaxLinesOf(text)
 
   const directives: {
     syntax: string | null

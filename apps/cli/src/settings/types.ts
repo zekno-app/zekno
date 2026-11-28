@@ -142,8 +142,8 @@ export type Change = {
   settings: Settings
   /**
    * An image replaced by a build, or a build by an image, in one change
-   * (specs/016-build-from-source, FR-011): the line said for it, G12 or G13.
-   * Until the words tasks the label is the line's id (FR-092).
+   * (specs/016-build-from-source, FR-011): the line said for it, G12 or G13,
+   * whose label is `source` (tasks T146).
    */
   line?: LineOf<"G12" | "G13">
 }
@@ -170,9 +170,8 @@ export type SettingRow = {
   shown: string
   set: boolean
   /**
-   * A Build row's value as G10 reads it, for the words tasks to draw
-   * (specs/016-build-from-source, CL1, "Rows"; FR-092): `shown` is then G10's
-   * id until those words are written.
+   * A Build row's value as G10 reads it (specs/016-build-from-source, CL1,
+   * "Rows"), beside `shown`, which holds G10's words for it (tasks T146).
    */
   value?: BuildRowValue
   /** Changed since this machine's last deploy, with the old value when there was one, and as G10 reads it for a Build row. */

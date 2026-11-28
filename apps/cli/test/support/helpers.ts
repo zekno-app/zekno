@@ -213,7 +213,7 @@ export type Asked = {
  * `leave`, and answers no to one asked without. Every question is kept in
  * `asked`, and what `note`, `code`, `groups`, `gap`, `doctorReport`, `settingsReport`, `settingChange`, `addition`, `added`, `handLines`, `templateList` and `templateView` were given in `lines`;
  * the plain interface still writes them, so `m.out` keeps them in order with
- * everything else. A question with no answer left fails the test.
+ * everything else. `buildSummary` is kept in `lines` only, as a terminal draws it and writes nothing on standard error. A question with no answer left fails the test.
  */
 export function answering(m: ReturnType<typeof machine>, answers: Answer[]) {
   const queue = [...answers]
@@ -348,6 +348,25 @@ export function answering(m: ReturnType<typeof machine>, answers: Answer[]) {
         change.next,
       ])
       plain.settingChange(change)
+    },
+    // At a terminal the summary is drawn above the panel, never on standard error: its blocks, warnings and notes are kept.
+    buildSummary(summary) {
+      lines.push([
+        "buildSummary",
+        ...summary.lead,
+        ...summary.blocks.flatMap((block) => [
+          block.title,
+          ...block.rows.map((row) =>
+            [row.label, row.value, row.reason].filter(Boolean).join("\t")
+          ),
+          // A5's box, then the block's own warnings and notes (A4, A5a; a group of several folders).
+          ...(block.box ?? []),
+          ...(block.warnings ?? []).map((warning) => warning.text),
+          ...(block.notes ?? []),
+        ]),
+        ...summary.warnings.map((warning) => warning.text),
+        ...summary.notes,
+      ])
     },
     addition(report) {
       lines.push([

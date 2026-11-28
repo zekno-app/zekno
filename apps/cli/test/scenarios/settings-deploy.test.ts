@@ -272,13 +272,13 @@ describe("a file that cannot be used stops everything (US1, scenarios 5 and 6)",
       DESIGN_FILE.replace('"1g"', `"${SENTINEL}"`),
       "zekno.app.json could not be read as settings. web, deploy.memory: use a size such as 512m or 1g.",
     ])
-    // specs/016-build-from-source, CL1: an image and a build is C25, said by its id until the words tasks (FR-092).
+    // specs/016-build-from-source, CL1: an image and a build is C25, in today's form (design/lines.md part C).
     cases.push([
       DESIGN_FILE.replace(
         '"source": { "image": "ghcr.io/acme/demo-web:1.4.2" },',
         '"source": { "image": "ghcr.io/acme/demo-web:1.4.2" },\n      "build": { "builder": "dockerfile" },'
       ),
-      "C25",
+      "zekno.app.json could not be read as settings. web: set source.image or build, not both.",
     ])
     for (const [text, sentence] of cases) {
       writeFileSync(join(m.project, "zekno.app.json"), text)

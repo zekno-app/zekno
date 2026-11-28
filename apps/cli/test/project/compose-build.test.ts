@@ -13,7 +13,7 @@ import { join } from "node:path"
 import { CliError } from "../../src/cli/errors"
 import { handComposeStop } from "../../src/project/compose-build"
 import { readCompose } from "../../src/project/compose-read"
-import { BuildStop, exitStatusOf } from "../../src/shared/build-lines"
+import { BuildStop, exitStatusOf, lineText } from "../../src/shared/build-lines"
 import { COMPOSE_V1 } from "../support/helpers"
 
 const FILE = "compose.yaml"
@@ -139,7 +139,7 @@ describe("where the Compose file is read for a deploy: before signing, exit stat
   })
   afterEach(() => rmSync(folder, { recursive: true, force: true }))
 
-  test("readCompose stops with C8 or C9, a CliError, its id the message", () => {
+  test("readCompose stops with C8 or C9, a CliError, its words the message", () => {
     for (const [text, id] of [
       ["services:\n  web:\n    build: .\n", "C8"],
       ["services:\n  web:\n    image: zekno.invalid/web:1\n", "C9"],
@@ -153,7 +153,9 @@ describe("where the Compose file is read for a deploy: before signing, exit stat
       }
       expect(thrown).toBeInstanceOf(BuildStop)
       expect(thrown).toBeInstanceOf(CliError)
-      expect((thrown as BuildStop).message).toBe(id)
+      expect((thrown as BuildStop).message).toBe(
+        lineText((thrown as BuildStop).line)
+      )
       expect((thrown as BuildStop).line).toMatchObject({ id, file: FILE })
     }
   })

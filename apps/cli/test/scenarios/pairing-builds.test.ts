@@ -7,7 +7,8 @@
  *
  * Kept lines are checked against the sentence the program that says it
  * makes, from its own source (zekno 0.1.1's words, this zekno's), and new
- * ones by their row id: no sentence is written here (FR-092).
+ * ones by their row id, or by the words `lineText` gives the line (F1, tasks
+ * T143): no sentence is written here.
  */
 import { describe, expect, test } from "bun:test"
 import {
@@ -37,7 +38,7 @@ import { RUN_FOLDERS } from "../../src/profile/run-folder"
 import { withSession } from "../../src/server/session"
 import { connect } from "../../src/server/transport"
 import { SETTINGS_FILE } from "../../src/settings/values"
-import { BuildStop, exitStatusOf } from "../../src/shared/build-lines"
+import { BuildStop, exitStatusOf, lineText } from "../../src/shared/build-lines"
 import { readDeployEntry } from "../../src/shared/history"
 import { standInSessions } from "../support/build-session"
 import { COMPOSE_V1, COMPOSE_V2, machine } from "../support/helpers"
@@ -360,7 +361,10 @@ describe("specs/016-build-from-source, CL13: this zekno beside runner 0.1.1", ()
       const where = ["--app", "shop", "--server", "prod"]
       m.err.length = 0
       expect(await over(() => m.zekno("deploy", ...where))).toBe(1)
-      expect(m.err).toEqual(["F1"])
+      // The summary's sentences come first, before anything is signed (B29); F1 ends the run.
+      expect(m.err.at(-1)).toBe(
+        lineText({ id: "F1", server: "prod", version: "0.1.1" })
+      )
       expect(exitStatusOf("F1")).toBe(1)
 
       // One session, asked for the runner's version only: no `status`, no `builder`, no `builds`, no `pack`, no `deploy`.

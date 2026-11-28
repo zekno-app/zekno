@@ -21,7 +21,11 @@ import { dirname, join } from "node:path"
 
 import { compareNames } from "@workspace/core"
 
-import { BuildStop, type BuildLine } from "../../src/shared/build-lines"
+import {
+  BuildStop,
+  lineText,
+  type BuildLine,
+} from "../../src/shared/build-lines"
 import { readIgnoreFile } from "../../src/pack/ignore"
 import {
   requireDockerfile,
@@ -80,8 +84,10 @@ function stopOf(work: () => unknown): BuildLine {
     work()
   } catch (error) {
     expect(error).toBeInstanceOf(BuildStop)
-    // Until the words tasks, the text said is the id (FR-092).
-    expect((error as BuildStop).message).toBe((error as BuildStop).line.id)
+    // The text said is its row's words (pack/words.ts), or its id while they are a later task's (FR-092).
+    expect((error as BuildStop).message).toBe(
+      lineText((error as BuildStop).line)
+    )
     return (error as BuildStop).line
   }
   throw new Error("expected a stop")

@@ -18,6 +18,7 @@ import { answerPieces, QuestionLine, questionPieces } from "./questions"
 import { BRAND } from "../terminal/theme"
 import {
   REMOTE_MARK,
+  type BuildSummary,
   type Cell,
   type LogOutput,
   type SettingChangeShown,
@@ -33,6 +34,7 @@ import type {
   TemplateView,
 } from "../../templates/types"
 import { AdditionBlock, HandBlock } from "./addition-report"
+import { BuildSummaryBlock } from "./build-summary"
 import { TemplateListBlock, TemplateViewBlock } from "./templates"
 import { hiddenPieces } from "./hidden-prompts"
 import { COLOR, ErrorLine, MARK, MarkedLine } from "./marks"
@@ -62,6 +64,8 @@ export type Item =
   | { id: number; kind: "log"; line: LogOutput; serviceWidth: number }
   | { id: number; kind: "line"; cells: readonly Cell[] }
   | { id: number; kind: "deploy"; shown: DeployShown }
+  /** specs/016-build-from-source, CL5 and CL6: the summary before signing a deploy that builds (build-summary.tsx). */
+  | { id: number; kind: "build-summary"; summary: BuildSummary }
   | { id: number; kind: "chosen"; collapsed: string; label: string }
   | { id: number; kind: "asked"; question: string; answer: string }
   /**
@@ -272,6 +276,8 @@ export function Line({ item, columns }: { item: Item; columns: number }) {
     return <SettingsBlock report={item.report} columns={columns} />
   if (item.kind === "change")
     return <ChangeLine change={item.change} columns={columns} />
+  if (item.kind === "build-summary")
+    return <BuildSummaryBlock summary={item.summary} columns={columns} />
   if (item.kind === "addition")
     return <AdditionBlock report={item.report} columns={columns} />
   if (item.kind === "hand")

@@ -136,7 +136,8 @@ export async function deployAnswer(
     throw new RunnerRefused(
       error.reason,
       explainDeploy(error.reason, 2),
-      error.disk
+      error.disk,
+      error.docker
     )
   }
 }

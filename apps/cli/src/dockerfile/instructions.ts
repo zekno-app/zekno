@@ -79,7 +79,7 @@ export type Stage = {
 /** What zekno reads of a Dockerfile. */
 export type DockerfileReading = {
   readonly directives: Directives
-  /** The lines core's `isSyntaxLine` matches (CO6). */
+  /** The lines core's `syntaxLinesOf` finds (CO6). */
   readonly syntaxLines: readonly number[]
   /** The `ARG`s before the first `FROM`, in order, each with its line. */
   readonly globalArgs: readonly (ArgPair & { readonly line: number })[]

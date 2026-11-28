@@ -109,6 +109,13 @@ export type DeployStart = {
    * file and a rollback, whose summary has no `from` row.
    */
   from?: { file: string; detail: string }
+  /**
+   * A deploy that builds (specs/016-build-from-source, B28, D12; choices B-b
+   * (a) and B-c (A)): the panel's `builds` and `sends` rows, drawn after
+   * `from`. Undefined for a deploy that does not build, whose panel is as
+   * before.
+   */
+  buildRows?: readonly { label: string; value: string }[]
 }
 
 /**
@@ -132,6 +139,8 @@ export type DeployEnding =
       problem?: string
       https?: HttpsShown[]
       startLimit?: number
+      /** For `build_failed`: the lead of its reason (E1 to E13, E20), said on standard error with no terminal (E18). */
+      failed?: string
     }
   | { outcome: "error" }
 
@@ -194,6 +203,8 @@ export type DeployProgress = {
   from?: string
   /** Drawn dim after `from`, two spaces apart: a settings file's services (DP3). The app leaves it out. */
   fromDetail?: string
+  /** A deploy that builds: the panel's `builds` and `sends` rows after `from` (B28, D12). */
+  buildRows?: readonly { label: string; value: string }[]
   /** The deploy it takes over from, when there was one. */
   replaces?: number
   /** The names of the secrets it carries. */
@@ -408,6 +419,11 @@ export function plainDeployView(
         ending.outcome === "unhealthy"
       ) {
         if (say && ending.problem !== undefined) ui.error(ending.problem)
+        return
+      }
+      // E18: a failed build's lead; its lines were said as they came (D17).
+      if (ending.outcome === "build_failed" && ending.failed !== undefined) {
+        if (say) ui.error(ending.failed)
         return
       }
       if (ending.outcome !== "start_failed") return

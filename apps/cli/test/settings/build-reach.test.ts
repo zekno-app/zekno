@@ -20,7 +20,7 @@ import {
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-import { BuildStop } from "../../src/shared/build-lines"
+import { BuildStop, lineText } from "../../src/shared/build-lines"
 import {
   checkReach,
   rootReach,
@@ -212,7 +212,9 @@ describe("checkReach: the reader's check right after the schema", () => {
       service: "web",
       repository: true,
     })
-    expect((thrown as BuildStop).message).toBe("C22")
+    expect((thrown as BuildStop).message).toBe(
+      lineText((thrown as BuildStop).line)
+    )
     settingsIn(web, "..")
     const read = readSettingsFile({ kind: "default", folder: web }, web)
     expect(read.settings.services[0]![1].root).toBe("..")

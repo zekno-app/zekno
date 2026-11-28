@@ -168,6 +168,8 @@ export function Summary({
         </Text>
       ),
     ])
+  // specs/016-build-from-source, B28 (choices B-b (a), B-c (A)): a deploy that builds says what it builds and sends after `from`.
+  for (const row of deploy.buildRows ?? []) rows.push([row.label, row.value])
   rows.push(["secrets", secrets])
   rows.push(...domainRows(deploy.domains ?? [], domainsRoom))
   if (deploy.replaces !== undefined)

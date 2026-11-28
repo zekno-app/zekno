@@ -163,6 +163,7 @@ export function inkUi(
     gap: () => add({ kind: "gap" }),
     doctorReport: (report) => add({ kind: "doctor", report }),
     settingChange: (change) => add({ kind: "change", change }),
+    buildSummary: (summary) => add({ kind: "build-summary", summary }),
     addition: (report) => add({ kind: "addition", report }),
     added(done) {
       if (done.file !== undefined)
@@ -302,7 +303,12 @@ export function inkUi(
               const row = question.rows[result.answer]!
               // A row that asks a question of its own, such as `+ a new app`, leaves no line: that question takes its place (mock-up 2).
               if (row.asksNext !== true)
-                add(LEFT_BEHIND.choose(question.collapsed, row.label))
+                add(
+                  LEFT_BEHIND.choose(
+                    question.collapsed,
+                    row.leaves ?? row.label
+                  )
+                )
               resolve(row.value)
             },
           },
@@ -358,7 +364,12 @@ export function inkUi(
                 )
                 return reject(new Left())
               }
-              add(LEFT_BEHIND.ask(question.question, result.answer))
+              const leaves = question.leaves?.(result.answer)
+              add(
+                leaves === undefined
+                  ? LEFT_BEHIND.ask(question.question, result.answer)
+                  : LEFT_BEHIND.choose(leaves.collapsed, leaves.label)
+              )
               resolve(result.answer)
             },
           },

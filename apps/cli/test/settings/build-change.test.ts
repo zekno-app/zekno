@@ -1,9 +1,11 @@
 /**
  * `zekno settings set` and `unset` for the Build section
  * (specs/016-build-from-source, contracts/cli.md CL1, "Keys" and "Values
- * refused by set"; FR-011, FR-071b; tasks T112): each key set and unset,
- * each refusal by its id and exit status, G12 and G13 one change line, and
- * nothing written on a refusal. No sentence is checked: only ids (FR-092).
+ * refused by set"; FR-011, FR-071b; tasks T112, T146): each key set and
+ * unset, each refusal by its line, its words and its exit status, G12 and
+ * G13 one change line labelled `source`, and nothing written on a refusal.
+ * The words are pinned against lines.md in build-setting-words.test.ts; a
+ * rule with no row yet (T156) is still said by its id.
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
 import {
@@ -28,7 +30,11 @@ import type {
   SettingPath,
   Settings,
 } from "../../src/settings/types"
-import { BuildValueRefused, exitStatusOf } from "../../src/shared/build-lines"
+import {
+  BuildValueRefused,
+  exitStatusOf,
+  lineText,
+} from "../../src/shared/build-lines"
 
 const IMAGE = "ghcr.io/acme/web:1.4.2"
 
@@ -110,6 +116,10 @@ describe("parseSettingPath: the keys of the Build section, with and without thei
       expect(thrown).toBeInstanceOf(BuildValueRefused)
       expect(thrown).toBeInstanceOf(WrongInput)
       expect((thrown as BuildValueRefused).line).toEqual({ id })
+      // G19 says the G18 sentence (T146).
+      expect((thrown as Error).message).toStartWith(
+        "There is no such setting. The settings are image, root, builder, "
+      )
       expect(exitStatusOf(id)).toBe(2)
     }
     expect(parseSettingPath("web.replicas")).toEqual({ later: "replicas" })
@@ -163,16 +173,40 @@ describe("each key set and unset on a built service", () => {
     }
   })
 
-  test("each change's label is its row's id until the words tasks (G1 to G8), its values as the file holds them", () => {
+  test("each change's label is its row's (G1 to G8, G14), its values as G10 reads them, a setting not set by its row's words (T146)", () => {
     const timeout = change(BUILT, "web.build-timeout", "3600")
     expect([timeout.label, timeout.now, timeout.next]).toEqual([
-      "G5",
-      "G5",
-      "3600",
+      "build time limit",
+      "30 minutes",
+      "60 minutes",
     ])
+    expect(change(BUILT, "web.build-timeout", "90").next).toBe("90 seconds")
     const root = change(BUILT, "web.root", "..")
-    expect([root.label, root.next]).toEqual(["G1", ".."])
-    expect(change(BUILT, "web.include", ".env").label).toBe("G8")
+    expect([root.label, root.now, root.next]).toEqual([
+      "root directory",
+      ". (the folder of zekno.app.json)",
+      "..",
+    ])
+    expect(change(BUILT, "web.include", ".env").label).toBe(
+      "files sent although they look like secrets"
+    )
+    const dockerfile = change(BUILT, "web.dockerfile", "docker/web.Dockerfile")
+    expect([dockerfile.label, dockerfile.now, dockerfile.next]).toEqual([
+      "Dockerfile path",
+      "Dockerfile",
+      "docker/web.Dockerfile",
+    ])
+    const network = change(BUILT, "web.build-network", "none")
+    expect([network.label, network.now, network.next]).toEqual([
+      "build network",
+      "internet",
+      "none",
+    ])
+    const stage = change(BUILT, "web.stage", "runner")
+    expect([stage.label, stage.now]).toEqual([
+      "Dockerfile stage",
+      "the last stage",
+    ])
   })
 
   test("the same value, and a setting not set, write nothing: exit status 0, as today", () => {
@@ -186,7 +220,8 @@ describe("each key set and unset on a built service", () => {
 
   test("G17: the builder of a service with no image cannot be unset", () => {
     expect(refusal(BUILT, "web.builder", undefined)).toEqual({
-      refused: "G17",
+      refused:
+        "A service needs an image or a build, so build.builder cannot be unset. To run an image instead, run `zekno settings set web.image <image>`.",
       status: 2,
       line: { id: "G17", service: "web" },
     })
@@ -206,7 +241,11 @@ describe("G12 and G13: one change line from an image to a build, and back", () =
       build: { builder: "dockerfile" },
       port: 3000,
     })
-    expect(got.label).toBe("G12")
+    expect([got.label, got.now, got.next]).toEqual([
+      "source",
+      IMAGE,
+      "built with Dockerfile",
+    ])
   })
 
   test("G13: `set web.image <ref>` on a built service replaces the build, its root and its files to include", () => {
@@ -224,7 +263,11 @@ describe("G12 and G13: one change line from an image to a build, and back", () =
       image: IMAGE,
     })
     expect(web(got.settings)).toEqual({ image: IMAGE, port: 3000 })
-    expect(got.label).toBe("G13")
+    expect([got.label, got.now, got.next]).toEqual([
+      "source",
+      "built with web.Dockerfile",
+      IMAGE,
+    ])
   })
 
   test("both read back and write as one file a deploy reads", () => {
@@ -236,7 +279,7 @@ describe("G12 and G13: one change line from an image to a build, and back", () =
   })
 })
 
-describe("refused values, exit status 2, each by its id", () => {
+describe("refused values, exit status 2, each by its line and words", () => {
   test("G20's forms of step 1", () => {
     for (const [name, value, refused] of [
       ["web.builder", "nixpacks", "builder"],
@@ -255,12 +298,19 @@ describe("refused values, exit status 2, each by its id", () => {
       expect({ name, value, got: refusal(BUILT, name, value) }).toEqual({
         name,
         value,
-        got: { refused: "G20", status: 2, line: { id: "G20", refused } },
+        got: {
+          refused: lineText({ id: "G20", refused }),
+          status: 2,
+          line: { id: "G20", refused },
+        },
       })
+    expect(refusal(BUILT, "web.build-network", "host").refused).toBe(
+      "That is not a build network. Use internet or none."
+    )
     expect(exitStatusOf("G20")).toBe(2)
   })
 
-  test("G20's form for an image under zekno.invalid, any case, any port; an image that is no reference stays today's", () => {
+  test("G20's form for an image under zekno.invalid, any case, any port, said by its id until T153; an image that is no reference stays today's", () => {
     for (const image of ["zekno.invalid/web:1", "ZEKNO.INVALID:5000/web"])
       expect(refusal(IMAGED, "web.image", image)).toEqual({
         refused: "G20",
@@ -274,7 +324,8 @@ describe("refused values, exit status 2, each by its id", () => {
 
   test("G16: the image of a service with no build cannot be unset, also for an app that does not build", () => {
     expect(refusal(IMAGED, "web.image", undefined)).toEqual({
-      refused: "G16",
+      refused:
+        "A service needs an image or a build, so source.image cannot be unset. To build it instead, run `zekno settings set web.builder dockerfile`.",
       status: 2,
       line: { id: "G16", service: "web" },
     })
@@ -327,7 +378,8 @@ describe("refused values, exit status 2, each by its id", () => {
       expect(change(BUILT, "web.root", "app", file).settings).toBeTruthy()
       for (const root of ["..", "out"])
         expect(refusal(BUILT, "web.root", root, file)).toEqual({
-          refused: "G20",
+          refused:
+            "That is not a root directory. Use a folder inside this git repository, such as . or apps/web.",
           status: 2,
           line: { id: "G20", refused: "root" },
         })
@@ -353,16 +405,23 @@ describe("nothing is written on a refusal", () => {
     const text = settingsText(BUILT)
     const file = join(cwd, "zekno.app.json")
     writeFileSync(file, text)
+    // Each refusal's text: its row's words (T146), or the id of a rule with no row yet (T156).
+    const G18 = lineText({ id: "G18" })
     for (const [name, value, unset, id] of [
-      ["web.builder", "railpack", false, "G20"],
+      [
+        "web.builder",
+        "railpack",
+        false,
+        "This version of zekno does not know the builder railpack. Update zekno to use it.",
+      ],
       // A root beyond its reach, checked against the file the command reads (build-reach.ts).
-      ["web.root", "..", false, "G20"],
-      ["web.builder", undefined, true, "G17"],
+      ["web.root", "..", false, lineText({ id: "G20", refused: "root" })],
+      ["web.builder", undefined, true, lineText({ id: "G17", service: "web" })],
       ["web.include", ".env,.env", false, "include_twice"],
       ["db.root", ".", false, "needs_build"],
-      ["db.image", undefined, true, "G16"],
-      ["web.nope", "x", false, "G18"],
-      ["web.build", "x", false, "G19"],
+      ["db.image", undefined, true, lineText({ id: "G16", service: "db" })],
+      ["web.nope", "x", false, G18],
+      ["web.build", "x", false, G18],
     ] as const) {
       let thrown: unknown
       try {

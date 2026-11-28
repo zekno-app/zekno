@@ -364,6 +364,71 @@ describe("the events of a deploy that builds become the screen's state", () => {
       total: 1,
     })
   }, 60_000)
+
+  test("a build that named an image under zekno.invalid: E20's whole lead as the result line in the error colour (J6; T154)", async () => {
+    const m = await builtFolder()
+    server(
+      m,
+      (signed) => [
+        { event: "build", key: signed.keys[0]!, state: "building" },
+        { event: "build", key: signed.keys[0]!, state: "failed" },
+        answer(signed, {
+          outcome: "build_failed",
+          build: { key: signed.keys[0]!, reason: "reserved_image" },
+        }),
+      ],
+      { running: 4 }
+    )
+    const app = await appOn(m)
+    await app.d()
+    await yesAndEnd(app)
+    const deploy = app.state.deploy!
+    expect(deploy.outcome).toBe("build_failed")
+    expect(deploy.result).toEqual({
+      tone: "error",
+      text: "The build of web named an image built for another app, so it failed. shop still runs deploy 4.",
+    })
+    expect(deploy.build?.failure).toMatchObject({
+      reason: "reserved_image",
+      lead: { id: "E20", service: "web", running: 4 },
+    })
+  }, 60_000)
+})
+
+describe("a stop before signing, in the deploy panel with ✖ Checked (lines.md part C; T152, T154)", () => {
+  test("B15 for a `# syntax=` line: the panel and its result line, before any question, nothing sent; a fault of the settings file stays a notice", async () => {
+    const m = await builtFolder()
+    writeFileSync(
+      join(m.project, "Dockerfile"),
+      `# syntax=docker/dockerfile:1\n${DOCKERFILE}`
+    )
+    const stand = server(m, () => [])
+    const app = await appOn(m)
+    await app.d()
+    await app.ended()
+    expect(app.of("ask-build-yes")).toEqual([])
+    expect(app.of("deploy-stage")).toEqual([])
+    expect(app.state.deploy!.result).toEqual({
+      tone: "error",
+      text: "The Dockerfile of web asks for another Dockerfile version with # syntax= (line 1). dev builds only with the version built into its Docker. Remove that line, then deploy again. Nothing was signed.",
+    })
+    expect(app.failures).toEqual([])
+    expect(stand.commands()).not.toContain("deploy")
+
+    // C27, a fault of the settings file, is said in today's form, as today's faults are: a notice, no panel.
+    writeFileSync(join(m.project, "Dockerfile"), DOCKERFILE)
+    writeFileSync(
+      join(m.project, "zekno.app.json"),
+      `${JSON.stringify({ zekno: 1, services: { web: { build: { builder: "dockerfile", timeout: 0 } } } })}\n`
+    )
+    const later = await appOn(m)
+    await later.d()
+    await waitFor(() => later.state.notice !== undefined, "the notice")
+    expect(later.state.notice?.text).toStartWith(
+      "zekno.app.json could not be read as settings."
+    )
+    expect(later.of("deploy-started")).toEqual([])
+  }, 60_000)
 })
 
 describe("J10: d in a folder with a Dockerfile and no settings file", () => {

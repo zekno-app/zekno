@@ -34,7 +34,14 @@
  * once the deploy is prepared, before its session opens (build-yes.ts).
  */
 import { acceptedLinks } from "../project/accepted"
-import { flagsAgain, fromRow, send, shownFile } from "../commands/deploy"
+import { panelRowsOf } from "../shared/build-summary"
+import {
+  buildSummary,
+  flagsAgain,
+  fromRow,
+  send,
+  shownFile,
+} from "../commands/deploy"
 import { expectedValues } from "../project/compose-file"
 import {
   openTeam,
@@ -171,6 +178,7 @@ function inBlocks(ui: Ui): { ui: Ui; next(): void } {
       line: drawing(ui.line),
       code: drawing(ui.code),
       groups: drawing(ui.groups),
+      buildSummary: drawing(ui.buildSummary),
       deploy,
       remote: drawing(ui.remote),
       confirm: drawing(ui.confirm),
@@ -436,8 +444,10 @@ export async function deployAtTerminal(
       fresh: flags.fresh === true,
     })
   let plan = await prepare()
-  // specs/016-build-from-source, CL5: B24 and B26, before the session opens. A file agreed to changes what is sent, so the
-  // deploy is prepared again. Leaving a question once something was made says F8, as every question here does.
+  // specs/016-build-from-source, CL5: the summary's block, then B24 and B26, before the session opens. A file agreed to
+  // changes what is sent, so the deploy is prepared again. Leaving a question once something was made says F8, as every
+  // question here does.
+  buildSummary(ui, plan)
   try {
     if (await askBuildYes(ui, deps.home, plan)) {
       plan.build?.run.remove()
@@ -459,6 +469,9 @@ export async function deployAtTerminal(
         file: shownFile(deps.cwd, plan.from),
         flags: flagsAgain(typed),
         ...fromRow(deps.cwd, plan),
+        ...(plan.build === undefined
+          ? {}
+          : { buildRows: panelRowsOf(plan.build.facts) }),
       }
     )
   } catch (error) {

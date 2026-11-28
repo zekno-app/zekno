@@ -395,7 +395,9 @@ describe("read from the disk, a fault is a stop with exit status 1 and its id as
         file: FILE,
         service: "web",
       })
-      expect((error as BuildStop).message).toBe("C28")
+      expect((error as BuildStop).message).toBe(
+        "zekno.app.json could not be read as settings. web, build.network: use internet or none."
+      )
     })
   })
 

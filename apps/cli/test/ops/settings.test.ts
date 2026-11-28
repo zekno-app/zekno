@@ -17,6 +17,7 @@ import {
   showSettings,
   writeSettingChange,
 } from "../../src/ops/settings"
+import { G18 } from "../../src/settings/build-words"
 import { pipedLines } from "../../src/settings/piped"
 import { reportOf } from "../../src/settings/rows"
 import { checkSettings } from "../../src/settings/schema"
@@ -325,10 +326,10 @@ describe("changing (contracts/commands.md, 'Order of checks'; T049)", () => {
     expect(
       thrown(() => prepareSettingChange(deps, "web.replicas", "2", false))
     ).toEqual(["WrongInput", CS6("replicas")])
-    // specs/016-build-from-source, CL1: no such setting is G18, by its id until the words tasks (CS5 changed, plan item 21 (a)).
+    // specs/016-build-from-source, CL1: no such setting is G18, in its words (CS5 changed, plan item 21 (a); T146).
     expect(
       thrown(() => prepareSettingChange(deps, "web.memroy", "1g", false))
-    ).toEqual(["BuildValueRefused", "G18"])
+    ).toEqual(["BuildValueRefused", G18])
     expect(
       thrown(() => prepareSettingChange(deps, "web.memory", "1g", false))
     ).toEqual(["CliError", SH1])
@@ -354,10 +355,13 @@ describe("changing (contracts/commands.md, 'Order of checks'; T049)", () => {
       "WrongInput",
       "That change cannot be written. worker, networking.publish: set networking.port too, the port it reaches.",
     ])
-    // specs/016-build-from-source, CL1: CS15 became G16, by its id until the words tasks.
+    // specs/016-build-from-source, CL1: CS15 became G16, in its words (T146).
     expect(
       thrown(() => prepareSettingChange(deps, "web.image", undefined, true))
-    ).toEqual(["WrongInput", "G16"])
+    ).toEqual([
+      "WrongInput",
+      "A service needs an image or a build, so source.image cannot be unset. To build it instead, run `zekno settings set web.builder dockerfile`.",
+    ])
     expect(
       prepareSettingChange(deps, "worker.memory", undefined, true)
     ).toEqual({

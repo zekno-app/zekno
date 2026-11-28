@@ -1,8 +1,11 @@
 /**
  * The first deploy in a folder with a Dockerfile, and `zekno settings init`
  * there (specs/016-build-from-source, contracts/cli.md CL6; FR-002 to FR-005,
- * FR-011; tasks T128; quickstart.md, US1's Mac tests). Each line is checked
- * by its id, never its words (FR-092). The server is this repository's
+ * FR-011; tasks T128, T140, T152; quickstart.md, US1's Mac tests). Each line
+ * is checked by its words, as test/settings/build-words.test.ts and
+ * test/pack/words.test.ts pin them against lines.md; the block and the
+ * question at a stand-in terminal are in
+ * build-first-deploy-terminal.test.ts. The server is this repository's
  * runner with the stand-in Docker, `builder`, `builds` and `deploy` answered
  * as CO12 gives them until the upload and the build are built (T130 to
  * T132; test/support/build-session.ts). A temporary `ZEKNO_HOME` and
@@ -23,9 +26,10 @@ import { dirname, join } from "node:path"
 
 import type { Build, Envelope } from "@workspace/core"
 
-import { FIRST_BUILD_ROWS as ROWS } from "../../src/asking/first-build"
 import { NOTHING_DONE } from "../../src/cli/errors"
+import { B24 } from "../../src/pack/words"
 import { readAgreed } from "../../src/profile/agreed"
+import { A12, A14, A18_IMAGE, A7, A8, A9 } from "../../src/settings/build-words"
 import {
   builderAnswer,
   buildsAnswer,
@@ -36,6 +40,24 @@ import {
 import { answering, machine, ready } from "../support/helpers"
 
 type Machine = ReturnType<typeof machine>
+
+/** The answers' rows, as the list draws each: its label, then its detail after a tab (test/support/helpers.ts). */
+const row = ({ label, detail }: { label: string; detail?: string }) =>
+  detail === undefined ? label : `${label}\t${detail}`
+const ROWS = {
+  port: A8(3000).port.label,
+  another: A8(3000).another.label,
+  none: A8(3000).none.label,
+  no: A8(3000).no.label,
+  withPort: A9.port.label,
+  noneWithout: A9.none.label,
+  noWithout: A9.no.label,
+  image: A18_IMAGE.label,
+}
+
+/** What the stand-in terminal was shown of the first question's block: A1, the blocks' titles and rows, then the notes. */
+const block = (asking: ReturnType<typeof answering>) =>
+  asking.lines.find(([kind]) => kind === "buildSummary") ?? []
 
 const WEB = "FROM alpine:3.20\nEXPOSE 3000\nCOPY . /app\n"
 
@@ -70,10 +92,6 @@ const settingsOf = (m: Machine) =>
     services: Record<string, Record<string, Record<string, unknown>>>
   }
 
-/** The notes the stand-in terminal was given, in order. */
-const notes = (asking: ReturnType<typeof answering>) =>
-  asking.lines.filter(([kind]) => kind === "note").map(([, text]) => text)
-
 /** Nothing was written in the folder or kept on this machine. */
 function nothingWritten(m: Machine): void {
   expect(existsSync(join(m.project, "zekno.app.json"))).toBe(false)
@@ -93,29 +111,36 @@ describe("zekno deploy at a terminal, in a folder with only a Dockerfile", () =>
     expect(await m.zekno("deploy")).toBe(0)
     expect(asking.asked[0]).toEqual({
       kind: "choose",
-      question: "A7",
-      rows: [ROWS.port, ROWS.another, ROWS.none, ROWS.no],
+      question: A7({ ignore: true }),
+      rows: Object.values(A8(3000)).map(row),
     })
     expect(asking.asked[1]).toMatchObject({
       kind: "ask",
       question: "Name for this app",
     })
-    expect(notes(asking).slice(0, 6)).toEqual([
-      "A1",
-      "A2",
-      "A3",
-      "A4",
-      "A5",
-      "A6",
+    const shown = block(asking)
+    expect(shown.slice(0, 3)).toEqual([
+      "buildSummary",
+      "This folder has a Dockerfile, and no zekno.app.json or compose.yaml.",
+      "Sends this folder to your server",
     ])
-    expect(m.out).toContain("A12")
+    expect(shown).toContain("Writes zekno.app.json")
+    // A4 under the settings file, then A5's block (T152): its title, and its box's lines, A6 first.
+    expect(shown.slice(-5)).toEqual([
+      "web is given PORT=3000, to match its port.",
+      "Writes .dockerignore",
+      "# Written by zekno deploy. What is listed here is not sent to the server.",
+      "**/node_modules",
+      "**/.venv",
+    ])
+    expect(m.out).toContain(A12({ id: "A12", ignore: true }))
 
     expect(settingsOf(m).services.web).toEqual({
       build: { builder: "dockerfile", dockerfile: "Dockerfile" },
       networking: { port: 3000 },
     })
     expect(readFileSync(join(m.project, ".dockerignore"), "utf8")).toBe(
-      "# A6\n**/node_modules\n**/.venv\n"
+      "# Written by zekno deploy. What is listed here is not sent to the server.\n**/node_modules\n**/.venv\n"
     )
     expect(readAgreed(m.home).folders).toEqual([
       {
@@ -124,7 +149,9 @@ describe("zekno deploy at a terminal, in a folder with only a Dockerfile", () =>
       },
     ])
     // B24 is not asked again: the first question's yes was it (FR-002).
-    expect(asking.asked.map(({ question }) => question)).not.toContain("B24")
+    expect(asking.asked.map(({ question }) => question)).not.toContain(
+      B24({ id: "B24", server: "dev" })
+    )
     const signed = stand.inputs("deploy").at(-1) as { envelope: Envelope }
     const payload = payloadOf(signed.envelope)
     expect((payload.builds as Build[]).length).toBe(1)
@@ -141,7 +168,7 @@ describe("zekno deploy at a terminal, in a folder with only a Dockerfile", () =>
     ])
     expect(await m.zekno("deploy")).toBe(1)
     expect(asking.asked.map(({ kind, question }) => [kind, question])).toEqual([
-      ["choose", "A7"],
+      ["choose", A7({ ignore: true })],
       ["ask", "Your name"],
       ["ask", "Where is the server?"],
     ])
@@ -183,12 +210,9 @@ describe("zekno deploy at a terminal, in a folder with only a Dockerfile", () =>
       { yes: false },
     ])
     expect(await worker.zekno("deploy")).toBe(0)
-    expect(asked.asked[0]!.rows).toEqual([
-      ROWS.withPort,
-      ROWS.noneWithout,
-      ROWS.noWithout,
-    ])
-    expect(notes(asked).slice(0, 3)).toEqual(["A1", "A2", "A3"])
+    expect(asked.asked[0]!.rows).toEqual(Object.values(A9).map(row))
+    // No port: no Networking row and no PORT line (board `BuildFirstDeploy`, A9).
+    expect(block(asked).join("\n")).not.toContain("PORT=")
     expect(settingsOf(worker).services.web!.networking).toBeUndefined()
   }, 60_000)
 
@@ -201,7 +225,10 @@ describe("zekno deploy at a terminal, in a folder with only a Dockerfile", () =>
       { yes: false },
     ])
     expect(await m.zekno("deploy")).toBe(0)
-    expect(notes(asking).slice(0, 4)).toEqual(["A1", "A2", "A3", "A4"])
+    expect(asking.asked[0]!.question).toBe(A7({ ignore: false }))
+    expect(block(asking).at(-1)).toBe(
+      "web is given PORT=3000, to match its port."
+    )
     expect(readFileSync(join(m.project, ".dockerignore"), "utf8")).toBe(
       "dist\n"
     )
@@ -234,17 +261,17 @@ describe("several Dockerfiles (FR-004, plan item 19 (a))", () => {
     server(m)
     const asking = answering(m, [
       { choose: "Dockerfile.dev" },
-      { choose: ROWS.port },
+      { choose: A8(5173).port.label },
       { type: "shop" },
       { yes: false },
     ])
     expect(await m.zekno("deploy")).toBe(0)
     expect(asking.asked[0]).toEqual({
       kind: "choose",
-      question: "A14",
-      rows: ["Dockerfile", "Dockerfile.dev"],
+      question: A14.question,
+      rows: ["Dockerfile\tnames port 3000", "Dockerfile.dev\tnames port 5173"],
     })
-    expect(asking.asked[1]!.question).toBe("A7")
+    expect(asking.asked[1]!.question).toBe(A7({ ignore: true }))
     expect(settingsOf(m).services.web).toEqual({
       build: { builder: "dockerfile", dockerfile: "Dockerfile.dev" },
       networking: { port: 5173 },
@@ -261,7 +288,10 @@ describe("several Dockerfiles (FR-004, plan item 19 (a))", () => {
       { yes: false },
     ])
     expect(await m.zekno("deploy")).toBe(0)
-    expect(asking.asked[0]!.rows).toEqual(["Dockerfile", "api/Dockerfile"])
+    expect(asking.asked[0]!.rows).toEqual([
+      "Dockerfile\tnames port 3000",
+      "api/Dockerfile\tnames port 3000",
+    ])
 
     const ignored = await folderWith({
       Dockerfile: WEB,
@@ -275,7 +305,7 @@ describe("several Dockerfiles (FR-004, plan item 19 (a))", () => {
       { yes: false },
     ])
     expect(await ignored.zekno("deploy")).toBe(0)
-    expect(one.asked[0]!.question).toBe("A7")
+    expect(one.asked[0]!.question).toBe(A7({ ignore: false }))
   }, 60_000)
 
   test("no file named exactly Dockerfile: the Dockerfile.* and *.Dockerfile files are listed, even one", async () => {
@@ -292,7 +322,7 @@ describe("several Dockerfiles (FR-004, plan item 19 (a))", () => {
     ])
     expect(await m.zekno("deploy")).toBe(0)
     expect(asking.asked[0]!.rows).toEqual([
-      "Dockerfile.prod",
+      "Dockerfile.prod\tnames port 3000",
       "worker.Dockerfile",
     ])
     expect(settingsOf(m).services.web!.build).toEqual({
@@ -309,7 +339,7 @@ describe("several Dockerfiles (FR-004, plan item 19 (a))", () => {
       { yes: false },
     ])
     expect(await one.zekno("deploy")).toBe(0)
-    expect(asked.asked[0]!.rows).toEqual(["Dockerfile.prod"])
+    expect(asked.asked[0]!.rows).toEqual(["Dockerfile.prod\tnames port 3000"])
   }, 60_000)
 })
 
@@ -338,7 +368,7 @@ describe("unchanged where CL6 does not apply", () => {
     const asking = answering(m, ["leave"])
     expect(await m.zekno("deploy")).toBe(1)
     expect(asking.asked.map(({ kind }) => kind)).toEqual(["choose"])
-    expect(asking.asked[0]!.question).not.toBe("A7")
+    expect(asking.asked[0]!.question).not.toBe(A7({ ignore: true }))
   }, 60_000)
 
   test("`-f` names the file: no first question", async () => {
@@ -357,21 +387,30 @@ describe("zekno settings init in a folder with a Dockerfile (A18, G25)", () => {
     const asking = answering(m, [{ choose: ROWS.port }, { type: "api" }])
     expect(await m.zekno("settings", "init")).toBe(0)
     expect(asking.asked.map(({ question }) => question)).toEqual([
-      "A18",
+      A7({ ignore: true }),
       "Service name",
     ])
     expect(asking.asked[0]!.rows).toEqual([
-      ROWS.port,
-      ROWS.another,
-      ROWS.none,
-      ROWS.image,
+      ...Object.values(A8(3000)).slice(0, 3).map(row),
+      row(A18_IMAGE),
     ])
     expect(settingsOf(m).services.api).toEqual({
       build: { builder: "dockerfile", dockerfile: "Dockerfile" },
       networking: { port: 3000 },
     })
     expect(existsSync(join(m.project, ".dockerignore"))).toBe(true)
-    expect(m.out).toContain("G25")
+    // G25 (T152): IN3's form naming both files, in A12's words.
+    expect(m.out).toContain(
+      "Written zekno.app.json and .dockerignore  Run zekno deploy to use it."
+    )
+    // Before the question only A5's block: no A1, no block of what is sent, no settings file's block.
+    expect(block(asking)).toEqual([
+      "buildSummary",
+      "Writes .dockerignore",
+      "# Written by zekno deploy. What is listed here is not sent to the server.",
+      "**/node_modules",
+      "**/.venv",
+    ])
     // `zekno settings init` is no deploy: the folder is asked about at its first deploy (B24).
     expect(existsSync(join(m.home, "agreed.json"))).toBe(false)
   }, 60_000)
@@ -385,7 +424,7 @@ describe("zekno settings init in a folder with a Dockerfile (A18, G25)", () => {
     ])
     expect(await m.zekno("settings", "init")).toBe(0)
     expect(asking.asked.map(({ question }) => question)).toEqual([
-      "A18",
+      A7({ ignore: true }),
       "Image",
       "Service name",
     ])

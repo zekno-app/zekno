@@ -12,6 +12,8 @@ import type { BuildCallbacks } from "../ops/deploy-send-build"
 import { shownFile } from "../project/shown"
 import { sanitize } from "../server/sanitize"
 import { DP3 } from "../settings/words"
+import { lineText } from "../shared/build-lines"
+import { buildSummaryOf, panelRowsOf } from "../shared/build-summary"
 import { plainDeployView, type DeployStart } from "../shared/deploy"
 
 /** Kept where earlier tests and tools look for them. */
@@ -85,6 +87,8 @@ export async function send(
   const https = options.json
     ? undefined
     : await httpsAfter(deps, result, (shown) => view.https?.(shown))
+  const failure =
+    result.outcome === "build_failed" ? result.build?.failure : undefined
   await view.end({
     outcome: result.outcome,
     sequence: result.sequence,
@@ -98,6 +102,7 @@ export async function send(
     ...(result.report.startLimit === undefined
       ? {}
       : { startLimit: result.report.startLimit }),
+    ...(failure === undefined ? {} : { failed: lineText(failure.lead) }),
   })
   return result.outcome === "started" ? 0 : 1
 }
@@ -123,6 +128,22 @@ export function fromRow(
 }
 
 /**
+ * A deploy that builds (specs/016-build-from-source, contracts/cli.md CL5):
+ * its summary said before anything is signed, at a terminal as the block
+ * above the panel and with no terminal or with `--json` as sentences on
+ * standard error (B29); and the panel's `builds` and `sends` rows (B28, D12).
+ * Nothing for a deploy that does not build.
+ */
+export function buildSummary(
+  ui: Deps["ui"],
+  plan: Pick<DeployPlan, "build">
+): Pick<DeployStart, "buildRows"> {
+  if (plan.build === undefined) return {}
+  ui.buildSummary(buildSummaryOf(plan.build.facts))
+  return { buildRows: panelRowsOf(plan.build.facts) }
+}
+
+/**
  * `fresh`: `--fresh`, a fresh build of every built service
  * (specs/016-build-from-source, contracts/cli.md CL7 and CL12), handed to
  * the deploy's plan for the operation to sign (tasks T126, T129).
@@ -136,12 +157,14 @@ export async function deploy(
     skipDnsCheck: options.skipDnsCheck === true,
     fresh: options.fresh === true,
   }
+  const rows = buildSummary(deps.ui, plan)
   const start: DeployStart = {
     app: plan.app,
     server: plan.server.name,
     file: shownFile(deps.cwd, plan.from),
     flags: flagsAgain(options.typed),
     ...fromRow(deps.cwd, plan),
+    ...rows,
   }
   return send(deps, plan, options, start)
 }

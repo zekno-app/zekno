@@ -4,10 +4,10 @@
  * reason a `deploy` or `apply` check can give has a sentence of its own, the
  * version-2 sentences only for a deploy signed as version 2, and today's
  * sentences for everything else, word for word as at e7b0146. Protocol 6's
- * five refusals (specs/016-build-from-source, contracts/core.md CO10;
- * contracts/cli.md CL7, "The answer") say, until the words tasks, the id of
- * their row of that feature's design/lines.md: no sentence is written in a
- * logic task (FR-092; tasks T104).
+ * refusals (specs/016-build-from-source, contracts/core.md CO10;
+ * contracts/cli.md CL7, "The answer") say R11 to R13 of that feature's
+ * design/lines.md (tasks T143); `low_disk` and `pack_missing` keep their
+ * ids here, as `BUILDING` says why.
  */
 import { describe, expect, test } from "bun:test"
 import {
@@ -82,16 +82,22 @@ const R9 =
 const EVERY = [...DEPLOY_REFUSALS, ...DEPLOY_V2_REFUSALS, ...RUNNER_REFUSALS]
 
 /**
- * Protocol 6's refusals and the row of specs/016-build-from-source/design/
- * lines.md each says (contracts/cli.md CL7, "The answer"): R11 to R14, and
- * for `pack_missing` D20, the line of pieces still missing once the rounds
- * of CL7 step 12 are spent (a rollback says G43 or G44, tasks T134). Until
- * the words tasks, the id is the text said.
+ * Protocol 6's refusals and what specs/016-build-from-source/design/lines.md
+ * says for each (contracts/cli.md CL7, "The answer"): R11 to R13 word for
+ * word (tasks T143; test/shared/build-runner-words.test.ts pins them against
+ * the rows). R14 needs the server's name, which `explain` does not know, so
+ * `low_disk` keeps its id here and is said in its words by the deploy that
+ * builds (ops/deploy-send-build.ts, `buildRefusal`); `pack_missing` says
+ * D20, the line of pieces still missing once the rounds of CL7 step 12 are
+ * spent, by its id until its task (T153; a rollback says G43 or G44).
  */
 const BUILDING: Record<string, string> = {
-  pack_mismatch: "R11",
-  docker_too_old: "R12",
-  no_build_plugin: "R13",
+  pack_mismatch:
+    "What this deploy sent to build does not match what it signed. Nothing of it ran. Run zekno deploy again.",
+  docker_too_old:
+    "The server's Docker is older than 29.5, too old to build. Nothing of this deploy ran. Update Docker on that server; zekno doctor shows its version.",
+  no_build_plugin:
+    "The server's Docker has no build plugin, so it cannot build. Nothing of this deploy ran. Run zekno doctor to see what to install.",
   low_disk: "R14",
   pack_missing: "D20",
 }
@@ -185,10 +191,18 @@ describe("explain and RunnerRefused, as before", () => {
     expect(explain("expired")).toBe(R6)
   })
 
-  test("explain gives protocol 6's five refusals their row's id, to any request: `pack` is refused low_disk or pack_mismatch too (CO10)", () => {
-    for (const [reason, id] of Object.entries(BUILDING))
-      expect({ reason, said: explain(reason) }).toEqual({ reason, said: id })
+  test("explain gives protocol 6's refusals R11 to R13, to any request: `pack` is refused pack_mismatch too (CO10); low_disk and pack_missing keep their ids", () => {
+    for (const [reason, said] of Object.entries(BUILDING))
+      expect({ reason, said: explain(reason) }).toEqual({ reason, said })
     expect(new RunnerRefused("low_disk").message).toBe("R14")
+    for (const line of [
+      BUILDING.pack_mismatch!,
+      BUILDING.docker_too_old!,
+      BUILDING.no_build_plugin!,
+    ]) {
+      fitsOneLine(line)
+      keepsTheHabits(line)
+    }
   })
 
   test("RunnerRefused keeps its reason; its sentence is explain's unless one is given", () => {

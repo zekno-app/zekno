@@ -65,8 +65,8 @@ describe("the test set", () => {
       "use an object of sections.",
       "deploy: use an object.",
       "a setting this zekno does not know",
-      // specs/016-build-from-source, CL1: SV7 became C26, said by its id until the words tasks (FR-092).
-      "C26",
+      // specs/016-build-from-source, CL1: SV7 says C26's words (plan item 21 (a)).
+      "a service needs an image or a build",
       "use an image reference",
       "use a command, or leave start out",
       "a quote does not close.",
@@ -342,7 +342,11 @@ describe("the order of checks (contracts/settings-file.md)", () => {
           services: { web: { deploy: {} }, api: { source: 5 } },
         })
       )
-    ).toBe("C26")
+    ).toBe(
+      form(
+        "web, source.image: a service needs an image or a build, such as ghcr.io/acme/web:1.4.2."
+      )
+    )
   })
 
   test("5: a name before its value", () => {

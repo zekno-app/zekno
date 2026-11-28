@@ -5,8 +5,9 @@
  * as G10 reads them, only what is set for `zekno settings` and every row for
  * the settings screen, and the changed mark set by a build setting, compared
  * with the builds this machine's history keeps, never by `root` or
- * `include`. No words: labels and settings not set are their rows' ids
- * (FR-092).
+ * `include`. Labels, values and settings not set are their rows' words
+ * (G1 to G8, G10; tasks T146), pinned against lines.md in
+ * build-setting-words.test.ts.
  */
 import { describe, expect, test } from "bun:test"
 import { builtImageName, type Build } from "@workspace/core"
@@ -97,56 +98,58 @@ function deployedOf(web: ServiceSettings): Settings {
 describe("reportOf: what `zekno settings` prints for a built service", () => {
   test("root and include under Source, the Build section between Source and Deploy, only what is set", () => {
     expect(webRows(app(BUILT))).toEqual([
-      "Source G1 apps/web",
-      "Source G8 .env",
-      'Build G2 G10 {"builder":"dockerfile"}',
-      "Build G3 web.Dockerfile",
-      "Build G4 runner",
-      'Build G5 G10 {"minutes":60}',
-      "Build G6 none",
+      "Source root apps/web",
+      "Source include .env",
+      'Build builder Dockerfile {"builder":"dockerfile"}',
+      "Build dockerfile web.Dockerfile",
+      "Build stage runner",
+      'Build time limit 60 minutes {"minutes":60}',
+      "Build network none",
       "Networking port 3000, not published",
     ])
     expect(webRows(app({ build: { builder: "dockerfile" } }))).toEqual([
-      'Build G2 G10 {"builder":"dockerfile"}',
+      'Build builder Dockerfile {"builder":"dockerfile"}',
     ])
   })
 
   test("G10: a time limit in minutes when whole, else in seconds", () => {
-    for (const [timeout, value] of [
-      [60, { minutes: 1 }],
-      [1800, { minutes: 30 }],
-      [7200, { minutes: 120 }],
-      [90, { seconds: 90 }],
-      [1, { seconds: 1 }],
+    for (const [timeout, value, shown] of [
+      [60, { minutes: 1 }, "1 minute"],
+      [1800, { minutes: 30 }, "30 minutes"],
+      [7200, { minutes: 120 }, "120 minutes"],
+      [90, { seconds: 90 }, "90 seconds"],
+      [1, { seconds: 1 }, "1 second"],
     ] as const) {
       const rows = reportOf(app({ build: { builder: "dockerfile", timeout } }))
         .services[0]!.rows
-      expect(rows.find((row) => row.label === "G5")!.value).toEqual(value)
+      const row = rows.find((each) => each.label === "time limit")!
+      expect(row.value).toEqual(value)
+      expect(row.shown).toBe(shown)
     }
   })
 
   test("a service that runs an image has no Build section and no root, as today", () => {
     const rows = reportOf(DESIGN_SETTINGS).services.flatMap((s) => s.rows)
     expect(rows.some((row) => row.section === "Build")).toBe(false)
-    expect(rows.some((row) => row.label === "G1")).toBe(false)
+    expect(rows.some((row) => row.label === "root")).toBe(false)
     expect(webRows(app({ image: "nginx:1.27" }))).toEqual([
       "Source image nginx:1.27",
     ])
   })
 })
 
-describe("screenRows: every row of the settings screen, those not set by their row's id (J15, J16)", () => {
+describe("screenRows: every row of the settings screen, those not set by their row's words (J15, J16)", () => {
   test("a built service with only its builder: Source and Build in place of the image row, the rest as today", () => {
     const service = ["web", { build: { builder: "dockerfile" } }] as const
     const rows = lines(screenRows(service))
     expect(rows.slice(0, 7)).toEqual([
-      "Source G1 G1 (not set)",
-      "Source G8 G8 (not set)",
-      'Build G2 G10 {"builder":"dockerfile"}',
-      "Build G3 G3 (not set)",
-      "Build G4 G4 (not set)",
-      "Build G5 G5 (not set)",
-      "Build G6 G6 (not set)",
+      "Source root . (the folder of zekno.app.json) (not set)",
+      "Source include none (not set)",
+      'Build builder Dockerfile {"builder":"dockerfile"}',
+      "Build dockerfile Dockerfile (not set)",
+      "Build stage the last stage (not set)",
+      "Build time limit 30 minutes (not set)",
+      "Build network internet (not set)",
     ])
     const today = lines(screenRows(["web", { image: "nginx:1.27" }]))
     expect(today[0]).toBe("Source image nginx:1.27")
@@ -184,7 +187,7 @@ describe("changed, not deployed: against the builds of the latest accepted deplo
     // A setting left out reads as its default, as the deploy signed it.
     const bare = { build: { builder: "dockerfile" }, port: 3000 } as const
     expect(webRows(app(bare), deployedOf(bare))).toEqual([
-      'Build G2 G10 {"builder":"dockerfile"}',
+      'Build builder Dockerfile {"builder":"dockerfile"}',
       "Networking port 3000, not published",
     ])
   })
@@ -196,13 +199,13 @@ describe("changed, not deployed: against the builds of the latest accepted deplo
       build: { builder: "dockerfile", dockerfile: "Dockerfile", timeout: 90 },
     })
     expect(webRows(changed, deployed)).toEqual([
-      "Source G1 apps/web",
-      "Source G8 .env",
-      'Build G2 G10 {"builder":"dockerfile"}',
-      "Build G3 Dockerfile ! was web.Dockerfile",
-      "Build G4 G4 (not set) ! was runner",
-      'Build G5 G10 {"seconds":90} ! was G10 {"minutes":60}',
-      "Build G6 G6 (not set) ! was none",
+      "Source root apps/web",
+      "Source include .env",
+      'Build builder Dockerfile {"builder":"dockerfile"}',
+      "Build dockerfile Dockerfile ! was web.Dockerfile",
+      "Build stage the last stage (not set) ! was runner",
+      'Build time limit 90 seconds {"seconds":90} ! was 60 minutes {"minutes":60}',
+      "Build network internet (not set) ! was none",
       "Networking port 3000, not published",
     ])
   })
@@ -228,7 +231,7 @@ describe("changed, not deployed: against the builds of the latest accepted deplo
     const fromImage = deployedSettings(composeText(imaged))
     expect(fromImage).toEqual(imaged)
     expect(webRows(app(BUILT), fromImage)[2]).toBe(
-      'Build G2 G10 {"builder":"dockerfile"} !'
+      'Build builder Dockerfile {"builder":"dockerfile"} !'
     )
   })
 })

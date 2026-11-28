@@ -139,6 +139,24 @@ describe("C10: an image under zekno.invalid, any case, any port", () => {
   })
 })
 
+describe("text from the Dockerfile in a stop is cleaned where the line is made", () => {
+  const CLIP = "\u001b]52;c;aGk=\u0007"
+  const LINK = "\u001b]8;;https://evil.example\u0007x\u001b]8;;\u0007"
+
+  test("C18's stage names and C11's instruction hold no control character", () => {
+    expect(
+      stopOf(() =>
+        check(`FROM node:22 AS a${CLIP}b\nFROM node:22 AS c${LINK}\n`, {
+          stage: "release",
+        })
+      )
+    ).toMatchObject({ id: "C18", stages: ["ab", "cx"] })
+    expect(
+      stopOf(() => check(`ARG BASE=node\nFROM \${BASE%%:*}${LINK}\n`))
+    ).toMatchObject({ id: "C11", instruction: "FROM ${BASE%%:*}x" })
+  })
+})
+
 describe("C11: a name that cannot be resolved fully", () => {
   test("a variable with no value, named for its default", () => {
     expect(stopOf(() => check("FROM ${BASE}\n"))).toEqual({

@@ -33,7 +33,11 @@ import {
   pieceFingerprint,
 } from "@workspace/core"
 
-import { BuildStop, type BuildLine } from "../../src/shared/build-lines"
+import {
+  BuildStop,
+  lineText,
+  type BuildLine,
+} from "../../src/shared/build-lines"
 import { createPacks, packFolder, type Sealing } from "../../src/pack/chunks"
 import { readIgnoreFile } from "../../src/pack/ignore"
 import { spoolPack } from "../../src/pack/spool"
@@ -118,7 +122,9 @@ async function stopOf(work: () => Promise<unknown>): Promise<BuildLine> {
     await work()
   } catch (error) {
     expect(error).toBeInstanceOf(BuildStop)
-    expect((error as BuildStop).message).toBe((error as BuildStop).line.id)
+    expect((error as BuildStop).message).toBe(
+      lineText((error as BuildStop).line)
+    )
     return (error as BuildStop).line
   }
   throw new Error("expected a stop")

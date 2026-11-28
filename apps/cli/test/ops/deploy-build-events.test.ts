@@ -1,7 +1,9 @@
 /**
  * Events, outcomes and refusals of a deploy that builds
  * (specs/016-build-from-source, contracts/cli.md CL7 step 13 and "The
- * answer"; CL14, "Every text from the server"; tasks T132). The upload is
+ * answer"; CL14, "Every text from the server"; tasks T132, and T139 for what
+ * checks L2 and L9 settled on 2026-11-28: F4a and R12a for a build plugin
+ * below 0.34.1, E20 for `reserved_image`). The upload is
  * T130's, so a scripted stand-in runner answers `builder`, `builds` and
  * `deploy` with the events and the answer a runner of protocol 6 sends
  * (test/support/build-events.ts); `version`, `status` and `records` are this
@@ -15,7 +17,9 @@ import { describe, expect, test } from "bun:test"
 import { RunnerRefused } from "../../src/cli/errors"
 import { buildRefusal, copiedSources } from "../../src/ops/deploy-send-build"
 import { readBuildOutput } from "../../src/profile/build-output"
-import { BuildStop } from "../../src/shared/build-lines"
+import { BuildStop, exitStatusOf, lineText } from "../../src/shared/build-lines"
+import { failureLines } from "../../src/shared/deploy-build"
+import { tooOld } from "../../src/shared/docker-floors"
 import {
   answer,
   built,
@@ -181,6 +185,17 @@ describe("the runner's refusals of a deploy that builds", () => {
   const refusals: [string, Record<string, unknown>, string][] = [
     ["pack_mismatch", {}, "R11"],
     ["docker_too_old", { docker: { engine: "28.0.0", buildx: null } }, "R12"],
+    // Item 11 (a): the build plugin below 0.34.1 with an engine at its floor is R12a; an old engine is said first.
+    [
+      "docker_too_old",
+      { docker: { engine: "29.5.0", buildx: "0.30.1" } },
+      "R12a",
+    ],
+    [
+      "docker_too_old",
+      { docker: { engine: "28.5.0", buildx: "0.30.1" } },
+      "R12",
+    ],
     ["no_build_plugin", {}, "R13"],
     [
       "low_disk",
@@ -189,21 +204,63 @@ describe("the runner's refusals of a deploy that builds", () => {
     ],
   ]
 
-  test("pack_mismatch R11, docker_too_old R12, no_build_plugin R13, low_disk R14: by id, exit status 1, no number used", async () => {
+  test("pack_mismatch R11, docker_too_old R12 or R12a, no_build_plugin R13, low_disk R14: in their words (T143, T154), exit status 1, no number used", async () => {
+    // The words each id says: R14 with the server's name and the disk the runner reported.
+    const words: Record<string, string> = {
+      R11: lineText({ id: "R11" }),
+      R12: lineText({ id: "R12" }),
+      R12a: lineText({ id: "R12a" }),
+      R13: lineText({ id: "R13" }),
+      R14: lineText({
+        id: "R14",
+        server: "dev",
+        free: 1_000_000_000,
+        floor: 2_000_000_000,
+      }),
+    }
+    expect(Object.values(words).some((text) => /^R1\d/.test(text))).toBe(false)
     for (const [reason, fields, id] of refusals) {
       const m = await folderWith({ web: built() })
       server(m, () => [{ result: { outcome: "refused", reason, ...fields } }])
       const { result } = await deployOnce(m)
-      expect({ reason, message: (result as Error).message }).toEqual({
+      const said = (result as Error).message
+      expect({ reason, fields, said }).toEqual({
         reason,
-        message: id,
+        fields,
+        said: words[id]!,
       })
+      if (result instanceof BuildStop) expect<string>(result.line.id).toBe(id)
       expect((await historyOf(m)).entries).toEqual([])
       m.err.length = 0
       expect(await m.zekno("deploy", ...WHERE)).toBe(1)
-      expect(m.err).toEqual([id])
+      // The summary's sentences come first, before anything is signed (B29); the refusal ends the run.
+      expect(m.err.at(-1)).toBe((result as Error).message)
     }
-  }, 120_000)
+  }, 180_000)
+
+  test("R12a only when the build plugin alone is below 0.34.1 (item 11 (a)); the engine is said first", () => {
+    const refused = (docker: { engine: string; buildx: string | null }) =>
+      buildRefusal(
+        new RunnerRefused("docker_too_old", "R12", undefined, docker),
+        { protocol: 6 }
+      )
+    expect(refused({ engine: "29.8.2", buildx: "0.30.1" })).toMatchObject({
+      line: { id: "R12a" },
+    })
+    expect(exitStatusOf("R12a")).toBe(1)
+    for (const docker of [
+      { engine: "28.5.0", buildx: "0.30.1" },
+      { engine: "29.8.2", buildx: null },
+      { engine: "29.8.2", buildx: "0.34.1" },
+    ])
+      expect(refused(docker)).toBeInstanceOf(RunnerRefused)
+    expect(tooOld({ engine: "29.5.0", buildx: "0.34.0" })).toBe("buildx")
+    expect(tooOld({ engine: "29.4.9", buildx: "0.34.0" })).toBe("engine")
+    expect(tooOld({ engine: null, buildx: "0.30.1" })).toBe("engine")
+    expect(tooOld({ engine: "29.5.0", buildx: "0.34.1-desktop.1" })).toBe(
+      "engine"
+    )
+  })
 
   test("low_disk carries the free space and the floor the runner reported, R14's values", async () => {
     const m = await folderWith({ web: built() })
@@ -232,6 +289,119 @@ describe("the runner's refusals of a deploy that builds", () => {
     const other = new RunnerRefused("pack_mismatch")
     expect(buildRefusal(other, { protocol: 5 })).toBe(other)
   })
+})
+
+describe("what checks L2 and L9 settled on 2026-11-28 (T139)", () => {
+  test("F4a: builder says docker_too_old for a build plugin below 0.34.1; the stop before signing names it, exit status 1, nothing signed", async () => {
+    const m = await folderWith({ web: built() })
+    const stand = server(m, () => [], {
+      builder: {
+        can: "docker_too_old",
+        docker: {
+          engine: "29.8.2",
+          buildx: "0.30.1",
+          buildkit: "0.25.1",
+          driver: "docker",
+        },
+      },
+    })
+    const { result } = await deployOnce(m)
+    expect(result).toBeInstanceOf(BuildStop)
+    expect((result as BuildStop).line).toEqual({
+      id: "F4a",
+      server: "dev",
+      buildx: "0.30.1",
+    })
+    expect(exitStatusOf("F4a")).toBe(1)
+    expect(stand.commands()).not.toContain("deploy")
+    expect((await historyOf(m)).entries).toEqual([])
+    m.err.length = 0
+    expect(await m.zekno("deploy", ...WHERE)).toBe(1)
+    expect(m.err[0]).toBe("Sends 2 files, 1 MB to dev.")
+    expect(m.err.at(-1)).toBe(lineText((result as BuildStop).line))
+  }, 60_000)
+
+  test("an old engine with an old build plugin is still F4", async () => {
+    const m = await folderWith({ web: built() })
+    server(m, () => [], {
+      builder: {
+        can: "docker_too_old",
+        docker: {
+          engine: "28.5.1",
+          buildx: "0.30.1",
+          buildkit: "0.25.1",
+          driver: "docker",
+        },
+      },
+    })
+    const { result } = await deployOnce(m)
+    expect((result as BuildStop).line).toEqual({
+      id: "F4",
+      server: "dev",
+      engine: "28.5.1",
+    })
+  }, 60_000)
+
+  test("reserved_image is an outcome with E20's lead: exit status 1, with no terminal and with --json (E19), the history records build_failed", async () => {
+    const m = await folderWith({ web: built() })
+    let key = ""
+    server(
+      m,
+      (signed) => {
+        key = signed.keys[0]!
+        return [
+          { event: "build", key, state: "building" },
+          { event: "build", key, state: "failed" },
+          answer(signed, {
+            outcome: "build_failed",
+            build: { key, reason: "reserved_image" },
+          }),
+        ]
+      },
+      { running: 6, number: () => 6 }
+    )
+    const { result, stages } = await deployOnce(m)
+    expect(result).toMatchObject({
+      outcome: "build_failed",
+      build: {
+        failure: {
+          key,
+          reason: "reserved_image",
+          lead: {
+            id: "E20",
+            service: "web",
+            server: "dev",
+            app: "shop",
+            running: 6,
+          },
+        },
+      },
+    })
+    expect(stages.at(-1)).toBe("build_failed")
+    expect(exitStatusOf("E20")).toBe(1)
+    const failure = (
+      result as { build: { failure: Parameters<typeof failureLines>[0] } }
+    ).build.failure
+    // E20 carries its own line of what to do, as E7 to E13 do: no E6.
+    expect(failureLines(failure).map((line) => line.id)).toEqual(["E20", "E3"])
+    expect((await historyOf(m)).entries.at(-1)!.outcome).toBe("build_failed")
+
+    m.err.length = 0
+    m.out.length = 0
+    expect(await m.zekno("deploy", ...WHERE)).toBe(1)
+    expect(m.out).toEqual([])
+    // E18: with no terminal, standard error ends with E20's lead.
+    expect(m.err.at(-1)).toBe(
+      "The build of web named an image built for another app, so it failed. shop still runs deploy 6."
+    )
+    m.out.length = 0
+    expect(await m.zekno("deploy", ...WHERE, "--json")).toBe(1)
+    expect(m.out).toHaveLength(1)
+    expect(JSON.parse(m.out[0]!)).toMatchObject({
+      outcome: "build_failed",
+      build: { reason: "reserved_image" },
+    })
+  }, 90_000)
 })
 
 describe("copiedSources: what a failed COPY or ADD step names", () => {

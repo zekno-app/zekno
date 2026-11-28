@@ -66,7 +66,10 @@ describe("a Build row written from the settings screen", () => {
     const folder = await builtFolder()
     expect(await folder.writeRoot("..")).toMatchObject({
       type: "setting-refused",
-      notice: { tone: "error", text: "G20" },
+      notice: {
+        tone: "error",
+        text: "That is not a root directory. Use a folder inside this git repository, such as . or apps/web.",
+      },
     })
     expect(readFileSync(folder.file, "utf8")).toBe(folder.text)
   }, 60_000)
