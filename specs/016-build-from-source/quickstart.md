@@ -40,7 +40,7 @@ All on `ubuntu-24.04` unless marked, in parallel, each with a time limit, with n
 
 | Job | Stand-in | Runs | Time limit |
 |---|---|---|---|
-| `checks` (engine: floor, newest × store: containerd, overlay2) | the floor runs every check of the row; the newest runs L2, L8, L9, L12, L13, L15, L17 and L18 | L2 to L5, L4b, L7 to L10, L12 to L18, R1, R4 to R10, R16 (Linux side), B2, the Linux half of R2 and R3 | 40 min |
+| `checks` (engine: floor, newest × store: containerd, overlay2) | the floor runs every check of the row; the newest runs L2, L8, L9, L12, L13, L15, L17, L18, L19 and L20 | L2 to L5, L4b, L7 to L10, L12 to L20, R1, R4 to R10, R16 (Linux side), B2, the Linux half of R2 and R3 | 40 min |
 | `older-engine` | 29.4.3; Ubuntu's `docker.io` with and without its buildx; `floor-no-buildx` | L2, L3 and L4 observed; B5 (on `floor-no-buildx`: `no_build_plugin`, R13, G35) | 20 min |
 | `memory` | the floor, held to 1 GB | L6 | 15 min |
 | `released` | the floor | L1 (runner 0.1.1 itself); FR-083 for runner 0.1.1; B6 | 15 min |
@@ -247,6 +247,14 @@ Every check written so far ran in the stand-in on the Mac: the floor and the new
 | L17 | The same files copied and the same stages read on the floor and the newest, both stores | CL2, CL3 |
 | L18 | Passed: host network and insecure steps were refused; a build signed `none` had no address and reached nothing | FR-033 |
 
+### Phase 0 on GitHub (T023, 2026-11-28)
+
+The first `linux checks` run that held the checks: run 46113655947 on commit `bfb4efb`, on GitHub's `ubuntu-24.04` image, x86-64. All 11 jobs were green, the longest in under 5 minutes, with no repository secret. Every record line, as printed, is in [results/phase-0-github.md](results/phase-0-github.md), each marked `GitHub ubuntu-24.04, x86-64, 2026-11-28`.
+
+On every row of the Mac's table above, GitHub saw the same: only the processor in L9's materials differs (`linux/amd64`), and L6's step was killed after 1 second, not 3. L14 still learns nothing, since the stand-in had no git in that run. What the five open items become is in plan.md, each item quoting its records: item 11 (a) with a buildx floor of 0.34.1, item 12 (a), item 14 (A), item 17 (c) by BuildKit's source-policy file with (a) beside it, item 27 (a).
+
+The pins: `pins.json` is pinned from two networks. The workflow has no step that runs `digests.ts`, so no list was printed to compare; the run pulled the stand-in's `ubuntu:24.04` and the fixtures' base by the file's digests and installed every package at its pinned version, in every job, which fails when one is not served.
+
 ## Maintainer steps
 
 Each is the maintainer's, with a go-ahead at the time. On 2026-11-27 the maintainer decided M2 to M4 as the plan recommends, but for the parts their rows leave open. M5 to M10 each keep their own go-ahead (item 25).
@@ -254,7 +262,7 @@ Each is the maintainer's, with a go-ahead at the time. On 2026-11-27 the maintai
 | Step | What | State |
 |---|---|---|
 | M1 | Answer the open points of the spec. | Done on 2026-11-26. |
-| M2 | Approve the boards: every new screen and line, the README's and the docs' new words, and the nineteen choices; with them the lines of the plan's item 23. Screens and every sentence are built after it. | Done on 2026-11-27 for the 18 boards and the nineteen choices, each as recommended. The lines of item 23 are drafts in `lines.md`, shown to the maintainer before their screens are built. |
+| M2 | Approve the boards: every new screen and line, the README's and the docs' new words, and the nineteen choices; with them the lines of the plan's item 23. Screens and every sentence are built after it. | Done on 2026-11-27 for the 18 boards and the nineteen choices, each as recommended. The lines of item 23 were drafts in `lines.md`, approved as written on 2026-11-28 (`BuildNewLines`, `BuildNewLinesLater`). Open: the two drafts of 2026-11-28 in `lines.md` (C1a, and G22's form for a folder with no `zekno.json`). |
 | M3 | Approve the tools: the stand-in's engines, packages and images (items 2, 3), the readers written in the project (items 8, 9), zstd (item 10), the tracing tool of R16 (item 26), and `timeout` if check L5 settles item 27 as (a); for step 2, the Railpack pin, how it was established and the attestation tool (item 1). | Decided on 2026-11-27: items 2, 3, 8, 9, 10 and 26, `timeout` as L5 settles item 27, and how the pin is established and verified (item 1). Open: the maintainer's own fetch of Railpack's checksums when step 2 starts. |
 | M4 | Where the Linux checks run: decided (D10). Approve the way the check gets its engines (item 2), the two extra jobs (items 4, 5) and the newest-engine legs (item 6). | Done on 2026-11-27 (items 2, 4, 5 and 6). The ruleset setting of item 7 stays the maintainer's, made once `linux checks` has passed on `dev`. |
 | M5 | Merge step 1, and step 1b if ready, into `dev` after each one's security review; push `dev`. | Open. |

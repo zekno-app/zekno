@@ -66,7 +66,7 @@ The folder's files as zekno packed them: "the same bytes for the same files on e
 | Form | POSIX ustar. Regular files (`0`) and folders (`5`) only. No pax, no long-name extension, no link. |
 | Which files | what `docker build .` would send from the folder, with `.dockerignore` applied by zekno (the Dockerfile's own ignore file wins), minus links, special files, zekno's own folder, and `.git` and secret-looking files not named and agreed to (`.git` counts as secret-looking, CL2); the Dockerfile and the ignore file in use are always sent, a Dockerfile build's under exactly the name signed |
 | Folders | every folder that holds a sent entry, and every folder the ignore rules keep, is an entry with a trailing `/` |
-| Order | strictly increasing by the UTF-8 bytes of the name (never JavaScript's `<`); each entry's parent is an earlier entry |
+| Order | strictly increasing by the UTF-8 bytes of the name (never JavaScript's `<`); each entry's parent is an earlier entry; no folder has the name of an earlier file |
 | Names | valid UTF-8 as on disk, relative, no empty, `.` or `..` part, no control character; split into a `prefix` of at most 155 bytes and a `name` of at most 100 at a `/`, a folder's trailing `/` counted (`splitsAsUstar`, item 16) |
 | Mode | `0644`, or `0755` for a folder and for a file its owner may run |
 | Owner | uid and gid 0, empty names |
@@ -86,7 +86,7 @@ Rules: refused before signing when empty, when every file is left out, over a li
 | Sealed | `crypto_box_seal` for the server's key from the signed team list; nothing else inside |
 | Fingerprint | `hash("zekno/v1/pack-chunk", sealed bytes)`, listed in the build's `pack.chunks` |
 | Bound | sealed at most `LIMITS.sealedPieceBytes` (8 MiB + 64 KiB); opens to exactly `L(i)` bytes, the runner stopping at that bound; anything else is `pack_mismatch` |
-| Count | `chunks.length = ceil(size / 8 MiB)`; at most 64 distinct code pieces per deploy, two builds of one folder naming the same pieces |
+| Count | `chunks.length = ceil(size / 8 MiB)`; at most 64 distinct code pieces per deploy, two builds of one folder naming the same pieces. Each pack's pieces follow from its exact size, which pass 1 gives, so a deploy whose packs need more is stopped before signing (C1a, decided on 2026-11-28) |
 | On the developer's machine | written once into the run's own folder `~/.zekno/tmp/<random>/` (folder 700, files 600) between sealing and the end of the upload, deleted when the run ends; a run never empties `tmp/`, and deletes at its start only folders there older than 24 hours, since two runs can overlap; a new run seals again |
 | On the server | staged in `<home>/packs/<app>/` by `pack`, moved to `<home>/building/<app>/` when the number is used |
 
@@ -156,15 +156,16 @@ Made by one pure function from the files chosen, the Dockerfile's reading, the s
 
 ### Answers kept on this machine (FR-015a, FR-015b, FR-037f)
 
-`~/.zekno/agreed.json`, mode 600, written whole, at most 1,024 entries of each kind, the oldest dropped. A damaged file counts as empty, so the question is asked again, and with no terminal the deploy stops. Unsigned, as `links.json` is.
+`~/.zekno/agreed.json`, mode 600, written whole, at most 1,024 entries of each kind, the oldest dropped. A damaged file counts as empty, so the question is asked again, and with no terminal the deploy stops; the notes below are then said again. Unsigned, as `links.json` is.
 
 | Kind | Holds | Asked |
 |---|---|---|
 | `folders` | the real path of the folder sent and of the settings file | the first deploy that builds from that folder (B24) |
 | `files` | the real path of the folder sent and the file's path inside it | a secret-looking file the settings name (B26) |
 | `secrets` | server id, app, service and secret name | step 1b: giving a secret to a build (H4) |
+| `notes` | the real path of the folder sent, the server id and the app, with a SHA-256 over the values of the notes B8 and B20; one entry for each folder, server and app | nothing is asked: written at each deploy signed and sent from that folder to that app and server, so B8 and B20 are said at the first deploy and again only when the hash differs (choice B-a (b), decided on 2026-11-28) |
 
-Never written by `--yes` or any other option.
+An answer is never written by `--yes` or any other option. A `notes` entry records what was said, not an answer. A file written before `notes` existed has none, and reads as before.
 
 ### The saved build output (FR-071a, point 23)
 
@@ -237,7 +238,7 @@ After a fresh build succeeds, `fresh` records its base key with the deploy's num
 | Thing | Rule |
 |---|---|
 | `<home>/packs/<app>/` | one deploy's pieces, named by fingerprint, and a file naming the deploy and when it was staged; another deploy's `pack` for the app replaces them; at most 2 GiB in all, none older than 24 hours, none of a deploy that can no longer run; a piece that would bring the disk of `<home>` below the floor is refused `low_disk` |
-| `<home>/building/<app>/` | the pieces of the deploy being checked, moved there under the state lock just before the check (K14d), then of the build; deleted on `pack_mismatch`, on a refusal before the number, and when the build ends |
+| `<home>/building/<app>/` | the pieces of the deploy being checked, moved there under the state lock just before the check (K14d), once every entry under `building/` is emptied, then of the build; deleted on `pack_mismatch`, on a refusal before the number, and when the build ends |
 | `<unpacked>/<24 hex>/` | the work folder of one build, outside `<home>`: `/var/lib/zekno-unpacked/` for root, else `~/.local/state/zekno-unpacked/`, mode 700. Holds `meta.json` (deleted once read) and, for Railpack, `code/` and `plan/`. Deleted when the build ends; everything left in `zekno-unpacked/` is deleted before the next build |
 | `<home>/buildx/` | the private `BUILDX_CONFIG`: one ref file per build the runner started, deleted once Docker's record is removed; a ref whose record could not be removed stays, and the next deploy tries it again |
 
@@ -255,10 +256,10 @@ There is no `building.json`: the state's `building` holds the run token, the pha
 | staged | `deploy` again: kept, Docker, disk, limits, secrets and pieces pass, and the team lists still allow it | the number written with `building` (phase `building`, a new run token); state lock released | used |
 | any check fails | `docker_too_old`, `no_build_plugin`, `low_disk`, `too_large`, `secrets_mismatch`, `pack_mismatch`, a core reason | nothing written but team lists; pieces moved for the check deleted | not used |
 | every build kept | the checks pass | no build; `last` is `reused` | used |
-| building | every build succeeds; the signer and every statement and removal used are still allowed | images recorded with the deploy's entry; `last` is `built`; phase `starting`; then `up --no-build`, routes and health as in 015; `building` cleared | used |
+| building | every build succeeds; the signer and every secret record K13 verified are still allowed | images recorded with the deploy's entry; `last` is `built`; phase `starting`; then `up --no-build`, routes and health as in 015; `building` cleared | used |
 | building | a step fails, out of memory, wrong processor, a cached step where none was allowed, `reserved_image` (item 17 (a) or (c), as L9 settles) | `build_failed` with its reason; every image the deploy made removed, none recorded; the running app untouched | used |
-| building | its time limit, free disk below the floor, or the team list watch finds the signer or a statement no longer allowed | stopped (phase `stopping`); the builds left skipped; the lock held until Docker's record is no longer `Running`, or 120 seconds (then released with `building` kept, and every deploy `busy` while the record runs, until no process of the run is alive and the record has stayed `Running` for 10 minutes past the stop, item 28 (b)); `build_failed`, `time_limit`, `out_of_disk` or `team_changed`; the deploy's images removed | used |
-| built | the team lists at B3 no longer allow the signer, or a statement or removal used | `build_failed`, `team_changed`; the new images removed and not recorded; the running app untouched | used |
+| building | its time limit, free disk below the floor, or the team list watch finds the signer or a secret record no longer allowed | stopped (phase `stopping`); the builds left skipped; the lock held until Docker's record is no longer `Running`, or 120 seconds (then released with `building` kept, and every deploy `busy` while the record runs, until no process of the run is alive and the record has stayed `Running` for 10 minutes past the stop, item 28 (b)); `build_failed`, `time_limit`, `out_of_disk` or `team_changed`; the deploy's images removed | used |
+| built | the team lists at B3 no longer allow the signer, or a secret record K13 verified (a version-2 payload has no signed removal to verify again) | `build_failed`, `team_changed`; the new images removed and not recorded; the running app untouched | used |
 | building | the runner dies | at the next request that takes the deploy lock (or, bounded, `sync`, `pack`, `builds`, `status`): every client with the run token stopped, records removed, the run's images removed, `last` is `build_failed`, `runner_restarted`; `building` cleared | used |
 | starting | the runner dies during `up`, routes or health | at the next such request: `building` cleared; `last` stays `built`; the outcome as when a runner dies in 015 | used |
 | built | `up` fails, or routes fail, or not healthy | the images stay recorded and kept; the outcome as in 015 | used |
@@ -281,7 +282,7 @@ Two files in `<home>`: `lock` (the deploy lock, "D") and `state.lock` ("S"). D i
 
 | Request | Takes | While the other is held |
 |---|---|---|
-| `setup` | D and S; RB15 first when `building` is set | busy |
+| `setup` | on a server not set up, D and S; on one set up, D, RB15 first when `building` is set, then `already_set_up` | busy |
 | `deploy` | D for the whole deploy; S for K3 to K14, for the move of K14d's pieces, at K17, at B3 and for each later state write | D held: busy, with the building app, its seconds, its limit and its phase. S held: waits up to 120 seconds, then busy |
 | `apply` (version 1) | D and S for its whole span; RB15 first | as `deploy` |
 | `proxy` | D; S for its state writes; RB15 first | busy |

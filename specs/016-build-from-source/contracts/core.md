@@ -50,7 +50,7 @@ The payload's `builds` is at most 8 entries, sorted by `key`, each key once. Two
 - No build argument shares its name with a secret the deploy lists (FR-036e).
 - At most 64 distinct code pieces across all builds (today's rule), and at most one plan piece per build. A plan piece is never also a code piece.
 - `args` take at most 64 KiB in all per deploy (today's rule).
-- For each build, the Compose text holds `zekno.invalid/<app>:<key>` with this deploy's app. Every `zekno.invalid/` in the text is one of those names (FR-022, FR-077). A lexical check: it holds a hand-made text to zekno's own form; it is not a boundary.
+- For each build, the Compose text holds `zekno.invalid/<app>:<key>` with this deploy's app. Every `zekno.invalid/` in the text, found without regard to ASCII case, is one of those names, and both sides of it are looked at: before it, the start of the text or a character that cannot go on a reference; after it, the end of the text or such a character (a letter, a digit, `_`, `.`, `-`, `:`, `@` and `/` can). So `ghcr.io/zekno.invalid/web:<key>` is `malformed` (FR-022, FR-077). zekno's Compose writer puts a quote, a space or the start of a line before each built name. A lexical check: it holds a hand-made text to zekno's own form; it is not a boundary.
 - A deploy with builds for an app whose name ends with a hyphen is `malformed` (item 15).
 
 ## CO3. The image reference grammar
@@ -87,14 +87,14 @@ buildSalt(app, build, listed) = first 32 characters of
 - `compareNames(a, b)`: by UTF-8 bytes. JavaScript's `<` is never used for names.
 - `splitsAsUstar(name)`: true when some `/` of the name as packed (a folder's trailing `/` counted) leaves a `prefix` of at most 155 bytes and a `name` of 1 to 100 bytes, or the whole name is at most 100 bytes. The one rule for which names fit (item 16): zekno's walk refuses any other before signing (C7), the writer and the checker use it, and it replaces a separate limit on the whole path and on its last part. So a folder whose last part is 100 bytes, which needs 101 with its `/`, and a path such as `a/<160 bytes>/<90 bytes>`, with no split point, are refused before signing, never an internal error.
 - `header(entry)`: 512 bytes from `{ name, kind: "file" | "folder", mode: 0o644 | 0o755, size }`, with the fixed owner, time, magic and checksum, the name split as `splitsAsUstar` finds it. A name it refuses throws `CoreError("invalid_argument")`, which zekno never reaches, since its walk refused the name first.
-- The checker rebuilds every header from what it parsed and compares all 512 bytes. It checks the zero padding, the order, that each parent came before, the end (two zero blocks, then nothing), at most `LIMITS.packEntries` entries, the signed size and the streamed `hash("zekno/v1/pack", …)`. Anything else is `pack_mismatch`. It yields each entry, so the runner can write the Railpack folder in the same pass.
+- The checker rebuilds every header from what it parsed and compares all 512 bytes. It checks the zero padding, the order, that each parent came before, that no folder has the name of an earlier file (a file `a`, then a folder `a/`; the writer refuses it too), the end (two zero blocks, then nothing), at most `LIMITS.packEntries` entries, the signed size and the streamed `hash("zekno/v1/pack", …)`. Anything else is `pack_mismatch`. It yields each entry, so the runner can write the Railpack folder in the same pass.
 - `withTime(header, seconds)`: the same header with another time and its checksum made again. Used only by the runner, after the check, as it streams to the builder, if check L4b settles item 14 as (A).
 
 `pack/pieces.ts`:
 
 - `cutPieces(tar)`: fixed 8 MiB slices; `L(i) = min(8 MiB, size − i × 8 MiB)`.
 - `sealPiece(bytes, serverKey)`: zstd level 3, then `crypto_box_seal`. Its fingerprint is `hash("zekno/v1/pack-chunk", sealed)`. zstd is Bun's built-in `node:zlib`, imported here (item 10).
-- `openPiece(verified, sealed, length)`: accepts only a deploy a verifier registered, as `openSecrets` does. Refuses a sealed piece over `LIMITS.sealedPieceBytes` before opening; opens it; decompresses with `maxOutputLength = length`; requires exactly `length` bytes. Anything else is `pack_mismatch`.
+- `openPiece(verified, sealed, length, serverSecretKey)`: accepts only a version-2 deploy `verifyDeployV2` registered, as `openSecrets` does; any other object is `not_verified`. The server's secret key is a fourth argument, as `openSecrets` takes it: it must be the key of the deploy's server (else it throws `CoreError("invalid_key")`), and it is wiped after. Refuses a sealed piece over `LIMITS.sealedPieceBytes` before opening; opens it; decompresses with `maxOutputLength = length`; requires exactly `length` bytes. Anything else is `pack_mismatch`, a piece sealed for another server among them.
 - A plan piece is made and opened the same way, with `length = plan.size`; its opened bytes must hash to `plan.hash` under `zekno/v1/plan`.
 
 `crypto/hash.ts` gains a streaming hash (`crypto_generichash_init`, `_update`, `_final`) that equals the one-shot `hash` for the same domain and bytes, and the domains `zekno/v1/plan`, `zekno/v1/build-reads`, `zekno/v1/build-salt`.
@@ -120,7 +120,7 @@ buildSalt(app, build, listed) = first 32 characters of
 | a Railpack build with `network: "none"` | yes | yes | yes (point 18) |
 | `predeploy` not `null` | yes | yes | yes |
 
-Each later lift is a protocol number, never a format change. `later-fields.ts` keeps `predeploy` only, for tests.
+Each later lift is a protocol number, never a format change. `later-fields.ts` keeps `predeploy`'s schema and the rules across fields (F6) of `predeploy`, the health check and routes (`laterFieldsAreConsistent`): the byte total of the command, and sorted, unique lists of health-checked services and routed domains. The health check's and routes' own schemas are in `routes-and-checks.ts`, and the builds' rules in `builds.ts`.
 
 ## CO8. Signing (`createDeployV2`)
 
@@ -130,7 +130,7 @@ Takes `builds?: readonly Build[]` (default `[]`) as an input of its own, sorts t
 
 K4 to K10 of `verifyDeployV2` (envelope, signature, payload with F4 to F7, role, team and server, `previous`, expiry) move here, used by `verifyDeployV2` and by `pack`. `pack` uses nothing up and opens no secret. `verifyDeployV2` keeps K10b and K11 to K14 after it, and writes mark 5, carrying `builds` and `building` over unchanged, as it carries `routes` and `released`.
 
-`stillAllowed(state, verified)`: the checks of K8 (the signer's role, team and server) and of K13 (`verifySecretStatement` and `verifySecretRemoval` for every statement and removal the deploy used, supplied or held), against the team lists now in `state`. The runner calls it whenever the team lists may have changed since K4 to K14: at K17 for every version-2 deploy, before and during each build (the team list watch), and at B3 (RB3, RB10). A removed member's secret then stops counting on the runner during a build too, as part 4.5 of deploy-v2.md asks (FR-044). It replaces the `signerStillAllowed` of the first draft, which checked the signer only.
+`stillAllowed(state, verified)`: the checks of K8 (the signer is still a member with a role that may deploy, the deploy is for the state's team and server, and the server is still in the team list; never the team hash, which every team list update changes) and of K13 (every record K13 verified for the deploy, supplied or held, verifies again), against the team lists now in `state`. A version-2 payload's removals carry a name and a version only, so there is no signed removal to verify again. The runner calls it whenever the team lists may have changed since K4 to K14: at K17 for every version-2 deploy, before and during each build (the team list watch), and at B3 (RB3, RB10). A removed member's secret then stops counting on the runner during a build too, as part 4.5 of deploy-v2.md asks (FR-044). It replaces the `signerStillAllowed` of the first draft, which checked the signer only.
 
 ## CO10. Refusals, outcomes and report fields
 

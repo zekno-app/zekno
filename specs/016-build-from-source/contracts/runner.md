@@ -26,7 +26,7 @@ Nothing in this table is taken from a deploy, except the app's name and the key,
 - The deploy lock ("D") is always taken before the state lock ("S"), never the reverse.
 - S covers every read-then-write of `state.json`, `packs/` and `kept/`. It is held only for short spans: one read and write of the state, one piece written or moved, a check that reads no code. **No Docker call is made, and no piece is read, while S is held**, except by `apply` (version 1), which holds both for its whole span as today.
 - A request that finds S held waits up to 120 seconds, then answers `busy`. A request that finds D held answers `busy` at once; a `deploy` answer then carries `building` (CO10) when the state's `building` is set.
-- Every request that takes D (`setup`, `apply`, `deploy`, `proxy`) runs RB15 first, inside the wrapper that takes D (`locked()` today), when the state's `building` is set: D was free or its holder gone, so no runner watches that build any more.
+- Every request that takes D (`setup`, `apply`, `deploy`, `proxy`) runs RB15 first, inside the wrapper that takes D (`locked()` today), when the state's `building` is set: D was free or its holder gone, so no runner watches that build any more. `setup` on a server already set up takes D as these do: it answers `already_set_up`, or `busy` while another request holds D (a deploy among them) or a record of that build still runs. On a server not set up, `setup` takes D, then S, and is `busy` at once when either is held.
 - `sync`, `pack`, `builds` and `status` take no D for their own work. When they read `building` set, they try D once, without waiting; if they get it, they run RB15's bounded part and release D before their own work.
 - Who takes what: [data-model.md](../data-model.md), "The locks".
 
@@ -58,17 +58,17 @@ A refusal before K17 changes nothing but the team lists of K3, uses no number, a
 | K14c | Only when a build is not kept: RB6, before the number | D | `low_disk` |
 | K15 | Today's limits | D | `too_large` |
 | K16 | Every listed secret opens, a build's named secrets among them | D | `secrets_mismatch` |
-| K14d | For each build not kept: RB4. Under S: when every listed piece is staged for this deploy, they are moved from `packs/<app>/` to `building/<app>/` (emptied first), and S is released; then they are checked under D alone. On `pack_mismatch`, `building/<app>/` is deleted, so the same envelope sent again gets `pack_missing` and each full check costs a full upload | D (S for the move) | `pack_missing`, `pack_mismatch` |
+| K14d | For each build not kept: RB4. Under S: when every listed piece is staged for this deploy, every entry under `building/` is emptied, not only the app's (D is held and RB15 ran first, so whatever is there was left by a runner that died between an earlier move and its K17), they are moved from `packs/<app>/` to `building/<app>/`, and S is released; then they are checked under D alone. On `pack_mismatch`, `building/<app>/` is deleted, so the same envelope sent again gets `pack_missing` and each full check costs a full upload | D (S for the move) | `pack_missing`, `pack_mismatch` |
 | K17 | Take S; read the state again. When its team lists differ from those K4 to K14 used, K4 to K14 run again against them (FR-044). Then records, then the state with the number and `building` (`phase: "building"`, a new run token); S released. **The number is used here** | D, S, then D | core reasons, no number used |
 | B1 | Each build not kept, in key order: RB11's removal of a leftover under its tag, then RB7 or RB8, watched by RB9 to RB11. Before each build, and every 5 seconds during one, RB10's team list watch | D | `build_failed` with a reason (RB16) |
 | B2 | Docker's record of each build removed (RB12); `building/<app>/` and the work folders deleted; on `build_failed`, every image this deploy tagged removed (RB11) | D | none |
-| B3 | Take S; read the state again. `stillAllowed` (CO9): the signer, and every secret statement and removal the deploy used, supplied or held, against the team lists now in the state. When allowed: record each new image with this deploy's entry (`keepAfter`, CO13), the fresh generation and `last`; `building.phase` becomes `starting`. Release S | D, S | `build_failed`, `team_changed` (the new images removed after S is released) |
+| B3 | Take S; read the state again. `stillAllowed` (CO9): the signer, and every secret record K13 verified for the deploy, supplied or held, against the team lists now in the state. When allowed: record each new image with this deploy's entry (`keepAfter`, CO13), the fresh generation and `last`; `building.phase` becomes `starting`. Release S | D, S | `build_failed`, `team_changed` (the new images removed after S is released) |
 | U | Write the Compose text; `up --no-build` (RB13); routes and health as in 015, each state write under S; then, under S, `building` cleared | D, S briefly | as in 015 |
 | R | RB14: kept images, the drop list, the cache prune, staging | D, S briefly | none |
 | A | Answer | D | |
 
 - The steps keep 014's names, and run in the order of the table: K15 and K16 come before K14d, so a deploy whose limits or secrets fail says so before zekno uploads up to 512 MiB, and nothing can refuse a deploy between the check of its pieces and the number but K17's second look at the team lists.
-- When every build is kept, K14d and B1 to B3 are skipped, `building` is never set, and `last` is `reused`; the deploy's entry is written with U's first state write.
+- When every build is kept, K14d and B1 to B3 are skipped, `building` is never set, and `last` is `reused`. The deploy's entry (`keepAfter` with this deploy running, a key found in `drop` back in `images`) and `last` are written by U's first state write: a write under S just before `up` (this reading decided on 2026-11-28).
 - On `build_failed` the runner never reaches U: the running app is not stopped, replaced or re-routed (FR-043). B2, then under S `last` is written and `building` cleared (or kept with phase `stopping`, RB10), then R, then the answer.
 - A deploy that builds nothing skips K14a to K14d and B1 to B3. K17's second look at the team lists covers it, since `sync` no longer waits for a deploy.
 - R runs for a deploy of an app that has builds in the state or that built. A deploy of an app with none makes exactly today's calls.
@@ -217,11 +217,11 @@ Run when a request takes D and finds the state's `building` set (RB1): no runner
 
 With phase `starting` (the runner died during `up`, routes or health), steps 1 to 4 have nothing to do; under S `building` is cleared and `last` stays as B3 wrote it; the deploy's outcome is as when a runner dies during `up` in 015.
 
-**The bounded part**, for `sync`, `pack`, `builds` and `status` (RB1): step 1, then one look at each record (one `history inspect` each, 10-second limit, no wait). When none still runs, steps 3 to 5; else `building` stays with phase `stopping` for a later request. Such a request is delayed by seconds, never by the 120-second wait.
+**The bounded part**, for `sync`, `pack`, `builds` and `status` (RB1): step 1, then steps 2 and 3 with no wait, each Docker call with a 10-second limit: one look at each record, each removal of a record that ended, and each image's removal. The first of those calls that does not end well (a record not seen to end, unless item 28 (b) already takes it as stale; a removal that failed or was cut) ends the bounded part, and `building` stays with phase `stopping` for a later request; so a run of hanging calls costs one limit, not one for each (eight took 80 seconds). When every call ends well, steps 4 and 5. Such a request is delayed by seconds, never by the 120-second wait.
 
 Then the request goes on, or is `busy` while a record still runs. The interrupted deploy's number stays used, and the earlier deploy keeps running.
 
-The runner runs only while a request is handled, so until one arrives nothing on the server stops an orphaned client at its limit or the disk floor. Check L5 settles whether more is done (item 27): if a silent step outlives its runner on Linux, as E04c showed on Docker Desktop, (a): RB7 and RB8 start the client as `/usr/bin/timeout -k 2 <seconds left of the signed limit> docker buildx build …`, so the time limit holds without the runner; the disk floor still waits for a request. Else (c): nothing more, and the docs say that a build whose runner died can run past its limit until the next request.
+The runner runs only while a request is handled, so until one arrives nothing on the server stops an orphaned client at its limit or the disk floor. Check L5 settles whether more is done (item 27): if a silent step outlives its runner on Linux, as E04c showed on Docker Desktop, (a): RB7 and RB8 start the client as `/usr/bin/timeout -k 2 <seconds left of the signed limit> docker buildx build …`, so the time limit holds without the runner; the disk floor still waits for a request. On a server without `/usr/bin/timeout`, the client starts without it, as in (c), and nothing is refused (plan.md item 27, decided on 2026-11-28). Else (c): nothing more, and the docs say that a build whose runner died can run past its limit until the next request.
 
 ## RB16. The bounded reasons (FR-031a), in this order
 
@@ -229,7 +229,7 @@ The runner runs only while a request is handled, so until one arrives nothing on
 |---|---|
 | `time_limit` | the runner stopped the client at the signed limit |
 | `out_of_disk` | the runner stopped it below the floor, or the failing vertex's error says no space was left |
-| `team_changed` | the team list watch (before or during a build) or B3: the signer, or a secret statement or removal the deploy used, is no longer allowed by the team lists now in the state. Every image this deploy made is removed and none is recorded |
+| `team_changed` | the team list watch (before or during a build) or B3: the signer, or a secret record the deploy used, is no longer allowed by the team lists now in the state. Every image this deploy made is removed and none is recorded |
 | `cache_used` | a build that may reuse no cached step showed one (RB9) |
 | `wrong_processor` | RB11's architecture check, or an "exec format error" |
 | `reserved_image` | RB11, if check L9 settles item 17 as (a), or as (c) with (a) beside it |
@@ -243,7 +243,7 @@ The builder's text may help choose among them; it is never kept, and never becom
 
 No lock for their own work (RB15's bounded part first, as RB1 says), each Docker call through `runDocker` with its limit.
 
-- `builds` with no input: the apps that have an entry in the state's `builds`, sorted. With `apps` (1 to 8): CO12's `AppBuildsAnswer` for each, from the state and `kept/`, its `building.phase` from the state. `check` inspects each named key's image (`kept`, `gone`, `changed`), for a rollback before signing.
+- `builds` with no input: the apps that have an entry in the state's `builds`, sorted. With `apps` (1 to 8): CO12's `AppBuildsAnswer` for each, from the state and `kept/`, its `building.phase` from the state. `check` inspects each named key's image (`kept`, `gone`, `changed`), for a rollback before signing. For an app the request's schema reads but no built image can be named for (a name ending with a hyphen, CO2), each key is `gone`, and Docker is not asked.
 - `builder`: RB5's facts, `docker info` (`MemTotal`), RB6's free space and the floor, the count of refs whose records could not be removed (`stale`, item 28), and with `usage` the size of the runner's kept images (`docker image inspect --format '{{.Size}}'`) and of the build cache (`docker buildx du`, which every app on the server shares). `can` is the first of `no_docker`, `docker_too_old`, `no_build_plugin`, else `yes`.
 
 ## RB18. What older programs do
