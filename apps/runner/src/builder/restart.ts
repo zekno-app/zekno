@@ -157,7 +157,9 @@ async function markStopped(
  * Step 2: the record of each ref left in `<home>/buildx/refs`, looked at
  * until none runs, each removed once it has ended (RB12; a removal that
  * fails keeps its file for the next deploy). A record Docker could not be
- * asked about is not known to have ended, so it counts as running. Gives
+ * asked about is not known to have ended, so it counts as running: as on a
+ * Docker whose build plugin is missing or below its floor, which is never
+ * asked (history.ts), so only the wait or item 28 (b) ends this step. Gives
  * how many records were taken as stale (item 28 (b)), or undefined while
  * one still runs once the wait is over. `bounded` looks once, never waits,
  * and stops at the first record not seen to end, whose look already

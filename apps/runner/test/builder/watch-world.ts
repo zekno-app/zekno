@@ -24,6 +24,7 @@ import {
   type VerifiedDeployV2,
 } from "@workspace/core"
 
+import { buildxOnce } from "../../src/builder/facts"
 import { newRef, refsNow } from "../../src/builder/history"
 import type { RunningClient, TeamWatch } from "../../src/builder/watch"
 import type { StatFs } from "../../src/disk/free"
@@ -158,6 +159,8 @@ export function changeTeam(w: BuildWorld, team: TeamTrust): void {
  * drained.
  */
 export async function startClient(w: BuildWorld) {
+  // K14b read Docker's facts, buildx's version among them, before any client starts (facts.ts).
+  await buildxOnce(w.home)
   const before = refsNow(w.home)
   const child = startBuild(w)
   void new Response(child.stdout).text()

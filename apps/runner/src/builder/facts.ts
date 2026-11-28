@@ -130,6 +130,48 @@ function readBuildx(stdout: string): string | null {
   return readVersion(words[1]!)?.text ?? null
 }
 
+/** buildx's version from one `docker buildx version` in `dir`; null when the plugin is missing, fails, is cut or does not read. */
+async function askBuildx(
+  dir: string,
+  limit: { timeoutMs?: number }
+): Promise<string | null> {
+  const plugin = await runDocker(dir, ["buildx", "version"], limit)
+  return plugin.code === 0 ? readBuildx(plugin.stdout) : null
+}
+
+/**
+ * buildx's version as this runner process read it, by runner folder: from
+ * `dockerFacts`, or from `buildxOnce`'s own call. The runner is started per
+ * request or per session, so one reading serves the whole process.
+ */
+const buildxRead = new Map<string, string | null>()
+
+/** Forgets every reading, as a new runner process starts with none. For tests. */
+export function forgetBuildx(): void {
+  buildxRead.clear()
+}
+
+/**
+ * buildx's version in `dir`: the one this process already read there
+ * (`dockerFacts` keeps its own), else from one `docker buildx version`
+ * with `limit`, kept for the rest of the process whatever it gave.
+ */
+export async function buildxOnce(
+  dir: string,
+  limit: { timeoutMs?: number } = {}
+): Promise<string | null> {
+  if (buildxRead.has(dir)) return buildxRead.get(dir) ?? null
+  const buildx = await askBuildx(dir, limit)
+  buildxRead.set(dir, buildx)
+  return buildx
+}
+
+/** True when `buildx` reads and is at or above `BUILDX_FLOOR`, by its three numbers. */
+export function atBuildxFloor(buildx: string | null): boolean {
+  const version = buildx === null ? undefined : readVersion(buildx)
+  return version !== undefined && !before(version.numbers, PLUGIN_FLOOR)
+}
+
 /** The value of a `Name:   value` line of `docker buildx inspect`, its first one. */
 function line(text: string, name: string): string | undefined {
   const prefix = `${name}:`
@@ -151,7 +193,8 @@ const lists = (help: string, flag: string) =>
  * --builder <that name>` (asked only when an engine answered and the name
  * reads), and `docker buildx build --help` and `docker buildx prune --help`
  * (asked only when buildx answered). `timeoutMs` is each call's limit, given
- * only by tests; else `runDocker`'s 60 seconds.
+ * only by tests; else `runDocker`'s 60 seconds. buildx's version is kept
+ * for the rest of the process (`buildxOnce`).
  */
 export async function dockerFacts(
   dir: string,
@@ -168,8 +211,9 @@ export async function dockerFacts(
       ? readEngine(version.stdout)
       : { engine: null, arch: "other" as const }
 
-  const plugin = await ask("buildx", "version")
-  const buildx = plugin.code === 0 ? readBuildx(plugin.stdout) : null
+  const buildx = await askBuildx(dir, limit)
+  // Kept, so a later look at Docker's build history in this process asks no more (history.ts).
+  buildxRead.set(dir, buildx)
 
   const current = await ask("context", "show")
   const name = current.stdout.trim()

@@ -17,12 +17,14 @@
  *
  * When a removal fails, the ref file stays, and the next deploy tries every
  * ref left first (`removeLeftRefs`, T086). Each Docker call goes through
- * `runDocker`, with a time limit.
+ * `runDocker`, with a time limit. Docker is asked for its build history only
+ * with the build plugin at or above its floor (`historyReadable`).
  */
 import { lstatSync, readdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
 
 import { runDocker } from "../docker/run"
+import { atBuildxFloor, buildxOnce } from "./facts"
 
 /** One build's ref: the file buildx left at `<home>/buildx/refs/<builder>/<node>/<id>`. */
 export type BuildRef = {
@@ -138,17 +140,37 @@ export async function newRef(
 }
 
 /**
+ * Whether Docker may be asked for its build history in `dir`, by any
+ * `docker buildx history` call: only when the build plugin is there and at
+ * or above `BUILDX_FLOOR`. On 2026-11-29, in the Linux stand-in, on
+ * Ubuntu's own Docker package (docker.io 29.1.3 with docker-buildx 0.30.1),
+ * `docker buildx history ls` answered an rpc error (EOF) and the Docker
+ * daemon was gone afterwards. Nothing has shown that `history inspect` or
+ * `history rm` are safe there. The engine is not checked: the finding is
+ * about the build plugin. A build checks both floors before it starts
+ * (RB5), and its facts already hold buildx's version; else it is read once
+ * per runner process, each call with `limitMs` (`buildxOnce`). When this is
+ * false no history call is made, and a ref file stays for a later request
+ * on a Docker that can read it.
+ */
+async function historyReadable(dir: string, limitMs: number) {
+  return atBuildxFloor(await buildxOnce(dir, { timeoutMs: limitMs }))
+}
+
+/**
  * The record's state, from `docker buildx history inspect --builder <name>
  * <ref>`: `running` while its duration says `(running)` (or a status says
  * `Running`); `ended` once it shows a duration, a status or an error
  * without that; `unknown` when Docker fails, is cut at `limitMs`, or prints
- * nothing of the kind.
+ * nothing of the kind, and with no call when Docker may not be asked
+ * (`historyReadable`).
  */
 export async function recordState(
   ref: BuildRef,
   limitMs = INSPECT_MS
 ): Promise<RecordState> {
   if (!fits(ref)) return "unknown"
+  if (!(await historyReadable(ref.home, limitMs))) return "unknown"
   const answer = await runDocker(
     ref.home,
     ["buildx", "history", "inspect", "--builder", ref.builder, ref.id],
@@ -173,8 +195,9 @@ export async function recordState(
  * Removes the build's record, `docker buildx history rm --builder <name>
  * <ref>`, then its ref file. True when nothing of it is left here: removed,
  * or no ref file here to name it (such a record is never touched). False
- * when Docker's removal failed, and the file stays for the next deploy; or
- * when the ref's names are not buildx's, and nothing is done.
+ * when Docker's removal failed, or Docker may not be asked
+ * (`historyReadable`) and no call is made, and the file stays for the next
+ * deploy; or when the ref's names are not buildx's, and nothing is done.
  */
 export async function removeRecord(
   ref: BuildRef,
@@ -187,6 +210,7 @@ export async function removeRecord(
   } catch {
     return true
   }
+  if (!(await historyReadable(ref.home, limitMs))) return false
   const answer = await runDocker(
     ref.home,
     ["buildx", "history", "rm", "--builder", ref.builder, ref.id],
@@ -208,8 +232,10 @@ export async function removeRecord(
  * ref whose removal failed, or whose record RB15 took as stale (item 28
  * (b)), is removed with `removeRecord`. One whose removal fails again keeps
  * its file, so `builder`'s `stale` drops only once a removal succeeds. A
- * runner that finds no ref left makes no call. Gives the refs still left.
- * Never throws.
+ * runner that finds no ref left makes no call. On a Docker whose build
+ * plugin is missing or below its floor, it makes no history call, every
+ * ref stays, and the deploy goes on. Gives the refs still left. Never
+ * throws.
  */
 export async function removeLeftRefs(dir: string): Promise<BuildRef[]> {
   const still: BuildRef[] = []

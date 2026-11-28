@@ -194,7 +194,9 @@ describe("restart (RB15)", () => {
       stale: 0,
     })
     expect(await child.exited).toBe(130)
+    // The plugin's version, read once before the build history is asked for (history.ts).
     expect(callsSince(p, from)).toEqual([
+      "buildx version",
       `buildx history inspect --builder default ${ref!.id}`,
       `buildx history rm --builder default ${ref!.id}`,
       `image inspect --format {{.Id}} zekno.invalid/web:${KEPT}`,
@@ -372,8 +374,9 @@ describe("boundedRestart (RB15, the bounded part)", () => {
     ).toEqual({ cleared: false, stale: 0 })
     expect(Date.now() - started).toBeLessThan(10_000)
     expect(await child.exited).toBe(130)
-    // One look, no removal.
+    // The plugin's version, then one look, no removal.
     expect(callsSince(p, from)).toEqual([
+      "buildx version",
       `buildx history inspect --builder default ${refsNow(p.dir)[0]!.id}`,
     ])
     expect(stateOf(p).building).toMatchObject({ phase: "stopping" })
@@ -451,6 +454,7 @@ describe("boundedRestart (RB15, the bounded part)", () => {
     ).toEqual({ cleared: false, stale: 0 })
     expect(Date.now() - started).toBeLessThan(5000)
     expect(calls()).toEqual([
+      "buildx version",
       "buildx history inspect --builder default aaaaaaaaaaaaaaaaaaaaaaaa1",
     ])
     expect(stateOf(p).building).toMatchObject({ phase: "stopping" })

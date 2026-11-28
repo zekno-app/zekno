@@ -43,7 +43,8 @@ afterEach(() => {
  * A stand-in Docker for `buildx history inspect` and `rm`: each call's
  * arguments and folder are logged; what it prints and its status are files
  * the test writes beside it (`inspect.out`, `inspect.code`, `rm.code`,
- * `hang`).
+ * `hang`). `buildx version` answers the floor's plugin, which the runner
+ * reads once per process before it asks for the build history.
  */
 function standIn() {
   const dir = tempDir("history-docker")
@@ -53,6 +54,7 @@ function standIn() {
     `#!/bin/sh
 here="${dir}"
 printf '%s | %s\\n' "$*" "$(pwd -P)" >> "$here/calls.log"
+if [ "$2" = "version" ]; then echo "github.com/docker/buildx v0.34.1 8a7c1d2"; exit 0; fi
 case "$3" in
   inspect)
     [ -f "$here/hang" ] && exec sleep 30
@@ -221,6 +223,7 @@ describe("recordState", () => {
     )
     expect(await recordState(ref(dir), 1000)).toBe("ended")
     expect(docker.calls()).toEqual([
+      `buildx version | ${dir}`,
       `buildx history inspect --builder default ${ID} | ${dir}`,
     ])
   })
@@ -279,6 +282,7 @@ describe("removeRecord", () => {
     const [ref] = leftRefs(dir)
     expect(await removeRecord(ref!)).toBe(true)
     expect(docker.calls()).toEqual([
+      `buildx version | ${dir}`,
       `buildx history rm --builder desktop-linux ${ID} | ${dir}`,
     ])
     expect(existsSync(refFile(ref!))).toBe(false)
@@ -315,6 +319,7 @@ describe("removeRecord", () => {
       })
     ).toBe(true)
     expect(docker.calls()).toEqual([
+      `buildx version | ${dir}`,
       `buildx history rm --builder default ${ID} | ${dir}`,
     ])
   })
@@ -353,6 +358,7 @@ describe("removeLeftRefs, at the next deploy (T086)", () => {
     writeRef(dir, OTHER, "desktop-linux")
     expect(await removeLeftRefs(dir)).toEqual([])
     expect(docker.calls()).toEqual([
+      `buildx version | ${dir}`,
       `buildx history rm --builder default ${ID} | ${dir}`,
       `buildx history rm --builder desktop-linux ${OTHER} | ${dir}`,
     ])
@@ -367,7 +373,8 @@ describe("removeLeftRefs, at the next deploy (T086)", () => {
     writeRef(dir, OTHER)
     const still = await removeLeftRefs(dir)
     expect(still.map((ref) => ref.id)).toEqual([ID, OTHER].sort())
-    expect(docker.calls()).toHaveLength(2)
+    // The plugin's version once, then each removal.
+    expect(docker.calls()).toHaveLength(3)
     expect(leftRefs(dir)).toEqual(still)
     docker.script("rm.code", "0")
     expect(await removeLeftRefs(dir)).toEqual([])
