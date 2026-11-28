@@ -180,6 +180,13 @@ What the Mac's container cannot show, beyond what GitHub cannot:
 | L14 | 1b: a secret under a name of FR-037b never reaches the builder | GitHub | 1 min | |
 | L15 | 1b: when a step built with a secret is reused (FR-037d) | GitHub, both stores | 3 min | |
 | L16 | 1b: a build with no cached step still reads the app's cache folders | GitHub | 1 min | |
+| L4b | File times and the cache: whether BuildKit leaves file times out of its cache checksums (plan item 14) | GitHub, both stores at the floor; Mac | not estimated | |
+| L17 | zekno's file choice and Dockerfile reading against BuildKit's (CL2, CL3) | GitHub, the floor and the newest, both stores; Mac | not estimated | |
+| L18 | No host network, device, insecure step or SSH agent in a build (FR-033); asserts from its first run | GitHub, the floor and the newest, both stores; Mac | not estimated | |
+| L19 | How the builder reads a line in the JSON form with text after it, and a `<<WORD` there (CL3) | GitHub, the floor and the newest, both stores; Mac | not estimated | |
+| L20 | What `docker buildx history inspect --format json` gives, and whether any key names the Dockerfile reader or its version (CO14) | GitHub, the floor and the newest, both stores; Mac | not estimated | |
+
+L4b, L17 and L18 were added by the plan, and L19 and L20 on 2026-11-28, after this map was written, so their times were not estimated here; where each runs is quickstart.md's "The jobs". The checks of FR-089 are L1 to L20 with L4b. Since 2026-11-28 the stand-in also carries git, pinned in `pins.json`, so L14's `ADD` of a git address reaches the check's listener.
 
 ### The checks of FR-089a (step 2, Railpack)
 

@@ -70,7 +70,7 @@ The folder's files as zekno packed them: "the same bytes for the same files on e
 | Names | valid UTF-8 as on disk, relative, no empty, `.` or `..` part, no control character; split into a `prefix` of at most 155 bytes and a `name` of at most 100 at a `/`, a folder's trailing `/` counted (`splitsAsUstar`, item 16) |
 | Mode | `0644`, or `0755` for a folder and for a file its owner may run |
 | Owner | uid and gid 0, empty names |
-| Time | one fixed time, 946684800 (2000-01-01). If check L4b shows BuildKit leaves file times out of its cache checksums, the runner gives each file the build's start time as it streams the checked pack to the builder (item 14 (A)); else every file keeps the fixed time, and the docs say so (item 14 (C)) |
+| Time | one fixed time, 946684800 (2000-01-01). The runner gives each file the build's start time as it streams the checked pack to the builder: item 14 (A), as check L4b settled it on 2026-11-28 (file times are not in BuildKit's cache checksums) |
 | End | two zero blocks, then nothing |
 | Fingerprint | `hash("zekno/v1/pack", tar bytes)`, streamed |
 | Limits | 512 MiB (`LIMITS.packBytes`), 50,000 entries (`LIMITS.packEntries`); a warning above 100 MB |
@@ -223,7 +223,7 @@ After a fresh build succeeds, `fresh` records its base key with the deploy's num
 | `key`, `manifest`, `config` | as in the state |
 | `builder` | `dockerfile`, or `railpack` with its version |
 | `docker` | the server's Docker Engine and buildx versions, and the BuildKit version inside, each held to a version pattern |
-| `reader` | Docker's built-in Dockerfile reader with its version, or the Railpack frontend's digest |
+| `reader` | Docker's built-in Dockerfile reader with BuildKit's version, the reader being the one built into BuildKit (check L20 found no field of Docker's record of a build that names the reader or its version), or the Railpack frontend's digest |
 | `cache` | whether a cached step other than `FROM` was used |
 | `bases` | at most 16 base images, each a reference with a digest, held to a pattern |
 | `arch` | `amd64`, `arm64` or `other` (CO10's `Arch`) |
@@ -231,7 +231,7 @@ After a fresh build succeeds, `fresh` records its base key with the deploy's num
 
 ### The bounded reasons (FR-031a)
 
-`step_failed`, `out_of_memory`, `out_of_disk`, `time_limit`, `wrong_processor`, `cache_used`, `team_changed`, `runner_restarted`, and `reserved_image` if check L9 settles item 17 as (a) or (c). Chosen by the runner from what it did and saw; never text the builder printed, never a step's command. `runner_restarted` is recorded, never answered to a deploy; `zekno status` shows it.
+`step_failed`, `out_of_memory`, `out_of_disk`, `time_limit`, `wrong_processor`, `cache_used`, `team_changed`, `runner_restarted` and `reserved_image` (item 17, (c) with (a) beside it, as check L9 settled it on 2026-11-28). Chosen by the runner from what it did and saw; never text the builder printed, never a step's command. `runner_restarted` is recorded, never answered to a deploy; `zekno status` shows it.
 
 ### Staging and work folders (FR-028, FR-031, FR-047, FR-050, FR-069)
 
@@ -239,7 +239,7 @@ After a fresh build succeeds, `fresh` records its base key with the deploy's num
 |---|---|
 | `<home>/packs/<app>/` | one deploy's pieces, named by fingerprint, and a file naming the deploy and when it was staged; another deploy's `pack` for the app replaces them; at most 2 GiB in all, none older than 24 hours, none of a deploy that can no longer run; a piece that would bring the disk of `<home>` below the floor is refused `low_disk` |
 | `<home>/building/<app>/` | the pieces of the deploy being checked, moved there under the state lock just before the check (K14d), once every entry under `building/` is emptied, then of the build; deleted on `pack_mismatch`, on a refusal before the number, and when the build ends |
-| `<unpacked>/<24 hex>/` | the work folder of one build, outside `<home>`: `/var/lib/zekno-unpacked/` for root, else `~/.local/state/zekno-unpacked/`, mode 700. Holds `meta.json` (deleted once read) and, for Railpack, `code/` and `plan/`. Deleted when the build ends; everything left in `zekno-unpacked/` is deleted before the next build |
+| `<unpacked>/<24 hex>/` | the work folder of one build, outside `<home>`: `/var/lib/zekno-unpacked/` for root, else `~/.local/state/zekno-unpacked/`, mode 700. Holds `meta.json` (deleted once read), the build's source policy (item 17 (c), RB7) and, for Railpack, `code/` and `plan/`. Deleted when the build ends; everything left in `zekno-unpacked/` is deleted before the next build |
 | `<home>/buildx/` | the private `BUILDX_CONFIG`: one ref file per build the runner started, deleted once Docker's record is removed; a ref whose record could not be removed stays, and the next deploy tries it again |
 
 There is no `building.json`: the state's `building` holds the run token, the phase and the stop time, written before any client starts; the refs are the files in `buildx/`.
@@ -257,7 +257,7 @@ There is no `building.json`: the state's `building` holds the run token, the pha
 | any check fails | `docker_too_old`, `no_build_plugin`, `low_disk`, `too_large`, `secrets_mismatch`, `pack_mismatch`, a core reason | nothing written but team lists; pieces moved for the check deleted | not used |
 | every build kept | the checks pass | no build; `last` is `reused` | used |
 | building | every build succeeds; the signer and every secret record K13 verified are still allowed | images recorded with the deploy's entry; `last` is `built`; phase `starting`; then `up --no-build`, routes and health as in 015; `building` cleared | used |
-| building | a step fails, out of memory, wrong processor, a cached step where none was allowed, `reserved_image` (item 17 (a) or (c), as L9 settles) | `build_failed` with its reason; every image the deploy made removed, none recorded; the running app untouched | used |
+| building | a step fails, out of memory, wrong processor, a cached step where none was allowed, `reserved_image` (item 17 (a), beside (c), as L9 settled on 2026-11-28) | `build_failed` with its reason; every image the deploy made removed, none recorded; the running app untouched | used |
 | building | its time limit, free disk below the floor, or the team list watch finds the signer or a secret record no longer allowed | stopped (phase `stopping`); the builds left skipped; the lock held until Docker's record is no longer `Running`, or 120 seconds (then released with `building` kept, and every deploy `busy` while the record runs, until no process of the run is alive and the record has stayed `Running` for 10 minutes past the stop, item 28 (b)); `build_failed`, `time_limit`, `out_of_disk` or `team_changed`; the deploy's images removed | used |
 | built | the team lists at B3 no longer allow the signer, or a secret record K13 verified (a version-2 payload has no signed removal to verify again) | `build_failed`, `team_changed`; the new images removed and not recorded; the running app untouched | used |
 | building | the runner dies | at the next request that takes the deploy lock (or, bounded, `sync`, `pack`, `builds`, `status`): every client with the run token stopped, records removed, the run's images removed, `last` is `build_failed`, `runner_restarted`; `building` cleared | used |

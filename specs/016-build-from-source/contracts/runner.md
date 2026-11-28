@@ -1,6 +1,6 @@
 # Contract: the runner (`apps/runner`)
 
-For FR-021a to FR-050, FR-061 to FR-069, FR-076, FR-078 to FR-080, FR-083, FR-085. The facts about Docker behind each rule, with where they ran: [research/map-runner.md](../research/map-runner.md) (E01 to E12, Docker Desktop) and [research/map-checks.md](../research/map-checks.md) (T1 to T11, nested engines). Every such fact is run again on Linux by the check before the rule relies on it ([quickstart.md](../quickstart.md)). Shapes: [core.md](./core.md). "Item N" is an item of the plan's "Needs the maintainer", decided on 2026-11-27 as recommended; where a check settles an item's branch, the rule names the check.
+For FR-021a to FR-050, FR-061 to FR-069, FR-076, FR-078 to FR-080, FR-083, FR-085. The facts about Docker behind each rule, with where they ran: [research/map-runner.md](../research/map-runner.md) (E01 to E12, Docker Desktop) and [research/map-checks.md](../research/map-checks.md) (T1 to T11, nested engines). Every such fact is run again on Linux by the check before the rule relies on it ([quickstart.md](../quickstart.md)). Shapes: [core.md](./core.md). "Item N" is an item of the plan's "Needs the maintainer", decided on 2026-11-27 as recommended; where a check settles an item's branch, the rule names the check. The checks settled items 11, 12, 14, 17 and 27 on 2026-11-28 (plan.md, each item quoting its records), and each rule below names the branch that shipped.
 
 ## Names and paths the runner uses
 
@@ -13,6 +13,8 @@ For FR-021a to FR-050, FR-061 to FR-069, FR-076, FR-078 to FR-080, FR-083, FR-08
 | buildx's own folder | `<home>/buildx/`, mode 700, set as `BUILDX_CONFIG` |
 | A deploy's run token | `building.run` in the state: 32 hex, random, written with the number; every build client of that deploy carries it as `ZEKNO_BUILD_RUN` |
 | Work folders | `/var/lib/zekno-unpacked/<24 hex>/` for root, else `~/.local/state/zekno-unpacked/<24 hex>/`, mode 700, checked as `<home>` is |
+| A build's source policy (item 17 (c)) | a file in that build's work folder, outside the pack, named to the client by `EXPERIMENTAL_BUILDKIT_SOURCE_POLICY` (RB7) |
+| The program that holds a build's time limit (item 27 (a)) | `/usr/bin/timeout`, when the server has it (RB7) |
 | An image | `zekno.invalid/<app>:<key>` |
 | An app's cache space | `zekno-<app>` (Dockerfile: `BUILDKIT_CACHE_MOUNT_NS`; Railpack: `cache-key`) |
 | A build's salt host (step 1b) | `zekno-<buildSalt>` |
@@ -78,7 +80,7 @@ A refusal before K17 changes nothing but the team lists of K3, uses no number, a
 - Every fingerprint the build lists (code pieces and, for Railpack, its plan piece) must be a file in `packs/<app>/` for this deploy. Missing: `pack_missing` with the fingerprints, at most 72, and nothing is moved. For a build the state recorded before (a rollback), `missing.images` says `gone` or `changed`.
 - Each piece, in order, from `building/<app>/`: `openPiece` (CO5), the opened bytes fed to the streaming hash and to CO5's checker. Stop at the signed size. Nothing is written.
 - A Dockerfile build's pack must hold a regular-file entry named exactly `builder.dockerfile`, byte for byte; else `pack_mismatch`. BuildKit's reader would otherwise fall back to a file named `dockerfile`.
-- `# syntax=`: in every build if check L2 settles item 11 as (a), and in a build whose `secrets` is not empty whatever L2 shows, a line of that entry that CO6's `isSyntaxLine` matches is `unsupported_version`. zekno refuses the same lines with the same function before signing. The entry is read up to 1 MiB, the most zekno reads (CL3); a longer one is `pack_mismatch`, since zekno never signs one.
+- `# syntax=`, `// syntax=` and a Dockerfile that is a JSON object: in every build, an entry in which CO6's `syntaxLinesOf` finds a line is `unsupported_version` (item 11 (a), as check L2 settled it on 2026-11-28: `BUILDKIT_SYNTAX=dockerfile.v0` made the builder look for an image of that name, at the floor and the newest on both stores; a build whose `secrets` is not empty refused the line whatever L2 showed). zekno refuses the same lines with the same function before signing (B15, H20). The entry is read up to 1 MiB, the most zekno reads (CL3); a longer one is `pack_mismatch`, since zekno never signs one.
 - Railpack (step 2): the plan piece opens to exactly `plan.size` and hashes to `plan.hash`; `railpackPlanImages(plan)` (CO15, a strict schema) must equal the signed `images`; `"unreadable"` or any difference is `pack_mismatch`.
 - Nothing opened from the code is ever written to `<home>` (FR-031). For a Dockerfile the code is never written out: it is streamed again from the pieces into the builder (RB7), each piece checked again before any byte of it reaches the builder.
 
@@ -87,7 +89,7 @@ A refusal before K17 changes nothing but the team lists of K3, uses no number, a
 Each through `runDocker` with its time limit (`CALL_MS`, 60 seconds), holding D, never S:
 
 - `docker version --format json`: the server's engine version and processor. Below the floor (29.5.0, item 11): `docker_too_old` with `docker.engine`.
-- `docker buildx version`: missing or failing: `no_build_plugin`. Below the buildx floor the check sets (item 11): `docker_too_old` with `docker.buildx`.
+- `docker buildx version`: missing or failing: `no_build_plugin`. Below the buildx floor, 0.34.1 (item 11 (a), as check L2 settled it on 2026-11-28: the build plugin the floor engine was checked with): `docker_too_old` with `docker.buildx`.
 - `docker context show`, then `docker buildx inspect --builder <that name>`: its driver must be `docker`. Else `no_build_plugin`. So a `docker buildx use` of the server's user, or a container builder, never takes a build.
 - Item 12 (i), for a build whose `secrets` is not empty: an engine or buildx newer than the newest the check covered (`builder/covered.ts`, raised only with a passing check) is `docker_unchecked` with `docker: { engine, buildx }`.
 
@@ -105,13 +107,13 @@ The same facts answer `builder` (RB17).
 One fixed argument list, built in `builder/args.ts`, passed as a list with no shell:
 
 ```text
+[/usr/bin/timeout -k 2 <seconds left>]                # item 27 (a), on a server that has it (below)
 docker buildx build
   --builder <the current context's name>
   --file <signed dockerfile>                          # a path inside the pack
   [--target <signed target>]
   --network <default | none>                          # signed (FR-038); never host
   --build-arg BUILDKIT_CACHE_MOUNT_NS=zekno-<app>      # FR-035
-  [--build-arg BUILDKIT_SYNTAX=dockerfile.v0]          # only if check L2 settles item 11 as (c); never with secrets (they refuse the line)
   --build-arg HTTP_PROXY= --build-arg HTTPS_PROXY= --build-arg FTP_PROXY=
   --build-arg NO_PROXY= --build-arg ALL_PROXY=
   --build-arg http_proxy= --build-arg https_proxy= --build-arg ftp_proxy=
@@ -121,7 +123,6 @@ docker buildx build
   [--add-host zekno-<buildSalt>:127.0.0.1]             # step 1b, item 12 (a), as check L15 settles
   [--no-cache --pull]                                  # a fresh build (FR-021a)
   [--policy reset=true]                                # when the server's buildx has it (E09)
-  [<item 17 (c)'s source policy>]                      # only if check L9 settles item 17 as (c)
   --provenance=false --sbom=false
   --tag zekno.invalid/<app>:<key>
   --metadata-file <work>/meta.json
@@ -129,17 +130,20 @@ docker buildx build
   -                                                    # the checked pack on standard input
 ```
 
-- **Never passed** (FR-033, SC-008): `--allow`, `--network host`, `--ssh`, `--build-context`, `--output` or `-o`, `--load`, `--push`, `--attest`, `--cgroup-parent`, `--security-opt`, `--secret` with `src=`, a `--file` outside the pack, a context other than `-`, `BUILDKIT_SYNTAX` with any other value. A test reads the list `args.ts` builds for every combination and fails on any of them; check L18 runs the list on real Docker.
-- **`--policy reset=true`**: E09 showed buildx loading a `<recipe>.rego` beside the recipe as a build policy, and the flag stopping it. Whether a `.rego` inside a tar on standard input is loaded was not run; L2 runs it with a deny-all `<dockerfile>.rego` in the pack, and the build must succeed.
-- **Environment** (FR-033a): today's `dockerEnv()` names, `BUILDX_CONFIG=<home>/buildx`, `BUILDX_GIT_INFO=0`, `BUILDX_GIT_LABELS=0`, `ZEKNO_BUILD_RUN=<the run token>`, and for step 1b `ZEKNO_BUILD_SECRET_0…n` with the named secrets' values only. Nothing else of the runner's environment; never a secret under its own name. A test asserts the whole environment.
-- **Working folder**: the build's own empty work folder, which receives `meta.json`.
-- **Standard input**: the pieces of `building/<app>/` in order. Each is read whole into memory and its fingerprint `hash("zekno/v1/pack-chunk", sealed)` checked against `pack.chunks[i]` before it is opened; a mismatch stops the client before any byte of that piece reaches it (`step_failed`). Then it is opened and, if check L4b settles item 14 as (A), each header's time set to the build's start (`withTime`), the data unchanged.
+- **Never passed** (FR-033, SC-008): `--allow`, `--network host`, `--ssh`, `--build-context`, `--output` or `-o`, `--load`, `--push`, `--attest`, `--cgroup-parent`, `--security-opt`, `--secret` with `src=`, a `--file` outside the pack, a context other than `-`, `BUILDKIT_SYNTAX` with any value (item 11 (a): every `# syntax=` line is refused before the number, RB4), `--policy` with any value but `reset=true`. A test reads the list `args.ts` builds for every combination and fails on any of them; check L18 runs the list on real Docker.
+- **`--policy reset=true`**: E09 showed buildx loading a `<recipe>.rego` beside the recipe as a build policy, and the flag stopping it. Check L2 ran a deny-all `Dockerfile.rego` inside the pack on 2026-11-28, at the floor and the newest on both stores: the pack built without the file, with it, and with it and the flag.
+- **The source policy** (item 17 (c), as check L9 settled it on 2026-11-28, by BuildKit's source-policy file only): before each build the runner writes into that build's work folder, outside the pack, a policy that denies every `docker-image://zekno.invalid/*` source (one rule: action DENY, selector `docker-image://zekno.invalid/*`, matched as a wildcard), and hands its path to the client as `EXPERIMENTAL_BUILDKIT_SOURCE_POLICY`. buildx's own `--policy` option cannot carry it: buildx reads that file from the context folder, and a pack on standard input has none (L9: `policy file … not found`, even for the control). With the file, L9's control built, and a build from `zekno.invalid/check-other:k1`, and one from a base whose `ONBUILD` names it, stopped before any step with `source "docker-image://zekno.invalid/check-other:k1" denied by policy`. The variable's name says experimental: L9 runs it at the floor and the newest on every push, and RB11's materials check (item 17 (a)) still fails a build the policy let through. How the check did it: `apps/runner/test/linux-checks/materials-and-records.test.ts` and `apps/runner/test/support/linux-server/checks/materials.ts`.
+- **Environment** (FR-033a): today's `dockerEnv()` names, `BUILDX_CONFIG=<home>/buildx`, `BUILDX_GIT_INFO=0`, `BUILDX_GIT_LABELS=0`, `ZEKNO_BUILD_RUN=<the run token>`, `EXPERIMENTAL_BUILDKIT_SOURCE_POLICY=<the source policy in the work folder>`, and for step 1b `ZEKNO_BUILD_SECRET_0…n` with the named secrets' values only. Nothing else of the runner's environment; never a secret under its own name; never `BUILDKIT_SYNTAX`. A test asserts the whole environment.
+- **Working folder**: the build's own work folder, which holds the source policy and receives `meta.json`.
+- **Standard input**: the pieces of `building/<app>/` in order. Each is read whole into memory and its fingerprint `hash("zekno/v1/pack-chunk", sealed)` checked against `pack.chunks[i]` before it is opened; a mismatch stops the client before any byte of that piece reaches it (`step_failed`). Then it is opened and each header's time set to the build's start (`withTime`), the data unchanged: item 14 (A), as check L4b settled it on 2026-11-28 (the same content timed a day later kept its cached `COPY`, so file times are not in BuildKit's cache checksums).
+- **The client's time limit** (item 27 (a), as check L5 settled it on 2026-11-28): on a server that has `/usr/bin/timeout`, the client starts as `/usr/bin/timeout -k 2 <seconds left of the signed limit> docker buildx build …`, whole seconds and at least 1, the list after `docker` unchanged, so the limit holds without the runner (RB15). On a server without it, the client starts as the list above, without the prefix, and nothing is refused: the limit holds while the runner lives (RB10), and a build whose runner died is stopped by the next request that reads the state (RB15).
 
 ## RB8. The build command, Railpack (step 2; FR-046 to FR-050)
 
 After K17 only. The work folder gets `code/`, written by the checker's entries in their one order: folders with mode 0755; files opened exclusive (`wx`, never replacing, never following a link), then `fchmod` to 0644 or 0755, never a set-user or set-group bit; stop at the signed size and at 50,000 entries. No link is ever made. The plan goes to `plan/plan.json`, with an empty `plan/plan.json.dockerignore` beside it (FR-049).
 
 ```text
+[/usr/bin/timeout -k 2 <seconds left>]                # item 27 (a), as RB7
 docker buildx build
   --builder <the current context's name>
   --file <work>/plan/plan.json
@@ -150,7 +154,6 @@ docker buildx build
   --build-arg HTTP_PROXY= ... --build-arg all_proxy=  # the ten names of RB7
   --network default
   [--policy reset=true]                                # when the server's buildx has it
-  [<item 17 (c)'s source policy>]
   --provenance=false --sbom=false
   --tag zekno.invalid/<app>:<key>
   --metadata-file <work>/meta.json
@@ -158,7 +161,7 @@ docker buildx build
   <work>/code
 ```
 
-- **Environment**: as RB7, with `ZEKNO_BUILD_VAR_<i>` in place of the secrets. `BUILDX_GIT_INFO=0` and `BUILDX_GIT_LABELS=0` matter most here: by default buildx runs `git` on the host in a local context and its parents (for a runner that is not root, its home folder among them) to record source-control facts. Check R5 builds a folder holding a `.git`, and parents holding one, whose configuration would run a program, and shows no `git` runs. If R5 shows that buildx or the frontend still reads `.git` outside the sandbox, `.git` is refused for a Railpack build: by zekno before signing, and by RB4 before the number (`pack_mismatch`, a pack zekno never makes).
+- **Environment**: as RB7, with `ZEKNO_BUILD_VAR_<i>` in place of the secrets, and the source policy of RB7 in the work folder, beside `code/` and `plan/`, never inside them. `BUILDX_GIT_INFO=0` and `BUILDX_GIT_LABELS=0` matter most here: by default buildx runs `git` on the host in a local context and its parents (for a runner that is not root, its home folder among them) to record source-control facts. Check R5 builds a folder holding a `.git`, and parents holding one, whose configuration would run a program, and shows no `git` runs. If R5 shows that buildx or the frontend still reads `.git` outside the sandbox, `.git` is refused for a Railpack build: by zekno before signing, and by RB4 before the number (`pack_mismatch`, a pack zekno never makes).
 - The work folder is deleted when the build ends, whatever the result; everything left in `zekno-unpacked/` is deleted before each build (FR-050).
 
 ## RB9. Output, events and the failing step (FR-031a, FR-070, FR-071)
@@ -179,8 +182,8 @@ docker buildx build
 
 - From `meta.json`: `containerimage.digest` (manifest) and `containerimage.config.digest` (config). Never the iidfile.
 - `docker image inspect --format '{{.Id}} {{.Architecture}}' zekno.invalid/<app>:<key>`: `.Id` must be one of the two digests, and the architecture must equal the server's (`amd64` or `arm64`). Another architecture: `wrong_processor` with `arch`.
-- From `meta.json`'s `buildx.build.provenance` materials: the base images with their digests, at most 16, each held to its pattern. If check L9 settles item 17 as (a), or as (c) with (a) beside it, a material under `zekno.invalid/` fails the build as `reserved_image`.
-- The record of CO14 is written to `kept/<app>/<key>.json` in B3.
+- From `meta.json`'s `buildx.build.provenance` materials: the base images with their digests, at most 16, each held to its pattern. A material under `zekno.invalid/` fails the build as `reserved_image`: item 17 (a), kept beside (c) as check L9 settled it on 2026-11-28 (without a policy, L9's materials named the local image, for a `FROM` and behind `ONBUILD`), so a build RB7's source policy let through still fails here.
+- The record of CO14 is written to `kept/<app>/<key>.json` in B3. For a Dockerfile build its `reader.version` is BuildKit's version from `builder/facts.ts` (RB5), the same as `docker.buildkit`: with item 11 (a) the reader is always the one built into BuildKit, and check L20 found no key of `docker buildx history inspect --format json` that names the reader or a version (the floor and the newest, the Mac's ARM64 stand-in, 2026-11-28). Nothing of the record is read from Docker's record of the build.
 - **The images of a deploy that ends `build_failed`**, whatever the reason (a later build failed, `cache_used`, `wrong_processor`, `reserved_image`, `team_changed`, a stop): for each build of this deploy that tagged an image, `docker image inspect` its tag, and `docker image rm` it (no `-f`) while its `.Id` equals the manifest or config digest that build's `meta.json` gave. Nothing of the deploy is recorded (FR-043), so without this no record would ever name these images (FR-067, SC-012).
 - **A leftover under a tag**: before B1 builds a key, when its tag already names an image whose `.Id` is none of the digests the state records for that key (left by a failed deploy, or by a runner that died), `docker image rm` that tag (no `-f`), so the new build's tag never strands an older image where nothing can find it.
 
@@ -221,7 +224,7 @@ With phase `starting` (the runner died during `up`, routes or health), steps 1 t
 
 Then the request goes on, or is `busy` while a record still runs. The interrupted deploy's number stays used, and the earlier deploy keeps running.
 
-The runner runs only while a request is handled, so until one arrives nothing on the server stops an orphaned client at its limit or the disk floor. Check L5 settles whether more is done (item 27): if a silent step outlives its runner on Linux, as E04c showed on Docker Desktop, (a): RB7 and RB8 start the client as `/usr/bin/timeout -k 2 <seconds left of the signed limit> docker buildx build …`, so the time limit holds without the runner; the disk floor still waits for a request. On a server without `/usr/bin/timeout`, the client starts without it, as in (c), and nothing is refused (plan.md item 27, decided on 2026-11-28). Else (c): nothing more, and the docs say that a build whose runner died can run past its limit until the next request.
+The runner runs only while a request is handled, so until one arrives nothing of the runner stops an orphaned client at its limit or the disk floor. Check L5 settled item 27 as (a) on 2026-11-28: with its reader killed, a silent step ran on to its end on Linux, as E04c showed on Docker Desktop (79 to 80 seconds after the kill, at the floor on both stores). So RB7 and RB8 start the client as `/usr/bin/timeout -k 2 <seconds left of the signed limit> docker buildx build …`, and the time limit holds without the runner; the disk floor still waits for a request. On a server without `/usr/bin/timeout`, the client starts without it and nothing is refused (plan.md item 27, decided on 2026-11-28): the limit holds while the runner lives, and a build whose runner died is stopped by the next request that reads the state. The docs say so (lines.md K36, a draft of 2026-11-28).
 
 ## RB16. The bounded reasons (FR-031a), in this order
 
@@ -232,7 +235,7 @@ The runner runs only while a request is handled, so until one arrives nothing on
 | `team_changed` | the team list watch (before or during a build) or B3: the signer, or a secret record the deploy used, is no longer allowed by the team lists now in the state. Every image this deploy made is removed and none is recorded |
 | `cache_used` | a build that may reuse no cached step showed one (RB9) |
 | `wrong_processor` | RB11's architecture check, or an "exec format error" |
-| `reserved_image` | RB11, if check L9 settles item 17 as (a), or as (c) with (a) beside it |
+| `reserved_image` | RB11's materials check: a material under `zekno.invalid/` (item 17 (a), kept beside (c) as check L9 settled it on 2026-11-28). A build RB7's source policy stopped fails before any step, its error naming a `docker-image://zekno.invalid/` source denied by policy; E20's row ("used, or asked for") reads that as `reserved_image` too, a reading to confirm (tasks.md, open notes) |
 | `out_of_memory` | the failing step was killed (exit 137), or the builder's error says memory could not be allocated (as in T6) |
 | `step_failed` | any other failure, a piece that no longer matches on the second pass among them |
 | `runner_restarted` | recorded by RB15; never in a deploy's answer, since the zekno whose runner died saw D16. `zekno status` shows it (G30) |
@@ -248,7 +251,7 @@ No lock for their own work (RB15's bounded part first, as RB1 says), each Docker
 
 ## RB18. What older programs do
 
-- Runner 0.1.1 handed a signed build: `malformed`, no number used; handed `pack`, `builds` or `builder`: `invalid_request`. With a signed Compose text that asks to build, runner 0.1.1 runs `up` without `--no-build`. E08 ran `docker compose up` with runner 0.1.1's flags on Docker Desktop, and Compose built the image; runner 0.1.1 itself was not run. Check L1 runs runner 0.1.1 itself on Linux, and the docs say what it found.
+- Runner 0.1.1 handed a signed build: `malformed`, no number used; handed `pack`, `builds` or `builder`: `invalid_request`. With a signed Compose text that asks to build, runner 0.1.1 runs `up` without `--no-build`. E08 ran `docker compose up` with runner 0.1.1's flags on Docker Desktop, and Compose built the image. Check L1 ran runner 0.1.1 itself on Linux (GitHub `ubuntu-24.04`, x86-64, 2026-11-28; the Mac's ARM64 stand-in, 2026-11-27): for each context tried (`.`, a git address, `../..`, each with its Dockerfile written in the Compose text), Compose built the image on the server, and the deploy ended `start_failed` with its number used. The docs say so (lines.md K37, a draft of 2026-11-28).
 - A runner of step 1 handed a Railpack build, or one without step 1b handed a build with secrets: `unsupported_version`, no number used, never built another way (FR-083).
 - Runner 0.1.1 put back after mark 5: `invalid_state` for every request (FR-085). Updated from 0.1.1, the runner reads mark 4 forward, and the apps, routes and domains keep working.
 
@@ -261,7 +264,7 @@ No lock for their own work (RB15's bounded part first, as RB1 says), each Docker
 - The restart path: a client that outlives its runner; a runner killed between K17 and the client's start; a runner killed after a build finished and was tagged; a record that ignores the stop for 120 seconds, then for 10 minutes; RB15 run by `apply`, `proxy` and `setup`, and its bounded part by `sync`, `pack`, `builds` and `status`.
 - Leftover images: a deploy of two builds whose second fails; a `cache_used` build; a restart after a finished build; a tag left before a build. Each ends with no `zekno.invalid/*` tag the state does not name (SC-012). A removal that fails keeps its `drop` entry and succeeds at a later deploy.
 - RB14 before the answer: a session closed right after the answer leaves the state and `kept/` in step, and the cache within its bound.
-- The argument list and the environment: every combination of builder, network, fresh, args, secrets and salt, against the list of RB7 that must never appear; the ten proxy names; `--policy reset=true` where buildx has it; the environment exactly as RB7 says.
+- The argument list and the environment: every combination of builder, network, fresh, args, secrets and salt, against the list of RB7 that must never appear; the ten proxy names; `--policy reset=true` where buildx has it; the `/usr/bin/timeout -k 2` prefix where the server has it, and none where it does not; the source policy's exact text, outside the pack, and its path in `EXPERIMENTAL_BUILDKIT_SOURCE_POLICY`, never an argument; the environment exactly as RB7 says.
 - The second pass: a piece changed on disk after K14d stops the client before any of its bytes reach it.
 - No file under `<home>` holds a marker string placed in the code or printed by a step (SC-007, FR-031a).
 - The gated real-Docker set on the Mac, and in the Linux stand-in through `ZEKNO_LINUX_SERVER`: a build answers; nothing changed sends nothing; a failed step, a time limit, a disk floor (a stand-in figure), the wrong processor and a team list change each leave the running app answering, writing to disk every second, and with its routes unchanged (SC-005); five builds keep three; a fresh build uses no cached step; Docker's record is gone; no `zekno.invalid/*` tag is left that the state does not name; everything named `zekno-*` the test made is removed.
