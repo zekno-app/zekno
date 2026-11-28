@@ -30,7 +30,6 @@ import {
 } from "./add-server"
 import { onApp } from "./app"
 import {
-  deployBuild,
   deployEnded,
   deployHealth,
   deployHttps,
@@ -40,6 +39,7 @@ import {
   deployStarted,
   onDeploy,
 } from "./deploy"
+import { deployBuild } from "./deploy-build"
 import type { AppEvent, Step } from "./events"
 import { onHome } from "./home"
 import { inputOf, isText } from "./input"

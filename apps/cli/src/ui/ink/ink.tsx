@@ -191,8 +191,9 @@ export function inkUi(
     asks: Boolean(input.isTTY),
     field: (label, value) => add({ kind: "field", label, value }),
     table: (rows) => add({ kind: "table", rows }),
-    line: (_plain, cells) => {
-      if (cells !== undefined && cells.length > 0) add({ kind: "line", cells })
+    line: (_plain, cells, setIn) => {
+      if (cells !== undefined && cells.length > 0)
+        add({ kind: "line", cells, ...(setIn ? { setIn } : {}) })
     },
     deploy(start) {
       release()

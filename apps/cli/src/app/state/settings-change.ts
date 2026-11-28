@@ -16,16 +16,12 @@ import { buildRaw, isBuildPath } from "../../settings/build-values"
 import { applyChange, shownValue } from "../../settings/change"
 import type { ServiceSettings, SettingPath } from "../../settings/types"
 import { MAX_SECRETS, MAX_TEXT, readTyped } from "../../settings/values"
-import {
-  CS17,
-  IMAGE_NEEDED,
-  settingWords,
-  startRule,
-} from "../../settings/words"
+import { CS17, settingWords, startRule } from "../../settings/words"
 import { applyConfirmKey, type Choice } from "../../ui/parts/confirm"
 import { applySelectKey } from "../../ui/parts/select"
 import { applyTextInput } from "../../ui/parts/text-input"
 import { TYPED_AHEAD_MS } from "../../ui/terminal/type-ahead"
+import { J19 } from "../build-words"
 import type { AppKey } from "../keys"
 import type { Step } from "./events"
 import { inputOf, listKey, type InputFlags } from "./input"
@@ -177,7 +173,8 @@ function checked(
   const refuse = (reason: string) =>
     stay(withChange(state, screen, { ...change, typed, reason }))
   const { path } = change
-  if (typed === "" && path.key === "image") return refuse(IMAGE_NEEDED)
+  // J19 (specs/016-build-from-source): only a service with no build has an image row, so its image is never emptied.
+  if (typed === "" && path.key === "image") return refuse(J19)
   // A Build row's value is held to its rules by `applyChange`, as `zekno settings set` holds it (build-values.ts).
   if (typed !== "" && !isBuildPath(path)) {
     const value = readTyped(path, typed)

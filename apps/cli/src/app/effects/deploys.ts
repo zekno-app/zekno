@@ -23,8 +23,8 @@ import type { SourceRead } from "../../ops/deploy-build"
 import { chooseSource, present } from "../../settings/source"
 import type { DeploySource } from "../../settings/types"
 import { DP5, DP6 } from "../../settings/words"
-import { lineText } from "../../shared/build-lines"
 import { appNames, secretNamesOf } from "../../shared/views"
+import { J10 } from "../build-words"
 import type { Effect } from "../state/events"
 import type { Context } from "./context"
 import {
@@ -34,6 +34,7 @@ import {
   nextBuildQuestion,
   readForApp,
   stoppedBeforeSigning,
+  summaryOf,
 } from "./deploy-build"
 import { sendAsEvents } from "./deploy-events"
 import { linkedElsewhere, notConnected, NOT_IN_USE } from "./links"
@@ -213,9 +214,8 @@ export function createDeploys(context: Context) {
       return undefined
     }
     // specs/016-build-from-source, J10: a folder with a Dockerfile and no settings file is set up by `zekno deploy` (choice J-a (a)).
-    const building = buildFolderHere(ops.cwd)
-    if (building !== undefined) {
-      notice("error", lineText(building))
+    if (buildFolderHere(ops.cwd) !== undefined) {
+      notice("error", J10)
       return undefined
     }
     if (chosen.kind === "compose" && !present(ops.cwd, COMPOSE_FILE)) {
@@ -344,11 +344,14 @@ export function createDeploys(context: Context) {
         source,
         question,
       }
+      // Its body is the summary's blocks and warnings (J12).
+      const { summary } = summaryOf(planned)
       dispatch({
         type: "ask-build-yes",
         server: planned.server.name,
         app,
         line: question.line,
+        ...(summary === undefined ? {} : { summary }),
       })
       return undefined
     }

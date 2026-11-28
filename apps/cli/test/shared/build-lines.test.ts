@@ -53,6 +53,9 @@ const STATUS_ONE = {
     "E15a",
   ],
   "zekno logs --build with nothing saved": ["E17"],
+  // Decided on 2026-11-28: D14 (Ctrl-C or a dropped connection during the upload or the wait) and D16 (a drop during the
+  // build), as today's dropped connection during a deploy. D15 is 130, by the signal, and holds no BuildStop.
+  "D14 and D16": ["D14", "D16"],
 } as const
 
 /**
@@ -70,7 +73,7 @@ const NO_STATUS = [
   ...["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10", "B11"],
   ...["B12", "B13", "B14", "B16", "B17", "B18", "B20", "B21", "B22", "B23"],
   ...["B24", "B26", "B28", "B30"],
-  ...["D2", "D3", "D4", "D5", "D6", "D9", "D12", "D13", "D14", "D15", "D16"],
+  ...["D2", "D3", "D4", "D5", "D6", "D9", "D12", "D13", "D15"],
   ...["D17", "D19"],
   ...["E3", "E4", "E6"],
   ...["G12", "G13", "G22", "G25", "G28", "G29", "G30", "G33", "G34", "G35"],
@@ -200,18 +203,16 @@ describe("BuildStop and BuildValueRefused: one line each, its text as the messag
 
 describe("lineText: a row whose words are a later task's says its id", () => {
   test("its id, and none of its values", () => {
-    const line: BuildLine = {
-      id: "D19",
-      server: "prod-1",
-      app: "blog",
-      seconds: 240,
-      limit: 1800,
-    }
-    expect(lineText(line)).toBe("D19")
-    // C1a waits for the maintainer's look at the draft of 2026-11-28 (T152); D20 is T153's.
-    expect(lineText({ id: "C1a", pieces: 76, bound: 64, folders: 3 })).toBe(
-      "C1a"
-    )
-    expect(lineText({ id: "D20", server: "prod-1" })).toBe("D20")
+    // C1a and G22's form with no zekno.json wait for the maintainer's look at the drafts of 2026-11-28 (T152, T153).
+    const line: BuildLine = { id: "C1a", pieces: 76, bound: 64, folders: 3 }
+    expect(lineText(line)).toBe("C1a")
+    expect(
+      lineText({
+        id: "G22",
+        service: "web",
+        server: "prod-1",
+        made: "no_zekno_json",
+      })
+    ).toBe("G22")
   })
 })

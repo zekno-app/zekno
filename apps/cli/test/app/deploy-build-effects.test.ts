@@ -21,6 +21,7 @@ import { join } from "node:path"
 
 import { waitFor } from "../../../runner/test/support/helpers"
 import { createStore } from "../../src/app/app"
+import { J10 } from "../../src/app/build-words"
 import { createEffects, type Effects } from "../../src/app/effects/effects"
 import { loadStart } from "../../src/app/effects/profile"
 import type { AppEvent } from "../../src/app/state/events"
@@ -30,6 +31,7 @@ import { openTeam } from "../../src/cli/context"
 import { MADE_AT_DEPLOY } from "../../src/ops/settings-build"
 import { AGREED_FILE } from "../../src/profile/agreed"
 import { readBuildOutput } from "../../src/profile/build-output"
+import { lineText } from "../../src/shared/build-lines"
 import { type Frames, scriptedRunner, signedOf } from "../support/build-events"
 import { builderAnswer, standInSessions } from "../support/build-session"
 import { ready } from "../support/helpers"
@@ -182,12 +184,14 @@ describe("the question in the panel of Remember this folder? (J12)", () => {
     const app = await appOn(m)
     await app.d()
     await app.asked()
-    expect(app.of("ask-build-yes")).toEqual([
+    // Its body is the summary's blocks and warnings (J12; test/app/deploy-build-question.test.tsx draws it).
+    expect(app.of("ask-build-yes")).toMatchObject([
       {
         type: "ask-build-yes",
         server: "dev",
         app: "shop",
         line: { id: "B24", server: "dev" },
+        summary: { blocks: [{ title: "Sends this folder to dev" }] },
       },
     ])
     // No: nothing signed, nothing kept, and the run's folder of sealed pieces is gone.
@@ -274,9 +278,11 @@ describe("the events of a deploy that builds become the screen's state", () => {
     ])
     const deploy = app.state.deploy!
     expect(deploy.outcome).toBe("started")
+    // The build stage settled as built, kept once the stage row moved on (D1).
     expect(deploy.build).toEqual({
       reused: [],
       building: { service: "web", line: "#2 COPY . /app" },
+      settled: "built",
     })
     expect(deploy.lines).toEqual([
       "#1 FROM alpine",
@@ -354,7 +360,16 @@ describe("the events of a deploy that builds become the screen's state", () => {
     const deploy = app.state.deploy!
     expect(deploy.outcome).toBe("build_failed")
     expect(deploy.stage).toBe("build_failed")
-    expect(deploy.result).toEqual({ tone: "error", text: "E1" })
+    expect(deploy.result).toEqual({
+      tone: "error",
+      text: lineText({
+        id: "E1",
+        service: "web",
+        server: "dev",
+        app: "shop",
+        running: 4,
+      }),
+    })
     expect(deploy.build?.failure).toMatchObject({
       reason: "step_failed",
       lead: { id: "E1", service: "web", running: 4 },
@@ -440,7 +455,7 @@ describe("J10: d in a folder with a Dockerfile and no settings file", () => {
     const app = await appOn(m)
     await app.d()
     await waitFor(() => app.state.notice !== undefined, "the notice")
-    expect(app.state.notice).toEqual({ tone: "error", text: "J10" })
+    expect(app.state.notice).toEqual({ tone: "error", text: J10 })
     expect(app.state.question).toBeUndefined()
     expect(stand.commands()).toEqual([])
   }, 60_000)

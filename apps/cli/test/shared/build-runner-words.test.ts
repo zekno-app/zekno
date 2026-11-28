@@ -27,8 +27,8 @@ import {
   lineText,
   type LineOf,
 } from "../../src/shared/build-lines"
+import { E20 } from "../../src/shared/build-failed-words"
 import {
-  E20,
   F1,
   F4,
   F4a,

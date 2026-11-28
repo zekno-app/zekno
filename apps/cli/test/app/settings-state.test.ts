@@ -388,7 +388,7 @@ describe("changing", () => {
     ).toBe("Use a size such as 512m or 1g.")
     const image = play(onRow(0), K.enter, ...erase(40), K.enter).state
     expect(settingsScreen(play(image, K.backspace).state).change).toMatchObject(
-      { typed: "", reason: "A service needs an image." }
+      { typed: "", reason: "A service needs an image or a build." }
     )
     const typed = play(refused.state, ...erase(4), ...typing("2g")).state
     expect(settingsScreen(typed).change?.reason).toBeUndefined()
@@ -407,7 +407,7 @@ describe("changing", () => {
     const image = play(onRow(0), K.enter, ...erase(40), K.enter).state
     expect(settingsScreen(image).change).toMatchObject({
       stage: "typing",
-      reason: "A service needs an image.",
+      reason: "A service needs an image or a build.",
     })
   })
 

@@ -8,7 +8,9 @@
  * backticks holding a command in single ones. The other cells (When, Asks,
  * State and the like) quote old, removed or draft sentences, and are never
  * read. A sentence written with lines.md's example values must be one of
- * them, word for word.
+ * them, word for word. The section "Written on 2026-11-28" holds drafts the
+ * maintainer has not seen (`DRAFTS`): none of its rows is read, so no pin
+ * takes a draft for a row's sentence.
  */
 import { expect } from "bun:test"
 import { readFileSync } from "node:fs"
@@ -19,11 +21,20 @@ const LINES = join(
   "../../../../specs/016-build-from-source/design/lines.md"
 )
 
-const TEXT = readFileSync(LINES, "utf8")
+/** The heading of lines.md's section of drafts not yet seen by the maintainer. */
+export const DRAFTS = "## Written on 2026-11-28"
 
-/** Every table line of lines.md whose first cell is `id`. */
+/** lines.md's lines, the section of drafts left out, up to the next section. */
+const LINES_READ = ((all: string[]) => {
+  const from = all.indexOf(DRAFTS)
+  if (from === -1) return all
+  const next = all.findIndex((line, at) => at > from && line.startsWith("## "))
+  return [...all.slice(0, from), ...(next === -1 ? [] : all.slice(next))]
+})(readFileSync(LINES, "utf8").split("\n"))
+
+/** Every table line of lines.md whose first cell is `id`, but in the section of drafts. */
 export function rowsOf(id: string): string[] {
-  return TEXT.split("\n").filter((line) => line.startsWith(`| ${id} |`))
+  return LINES_READ.filter((line) => line.startsWith(`| ${id} |`))
 }
 
 /** The columns of lines.md's tables whose cells hold the sentences a person reads. */
@@ -53,7 +64,7 @@ const SEPARATOR = /^\|(?:\s*:?-+:?\s*\|)+\s*$/
 
 /** Each sentence cell of every table line whose first cell is `id`, by its column's name. */
 function sentenceCells(id: string): { column: string; text: string }[] {
-  const lines = TEXT.split("\n")
+  const lines = LINES_READ
   const found: { column: string; text: string }[] = []
   let header: string[] = []
   lines.forEach((line, at) => {
@@ -95,6 +106,20 @@ export function spansOf(id: string, but?: string): string[] {
   return sentenceCells(id)
     .filter(({ column }) => column !== but)
     .flatMap(({ text }) => spansIn(text))
+}
+
+/**
+ * The one sentence of the row `id` that holds `part`, for a test that pins
+ * one form of a row to its own words rather than to any of the row's: a
+ * reason, a phase, or a note. Fails unless exactly one sentence holds it
+ * (the same words in two parts of lines.md count once); `but` as `spansOf`.
+ */
+export function spanWith(id: string, part: string, but?: string): string {
+  const found = [
+    ...new Set(spansOf(id, but).filter((span) => span.includes(part))),
+  ]
+  expect({ id, part, found: found.length }).toEqual({ id, part, found: 1 })
+  return found[0]!
 }
 
 /** Fails unless `said` is one of the sentences of the row `id`, word for word. */

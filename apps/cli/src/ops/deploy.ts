@@ -26,8 +26,10 @@ import {
 } from "./deploy-build"
 import { buildsInSession } from "./deploy-build-session"
 import { checkDomains, rollbackAsksRoutes } from "./deploy-domains"
+import { reopenSession } from "./deploy-drops"
 import { chooseFormat } from "./deploy-format"
 import { deployVersionOne, deployVersionTwo } from "./deploy-send"
+import { keptForRollback } from "./rollback-build"
 import { answersRoutes, askStatus, checkIdentity } from "./status"
 
 export type DeployCallbacks = {
@@ -91,6 +93,8 @@ export type DeployPlan = {
   rollback?: true
   /** A rollback's: the deploy whose service definition it deploys again, as B12 names it. */
   rollbackOf?: number
+  /** A rollback to a deploy that built: its builds as this machine's history keeps them, signed again (ops/rollback-build.ts). */
+  rollbackBuilds?: readonly HistoryBuild[]
   /** `zekno deploy --skip-dns-check`: no domain is looked up, and B14 says so for each new one (CL3, step 5). */
   skipDnsCheck?: boolean
 }
@@ -289,7 +293,9 @@ export function checkTo(to: string | undefined): void {
  * Picks the earlier deploy to return to: the one before the latest, or
  * `to`. Only deploys the runner answered for count: one that was never
  * accepted is not something to return to. `from` is the number whose
- * service definition will be deployed again.
+ * service definition will be deployed again, with the builds it signed
+ * when it built (specs/016-build-from-source, CL8); one that ended
+ * `build_failed` counts as one that did not start.
  */
 export async function prepareRollback(
   deps: OpDeps,
@@ -334,6 +340,7 @@ export async function prepareRollback(
     from: entry.sequence,
     rollback: true,
     rollbackOf: entry.sequence,
+    ...(entry.builds === undefined ? {} : { rollbackBuilds: entry.builds }),
   }
 }
 
@@ -356,7 +363,9 @@ export async function prepareRollback(
  * once the domains are checked (ops/deploy-build-session.ts), and signs its
  * builds. With no terminal, a secret-looking file no one agreed to stops it
  * before the session opens (C19). This run's folder of sealed pieces goes
- * when the deploy ends. Any other deploy makes exactly the requests it made.
+ * when the deploy ends. A rollback to a deploy that built asks `builds` with
+ * `check` in their place (CL8). Any other deploy makes exactly the requests
+ * it made.
  */
 export async function sendDeploy(
   deps: OpDeps,
@@ -386,7 +395,7 @@ export async function sendDeploy(
       runner: session.runner,
       carried,
       routed,
-      builds: build !== undefined,
+      builds: build !== undefined || plan.rollbackBuilds !== undefined,
     })
 
     // CL2. Who answers, and the number it holds for the app; with the routes in force when they matter (CL3 step 2).
@@ -438,6 +447,18 @@ export async function sendDeploy(
             fresh: plan.fresh === true,
           })
     for (const line of building?.older ?? []) say(line)
+    // CL8: a rollback to a deploy that built signs its builds as they were, once `builds` with `check` found each kept.
+    const kept =
+      plan.rollbackBuilds === undefined
+        ? undefined
+        : await keptForRollback({
+            session,
+            server,
+            app,
+            of: plan.rollbackOf ?? 0,
+            builds: plan.rollbackBuilds,
+            compose: plan.compose,
+          })
     const going = {
       session,
       plan: signing,
@@ -447,7 +468,15 @@ export async function sendDeploy(
       // The build's lines (D4 to D6, D17) reach `warning` too when the caller takes no `line` (deploy-send-build.ts).
       callbacks: { ...callbacks, line: say },
       domained,
-      ...(building === undefined ? {} : { building }),
+      // CL7 step 12: a connection that drops during the upload is opened again, checked as above (deploy-drops.ts).
+      ...(building === undefined
+        ? {}
+        : {
+            building,
+            reopen: (signal: AbortSignal) =>
+              reopenSession(deps, signing, carried, signal),
+          }),
+      ...(kept === undefined ? {} : { building: kept }),
     }
     if (chosen.format === 2) return deployVersionTwo(going)
     return deployVersionOne({

@@ -14,6 +14,7 @@ import { runCheck, type CheckRead } from "../server/check-script"
 import { sanitize } from "../server/sanitize"
 import { openSession, type Session } from "../server/session"
 import type { CheckLine } from "./doctor"
+import { buildRows, type BuildRows } from "./doctor-builds"
 import { proxyLine } from "./doctor-proxy"
 import {
   answerInApp,
@@ -90,14 +91,24 @@ function relationLine(
  * Asks a runner `version` (every session's first request) and `status`, in
  * SSH's batch mode, within the limit, and closes the session: the Runner
  * line. `local`: a runner on this machine, never compared with this zekno.
+ * On the same session, what the build rows need (specs/016-build-from-source,
+ * CL9; doctor-builds.ts): `builds` with no input from a runner of protocol
+ * 6 or more, and `builder` when it holds a built app or with `builds`, which
+ * is `--builds`.
  */
 async function runnerCheck(
   deps: OpDeps,
   team: Team,
   server: Server,
   carried: string,
-  limitMs: number
-): Promise<{ line: CheckLine; opened: boolean; proxy?: CheckLine }> {
+  limitMs: number,
+  builds: boolean
+): Promise<{
+  line: CheckLine
+  opened: boolean
+  proxy?: CheckLine
+  building?: BuildRows
+}> {
   const local = server.target.kind === "local"
   const where =
     server.target.kind === "ssh" ? server.target.destination : ON_THIS_MACHINE
@@ -127,6 +138,12 @@ async function runnerCheck(
         opened: true,
       }
     }
+    // The runner answered as the server connected: a `builder` it then fails, or answers too late, leaves the
+    // Runner line as it is and the build rows not checked. A failed `builds` with no input shows today's lines (buildRows).
+    const building = await buildRows(session, server, { builds }).catch(
+      (): BuildRows => ({ rows: [notChecked("builds")] })
+    )
+    const rows = building === undefined ? {} : { building }
     if (local)
       return {
         line: good(
@@ -135,11 +152,13 @@ async function runnerCheck(
         ),
         opened: true,
         proxy: proxyLine(held),
+        ...rows,
       }
     return {
       line: relationLine(server.name, session.mode, session.runner, carried),
       opened: true,
       proxy: proxyLine(held),
+      ...rows,
     }
   } catch (error) {
     const detail = signal.aborted ? NO_ANSWER : sessionSentence(error)
@@ -172,22 +191,43 @@ function diskLine(
     : warning("disk", detail, freeSpace(server))
 }
 
+/**
+ * The build rows and the Disk line that follow the Runner line
+ * (specs/016-build-from-source, CL9; doctor-builds.ts): the rows when they
+ * were asked, then G38 in place of today's Disk line unless that line is a
+ * problem. With `--builds`, a server whose runner could not be asked shows
+ * Builds not checked. Without build rows, today's Disk line alone.
+ */
+function rowsThenDisk(
+  building: BuildRows | undefined,
+  builds: boolean,
+  disk: CheckLine
+): CheckLine[] {
+  const rows = building?.rows ?? (builds ? [notChecked("builds")] : [])
+  const shown =
+    building?.disk !== undefined && disk.result !== "problem"
+      ? building.disk
+      : disk
+  return [...rows, shown]
+}
+
 /** The lines of a runner on this machine: reached by its local runner, as every command reaches it; no script, so Docker and Disk are not checked. */
 export async function localChecks(
   deps: OpDeps,
   team: Team,
   server: Server,
   carried: string,
-  limitMs: number
+  limitMs: number,
+  builds = false
 ): Promise<CheckLine[]> {
-  const runner = await runnerCheck(deps, team, server, carried, limitMs)
+  const runner = await runnerCheck(deps, team, server, carried, limitMs, builds)
   if (!runner.opened) {
     // Nothing answered: the Reachable line says why, and the rest is not checked.
     return [
       { ...runner.line, check: "reachable", label: LABELS.reachable },
       notChecked("docker"),
       notChecked("runner"),
-      notChecked("disk"),
+      ...rowsThenDisk(undefined, builds, notChecked("disk")),
     ]
   }
   return [
@@ -195,7 +235,7 @@ export async function localChecks(
     notChecked("docker"),
     runner.line,
     ...(runner.proxy === undefined ? [] : [runner.proxy]),
-    notChecked("disk"),
+    ...rowsThenDisk(runner.building, builds, notChecked("disk")),
   ]
 }
 
@@ -204,16 +244,21 @@ export type SshServer = Server & {
   target: Extract<Server["target"], { kind: "ssh" }>
 }
 
-/** The lines of a server over SSH: `CHECK_SCRIPT` first, then, when a runner is at its path, a session. */
+/** The lines of a server over SSH: `CHECK_SCRIPT` first, then, when a runner is at its path, a session. `builds`: `--builds`. */
 export async function sshChecks(
   deps: OpDeps,
   team: Team,
   server: SshServer,
   carried: string,
-  limitMs: number
+  limitMs: number,
+  builds = false
 ): Promise<CheckLine[]> {
   const { destination, runnerPath } = server.target
-  const rest = [notChecked("docker"), notChecked("runner"), notChecked("disk")]
+  const rest = [
+    notChecked("docker"),
+    notChecked("runner"),
+    ...rowsThenDisk(undefined, builds, notChecked("disk")),
+  ]
   const lines: string[] = []
   const signal = AbortSignal.timeout(limitMs)
   let read: CheckRead
@@ -262,18 +307,26 @@ export async function sshChecks(
       good("reachable", OVER_SSH),
       docker,
       problem("runner", NO_HOME, LOG_IN_WITH_HOME),
-      problem("disk", NO_HOME, LOG_IN_WITH_HOME),
+      ...rowsThenDisk(
+        undefined,
+        builds,
+        problem("disk", NO_HOME, LOG_IN_WITH_HOME)
+      ),
     ]
   }
   const runner =
     read.runner === "none"
       ? { line: problem("runner", runnerMissing(runnerPath), PUT_RUNNER_BACK) }
-      : await runnerCheck(deps, team, server, carried, limitMs)
+      : await runnerCheck(deps, team, server, carried, limitMs, builds)
   return [
     good("reachable", OVER_SSH),
     docker,
     runner.line,
     ...("proxy" in runner && runner.proxy ? [runner.proxy] : []),
-    diskLine(server.name, destination, read.space),
+    ...rowsThenDisk(
+      "building" in runner ? runner.building : undefined,
+      builds,
+      diskLine(server.name, destination, read.space)
+    ),
   ]
 }

@@ -273,7 +273,8 @@ interface BuildLineValues {
   /** The build plugin's version, below 0.34.1 (plan item 11 (a)). */
   G34a: { server: string; buildx: string }
   G35: { server: string }
-  G36: { server: string; version: string }
+  /** `version`: the runner's, undefined for a runner that does not speak sessions, as F1's. */
+  G36: { server: string; version: string | undefined }
   /** What images and the build cache take. */
   G37: { bytes: number }
   G38: { server: string; free: number; floor: number }
@@ -314,6 +315,8 @@ const STOPS = [
   ...["E1", "E2", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E20"],
   // A runner's refusal, a `busy` whose wait ran out among them.
   ...["R11", "R12", "R12a", "R13", "R14", "F11", "E15", "E15a"],
+  // Ctrl-C or a dropped connection during the upload or the wait, and a drop during the build (decided 2026-11-28, CL11).
+  ...["D14", "D16"],
   // `zekno logs --build` with nothing saved.
   "E17",
 ] as const satisfies readonly BuildLineId[]

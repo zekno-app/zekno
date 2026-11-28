@@ -62,7 +62,8 @@ export type Item =
   | { id: number; kind: "field"; label: string; value: string }
   | { id: number; kind: "table"; rows: Cell[][] }
   | { id: number; kind: "log"; line: LogOutput; serviceWidth: number }
-  | { id: number; kind: "line"; cells: readonly Cell[] }
+  /** `setIn`: the columns the line is set in by, a line too long going on under its first word (`Ui.line`). */
+  | { id: number; kind: "line"; cells: readonly Cell[]; setIn?: number }
   | { id: number; kind: "deploy"; shown: DeployShown }
   /** specs/016-build-from-source, CL5 and CL6: the summary before signing a deploy that builds (build-summary.tsx). */
   | { id: number; kind: "build-summary"; summary: BuildSummary }
@@ -158,7 +159,16 @@ export function Line({ item, columns }: { item: Item; columns: number }) {
     )
   }
   if (item.kind === "line")
-    return <Wrapped pieces={linePieces(item.cells)} columns={columns} />
+    return item.setIn === undefined ? (
+      <Wrapped pieces={linePieces(item.cells)} columns={columns} />
+    ) : (
+      <Box paddingLeft={item.setIn} width={columns}>
+        <Wrapped
+          pieces={linePieces(item.cells)}
+          columns={columns - item.setIn}
+        />
+      </Box>
+    )
   if (item.kind === "log")
     return (
       <LogItem

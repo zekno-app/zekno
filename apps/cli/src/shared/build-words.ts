@@ -1,25 +1,29 @@
 /**
  * Words of feature 016 shared by its parts (specs/016-build-from-source,
- * design/lines.md; tasks T141, T142, T143, T152, T154): the rows, notes and
- * warnings about the builds of a deploy (B9 to B11, B16 to B18, B20 to B23,
- * B28, B30, D12, D13), the stops of a Compose file written by hand and of a
- * deploy's builds (C8, C9, C17, C21, C21c), the runner's refusals (R11 to
- * R14, R12a), what old and new
- * programs say (F1, F4, F4a), a build that named a reserved image (E20), and
- * what every words file of the feature writes its sentences with. Each
- * sentence is its row's, word for word, filled in with real values;
- * test/shared/build-words.test.ts and test/shared/build-runner-words.test.ts
- * pin each one against lines.md.
+ * design/lines.md; tasks T141 to T144, T152, T153, T154): the rows, notes
+ * and warnings about the builds of a deploy (B9 to B11, B16 to B18, B20 to
+ * B23, B28, B30, D12, D13), the stops of a Compose file written by hand and
+ * of a deploy's builds (C8, C9, C17, C21, C21c), the runner's refusals (R11
+ * to R14, R12a), what old and new programs say (F1, F4, F4a), the deploy
+ * while it runs (D2 to D9, D14 to D17, D19, D20), and what every words file
+ * of the feature writes its sentences with. A failed build's words are in
+ * build-failed-words.ts, those of status and rollback (G28 to G32, G43, G44)
+ * in build-status-words.ts. Each sentence
+ * is its row's, word for word, filled in with real values;
+ * test/shared/build-words.test.ts, build-deploy-words.test.ts and
+ * build-runner-words.test.ts pin each one against lines.md.
  *
  * A command is in backticks where lines.md puts it there: a terminal drops
  * them, plain output prints them. The runner's refusals keep 014's R-lines'
  * form, with no backticks. A sentence is given only names that passed their
  * rule, paths already cleaned, numbers and fixed words. This file imports
- * nothing of zekno's but types, the Docker floors and the sizes.
+ * nothing of zekno's but types, the Docker floors, the sizes and the times.
  */
 import type { BuildGroup, LineOf } from "./build-lines"
 import { BUILDX_FLOOR, ENGINE_FLOOR, floorShown } from "./docker-floors"
 import { freeAndFloor } from "./sizes"
+import { limitWords } from "./start-limit"
+import { seconds as secondsShown } from "./time"
 
 /** The last sentence of every stop before signing. */
 export const NOTHING_SIGNED = "Nothing was signed."
@@ -139,6 +143,93 @@ export const B30 = ({
 export const D13 = ({ service }: LineOf<"D13">): string =>
   `The build of ${service} is fresh: every base image is fetched again, and no cached step is used.`
 
+/** The bytes sent of a total, as D2 and D3 say them: `6 of 18 MB`, in the decimal MB of `shared/sizes.ts`, never more sent than the total. */
+function sentOfTotal(sent: number, total: number): string {
+  const all = Math.max(1, Math.round(total / 1_000_000))
+  return `${Math.min(all, Math.round(Math.max(0, sent) / 1_000_000))} of ${all} MB`
+}
+
+/** D2, the live line while the code is sent. */
+export const D2 = ({ sent, total }: LineOf<"D2">): string =>
+  `sending the code  ${sentOfTotal(sent, total)}`
+
+/** D3, the live line while the pieces the server lacks are sent again in the same run. */
+export const D3 = ({ server, sent, total }: LineOf<"D3">): string =>
+  `sending what ${server} lacks  ${sentOfTotal(sent, total)}`
+
+/** D5, the live line of a deploy with more than one build: the service first, then the builder's line (D4 is the line alone). */
+export const D5 = ({ service, line }: LineOf<"D5">): string =>
+  `${service}  ${line}`
+
+/** D6: the server kept the build, so nothing was sent or built. */
+export const D6 = ({ service, deploy }: LineOf<"D6">): string =>
+  `${service}  reused the build of deploy ${deploy}, nothing sent`
+
+/** D8: how long a deploy took, past one minute in minutes and seconds (`1m 12s`, choice D-d (b)), under it today's form (`48.2s`). */
+export function deployTime(ms: number): string {
+  if (ms < 60_000) return secondsShown(ms)
+  const whole = Math.floor(ms / 1000)
+  return `${Math.floor(whole / 60)}m ${whole % 60}s`
+}
+
+/** D9, under the result of the first deploy of a settings file zekno wrote: a built service with a port and no domain. */
+export const D9 = ({ service, port, server }: LineOf<"D9">): string =>
+  `${service} listens on port ${port}, but nothing outside ${server} can reach it yet. Give it a domain with \`zekno domain add <domain>\`, then run \`zekno deploy\` again.`
+
+/** The first sentence of D14 and D20: the runner used no number. */
+const NOTHING_RAN = "Nothing of this deploy ran, and it used no deploy number."
+
+/** D14: Ctrl-C during the upload or the wait, or an upload whose connection still fails (written after the approval of 2026-11-27). */
+export const D14 = refusal(
+  NOTHING_RAN,
+  "Run `zekno deploy` again: it sends the code from the start."
+)
+
+/** D15, a warning after its mark: Ctrl-C at a terminal while it builds does not stop the build (step 1). */
+export const D15 = ({ server, service, deploy }: LineOf<"D15">): string =>
+  `Ctrl-C does not stop this deploy: ${server} goes on building ${service}, and starts deploy ${deploy} if the build succeeds. Run \`zekno status\` to see how it ends.`
+
+/** D16: the connection drops while it builds. */
+export const D16 = ({ server, service, deploy }: LineOf<"D16">): string =>
+  refusal(
+    `The connection to ${server} dropped during the build of ${service}.`,
+    `${server} goes on with deploy ${deploy}, and starts it if the build succeeds. Run \`zekno status\` to see how it ends.`
+  )
+
+/** A whole number of `unit`s, `1 minute`, `26 minutes`. */
+const plural = (n: number, unit: string): string =>
+  `${n} ${unit}${n === 1 ? "" : "s"}`
+
+/**
+ * D19 at a terminal, the live line while zekno waits for another app's
+ * build: `4 of 30 minutes`, the time it has built of its limit, worded as
+ * 015's B20 words a limit (`limitWords`), in seconds when the limit is not
+ * whole minutes.
+ */
+export function D19Live({ server, app, seconds, limit }: LineOf<"D19">) {
+  const built = Math.min(Math.max(0, seconds), limit)
+  const of =
+    limit % 60 === 0
+      ? `${Math.floor(built / 60)} of ${limitWords(limit)}`
+      : `${built} of ${limitWords(limit)}`
+  return `waiting for ${server} to finish building ${app}  ${of}`
+}
+
+/** D19 with no terminal, once when the wait starts: up to the time left of that build's limit, in whole minutes rounded up, in seconds under one. */
+export function D19({ server, app, seconds, limit }: LineOf<"D19">): string {
+  const left = Math.max(0, limit - seconds)
+  const upTo =
+    left < 60 ? plural(left, "second") : plural(Math.ceil(left / 60), "minute")
+  return `${server} is building ${app}. zekno sent the code of this deploy and waits up to ${upTo} for that build to end.`
+}
+
+/** D20: the server still lacks part of the deploy after three rounds of sending it (written after the approval of 2026-11-27). */
+export const D20 = ({ server }: LineOf<"D20">): string =>
+  refusal(
+    `${server} still lacks part of this deploy after zekno sent it three times.`,
+    `${NOTHING_RAN} Run \`zekno deploy\` again.`
+  )
+
 // C. Stops before signing.
 
 /** C8: a Compose file written by hand asks Docker to build. */
@@ -224,26 +315,3 @@ export const F4a = ({ server, buildx }: LineOf<"F4a">): string =>
     `${server} runs Docker's build plugin ${buildx}, and building needs ${BUILDX_FLOOR} or newer.`,
     `Update Docker's build plugin on ${server}, then run \`zekno deploy\` again. ${NOTHING_SIGNED}`
   )
-
-// E. A failed build.
-
-/** Which deploy the app still runs, after a failed build's first sentence: E1's form, or E2's when nothing runs yet. */
-const stillRuns = (app: string, running: number | null): string =>
-  running === null
-    ? `${app} has no deploy running yet.`
-    : `${app} still runs deploy ${running}.`
-
-/**
- * E20, `reserved_image` (plan item 17 (c), (a) beside it, as check L9
- * settled it on 2026-11-28): the lead, its first sentence alone bold and
- * which deploy runs after it, and its own line of what to do, drawn dim last
- * in E6's place.
- */
-export const E20 = ({
-  service,
-  app,
-  running,
-}: LineOf<"E20">): { lead: string; next: string } => ({
-  lead: `The build of ${service} named an image built for another app, so it failed. ${stillRuns(app, running)}`,
-  next: "One of its base images names an image under zekno.invalid, such as in an ONBUILD line. Start from other base images, then run `zekno deploy` again.",
-})

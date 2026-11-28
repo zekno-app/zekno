@@ -9,22 +9,50 @@
  * the domains and the health check it signs, the service the runner waits
  * for and each new domain's wait for HTTPS are kept in the block's deploy,
  * for the block to draw (deploy-view.tsx).
+ *
+ * A deploy that builds (specs/016-build-from-source, part D; tasks T144,
+ * T153): its builds are known from the `checked` stage on, so the stage row
+ * has the build stage; the lines said while it runs (D2 to D6, D19) are kept
+ * in the block's deploy for its live line, redrawn as Docker's are; a line
+ * the block does not draw, such as B30, is a warning above it. Once it
+ * ended: a failed build's lead, panel and line of what to do (E1 to E13,
+ * E20), D9 under the result, the stage row at `✖ Sent` for D14 and D20, and
+ * for D15 the block as it stood, with D15 under it.
  */
 import type { Instance } from "ink"
 
 import { B1 } from "../../domains/words"
+import { lineText, type BuildLine } from "../../shared/build-lines"
 import {
   keptLines,
+  type DeployEnding,
+  type DeployInfo,
   type DeployProgress,
   type DeployStart,
+  type DeployStage,
   type DeployView,
   type HttpsShown,
 } from "../../shared/deploy"
+import {
+  type DeployBuildProgress,
+  withBuildLine,
+} from "../../shared/deploy-build"
 import type { DeployShown } from "./deploy-view"
 import type { Store } from "./store"
 
 /** How often, at most, the live line under a running deploy is redrawn. */
 const LIVE_LINE_MS = 100
+
+/** The lines of a deploy that builds the block draws as its live line (D2 to D6, D19); D17, which only comes with no terminal, as D4. */
+const DRAWN: ReadonlySet<string> = new Set([
+  "D2",
+  "D3",
+  "D4",
+  "D5",
+  "D6",
+  "D17",
+  "D19",
+])
 
 /**
  * The summary's `from` row of a deploy from a settings file (DP3), and the
@@ -39,6 +67,55 @@ const fromOf = (
     : { from: start.from.file, fromDetail: start.from.detail }),
   ...(start.buildRows === undefined ? {} : { buildRows: start.buildRows }),
 })
+
+/** A deploy's build progress once its stage is `stage`: how the build stage settled, once it did (D1, D7). */
+function settledAt(
+  build: DeployBuildProgress | undefined,
+  stage: DeployStage,
+  info: DeployInfo
+): DeployBuildProgress | undefined {
+  if (build === undefined && info.build === undefined) return undefined
+  const now = build ?? { reused: [] }
+  return stage === "built" || stage === "reused"
+    ? { ...now, settled: stage }
+    : now
+}
+
+/**
+ * The stage a deploy ended at: where it was when it ended in error, the
+ * build stage for a failed build, Starting for a start that failed, else
+ * Started.
+ */
+function endedStage(
+  ending: DeployEnding,
+  was: DeployStage | undefined
+): DeployStage | undefined {
+  switch (ending.outcome) {
+    case "error":
+      return was
+    case "build_failed":
+      return "build_failed"
+    case "start_failed":
+      return "failed"
+    default:
+      return "started"
+  }
+}
+
+/** A deploy's build progress as it ended: a failed build's failure, and for D14 and D20 at `sent`, its code not all sent. */
+function endedBuild(
+  build: DeployBuildProgress | undefined,
+  ending: DeployEnding,
+  stage: DeployStage | undefined
+): DeployBuildProgress | undefined {
+  if (build === undefined) return undefined
+  if (ending.outcome === "build_failed" && ending.failure !== undefined)
+    return { ...build, failure: ending.failure }
+  const id = ending.outcome === "error" ? ending.line?.id : undefined
+  return stage === "sent" && (id === "D14" || id === "D20")
+    ? { ...build, unsent: true }
+    : build
+}
 
 /**
  * The deploy `start` names, drawn on `store` as it runs. `add` writes its
@@ -55,6 +132,8 @@ export function liveDeploy(
   let shown: DeployShown | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let ended = false
+  // The services of the deploy's first build, for D4's service; known from the `checked` stage on.
+  let services: readonly string[] = []
   const latest = (): string[] =>
     kept.lines.length > 0 ? [kept.lines.at(-1)!] : []
   const show = (deploy: DeployProgress) => {
@@ -67,6 +146,15 @@ export function liveDeploy(
     }
     store.set({ deploy: shown })
   }
+  /** Redraws the live line soon, a few times a second at most, however fast the lines come. */
+  const later = () => {
+    if (shown && !ended && timer === undefined) {
+      timer = setTimeout(() => {
+        timer = undefined
+        if (shown && !ended) show({ ...shown.deploy, lines: latest() })
+      }, LIVE_LINE_MS)
+    }
+  }
   return {
     stage(stage, info) {
       if (ended) return
@@ -78,6 +166,8 @@ export function liveDeploy(
         since: Date.now(),
         ...fromOf(start),
       }
+      services = info.build?.builds[0]?.services ?? services
+      const build = settledAt(deploy.build, stage, info)
       // The format is kept for how the deploy ended (research R19); the names are not drawn here (R20).
       show({
         ...deploy,
@@ -87,6 +177,7 @@ export function liveDeploy(
         format: info.format,
         ...(info.domains === undefined ? {} : { domains: info.domains }),
         ...(info.health === undefined ? {} : { health: info.health }),
+        ...(build === undefined ? {} : { build }),
         lines: latest(),
       })
     },
@@ -127,13 +218,26 @@ export function liveDeploy(
     },
     progress(line) {
       kept.push(line)
-      // The live line is redrawn a few times a second at most, however fast Docker writes.
-      if (shown && !ended && timer === undefined) {
-        timer = setTimeout(() => {
-          timer = undefined
-          if (shown && !ended) show({ ...shown.deploy, lines: latest() })
-        }, LIVE_LINE_MS)
+      later()
+    },
+    build(line: BuildLine) {
+      if (ended) return
+      // A line the block does not draw, or one said before it is drawn, is a warning above it.
+      if (!shown || !DRAWN.has(line.id)) {
+        add({ kind: "warn", text: lineText(line) })
+        return
       }
+      const said: BuildLine =
+        line.id === "D17" ? { id: "D4", line: line.line } : line
+      // Kept at once, drawn with the next redraw.
+      shown = {
+        ...shown,
+        deploy: {
+          ...shown.deploy,
+          build: withBuildLine(shown.deploy.build, said, services),
+        },
+      }
+      later()
     },
     async end(ending) {
       if (ended) return
@@ -143,15 +247,14 @@ export function liveDeploy(
       store.set({ deploy: undefined })
       // A deploy that ended before the runner answered was never drawn: the error says it all.
       if (!was && ending.outcome === "error") return
-      const sequence =
-        ending.outcome === "error" ? was?.sequence : ending.sequence
-      const secrets = ending.outcome === "error" ? was?.secrets : ending.secrets
-      const stage =
-        ending.outcome === "error"
-          ? was?.stage
-          : ending.outcome === "start_failed"
-            ? "failed"
-            : "started"
+      const outcome = ending.outcome === "error" ? undefined : ending
+      // D15: said at a terminal while the build goes on; the block stays as it stood, with D15 under it.
+      const goingOn =
+        ending.outcome === "error" && ending.line?.id === "D15"
+          ? lineText(ending.line)
+          : undefined
+      const stage = endedStage(ending, was?.stage)
+      const build = endedBuild(was?.build, ending, stage)
       const deploy: DeployProgress = {
         ...(was ?? {
           server: start.server,
@@ -159,15 +262,14 @@ export function liveDeploy(
           since: Date.now(),
           ...fromOf(start),
         }),
-        sequence,
-        secrets,
+        sequence: outcome?.sequence ?? was?.sequence,
+        secrets: outcome?.secrets ?? was?.secrets,
         stage,
-        running: false,
-        outcome: ending.outcome,
-        lines: [...kept.lines],
-        ...(ending.outcome !== "error" && ending.https !== undefined
-          ? { https: ending.https }
-          : {}),
+        running: goingOn !== undefined,
+        lines: goingOn === undefined ? [...kept.lines] : latest(),
+        ...(goingOn === undefined ? { outcome: ending.outcome } : {}),
+        ...(outcome?.https === undefined ? {} : { https: outcome.https }),
+        ...(build === undefined ? {} : { build }),
       }
       // The last frame becomes a line of its own, so whatever comes next is said below it.
       add({
@@ -176,13 +278,17 @@ export function liveDeploy(
           start,
           deploy,
           dropped: kept.dropped,
-          ms: ending.outcome === "error" ? undefined : ending.ms,
-          ...(ending.outcome !== "error" && ending.problem !== undefined
-            ? { problem: ending.problem }
-            : {}),
-          ...(ending.outcome !== "error" && ending.startLimit !== undefined
-            ? { startLimit: ending.startLimit }
-            : {}),
+          ms: outcome?.ms,
+          ...(outcome?.problem === undefined
+            ? {}
+            : { problem: outcome.problem }),
+          ...(outcome?.startLimit === undefined
+            ? {}
+            : { startLimit: outcome.startLimit }),
+          ...(outcome?.unreached === undefined || outcome.unreached.length === 0
+            ? {}
+            : { unreached: outcome.unreached.map((line) => lineText(line)) }),
+          ...(goingOn === undefined ? {} : { goingOn }),
         },
       })
       await app.waitUntilRenderFlush()

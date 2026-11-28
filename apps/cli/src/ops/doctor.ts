@@ -46,6 +46,7 @@ import { findServer, profileStore, type Profile } from "../profile/profile"
 import { DEFAULT_COMPOSE, findProject, type ProjectLink } from "../project/file"
 import { standingOf } from "../project/signed"
 import { shownPath } from "../project/shown"
+import type { BuildLine } from "../shared/build-lines"
 import { RUNNER_RELEASE } from "../version/runner-release"
 import { READ_LIMIT_MS } from "../server/batch"
 import { sanitize } from "../server/sanitize"
@@ -88,7 +89,12 @@ import {
 // Moved to doctor-words.ts, and re-exported so that what imports them from here is unchanged.
 export { freeText, sessionSentence } from "./doctor-words"
 
-/** Which check a line is. */
+/**
+ * Which check a line is. The build rows of specs/016-build-from-source
+ * (contracts/cli.md CL9; ops/doctor-builds.ts): `builds` as G42 names it,
+ * and `build_disk`, `memory` and `build_records`, for which lines.md gives
+ * no word.
+ */
 export type CheckId =
   | "zekno"
   | "key"
@@ -98,6 +104,10 @@ export type CheckId =
   | "docker"
   | "runner"
   | "proxy"
+  | "builds"
+  | "build_disk"
+  | "memory"
+  | "build_records"
   | "disk"
 
 /** How a check ended: a warning does not fail the command, a problem does. */
@@ -108,6 +118,8 @@ export type CheckResult = "good" | "warning" | "problem" | "not checked"
  * empty for a check that was not checked; `next`, the step to take, is there
  * exactly for a warning and a problem. `reason` is the Profile line's own:
  * the sentence that said why the profile does not verify, for `--json`.
+ * `line`: a build row's line of specs/016-build-from-source, by its id with
+ * its values (G33 to G39a), from which its words are made.
  */
 export type CheckLine = {
   check: CheckId
@@ -116,6 +128,7 @@ export type CheckLine = {
   detail: string
   next?: string
   reason?: string
+  line?: BuildLine
 }
 
 /** A server's lines, under its name and where it is (its SSH destination, or `this machine`). */
@@ -319,11 +332,20 @@ function folderCheck(
  * (`findServer`'s sentence when there is none of that name, once the profile
  * verified). `limitMs`: each connection's limit (20 seconds unless given).
  * `at`: how many servers are checked at the same time (4 unless given).
+ * `builds`: `--builds`, the build rows of every server
+ * (specs/016-build-from-source, CL9; doctor-builds.ts), which a server that
+ * holds a built app shows without it.
  */
 export async function runDoctor(
   deps: OpDeps,
-  options: { server?: string; limitMs?: number; at?: number } = {}
+  options: {
+    server?: string
+    limitMs?: number
+    at?: number
+    builds?: boolean
+  } = {}
 ): Promise<DoctorReport> {
+  const builds = options.builds === true
   const release = deps.release ?? RUNNER_RELEASE
   const carried = release.version
   // The newer-release check, once, started first so that it runs beside every other check (contracts/version.md).
@@ -352,8 +374,15 @@ export async function runDoctor(
             : "this machine",
         checks:
           server.target.kind === "ssh"
-            ? await sshChecks(deps, team, server as SshServer, carried, limitMs)
-            : await localChecks(deps, team, server, carried, limitMs),
+            ? await sshChecks(
+                deps,
+                team,
+                server as SshServer,
+                carried,
+                limitMs,
+                builds
+              )
+            : await localChecks(deps, team, server, carried, limitMs, builds),
       })
     )
   }

@@ -183,9 +183,11 @@ export async function settingsInit(deps: Deps): Promise<number> {
  * feed; at a terminal the same lines, dim (board `CmdSettings`), cleaned as
  * every line drawn from the file is. IN6, when compose.yaml is beside the
  * file with nothing that decides, goes after the text, on standard error
- * when piped. A built service's G22 goes after the text too, on standard
- * error, said by its id until the words tasks (specs/016-build-from-source,
- * CL1; FR-092).
+ * when piped. A built service's G22 goes after the text too
+ * (specs/016-build-from-source, CL1; tasks T153): at a terminal a note, dim
+ * and set in by two after an empty line (board `BuildNewLines`); piped, on
+ * standard error. Its form for a folder with no zekno.json is said by its id
+ * until the maintainer has seen it.
  */
 export async function settingsCompose(deps: Deps): Promise<void> {
   const { text, note, lines: said } = await composeForFolder(deps)
@@ -193,7 +195,10 @@ export async function settingsCompose(deps: Deps): Promise<void> {
   // The text ends with a line feed: the last part is empty, and is not a line.
   lines.pop()
   for (const line of lines) deps.ui.line(line, [quiet(sanitize(line))])
-  for (const line of said) deps.ui.warn(lineText(line))
+  if (said.length > 0 && deps.ui.asks) deps.ui.gap()
+  for (const line of said)
+    if (deps.ui.asks) deps.ui.note(lineText(line))
+    else deps.ui.warn(lineText(line))
   // At a terminal an empty line sets it apart from the text, as after the settings; piped it is on standard error alone.
   if (note !== undefined) {
     deps.ui.gap()

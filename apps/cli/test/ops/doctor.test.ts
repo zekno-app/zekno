@@ -893,7 +893,7 @@ exec env -i HOME= PATH="${env.PATH}" TMPDIR="${env.TMPDIR}" LC_ALL=C /bin/sh -c 
     ])
   }, 60_000)
 
-  test("the runner is asked its version and its status, and nothing else", async () => {
+  test("the runner is asked its version, its status and which apps have builds, and nothing else", async () => {
     const { f, prod } = await baseline()
     const real = join(dirname(prod.server.runnerPath), "real-runner")
     writeFileSync(real, realRunner(f.m.docker.path))
@@ -911,11 +911,10 @@ exec "${real}" "$@"
 `
     )
     expect(await doctor(f)).toEqual({ code: 0, out: BASELINE, err: [] })
-    // A runner of protocol 4 is asked `status` with the routes in force, for the Proxy line (specs/015-domains-https, CL6).
-    expect(readFileSync(input, "utf8").trim().split("\n")).toEqual([
-      '{"command":"version"}',
-      '{"command":"status","input":{"routes":true}}',
-    ])
+    // Protocol 4: `status` with the routes in force (015, CL6); protocol 6: `builds` with no input, no built app (016, CL9).
+    expect(readFileSync(input, "utf8").trim()).toBe(
+      '{"command":"version"}\n{"command":"status","input":{"routes":true}}\n{"command":"builds","input":{}}'
+    )
   }, 60_000)
 
   test("a server on this machine: on this machine, its runner's version never compared, Docker and Disk not checked", async () => {

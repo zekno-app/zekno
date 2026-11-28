@@ -27,6 +27,8 @@ import {
 import type { z } from "zod"
 
 import { CliError, RunnerRefused } from "../cli/errors"
+import { sendInPieces } from "./line-pieces"
+import { Refused } from "./refused"
 import { clean, EVENTS } from "./session-events"
 import { ask, type RunnerProcess, type Transport } from "./transport"
 
@@ -43,6 +45,13 @@ export type RequestOptions = {
    * down instead of this process holding what it cannot show yet.
    */
   onEvent?: (event: SessionEvent) => unknown
+  /**
+   * The request's line is sent in 64 KiB pieces, each once the last has
+   * left, and this is told the bytes written so far and the line's length
+   * after each (line-pieces.ts): for `pack`, whose line holds a piece of up
+   * to 8 MiB (specs/016-build-from-source, CL7 step 12).
+   */
+  written?: (bytes: number, total: number) => void
 }
 
 export type Session = {
@@ -328,10 +337,9 @@ function live(
           continue
         }
         const report = parseMessage(RunnerReportSchema, value.result)
-        if (report.ok && report.value.outcome === "refused") {
-          const { reason, disk, docker } = report.value
-          throw new RunnerRefused(reason!, undefined, disk, docker)
-        }
+        // With every field it carried: `missing` and `building` are read by a deploy that builds (refused.ts).
+        if (report.ok && report.value.outcome === "refused")
+          throw new Refused({ ...report.value, reason: report.value.reason! })
         const parsed = parseMessage(schema, value.result)
         if (!parsed.ok) throw new CliError(UNEXPECTED)
         return parsed.value as z.infer<Schema>
@@ -360,7 +368,9 @@ function live(
         options.input === undefined
           ? { command }
           : { command, input: options.input }
-      child.write(`${JSON.stringify(request)}\n`)
+      const line = `${JSON.stringify(request)}\n`
+      if (options.written === undefined) child.write(line)
+      else void sendInPieces(child, line, options.written, () => !ended)
       return answer(command, schema, options.onEvent).finally(
         () => (busy = false)
       )

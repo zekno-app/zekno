@@ -16,6 +16,7 @@ import type {
   Settings,
   SettingsReport,
 } from "../../settings/types"
+import type { BuildSummary } from "../../ui/types"
 
 /** FR-007: the smallest window the app draws itself in. */
 export const MIN_COLUMNS = 80
@@ -120,6 +121,35 @@ export type AddProgress = {
   lines: string[]
   running: boolean
 }
+
+/**
+ * The summary before signing a deploy that builds, as the app draws it
+ * (specs/016-build-from-source, design/lines.md J4 and J12): the blocks, the
+ * warnings and the notes of shared/build-summary.ts. Plain output's
+ * sentences are left out: the app never prints them.
+ */
+export type DeployBlock = Pick<BuildSummary, "blocks" | "warnings" | "notes">
+
+/** The live line of a deploy that builds (J3): the last of these said while it runs. */
+export type BuildLive = LineOf<"D2" | "D3" | "D4" | "D5" | "D6" | "D19">
+
+/**
+ * A deploy started from the app. A deploy that builds also keeps the summary
+ * drawn above its panel (J4), B30 among its warnings once the session said
+ * it, and its live line (J3).
+ */
+export type AppDeploy = DeployProgress & {
+  summary?: DeployBlock
+  live?: BuildLive
+}
+
+/**
+ * One deploy of the app screen's list (shared/views.ts `DeployRow`), and
+ * what the app adds for a deploy that built (specs/016-build-from-source):
+ * its build failed (J13), and its services named with the Dockerfile each
+ * build was made with (J14).
+ */
+export type AppDeployRow = DeployRow & { buildFailed?: true }
 
 /** What this folder's zekno.json names: a server of the team, an app, and the Compose file as the file names it. */
 export type Linked = { server: string; app: string; compose?: string }
@@ -312,13 +342,15 @@ export type Question =
   /**
    * A deploy that builds needs a first-time yes (specs/016-build-from-source,
    * CL5; J12): B24 or B26, by its line, asked in the panel of "Remember this
-   * folder?". Only a yes writes agreed.json and goes on.
+   * folder?", its body the summary's blocks and warnings (`summary`). Only a
+   * yes writes agreed.json and goes on.
    */
   | {
       kind: "build-yes"
       server: string
       app: string
       line: LineOf<"B24" | "B26">
+      summary?: DeployBlock
     }
   /** Esc on the list before a deploy: go ahead without the values in `names`, which are not set? */
   | {
@@ -367,7 +399,7 @@ export type State = {
   appView?: {
     server: string
     app: string
-    deploys: DeployRow[]
+    deploys: AppDeployRow[]
     secrets: SecretRow[]
   }
   /**
@@ -379,7 +411,7 @@ export type State = {
   /** What the settings screen shows, once read for that app. Names and values that are not secret only. */
   settingsView?: SettingsView
   size: { columns: number; rows: number }
-  deploy?: DeployProgress
+  deploy?: AppDeploy
   /** Adding a server started from the app. */
   adding?: AddProgress
   question?: Question

@@ -75,36 +75,75 @@ export type DeployBuildInfo = {
  * build reused and the deploy whose build it is, null when this machine
  * cannot tell (D6); the wait for another app's build (D19), since when; and
  * the failure. Left out of a deploy that does not build.
+ *
+ * `settled`: how the build stage ended once every build ended well, `✔
+ * Built` or `✔ Reused` (D1, D7), kept once the stage row moves on to
+ * Starting. `unsent`: the deploy stopped before its code was all sent (D14,
+ * D20), so its stage row ends at `✖ Sent` (board `BuildDeploy`); any other
+ * stop after the deploy was sent ends at `✖ Building`, as a runner's refusal
+ * does (board `BuildRunner`).
  */
 export type DeployBuildProgress = {
   sent?: { bytes: number; total: number; again: boolean }
-  building?: { service: string; line?: string }
+  /** `named`: the deploy has more than one build, so the line names its service (D5). */
+  building?: { service: string; line?: string; named?: true }
   reused: { service: string; deploy: number | null }[]
   waiting?: { app: string; seconds: number; limit: number; since: number }
   failure?: BuildFailure
+  settled?: "built" | "reused"
+  unsent?: true
 }
 
 /**
  * A deploy's build progress with one line said while it runs taken in, as
- * the app's screen and the single command keep it: D4 and D5 are the live
- * line, with the service building (the first of `services` for D4, the one
- * build of the deploy); D6 a build reused; any other line leaves it as it
- * was. `services`: the services of the deploy's first build.
+ * the app's screen and the single command keep it: D2 and D3 the bytes sent
+ * (T144); D19 the wait for another app's build, since `at` (T153), each
+ * ending the other; D4 and D5 the builder's latest line, with the service
+ * building (the first of `services` for D4, the one build of the deploy),
+ * which ends the upload and the wait; D6 a build reused; any other line
+ * leaves it as it was. `services`: the services of the deploy's first build.
  */
 export function withBuildLine(
   progress: DeployBuildProgress | undefined,
   line: BuildLine,
-  services: readonly string[] = []
+  services: readonly string[] = [],
+  at = Date.now()
 ): DeployBuildProgress {
   const now = progress ?? { reused: [] }
+  // The builder's line comes once the build runs: the upload and the wait are over.
+  const { sent: _sent, waiting: _waiting, ...building } = now
   switch (line.id) {
+    case "D2":
+    case "D3": {
+      // A round sent while zekno waits for another app's build: the next D19 says the wait again.
+      const { waiting: _sending, ...sending } = now
+      return {
+        ...sending,
+        sent: { bytes: line.sent, total: line.total, again: line.id === "D3" },
+      }
+    }
+    case "D19": {
+      const { sent: _done, ...waited } = now
+      return {
+        ...waited,
+        waiting: {
+          app: line.app,
+          seconds: line.seconds,
+          limit: line.limit,
+          since: at,
+        },
+      }
+    }
     case "D4":
       return {
-        ...now,
+        ...building,
         building: { service: services[0] ?? "", line: line.line },
       }
     case "D5":
-      return { ...now, building: { service: line.service, line: line.line } }
+      return {
+        ...building,
+        building: { service: line.service, line: line.line, named: true },
+      }
     case "D6":
       return {
         ...now,

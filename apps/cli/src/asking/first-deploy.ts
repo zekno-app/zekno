@@ -261,14 +261,15 @@ export async function deployAtTerminal(
         : { kind: "compose", source: here }
   }
   // specs/016-build-from-source, CL6: a folder with a Dockerfile and neither file, with no `-f` and no link, is asked the
-  // first question here, before the opening line, with no keychain; its yes writes the settings file read next.
-  if (
+  // first question here, before the opening line, with no keychain; its yes writes the settings file read next, and D9
+  // follows the deploy (FR-002c).
+  const wroteSettings =
     flags.file === undefined &&
     details.project === undefined &&
     source.kind === "compose" &&
     source.source.kind === "default" &&
     firstBuildHere(deps.cwd)
-  ) {
+  if (wroteSettings) {
     await firstBuild(ui, deps)
     source = { kind: "settings", source: { kind: "default", folder: deps.cwd } }
   }
@@ -462,7 +463,7 @@ export async function deployAtTerminal(
     return await send(
       ops(),
       { ...plan, newApp, skipDnsCheck: flags.skipDnsCheck === true },
-      { typed },
+      { typed, wroteSettings },
       {
         app: plan.app,
         server: plan.server.name,

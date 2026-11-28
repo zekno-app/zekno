@@ -1,6 +1,6 @@
 /**
  * What each line of feature 016 says, as one text (specs/016-build-from-source,
- * design/lines.md; tasks T140 to T143, T146, T152, T154): the words of its row, from the
+ * design/lines.md; tasks T140 to T147, T152 to T154): the words of its row, from the
  * words file of its part, filled in with the line's values. `lineText`
  * (build-lines.ts) says it, or the line's id for a row whose words are a
  * later task's (FR-092), so a logic test still finds which line is said.
@@ -68,9 +68,22 @@ import {
   G17,
   G18,
   G20,
+  G22,
   G25,
   sourceChange,
 } from "../settings/build-words"
+import {
+  E15,
+  E15a,
+  E17,
+  E4,
+  E6,
+  ERROR_LABEL,
+  failedWords,
+  leadText,
+  panelRow,
+  STEP_LABEL,
+} from "./build-failed-words"
 import type { BuildLine } from "./build-lines"
 import {
   B11,
@@ -89,7 +102,16 @@ import {
   C8,
   C9,
   D13,
-  E20,
+  D14,
+  D15,
+  D16,
+  D19,
+  D2,
+  D20,
+  D3,
+  D5,
+  D6,
+  D9,
   F1,
   F4,
   F4a,
@@ -102,6 +124,7 @@ import {
   sendsRow,
   type WordsRow,
 } from "./build-words"
+import { G28, G29, G30, G43, G44 } from "./build-status-words"
 import { megabytes } from "./sizes"
 
 /** A row as plain output would print it: the label, two spaces, the value and its reason. */
@@ -203,6 +226,31 @@ export function sentenceOf(line: BuildLine): string | undefined {
       return rowText(buildsRow(line.builds, true))
     case "D13":
       return D13(line)
+    // D. The deploy while it runs (T144; D14, D19 and D20, T153). D4 and D17 are the builder's line itself, which a
+    // terminal draws dim and set in by two and plain output after `remote:`; D19 is its form with no terminal.
+    case "D2":
+      return D2(line)
+    case "D3":
+      return D3(line)
+    case "D4":
+    case "D17":
+      return line.line
+    case "D5":
+      return D5(line)
+    case "D6":
+      return D6(line)
+    case "D9":
+      return D9(line)
+    case "D14":
+      return D14
+    case "D15":
+      return D15(line)
+    case "D16":
+      return D16(line)
+    case "D19":
+      return D19(line)
+    case "D20":
+      return D20(line)
     // C. Stops before signing (T142; C7's form for a path too long and C21a to C21c, T152). C1a waits for the maintainer's look at its draft.
     case "C1":
       return C1(line)
@@ -267,7 +315,8 @@ export function sentenceOf(line: BuildLine): string | undefined {
       const { text, detail } = G25(line)
       return `${text}  ${detail}`
     }
-    // G. The Build section's change lines and refusals (T146). G20's form for an image under zekno.invalid is T153's.
+    // G. The Build section's change lines and refusals (T146; G20's form for an image under zekno.invalid, T153), and the
+    // notes of `zekno settings compose` (G22, T153; its form with no zekno.json waits for the maintainer's look).
     case "G12":
     case "G13":
       return sourceChange(line)
@@ -280,6 +329,8 @@ export function sentenceOf(line: BuildLine): string | undefined {
       return G18
     case "G20":
       return G20(line)
+    case "G22":
+      return G22(line)
     // B15's refusal, the runner's refusals and what old and new programs say (T143, T154).
     case "B15":
       return B15(line)
@@ -302,9 +353,47 @@ export function sentenceOf(line: BuildLine): string | undefined {
     // F11 is 014's R7, kept, also said for `malformed` from a runner below protocol 6.
     case "F11":
       return UNSUPPORTED
-    // E20's lead, the result line (J6); its line of what to do is `E20(line).next`, drawn dim last.
+    // E. A failed build (T145; E20, T154): each lead, the result line (J6), its line of what to do drawn dim last
+    // (build-failed-words.ts, `failedWords`); the panel's rows and lines as plain output prints them after `remote:`.
+    case "E1":
+    case "E2":
+    case "E7":
+    case "E8":
+    case "E9":
+    case "E10":
+    case "E11":
+    case "E12":
+    case "E13":
     case "E20":
-      return E20(line).lead
+      return leadText(failedWords(line))
+    case "E3":
+      return [
+        panelRow(STEP_LABEL, line.step),
+        panelRow(ERROR_LABEL, line.error),
+        ...line.lines,
+      ].join("\n")
+    case "E4":
+      return E4(line)
+    case "E6":
+      return E6
+    case "E15":
+      return E15(line)
+    case "E15a":
+      return E15a(line)
+    case "E17":
+      return E17(line)
+    // Status and rollback (T147, T153; build-status-words.ts): G28 at this moment, G29, G30 (said by its id for a reason
+    // its row has no words for), and G43 and G44 in both their forms. The doctor's rows are said by ops/doctor-words.ts.
+    case "G28":
+      return G28(line)
+    case "G29":
+      return G29(line)
+    case "G30":
+      return G30(line)
+    case "G43":
+      return G43(line)
+    case "G44":
+      return G44(line)
     default:
       return undefined
   }

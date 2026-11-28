@@ -3,7 +3,9 @@
  * and "One app at 80 columns" below 100 columns): the deploy history from
  * this machine's verified history, each deploy's result, and the selected
  * deploy's details. Split from app.tsx with no change of behaviour
- * (specs/016-build-from-source, contracts/cli.md CL14).
+ * (specs/016-build-from-source, contracts/cli.md CL14). A deploy whose build
+ * failed is `✖ build failed` (J13); a deploy that built names its services
+ * with the Dockerfile of each build (J14, effects/app-builds.ts).
  */
 import { Box, Text } from "ink"
 import type { ReactNode } from "react"
@@ -11,9 +13,10 @@ import type { ReactNode } from "react"
 import { clampIndex } from "../../ui/parts/select"
 import { secretsWords } from "../../shared/deploy"
 import { useTheme } from "../../ui/terminal/theme"
-import type { DeployRow } from "../../shared/views"
 import { clockTime } from "../../shared/time"
 import { Fields } from "../../ui/parts/fields"
+import { J13 } from "../build-words"
+import type { AppDeployRow } from "../state/types"
 import { Cell, Marker, Pane, Rule } from "./parts"
 
 /** The number and when columns at 100 columns and at 80, each with the space after it. Both widen for what is in them. */
@@ -30,7 +33,7 @@ function Result({
   runningNow,
   narrow,
 }: {
-  deploy: DeployRow
+  deploy: AppDeployRow
   runningNow: boolean
   narrow: boolean
 }) {
@@ -55,6 +58,14 @@ function Result({
       </Text>
     )
   }
+  // specs/016-build-from-source, J13: a deploy whose build failed, which the history shows as one that did not start.
+  if (deploy.buildFailed === true)
+    return (
+      <Text>
+        <Text color={theme.danger}>✖</Text> {J13}
+        {rollback}
+      </Text>
+    )
   switch (deploy.outcome) {
     case "started":
       return <Text>✔ started{rollback}</Text>
@@ -78,7 +89,7 @@ function Result({
  * columns": `deploy 4, signed by ada, team list v2` and `web (caddy:2), 1
  * secret`, faint.
  */
-function NarrowDeployDetails({ deploy }: { deploy: DeployRow }) {
+function NarrowDeployDetails({ deploy }: { deploy: AppDeployRow }) {
   const first = [
     `deploy ${deploy.sequence}`,
     deploy.signer ? `signed by ${deploy.signer}` : undefined,
@@ -101,7 +112,7 @@ function NarrowDeployDetails({ deploy }: { deploy: DeployRow }) {
 }
 
 /** The selected deploy: who signed it and from which team list, its services and its secrets. */
-function DeployDetails({ deploy }: { deploy: DeployRow }) {
+function DeployDetails({ deploy }: { deploy: AppDeployRow }) {
   const label = `deploy ${deploy.sequence}`
   const signed = [
     deploy.signer ? `signed by ${deploy.signer}` : undefined,
@@ -129,7 +140,7 @@ export function DeploysPane({
   running,
   narrow,
 }: {
-  deploys?: readonly DeployRow[]
+  deploys?: readonly AppDeployRow[]
   selected: number
   focused: boolean
   now: Date

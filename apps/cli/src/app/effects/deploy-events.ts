@@ -9,13 +9,19 @@
 import { sendDeploy, type DeployPlan } from "../../ops/deploy"
 import { httpsAfter } from "../../ops/deploy-https"
 import { lineText, type BuildLine } from "../../shared/build-lines"
+import { deployTime } from "../../shared/build-words"
 import { stoppedWaiting } from "../../shared/start-limit"
-import { seconds } from "../../shared/time"
 import { latestAccepted, secretNamesOf } from "../../shared/views"
 import { DEPLOY_LINES } from "../state/types"
 import { batcher } from "./batcher"
 import { reasonOf, type Context } from "./context"
-import { appBuildCallbacks, builderText, failedBuild } from "./deploy-build"
+import {
+  appBuildCallbacks,
+  builderText,
+  failedBuild,
+  summaryOf,
+  unsentBy,
+} from "./deploy-build"
 
 /** Signs and sends a planned deploy or rollback, with its stages and Docker's lines as events, and its result as a line wherever the person is. */
 export async function sendAsEvents(
@@ -33,16 +39,18 @@ export async function sendAsEvents(
     from: planned.from,
     replaces: latestAccepted(team, server, app),
     secretNames: secretNamesOf(team, server, app),
+    // specs/016-build-from-source (J1, J4): the summary above the panel, and the panel's `builds` and `sends` rows.
+    ...summaryOf(planned),
   })
   // Docker's lines are drawn in batches, and past `DEPLOY_LINES` waiting the runner is read no further until they are.
   const lines = batcher<string>(DEPLOY_LINES, (taken) =>
     dispatch({ type: "deploy-progress", lines: taken })
   )
-  // specs/016-build-from-source (J2, J3, J5): the lines of a deploy that builds, in batches as Docker's are, with the
+  // specs/016-build-from-source (J2 to J5): the lines of a deploy that builds, in batches as Docker's are, with the
   // services of its first build, which D4 is said for. Each of the builder's lines also goes to the saved output.
   let services: readonly string[] = []
   const built = batcher<BuildLine>(DEPLOY_LINES, (taken) =>
-    dispatch({ type: "deploy-build", lines: taken, services })
+    dispatch({ type: "deploy-build", lines: taken, services, at: Date.now() })
   )
   const flush = () => {
     lines.flush()
@@ -64,6 +72,8 @@ export async function sendAsEvents(
           })),
       stage: (stage, info) => {
         services = info.build?.builds[0]?.services ?? services
+        // The lines said before a stage are taken in before it, so the live line ends with the stage after it (J3).
+        built.flush()
         dispatch({
           type: "deploy-stage",
           stage,
@@ -73,6 +83,7 @@ export async function sendAsEvents(
           secretNames: info.secretNames,
           ...(info.domains === undefined ? {} : { domains: info.domains }),
           ...(info.health === undefined ? {} : { health: info.health }),
+          ...(info.build === undefined ? {} : { builds: true }),
         })
       },
       progress: (line) => lines.add(line),
@@ -93,6 +104,8 @@ export async function sendAsEvents(
       outcome: "error",
       notice: { tone: "error", text: reason },
       at: Date.now(),
+      // D14 and D20 (specs/016-build-from-source): stopped before the code was all sent.
+      ...(unsentBy(error) ? { unsent: true } : {}),
     })
     return refresh(team, server, app)
   }
@@ -115,7 +128,8 @@ export async function sendAsEvents(
         ? `${server.name} accepted deploy ${result.sequence}, but the app did not start.`
         : // B20: the runner stopped waiting for the start at its limit (protocol 5).
           stoppedWaiting(server.name, result.sequence, app, startLimit)
-      : `${app} is live on ${server.name} in ${seconds(ended - started)}`)
+      : // D8 and J8 (specs/016-build-from-source, choice D-d (b)): past one minute in minutes and seconds.
+        `${app} is live on ${server.name} in ${deployTime(ended - started)}`)
   dispatch({
     type: "deploy-ended",
     outcome,

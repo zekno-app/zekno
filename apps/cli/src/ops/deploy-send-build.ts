@@ -51,22 +51,27 @@ import {
 } from "../shared/deploy-build"
 import { verifiedDeploys } from "../shared/views"
 import type { DeployCallbacks, DeployPlan } from "./deploy"
-import type { BuildPlan, PreparedBuild } from "./deploy-build"
+import type { PreparedBuild } from "./deploy-build"
 import { BUILD_PROTOCOL } from "./deploy-format"
+import type { UploadCallbacks } from "./deploy-upload"
 
 /**
  * What a deploy that builds is told beyond `DeployCallbacks` (ops/deploy.ts).
  * `savedOutput`: at a terminal and in the app, the profile folder whose saved
  * output the builder's lines are appended to; left out with no terminal,
- * where each line is said as D17 and nothing is saved.
+ * where each line is said as D17 and nothing is saved. The live line while
+ * the code is sent or zekno waits, Ctrl-C and the wait's clock are the
+ * upload's (`UploadCallbacks`, deploy-upload.ts).
  */
-export type BuildCallbacks = {
+export type BuildCallbacks = UploadCallbacks & {
   savedOutput?: { home: string }
 }
 
 /** The builds of a signed deploy as the session shows them: each signed build, in the plan's order, with its services. */
 export function shownBuilds(
-  plan: Pick<BuildPlan, "builds">,
+  plan: {
+    readonly builds: readonly { readonly services: readonly string[] }[]
+  },
   signed: readonly Build[]
 ): ShownBuild[] {
   return signed.map((build, at) => ({
@@ -74,6 +79,18 @@ export function shownBuilds(
     services: [...(plan.builds[at]?.services ?? [])],
   }))
 }
+
+/**
+ * What a deploy's builds are shown with: those prepared before the session,
+ * or, for a rollback to a deploy that built, those this machine's history
+ * kept for it, with their services (ops/rollback-build.ts, tasks T134).
+ * Undefined for a deploy that builds nothing.
+ */
+export const builtOf = (plan: Pick<DeployPlan, "build" | "rollbackBuilds">) =>
+  plan.build ??
+  (plan.rollbackBuilds === undefined
+    ? undefined
+    : { builds: plan.rollbackBuilds })
 
 /** One build as the events left it. */
 type Seen = {
@@ -131,7 +148,7 @@ function builtBy(watching: Watching, key: string): number | null {
 /** Starts watching the build events of a deploy signed with `signed`. */
 export function watchBuilds(watching: Watching): BuildWatch {
   const { plan, info, signed, callbacks } = watching
-  const shown = shownBuilds(plan.build!, signed)
+  const shown = shownBuilds(builtOf(plan)!, signed)
   const seen = new Map<string, Seen>(
     shown.map(({ key }) => [
       key,
@@ -280,7 +297,7 @@ function leadOf(
   const { plan, info, signed } = watching
   const failed = report.build!
   const service =
-    shownBuilds(plan.build!, signed).find((each) => each.key === failed.key)
+    shownBuilds(builtOf(plan)!, signed).find((each) => each.key === failed.key)
       ?.services[0] ?? ""
   const lead = { service, server: plan.server.name, app: plan.app, running }
   switch (failed.reason) {
@@ -315,7 +332,7 @@ function leadOf(
     // folder sent, else E1 or E2.
     default: {
       const at = signed.findIndex((each) => each.key === failed.key)
-      const prepared = plan.build!.builds[at]
+      const prepared = plan.build?.builds[at]
       const copied =
         prepared === undefined ? undefined : leftOutCopied(prepared, build.step)
       if (copied !== undefined) return { id: "E7", ...lead, ...copied }

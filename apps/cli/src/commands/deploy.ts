@@ -7,12 +7,18 @@ import {
   type DeployPlan,
   type Where,
 } from "../ops/deploy"
+import type { Interrupts } from "../ops/deploy-drops"
 import { httpsAfter } from "../ops/deploy-https"
 import type { BuildCallbacks } from "../ops/deploy-send-build"
 import { shownFile } from "../project/shown"
 import { sanitize } from "../server/sanitize"
 import { DP3 } from "../settings/words"
-import { lineText } from "../shared/build-lines"
+import {
+  BuildStop,
+  lineText,
+  type BuildLine,
+  type LineOf,
+} from "../shared/build-lines"
 import { buildSummaryOf, panelRowsOf } from "../shared/build-summary"
 import { plainDeployView, type DeployStart } from "../shared/deploy"
 
@@ -29,6 +35,79 @@ export { shownFile } from "../project/shown"
 type Options = Where & {
   json?: boolean
   typed?: { app?: string; server?: string }
+  /** The first question of this run wrote the settings file (CL6), so D9 follows a deploy that started (FR-002c). */
+  wroteSettings?: boolean
+}
+
+/**
+ * How a deploy at a terminal hears Ctrl-C (specs/016-build-from-source,
+ * contracts/cli.md CL7, "The answer", and CL11): `onInterrupt` hears each
+ * one until the function it gives back is called; `end` ends the run as a
+ * Ctrl-C nothing takes ends it, by the signal, which a shell reports as
+ * status 130. Tests give their own.
+ */
+export type Signals = {
+  onInterrupt(listener: () => void): () => void
+  end(): void
+}
+
+const PROCESS_SIGNALS: Signals = {
+  onInterrupt(listener) {
+    process.on("SIGINT", listener)
+    return () => void process.off("SIGINT", listener)
+  },
+  end: () => void process.kill(process.pid, "SIGINT"),
+}
+
+/**
+ * Ctrl-C while a deploy that builds is sent (ops/deploy-drops.ts): during
+ * the upload or the wait the deploy ends with D14 by itself, exit status 1;
+ * once the build began, `said` says D15 and the run then ends by the signal
+ * while the build goes on (130, as today's Ctrl-C during a deploy); at any
+ * other time the run ends by the signal, as today.
+ */
+export function interruptsOf(
+  signals: Signals,
+  said: (line: LineOf<"D15">) => Promise<void>
+): Interrupts {
+  return {
+    listen(taken) {
+      let heard = true
+      const off = signals.onInterrupt(() => {
+        const what = taken()
+        if (what.kind === "stopped") return
+        quiet()
+        const saying =
+          what.kind === "going_on" ? said(what.line) : Promise.resolve()
+        void saying.catch(() => {}).finally(() => signals.end())
+      })
+      // Called by the listener before the run ends, and by the deploy once it answered: the first call counts.
+      const quiet = () => {
+        if (!heard) return
+        heard = false
+        off()
+      }
+      return quiet
+    },
+  }
+}
+
+/**
+ * D9, after the deploy whose first question wrote the settings file
+ * (FR-002c; CL7, "The answer"): each built service with a port and no
+ * domain, which nothing outside the server reaches yet.
+ */
+export function portsUnreached(
+  plan: Pick<DeployPlan, "build">,
+  server: string
+): LineOf<"D9">[] {
+  return (plan.build?.settings.services ?? []).flatMap(([service, settings]) =>
+    settings.build !== undefined &&
+    settings.port !== undefined &&
+    (settings.domains ?? []).length === 0
+      ? [{ id: "D9" as const, service, port: settings.port, server }]
+      : []
+  )
 }
 
 /** The flags to type again for the same app and server: those typed, and none that zekno.json gives anyway. Both are names held to a pattern. */
@@ -51,17 +130,33 @@ export function flagsAgain(typed: Options["typed"]): string {
  * for HTTPS before the view ends (B4 to B6), exit status 0 whatever it
  * found. With `--json` nothing is waited for: standard output holds the one
  * object.
+ *
+ * A deploy that builds (specs/016-build-from-source, CL7 steps 12 and 13):
+ * at a terminal Ctrl-C is heard through `signals` (`interruptsOf`); D9
+ * follows a start when the first question of this run wrote the settings
+ * file, on standard error with no terminal (D10).
  */
 export async function send(
   deps: Deps,
   plan: DeployPlan,
   options: Options,
-  start: DeployStart
+  start: DeployStart,
+  signals: Signals = PROCESS_SIGNALS
 ): Promise<number> {
   const view = options.json
     ? plainDeployView(deps.ui, false)
     : deps.ui.deploy(start)
   const began = Date.now()
+  const terminal = deps.ui.asks && options.json !== true
+  // D15 is said under the stage row, which is then kept as it stands, before the run ends.
+  const said = async (line: LineOf<"D15">) => {
+    await view.end({ outcome: "error", line })
+  }
+  // specs/016-build-from-source, part D: the lines said while it runs are the view's (D2 to D6, D17, D19), any other a warning.
+  const say = (line: BuildLine) => {
+    if (view.build !== undefined) view.build(line)
+    else deps.ui.warn(lineText(line))
+  }
   let result
   try {
     result = await sendDeploy(remoteThroughUi(deps), plan, {
@@ -71,15 +166,25 @@ export async function send(
       // Only a deploy with a domain or a health check calls these (CL7): a view without them is every other deploy's.
       pointed: (domain, address) => view.pointed?.(domain, address),
       health: (service) => view.health?.(service),
+      line: say,
       // specs/016-build-from-source, CL7 step 13: at a terminal the builder's lines are kept for `zekno logs --build`
       // (CL9); with no terminal, and with `--json`, each goes to standard error as it comes (D17) and nothing is saved.
-      ...(deps.ui.asks && options.json !== true
-        ? { savedOutput: { home: deps.home } }
+      // Ctrl-C is the deploy's at a terminal only (CL7, "The answer"); with no terminal it ends the run as today. At a
+      // terminal the live line says what is sent and what zekno waits for (D2, D3, D19).
+      ...(terminal
+        ? {
+            savedOutput: { home: deps.home },
+            interrupts: interruptsOf(signals, said),
+            live: say,
+          }
         : {}),
     } satisfies DeployCallbacks & BuildCallbacks)
   } catch (error) {
-    // The stage it stopped at stays on the screen, and the reason is said below it.
-    await view.end({ outcome: "error" })
+    // The stage it stopped at stays on the screen, and the reason is said below it (D14 and D20 at `✖ Sent`).
+    await view.end({
+      outcome: "error",
+      ...(error instanceof BuildStop ? { line: error.line } : {}),
+    })
     throw error
   }
   if (options.json) deps.ui.json({ ...result.report, server: result.server })
@@ -102,7 +207,11 @@ export async function send(
     ...(result.report.startLimit === undefined
       ? {}
       : { startLimit: result.report.startLimit }),
-    ...(failure === undefined ? {} : { failed: lineText(failure.lead) }),
+    // A failed build's lead, panel and line of what to do (E1 to E13, E20); D9 under the result (D10 with no terminal).
+    ...(failure === undefined ? {} : { failure }),
+    ...(result.outcome === "started" && options.wroteSettings === true
+      ? { unreached: portsUnreached(plan, result.server) }
+      : {}),
   })
   return result.outcome === "started" ? 0 : 1
 }

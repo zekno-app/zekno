@@ -10,12 +10,13 @@ import { openTeam, type OpDeps, type Team } from "../../cli/context"
 import { CliError, UsageError } from "../../cli/errors"
 import type { Server } from "../../profile/profile"
 import type { ErrorLines } from "../../server/transport"
-import { appDetails, appsOf } from "../../shared/views"
+import { appsOf } from "../../shared/views"
 import { RUNNER_RELEASE } from "../../version/runner-release"
 import { askingConnect, oneAtATime, type Terminal } from "../hand-over"
 import type { AppEvent } from "../state/events"
 import type { Notice } from "../../shared/notice"
 import type { Start } from "../state/types"
+import { appDetailsWithBuilds } from "./app-builds"
 
 /** The sentence for a failure a person can act on, or undefined for one nobody planned for. */
 export function reasonOf(error: unknown): string | undefined {
@@ -152,7 +153,7 @@ export function createContext(
         type: "app-view",
         server: server.name,
         app,
-        ...appDetails(team, server, app),
+        ...appDetailsWithBuilds(team, server, app),
       })
     },
   }

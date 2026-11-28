@@ -17,11 +17,11 @@
  */
 import type { OpDeps } from "../../cli/context"
 import { locateServer } from "../../ops/status"
-import { appDetails } from "../../shared/views"
 import type { Terminal } from "../hand-over"
 import type { AppEvent, Effect } from "../state/events"
 import type { Start } from "../state/types"
 import { createAdding } from "./add-server"
+import { appDetailsWithBuilds } from "./app-builds"
 import { createContext, reasonOf } from "./context"
 import { createDeploys } from "./deploys"
 import { createDomains } from "./domains"
@@ -113,7 +113,8 @@ export function createEffects(
               type: "app-view",
               server: server.name,
               app: effect.app,
-              ...appDetails(team, server, effect.app),
+              // specs/016-build-from-source (J13, J14): each deploy that built, as the app screen draws it.
+              ...appDetailsWithBuilds(team, server, effect.app),
             })
             // Its Domains box is read beside it, in the background (E7).
             if (!context.closed) context.readDomains?.(team, server, effect.app)

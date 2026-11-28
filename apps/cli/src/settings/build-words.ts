@@ -8,9 +8,10 @@
  * faults of a build's settings read from the file in today's form (C22 to
  * C29), the Railpack builder named to a zekno of step 1 (F5), and the Build
  * section's rows, change lines and refusals (G1 to G6, G8, G10, G12, G13,
- * G16 to G20). Each sentence is its row's, word for word, filled in with real
- * values; test/settings/build-words.test.ts and
- * test/settings/build-setting-words.test.ts pin each one against lines.md.
+ * G16 to G20), and the notes of `zekno settings compose` (G22, T153). Each
+ * sentence is its row's, word for word, filled in with real values;
+ * test/settings/build-words.test.ts, build-setting-words.test.ts and
+ * build-compose-words.test.ts pin each one against lines.md.
  *
  * A name in a sentence passed its rule; a path is cleaned where the line was
  * made. A11, the port asked, is today's `settingWords("port")`, and A13,
@@ -320,8 +321,9 @@ export const G18 =
 
 /**
  * G20 in CS7's form, `That is not …` then the rule, for each value `set`
- * refuses in step 1; `railpack` in F5's words. The form for an image under
- * `zekno.invalid` is T153's, said by its id until then.
+ * refuses in step 1; `railpack` in F5's words; an image under
+ * `zekno.invalid`, its rule in C29's words (written after the approval of
+ * 2026-11-27, T153).
  */
 export function G20({ refused }: LineOf<"G20">): string | undefined {
   switch (refused) {
@@ -340,6 +342,25 @@ export function G20({ refused }: LineOf<"G20">): string | undefined {
     case "root":
       return "That is not a root directory. Use a folder inside this git repository, such as . or apps/web."
     case "image":
+      return "That is not an image name you can set. zekno.invalid is reserved for the images zekno builds."
+  }
+}
+
+/**
+ * G22, the note `zekno settings compose` says on standard error for a built
+ * service (plan item 18 (a), written after the approval of 2026-11-27): the
+ * name comes from the code in this folder, or, for a fresh build the server
+ * reports, it is made at deploy and the text holds the placeholder. Its form
+ * for a folder with no zekno.json is a draft of 2026-11-28 the maintainer has
+ * not seen, said by its id until then.
+ */
+export function G22({ service, server, made }: LineOf<"G22">) {
+  switch (made) {
+    case "from_code":
+      return `${service}'s image name comes from the code in this folder. A fresh build, made from any machine, changes it.`
+    case "fresh":
+      return `${service}'s image name is made at deploy, since ${service} had a fresh build that ${server} reports.`
+    case "no_zekno_json":
       return undefined
   }
 }

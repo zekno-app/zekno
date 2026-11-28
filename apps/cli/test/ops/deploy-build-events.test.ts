@@ -20,6 +20,7 @@ import { readBuildOutput } from "../../src/profile/build-output"
 import { BuildStop, exitStatusOf, lineText } from "../../src/shared/build-lines"
 import { failureLines } from "../../src/shared/deploy-build"
 import { tooOld } from "../../src/shared/docker-floors"
+import { plainUi } from "../../src/ui/plain/plain"
 import {
   answer,
   built,
@@ -390,9 +391,9 @@ describe("what checks L2 and L9 settled on 2026-11-28 (T139)", () => {
     m.out.length = 0
     expect(await m.zekno("deploy", ...WHERE)).toBe(1)
     expect(m.out).toEqual([])
-    // E18: with no terminal, standard error ends with E20's lead.
+    // E18: with no terminal, standard error ends with E20's lead and its line of what to do, one line (T154).
     expect(m.err.at(-1)).toBe(
-      "The build of web named an image built for another app, so it failed. shop still runs deploy 6."
+      "The build of web named an image built for another app, so it failed. shop still runs deploy 6. One of its base images names an image under zekno.invalid, such as in an ONBUILD line. Start from other base images, then run `zekno deploy` again."
     )
     m.out.length = 0
     expect(await m.zekno("deploy", ...WHERE, "--json")).toBe(1)
@@ -429,9 +430,21 @@ describe("zekno deploy says the builder's lines, and saves them at a terminal (C
   test("with no terminal: each line is D17 on standard error as it comes, and nothing is saved", async () => {
     const m = await folderWith({ web: built() })
     server(m, frames)
+    // The server's lines go to standard error after their mark (T144): kept here beside zekno's own.
+    m.deps.ui = {
+      ...plainUi(
+        (line) => m.out.push(line),
+        (line) => m.err.push(line),
+        (text) => void m.err.push(text.trimEnd())
+      ),
+      askSecret: m.deps.ui.askSecret,
+    }
     m.err.length = 0
     expect(await m.zekno("deploy", ...WHERE)).toBe(0)
-    expect(m.err.filter((line) => line === "D17")).toHaveLength(2)
+    expect(m.err.filter((line) => line.startsWith("remote: "))).toEqual([
+      "remote: one",
+      "remote: two",
+    ])
     const { serverId } = await historyOf(m)
     expect(readBuildOutput(m.home, serverId, "shop")).toBeUndefined()
   }, 60_000)
@@ -441,9 +454,23 @@ describe("zekno deploy says the builder's lines, and saves them at a terminal (C
     server(m, frames)
     // B24: the first deploy that builds from this folder on this machine.
     answering(m, [{ yes: true }])
+    // The live line is the deploy view's (T144), never a line of standard error.
+    const live: string[] = []
+    const plainDeploy = m.deps.ui.deploy
+    m.deps.ui.deploy = (start) => {
+      const view = plainDeploy(start)
+      return {
+        ...view,
+        build: (line) => {
+          live.push(line.id)
+          view.build?.(line)
+        },
+      }
+    }
     m.err.length = 0
     expect(await m.zekno("deploy", ...WHERE)).toBe(0)
-    expect(m.err.filter((line) => line === "D4")).toHaveLength(2)
+    expect(live.filter((id) => id === "D4")).toHaveLength(2)
+    expect(m.err.filter((line) => line.includes("one"))).toEqual([])
     const { serverId } = await historyOf(m)
     expect(readBuildOutput(m.home, serverId, "shop")?.lines).toEqual([
       "one",

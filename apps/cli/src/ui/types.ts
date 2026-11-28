@@ -267,9 +267,12 @@ export interface Ui {
    * `zekno status` (board "Status, lists, errors and piped output"). Plain
    * output prints `plain` on standard output; a terminal draws `cells`, a
    * space apart, in their looks. Either may be left out, for a line that only
-   * one of them has.
+   * one of them has. `setIn`: at a terminal the cells are set in by that
+   * many columns, and a line too long for the window goes on under its first
+   * word, as a note does (specs/016-build-from-source, board `BuildStatus`:
+   * the lines under a built app). Plain output has no use for it.
    */
-  line(plain: string | undefined, cells?: readonly Cell[]): void
+  line(plain: string | undefined, cells?: readonly Cell[], setIn?: number): void
   /**
    * Shows a deploy as it happens: `zekno deploy` and `zekno rollback`. At a
    * terminal the summary panel, the stage row and the result line of the

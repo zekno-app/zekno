@@ -5,9 +5,13 @@
  * ops/doctor.ts with no change of behaviour (specs/016-build-from-source,
  * contracts/cli.md CL14); doctor.ts re-exports what is imported from it.
  */
+import type { Arch } from "@workspace/core"
+
 import { PROXY_LABEL } from "../domains/words"
 import { sanitize } from "../server/sanitize"
-import { BUILDX_FLOOR } from "../shared/docker-floors"
+import { archWords } from "../shared/build-failed-words"
+import { BUILDX_FLOOR, ENGINE_FLOOR, floorShown } from "../shared/docker-floors"
+import { freeAndFloor, freeGigabytes, gigabytes } from "../shared/sizes"
 import { CLI_VERSION } from "../version/version"
 import type { CheckId, CheckLine, CheckResult } from "./doctor"
 
@@ -21,6 +25,11 @@ export const LABELS: Record<CheckId, string> = {
   docker: "Docker",
   runner: "Runner",
   proxy: PROXY_LABEL,
+  // The build rows' labels, as lines.md's G33 to G39a and the board `BuildStatus` give them (specs/016-build-from-source).
+  builds: "Builds",
+  build_disk: "Build disk",
+  memory: "Memory",
+  build_records: "Build records",
   disk: "Disk",
 }
 
@@ -165,6 +174,92 @@ export const buildPluginOld = (buildx: string): string =>
   `build plugin ${buildx}, older than the ${BUILDX_FLOOR} building needs`
 export const updateBuildPlugin = (server: string): string =>
   `Update Docker's build plugin (docker-buildx-plugin) on ${server}`
+
+/**
+ * G39a (tasks T153; plan items 23 and 28 (b), written after the approval of
+ * 2026-11-27): the `Build records` line's detail, the records of stopped
+ * builds that still run in Docker (`stale`), `2 still run …` for more than
+ * one, and its next step.
+ */
+export const staleRecords = (count: number): string =>
+  `${count} ${count === 1 ? "still runs" : "still run"} in Docker after its build was stopped`
+export const STALE_RECORDS_NEXT =
+  "The runner tries again to remove it at each deploy"
+
+// The other build rows of specs/016-build-from-source/design/lines.md, G33 to G39 (tasks T147; board `BuildStatus`):
+// each row's detail and its next step. Sizes in decimal GB, as the Disk line says them.
+
+/** Docker by its version, or by its name alone when the runner could not read the version, a form with no row. */
+const dockerNamed = (engine: string): string =>
+  engine === "" ? "Docker" : `Docker ${engine}`
+
+/**
+ * G33: it can build, `Docker 29.8.2 with its build plugin, x86-64`. A
+ * processor the runner reports as `other` has no word in lines.md, so it
+ * is left out, a form with no row.
+ */
+export const canBuild = (engine: string, arch: Arch): string =>
+  `${dockerNamed(engine)} with its build plugin${arch === "other" ? "" : `, ${archWords(arch)}`}`
+
+/**
+ * G34: Docker is too old, `Docker 28.5, older than the 29.5 building
+ * needs`, the engine's version as the runner reports it. With no version
+ * read, it is left out with its comma, as F1 leaves out a version it does
+ * not know, a form with no row.
+ */
+export const dockerOld = (engine: string): string =>
+  `${dockerNamed(engine)}${engine === "" ? "" : ","} older than the ${floorShown(ENGINE_FLOOR)} building needs`
+export const updateDocker = (server: string): string =>
+  `Update Docker on ${server}`
+
+/** G35: no build plugin, and its next step. */
+export const NO_BUILD_PLUGIN = "Docker has no build plugin"
+export const installBuildPlugin = (server: string): string =>
+  `Install Docker's build plugin (docker-buildx-plugin) on ${server}`
+
+/**
+ * G36: a runner that does not build, `runner 0.1.1 does not build`; its
+ * next step is D34's, `updateRunner`. A runner that reports no version is
+ * named without one, as F1 names it, a form with no row.
+ */
+export const runnerDoesNotBuild = (version: string | undefined): string =>
+  version === undefined
+    ? "runner does not build"
+    : `runner ${version} does not build`
+
+/**
+ * G37: what Zekno's builds take, `6 GB in built images and build cache`;
+ * under 1 GB in MB, as the Disk line says a size under 1 GB, and nothing as
+ * `0 MB`, forms with no row.
+ */
+export function buildDisk(bytes: number): string {
+  const size = bytes >= 1e9 ? gigabytes(bytes) : `${Math.round(bytes / 1e6)} MB`
+  return `${size} in built images and build cache`
+}
+
+/**
+ * G38: free disk below the floor a build needs, `1 GB free, below the 2 GB
+ * a build needs`, the free disk and the floor as R14 says them, so the free
+ * disk always reads below the floor; and its next step, which names the
+ * next build where today's Disk line names the next deploy.
+ */
+export function diskBelowFloor(free: number, floor: number): string {
+  const shown = freeAndFloor(free, floor)
+  return `${shown.free} free, below the ${shown.floor} a build needs`
+}
+export const freeSpaceToBuild = (server: string): string =>
+  `Free some space on ${server} before the next build`
+
+/**
+ * G39, choice G-c (B): the server's memory, `4 GB`; below `bound`, `1 GB,
+ * less than 2 GB`, the memory to one place, rounded down as R14 says free
+ * disk, so it always reads below the bound; and its next step.
+ */
+export const memoryShown = (memory: number): string => gigabytes(memory)
+export const memoryLow = (memory: number, bound: number): string =>
+  `${freeGigabytes(memory)}, less than ${gigabytes(bound)}`
+export const moreMemory = (server: string): string =>
+  `Give ${server} more memory or swap space before it builds`
 
 /** A size of free space as a person reads it: `133 GB`, `102 MB`. */
 export function freeText(kib: number): string {

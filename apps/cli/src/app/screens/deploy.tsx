@@ -2,7 +2,7 @@ import { Box, Text, useAnimation } from "ink"
 import type { ReactNode } from "react"
 
 import type { DeployProgress } from "../../shared/deploy"
-import { Confirm } from "../../ui/parts/confirm"
+import type { BuildFailure } from "../../shared/deploy-build"
 import { PANEL_DOMAINS } from "../../domains/words"
 import {
   domainRowsIn,
@@ -13,16 +13,24 @@ import {
 import type { KeyHint } from "../../ui/parts/key-hints"
 import { Panel } from "../../ui/parts/panel"
 import { Stages } from "../../ui/parts/stages"
+import { wrapPieces } from "../../ui/ink/wrap"
+import { useTheme } from "../../ui/terminal/theme"
 import { Frame, Header, Trail } from "../frame"
 import { NoticeLine, noticeRows } from "../notice"
+import type { AppDeploy, Screen, State } from "../state/types"
 import {
-  CHOICES,
-  elsewhereChoices,
-  elsewhereWords,
-  useLinkWords,
-} from "../state/questions"
-import type { Question, Screen, State } from "../state/types"
-import { seconds } from "../../shared/time"
+  BlockLines,
+  blockUnits,
+  elapsedShown,
+  FailedLead,
+  FailedNext,
+  FailedPanel,
+  failedRows,
+  type FailedRows,
+  fitUnits,
+  ReusedLines,
+  reusedLines,
+} from "./deploy-build"
 import {
   fitted,
   HttpsLines,
@@ -34,12 +42,12 @@ import { HINTS } from "./placeholder"
 
 type DeployScreenState = Extract<Screen, { name: "deploy" }>
 
-/** How long the deploy has taken: counting while it runs, fixed once it ended. */
+/** How long the deploy has taken: counting while it runs, fixed once it ended; past one minute in minutes and seconds (J8). */
 function Elapsed({ deploy }: { deploy: DeployProgress }) {
   // Redraws this one line ten times a second while the deploy runs, and never after.
   useAnimation({ interval: 100, isActive: deploy.running })
   const end = deploy.endedAt ?? Date.now()
-  return <Text dimColor>{seconds(end - deploy.since)}</Text>
+  return <Text dimColor>{elapsedShown(end - deploy.since)}</Text>
 }
 
 /** Columns one character takes, generously: every character from the first wide script on counts as two. */
@@ -107,21 +115,28 @@ function DockerLines({
 /**
  * How it ended: the result line, each new domain's end of the wait for HTTPS
  * under it (B5, B6), and, when its number was used without the app starting,
- * that the number is used.
+ * that the number is used. A failed build's result line is its whole lead
+ * (specs/016-build-from-source, J6).
  */
 function Outcome({
   deploy,
   columns,
   fit,
+  failure,
 }: {
   deploy: DeployProgress
   columns: number
   fit: Fit
+  failure?: BuildFailure
 }) {
   if (!deploy.result) return null
   return (
     <Box flexDirection="column" flexShrink={0}>
-      <NoticeLine notice={deploy.result} columns={columns} />
+      {failure === undefined ? (
+        <NoticeLine notice={deploy.result} columns={columns} />
+      ) : (
+        <FailedLead failure={failure} columns={columns} />
+      )}
       <HttpsLines deploy={deploy} columns={columns} fit={fit} />
       {numberUsed(deploy) ? (
         <Box paddingLeft={2}>
@@ -146,33 +161,94 @@ const FREE = { running: 0, ended: 2 }
 /**
  * Lines of the window the deploy screen uses besides Docker's lines: the
  * app's margin rows, the header and the key hints with the gaps between,
- * the summary panel, the stage row, the result in the rows it is drawn in
- * (`width` columns), the gaps between them, and `extra`, the rows of the
- * panel's `domains` rows and of the new domains' lines that fit (`Fit`).
+ * the summary panel with a deploy's `builds` and `sends` rows, the stage
+ * row, the result in the rows it is drawn in (`width` columns, or `result`
+ * rows when it is a failed build's lead), the gaps between them, and
+ * `extra`, the rows of the panel's `domains` rows, of the new domains' lines
+ * that fit (`Fit`) and of a deploy that builds (`buildExtra`).
  */
 function outputRows(
   rows: number,
   deploy: DeployProgress,
   status: boolean,
   width: number,
-  extra: number
+  extra: number,
+  result?: number
 ): number {
-  const panel =
-    2 + 2 + (deploy.from ? 1 : 0) + 1 + (deploy.replaces !== undefined ? 1 : 0)
+  const panel = panelRows(deploy)
   const frame = 3 + 1 + 1 + 1 + (status ? 2 : 0)
   const said =
-    (deploy.running || !deploy.result ? 1 : noticeRows(deploy.result, width)) +
-    extra
-  const result = said + 1 + (numberUsed(deploy) ? 1 : 0)
+    (deploy.running || !deploy.result
+      ? 1
+      : (result ?? noticeRows(deploy.result, width))) + extra
+  const lines = said + 1 + (numberUsed(deploy) ? 1 : 0)
   const footer = deploy.running ? 2 : 0
-  return Math.max(1, rows - frame - panel - 1 - 1 - 1 - result - 1 - 2 - footer)
+  return rows - frame - panel - 1 - 1 - 1 - lines - 1 - 2 - footer
 }
+
+/** The summary panel's rows but its `domains` rows: its top line and bottom border, and app, server, from, a deploy's `builds` and `sends`, secrets and replaces. */
+const panelRows = (deploy: DeployProgress): number =>
+  2 +
+  2 +
+  (deploy.from ? 1 : 0) +
+  (deploy.buildRows?.length ?? 0) +
+  1 +
+  (deploy.replaces !== undefined ? 1 : 0)
+
+/** Said at the foot while the deploy runs (J9). */
+const LEAVING =
+  "Leaving this screen does not cancel the deploy. Quitting zekno waits for it to finish."
+
+/**
+ * The rows left empty when Docker's output is not shown, which a deploy that
+ * builds gives its block (specs/016-build-from-source, J4), counted as Ink
+ * lays the screen out: the window less the header, the hints, the line
+ * above them when there is one (`status`, its rows) and the gaps between;
+ * then the panel with its `domains` rows, the stage row, and the live line
+ * and the foot while it runs or the result once it ended, each with the gap
+ * above it; `extra`, the rows of feature 015's lines and of the builds
+ * reused that are drawn, gaps included. `width`: the body's columns.
+ */
+function freeRows(
+  rows: number,
+  deploy: DeployProgress,
+  status: number | undefined,
+  width: number,
+  extra: number
+): number {
+  const body = rows - 3 - 1 - 1 - 1 - (status === undefined ? 0 : status + 1)
+  const after = deploy.running
+    ? 1 + 1 + 1 + 1 + 1 + 1 + wrapPieces([{ text: LEAVING }], width).length
+    : 1 +
+      1 +
+      (deploy.result
+        ? 1 + noticeRows(deploy.result, width) + (numberUsed(deploy) ? 1 : 0)
+        : 0)
+  return body - panelRows(deploy) - after - extra
+}
+
+/**
+ * The rows a deploy that builds takes beyond those `outputRows` counts
+ * (specs/016-build-from-source): once it ended, each build reused under the
+ * stage row, with its gap; a failed build's line of what to do under its
+ * panel, with its gap, and the panel's rows before the builder's lines.
+ */
+const buildExtra = (reused: number, failed: FailedRows | undefined): number =>
+  (reused > 0 ? reused + 1 : 0) +
+  (failed === undefined ? 0 : failed.next + 1 + failed.panel)
 
 /**
  * Board "A deploy in progress": the summary panel, the stage row and one
  * live line, the latest of Docker's lines. `o` shows the lines kept so far
  * instead. When the app did not start, what Docker reported is shown and the
  * number is said to be used. Leaving does not cancel the deploy.
+ *
+ * A deploy that builds (specs/016-build-from-source, board `BuildAppDeploy`;
+ * deploy-build.tsx) draws its summary's block above the panel, in what is
+ * left (J4), which gives its rows to Docker's output while `o` shows it and
+ * to the panel "Docker said" once a build failed; the builder's line or the
+ * code sent as the live line (J3), and its failed build's lead, panel and
+ * line of what to do (J6, J7).
  */
 export function DeployScreen({
   state,
@@ -187,21 +263,36 @@ export function DeployScreen({
   rows: number
   status?: ReactNode
 }) {
-  const deploy = state.deploy
+  const theme = useTheme()
+  const deploy: AppDeploy | undefined = state.deploy
   if (!deploy) return null
   const failed = !deploy.running && deploy.outcome === "start_failed"
+  const failure = deploy.running ? undefined : deploy.build?.failure
   // Once it ended, the result is drawn in full here; a line about it below would say it twice.
   const shownStatus = deploy.running || state.quitting ? status : undefined
-  const showLines = (screen.output || failed) && deploy.lines.length > 0
+  const showLines =
+    failure === undefined &&
+    (screen.output || failed) &&
+    deploy.lines.length > 0
   // The window less the app's margins and this body's padding.
   const room = columns - 2 - 4
+  // The app's margins, this body's padding, and the panel's border and padding.
+  const inner = columns - 2 - 4 - 4
+  const reused = reusedLines(deploy)
+  const failedSize =
+    failure === undefined ? undefined : failedRows(failure, room, inner)
+  const built = buildExtra(reused.length, failedSize)
+  const said = shownStatus !== undefined
   // Feature 015's rows take what Docker's output would have: all but one of its lines when it is shown, the rows free
   // when it is not (`FREE`). The new domains' end of the wait first, which says what to do; then the panel's `domains`
-  // rows, one at least; then B1 (`Fit`).
-  const said = shownStatus !== undefined
+  // rows, one at least; then B1 (`Fit`). A deploy that builds draws its block in what is left after them (J4).
   const spare =
-    outputRows(rows, deploy, said, room, 0) +
-    (showLines ? -1 : deploy.running ? FREE.running : FREE.ended)
+    Math.max(1, outputRows(rows, deploy, said, room, built, failedSize?.lead)) +
+    (showLines || failure !== undefined
+      ? -1
+      : deploy.running
+        ? FREE.running
+        : FREE.ended)
   const named = deploy.domains?.length ?? 0
   const waits = fitted(
     { ...deploy, pointed: undefined },
@@ -211,7 +302,38 @@ export function DeployScreen({
   const domainsRoom = Math.min(PANEL_DOMAINS + 1, spare - waits.rows)
   const panelDomains = domainRowsIn(named, domainsRoom)
   const fit = fitted(deploy, spare - panelDomains, room)
-  const count = outputRows(rows, deploy, said, room, panelDomains + fit.rows)
+  // Docker's lines: one at least. A failed build's panel gives its rows to its line of what to do first (J7).
+  const left = outputRows(
+    rows,
+    deploy,
+    said,
+    room,
+    panelDomains + fit.rows + built,
+    failedSize?.lead
+  )
+  const count = Math.max(1, left)
+  // The line above the hints, as app.tsx's Status draws it: the wait to quit, a notice, or nothing.
+  const statusRows = !said
+    ? undefined
+    : state.quitting
+      ? 1
+      : state.notice === undefined
+        ? 0
+        : noticeRows(state.notice, columns - 2)
+  // J4: in the rows left empty, less the gap under it; none while Docker's output or a failed build takes them.
+  const block =
+    deploy.summary === undefined || showLines || failure !== undefined
+      ? []
+      : fitUnits(
+          blockUnits(deploy.summary, room, theme.warning),
+          freeRows(
+            rows,
+            deploy,
+            statusRows,
+            room,
+            panelDomains + fit.rows + built
+          ) - 1
+        )
   const hints: readonly KeyHint[] = [
     ["o", screen.output ? "hide Docker's output" : "show Docker's output"],
     ["esc", deploy.running ? "back, deploy keeps going" : "back"],
@@ -229,6 +351,7 @@ export function DeployScreen({
       status={shownStatus}
     >
       <Box flexDirection="column" flexGrow={1} rowGap={1} paddingX={2}>
+        <BlockLines units={block} />
         <PointedLines deploy={deploy} columns={room} fit={fit} />
         <Summary
           deploy={deploy}
@@ -244,179 +367,44 @@ export function DeployScreen({
             fit={fit}
           />
         ) : (
-          <Outcome deploy={deploy} columns={room} fit={fit} />
+          <>
+            <ReusedLines lines={reused} />
+            <Outcome
+              deploy={deploy}
+              columns={room}
+              fit={fit}
+              failure={failure}
+            />
+          </>
         )}
+        {failure !== undefined ? (
+          <>
+            {/* Drawn when there is something in it: a step and its error, or the builder's lines. */}
+            {failedSize!.panel > 0 || failure.lines.length > 0 ? (
+              <FailedPanel
+                failure={failure}
+                rows={Math.max(0, left) + failedSize!.panel}
+                inner={inner}
+                last={lastLines}
+              />
+            ) : null}
+            <FailedNext failure={failure} columns={room} />
+          </>
+        ) : null}
         {showLines ? (
           <Panel
             title={failed ? "Docker said" : "Docker's output"}
             tone={failed ? "danger" : "quiet"}
           >
-            {/* The app's margins, this body's padding, and the panel's border and padding. */}
-            <DockerLines
-              lines={deploy.lines}
-              rows={count}
-              width={columns - 2 - 4 - 4}
-            />
+            <DockerLines lines={deploy.lines} rows={count} width={inner} />
           </Panel>
         ) : null}
         {deploy.running ? (
           <>
             <Box flexGrow={1} />
-            <Text dimColor>
-              Leaving this screen does not cancel the deploy. Quitting zekno
-              waits for it to finish.
-            </Text>
+            <Text dimColor>{LEAVING}</Text>
           </>
         ) : null}
-      </Box>
-    </Frame>
-  )
-}
-
-/** The answers to "remember this folder?", the reducer's own (state/questions.ts `CHOICES`). */
-const REMEMBER_HINTS: readonly KeyHint[] = CHOICES["remember-folder"].map(
-  (choice) => [choice.key, choice.does] as const
-)
-
-/**
- * `d` in a linked folder with another app selected than the folder's own:
- * whether to deploy the folder there all the same, in the panel of "Remember
- * this folder?". The title names the link, the lines the app that would be
- * replaced, and its server when that is not the link's. Only `y` deploys.
- */
-export function DeployElsewhereScreen({
-  question,
-  columns,
-  status,
-}: {
-  question: Extract<Question, { kind: "deploy-elsewhere" }>
-  columns: number
-  status?: ReactNode
-}) {
-  const choices = elsewhereChoices(question)
-  const said = elsewhereWords(question)
-  return (
-    <Frame
-      header={
-        <Header
-          place={<Trail parts={[question.server, question.app, "deploy"]} />}
-        />
-      }
-      hints={choices.map((choice) => [choice.key, choice.does] as const)}
-      status={status}
-    >
-      <Box width={Math.min(columns - 2, 76)}>
-        <Confirm title={said.title} tone="focus" choices={choices}>
-          <Box flexDirection="column">
-            <Text>{said.asked}</Text>
-            <Text>{said.replaces}</Text>
-          </Box>
-        </Confirm>
-      </Box>
-    </Frame>
-  )
-}
-
-/** The answers to "use it here?", the reducer's own (state/questions.ts `CHOICES`). */
-const USE_LINK_HINTS: readonly KeyHint[] = CHOICES["use-link"].map(
-  (choice) => [choice.key, choice.does] as const
-)
-
-/**
- * When the app opens in a folder whose zekno.json is signed by the team and
- * was not used in this folder on this machine: who linked it, to what, and
- * whether to use it here, in the panel of "Remember this folder?". Only `y`
- * uses it. A title too long for the panel's top line is cut there, so it is
- * then said in full above the question: the names are what is being asked
- * about.
- */
-export function UseLinkScreen({
-  question,
-  columns,
-  status,
-}: {
-  question: Extract<Question, { kind: "use-link" }>
-  columns: number
-  status?: ReactNode
-}) {
-  const said = useLinkWords(question)
-  const width = Math.min(columns - 2, 76)
-  // The panel's top line: "╭─ ", the title, a space and at least "─╮".
-  const cut = [...said.title].length > width - 6
-  return (
-    <Frame
-      header={
-        <Header place={<Trail parts={[question.server, question.app]} />} />
-      }
-      hints={USE_LINK_HINTS}
-      status={status}
-    >
-      <Box width={width}>
-        <Confirm title={said.title} tone="focus" choices={CHOICES["use-link"]}>
-          <Box flexDirection="column">
-            {cut ? <Text>{said.title}.</Text> : null}
-            <Text>{said.body}</Text>
-          </Box>
-        </Confirm>
-      </Box>
-    </Frame>
-  )
-}
-
-/**
- * Board "Two questions the app asks", left half: before the first deploy of
- * a folder that is not linked, whether to write zekno.json here. It shows
- * exactly what would be written: three names, no secret.
- */
-export function RememberFolderScreen({
-  question,
-  columns,
-  status,
-}: {
-  question: Extract<Question, { kind: "remember-folder" }>
-  columns: number
-  status?: ReactNode
-}) {
-  // The same three names, in the same order, as project/write.ts writes them.
-  const json = JSON.stringify(
-    { app: question.app, server: question.server, compose: question.compose },
-    null,
-    2
-  ).split("\n")
-  return (
-    <Frame
-      header={
-        <Header
-          place={<Trail parts={[question.server, question.app, "deploy"]} />}
-        />
-      }
-      hints={REMEMBER_HINTS}
-      status={status}
-    >
-      <Box width={Math.min(columns - 2, 76)}>
-        <Confirm
-          title="Remember this folder?"
-          tone="focus"
-          choices={CHOICES["remember-folder"]}
-        >
-          <Text>
-            Write zekno.json here, so this folder always deploys {question.app}{" "}
-            to {question.server}.
-          </Text>
-          <Box
-            flexDirection="column"
-            borderStyle="round"
-            borderDimColor
-            paddingX={1}
-          >
-            {json.map((line, index) => (
-              <Text key={index} dimColor>
-                {line}
-              </Text>
-            ))}
-          </Box>
-          <Text dimColor>It holds no secret and is safe to commit.</Text>
-        </Confirm>
       </Box>
     </Frame>
   )

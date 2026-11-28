@@ -310,10 +310,11 @@ describe("refused values, exit status 2, each by its line and words", () => {
     expect(exitStatusOf("G20")).toBe(2)
   })
 
-  test("G20's form for an image under zekno.invalid, any case, any port, said by its id until T153; an image that is no reference stays today's", () => {
+  test("G20's form for an image under zekno.invalid, any case, any port, in its words (T153); an image that is no reference stays today's", () => {
     for (const image of ["zekno.invalid/web:1", "ZEKNO.INVALID:5000/web"])
       expect(refusal(IMAGED, "web.image", image)).toEqual({
-        refused: "G20",
+        refused:
+          "That is not an image name you can set. zekno.invalid is reserved for the images zekno builds.",
         status: 2,
         line: { id: "G20", refused: "image" },
       })

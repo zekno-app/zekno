@@ -5,7 +5,7 @@
  * is 010's, so neither file passes 500 lines. The key is computed here from
  * the same folder, by pass 1 and pass 2 with no sealing; the byte-for-byte
  * check against a payload a deploy signs is T129's. Lines are checked by
- * their row id, never their words (FR-092). A folder with no zekno.json has
+ * their row id; G22's notes are said in their words since T153. A folder with no zekno.json has
  * G22's own form (decided 2026-11-28, D6), and the keychain is read once,
  * only when the profile names the server of zekno.json (D7).
  */
@@ -28,6 +28,7 @@ import { packFolder } from "../../src/pack/chunks"
 import { readIgnoreFile } from "../../src/pack/ignore"
 import { walkFolder } from "../../src/pack/walk"
 import { composeText } from "../../src/settings/compose"
+import { lineText } from "../../src/shared/build-lines"
 import { readSettingsFile } from "../../src/settings/file"
 import {
   builderAnswer,
@@ -120,13 +121,15 @@ describe("zekno settings compose for a built service (T124)", () => {
     expect((await composeForFolder(m.deps)).text).toBe(printed.text)
   }, 60_000)
 
-  test("the command prints that text on standard output, byte for byte, and G22 by its id on standard error", async () => {
+  test("the command prints that text on standard output, byte for byte, and G22 in its words on standard error (T153)", async () => {
     const m = await builtFolder({ web: built })
     const printed = await composeForFolder(m.deps)
     const before = { out: m.out.length, err: m.err.length }
     expect(await m.zekno("settings", "compose")).toBe(0)
     expect(`${m.out.slice(before.out).join("\n")}\n`).toBe(printed.text)
-    expect(m.err.slice(before.err)).toEqual(["G22"])
+    expect(m.err.slice(before.err)).toEqual([
+      "web's image name comes from the code in this folder. A fresh build, made from any machine, changes it.",
+    ])
   }, 60_000)
 
   test("two services of one folder and one recipe share one key; an image service beside them prints as today", async () => {
@@ -249,7 +252,14 @@ describe("zekno settings compose for a built service (T124)", () => {
     const before = { out: m.out.length, err: m.err.length }
     expect(await m.zekno("settings", "compose")).toBe(0)
     expect(`${m.out.slice(before.out).join("\n")}\n`).toBe(printed.text)
-    expect(m.err.slice(before.err)).toEqual(["G22", "G22", "G22", "G22"])
+    // G22's note from the code in its words (T153); its form with no zekno.json waits for the maintainer's look, by its id.
+    expect(m.err.slice(before.err)).toEqual(
+      printed.lines.map((line) => lineText(line))
+    )
+    expect(m.err.slice(before.err).filter((said) => said === "G22")).toEqual([
+      "G22",
+      "G22",
+    ])
     expect(reads()).toBe(0)
   }, 60_000)
 

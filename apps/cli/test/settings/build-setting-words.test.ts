@@ -210,7 +210,7 @@ describe("G16 to G20: the refusals of set and unset, exit status 2", () => {
     fitsOneLine(G18)
   })
 
-  test("G20's step-1 forms, in CS7's form; railpack in F5's words; the zekno.invalid form is T153's", () => {
+  test("G20's step-1 forms, in CS7's form; railpack in F5's words; the zekno.invalid form (T153)", () => {
     const forms = [
       "builder",
       "railpack",
@@ -227,7 +227,10 @@ describe("G16 to G20: the refusals of set and unset, exit status 2", () => {
       keepsTheHabits(said)
       expect(lineText({ id: "G20", refused })).toBe(said)
     }
-    expect(lineText({ id: "G20", refused: "image" })).toBe("G20")
+    // T153: an image under zekno.invalid, its rule in C29's words (test/settings/build-compose-words.test.ts pins it).
+    expect(lineText({ id: "G20", refused: "image" })).toBe(
+      G20({ id: "G20", refused: "image" })!
+    )
   })
 })
 

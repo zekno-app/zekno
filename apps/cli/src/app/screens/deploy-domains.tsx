@@ -27,6 +27,8 @@ import {
 import { MARK, MarkedLine } from "../../ui/ink/marks"
 import { wrapPieces, type Piece } from "../../ui/ink/wrap"
 import { useTheme } from "../../ui/terminal/theme"
+import type { AppDeploy } from "../state/types"
+import { buildLiveText } from "./deploy-build"
 
 /** B1's words after ✔, the address dim two spaces after them, as the terminal draws its line. */
 const pointedPieces = (
@@ -137,7 +139,8 @@ export function HttpsLines({
 /**
  * The live line's place while the deploy runs: the wait for HTTPS, C2, or
  * the latest of Docker's lines, which is left out while Docker's output is
- * shown in full (`output`).
+ * shown in full (`output`). Until the app starts, a deploy that builds says
+ * its own live line there (specs/016-build-from-source, J3; deploy-build.tsx).
  */
 export function LiveLines({
   deploy,
@@ -145,7 +148,7 @@ export function LiveLines({
   columns,
   fit,
 }: {
-  deploy: DeployProgress
+  deploy: AppDeploy
   output: boolean
   columns: number
   fit: Fit
@@ -157,7 +160,7 @@ export function LiveLines({
   if (output) return null
   return (
     <Text dimColor wrap="truncate-end">
-      {deploy.lines.at(-1) ?? " "}
+      {buildLiveText(deploy) ?? deploy.lines.at(-1) ?? " "}
     </Text>
   )
 }

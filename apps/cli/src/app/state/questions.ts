@@ -262,6 +262,7 @@ export function askBuildYes(
       server: event.server,
       app: event.app,
       line: event.line,
+      ...(event.summary === undefined ? {} : { summary: event.summary }),
     },
   })
 }

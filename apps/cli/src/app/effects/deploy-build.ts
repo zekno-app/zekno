@@ -15,10 +15,15 @@
  *   folder?" (J12), one at a time in the single command's order; a yes adds
  *   its entry to `agreed.json` as at a terminal, and the deploy is prepared
  *   again, so a file agreed to is packed.
- * - While it runs, the lines of tasks T132 (D4, D5, D6, D17) become the
- *   screen's state, and each of the builder's lines goes to the saved output
- *   (profile/build-output.ts). A failed build ends with its lead (J6) and the
- *   failure for its panel (J7).
+ * - Its summary is drawn above the deploy panel (J4), its panel's `builds`
+ *   and `sends` rows after `from` (J1), and the same blocks and warnings are
+ *   the body of the question (J12).
+ * - While it runs, the lines of tasks T130 to T132 become the screen's
+ *   state: the code sent (D2, D3), the wait for another app's build (D19),
+ *   the builder's line (D4, D5, D17), a build reused (D6), and B30, a
+ *   warning of the summary once the session said it. Each of the builder's
+ *   lines goes to the saved output (profile/build-output.ts). A failed build
+ *   ends with its lead (J6) and the failure for its panel (J7).
  *
  * No sentence is written here: a line is said by its row (FR-092).
  */
@@ -42,8 +47,10 @@ import {
   type BuildLine,
   type LineOf,
 } from "../../shared/build-lines"
+import { buildSummaryOf, panelRowsOf } from "../../shared/build-summary"
 import type { BuildFailure } from "../../shared/deploy-build"
 import type { AppEvent } from "../state/events"
+import type { DeployBlock } from "../state/types"
 
 /**
  * J10, when `d` is pressed in a folder that is not linked and has a
@@ -113,24 +120,58 @@ export function agreeTo(home: string, question: BuildQuestion): void {
   else agree(home, "files", question.agreed.entry)
 }
 
-/** The lines said while a deploy that builds runs (D4, D5, D6, D17), which the screen's state takes in. */
-const RUNNING = new Set<BuildLine["id"]>(["D4", "D5", "D6", "D17"])
+/**
+ * The summary of a planned deploy that builds, as the app draws it (J4,
+ * J12): the blocks, warnings and notes of shared/build-summary.ts, with the
+ * panel's `builds` and `sends` rows (J1, B28, D12). Nothing for a deploy
+ * that does not build, whose screen is as before.
+ */
+export function summaryOf(plan: Pick<DeployPlan, "build">): {
+  summary?: DeployBlock
+  buildRows?: { label: string; value: string }[]
+} {
+  if (plan.build === undefined) return {}
+  const { blocks, warnings, notes } = buildSummaryOf(plan.build.facts)
+  return {
+    summary: { blocks, warnings, notes },
+    buildRows: panelRowsOf(plan.build.facts),
+  }
+}
+
+/**
+ * The lines said while a deploy that builds runs that the screen's state
+ * takes in (J2 to J4): D4, D5, D6 and D17, D19 said once with no live line,
+ * and B30, which joins the summary's warnings.
+ */
+const ON_SCREEN = new Set<BuildLine["id"]>([
+  "D4",
+  "D5",
+  "D6",
+  "D17",
+  "D19",
+  "B30",
+])
 
 /**
  * What a deploy from the app adds to its callbacks when it builds: each line
- * said while it runs handed to `running`, any other line (B30, say) to
- * `other`, a warning above the panel (J4); and the builder's lines appended
- * to the saved output under `home`, as at a terminal (CL7 step 13).
+ * the screen's state takes in, and each change of the live line while the
+ * code is sent and while zekno waits for another app's build (D2, D3, D19),
+ * handed to `running`; any other line to `other`, a warning notice; and the
+ * builder's lines appended to the saved output under `home`, as at a
+ * terminal (CL7 steps 12 and 13).
  */
 export function appBuildCallbacks(
   home: string,
   said: { running(line: BuildLine): unknown; other(line: BuildLine): void }
-): Required<Pick<DeployCallbacks, "line">> & BuildCallbacks {
+): Required<Pick<DeployCallbacks, "line">> &
+  Required<Pick<BuildCallbacks, "live">> &
+  BuildCallbacks {
   return {
     line: (line) => {
-      if (RUNNING.has(line.id)) said.running(line)
+      if (ON_SCREEN.has(line.id)) said.running(line)
       else said.other(line)
     },
+    live: (line) => void said.running(line),
     savedOutput: { home },
   }
 }
@@ -179,6 +220,11 @@ export function stoppedBeforeSigning(
     },
   ]
 }
+
+/** Whether `error` stopped a deploy before its code was all sent: D14 or D20 (CL7 step 12; J2). */
+export const unsentBy = (error: unknown): boolean =>
+  error instanceof BuildStop &&
+  (error.line.id === "D14" || error.line.id === "D20")
 
 /**
  * A deploy that ended `build_failed`, as the app says it: its lead, the
