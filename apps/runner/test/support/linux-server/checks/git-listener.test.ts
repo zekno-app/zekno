@@ -14,6 +14,7 @@ import {
   LISTENER_PORT,
   listenerFiles,
   listenerWords,
+  noGitWords,
   requestLinesOf,
   startListener,
   startListenerScript,
@@ -144,6 +145,31 @@ describe("in the stand-in", () => {
     )
     await expect(stopListener(failing, FOLDER)).rejects.toThrow(
       "stopping the listener failed (exit 1)"
+    )
+  })
+
+  test("git: nothing to say when it answers, else why no git address is fetched", async () => {
+    const calls: (readonly string[])[] = []
+    const answering =
+      (code: number, stdout: string, stderr = ""): InStandIn =>
+      async (args) => {
+        calls.push(args)
+        return { code, stdout, stderr }
+      }
+    expect(await noGitWords(answering(0, "git version 2.43.0\n"))).toBe(
+      undefined
+    )
+    expect(calls).toEqual([["git", "--version"]])
+    const missing =
+      'OCI runtime exec failed: exec failed: unable to start container process: exec: "git": executable file not found in $PATH: unknown'
+    expect(await noGitWords(answering(127, "", `${missing}\n`))).toBe(
+      `no git in the stand-in (${missing}), so no git address fetched`
+    )
+    expect(await noGitWords(answering(0, "something else\n"))).toBe(
+      "no git in the stand-in (something else), so no git address fetched"
+    )
+    expect(await noGitWords(answering(1, ""))).toBe(
+      "no git in the stand-in (exit 1), so no git address fetched"
     )
   })
 })

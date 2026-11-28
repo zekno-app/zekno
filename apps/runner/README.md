@@ -475,7 +475,7 @@ The reviews these come from are
 ## Develop
 
 ```bash
-bun test            # runs the runner as a real process against a stand-in docker, and a real proxy when Docker and the pinned image are present
+bun test            # runs the runner as a real process against a stand-in docker; with ZEKNO_REAL_DOCKER=1, also a real proxy when Docker and the pinned image are present
 bun run typecheck
 bun run lint        # ESLint with typescript-eslint; any finding fails
 bun run format      # Prettier, the repository's settings
@@ -494,7 +494,7 @@ check and the wait). Tests sit in folders of the same names under `test/`, and t
 `test/scenarios/`.
 
 `test/scenarios/real-proxy.test.ts` runs the real runner with real Docker, the pinned image,
-Caddy's internal authority and the test switch's ports 18080 and 18443 on 127.0.0.1. It never
-pulls: without Docker, without the image, with something named as the runner names its proxy
-already there, or with either port taken, it skips and prints one line that says why. It removes
-everything it made.
+Caddy's internal authority and the test switch's ports 18080 and 18443 on 127.0.0.1, only with
+`ZEKNO_REAL_DOCKER=1`; without it, no Docker command starts. It never pulls: without Docker,
+without the image, with something named as the runner names its proxy already there, or with either
+port taken, it skips and prints one line that says why. It removes everything it made.

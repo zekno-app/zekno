@@ -47,12 +47,17 @@ A walk-through, with a runner on this machine, is in
 ## Develop
 
 ```bash
-bun test            # includes a run with a real container when Docker and caddy:2.11.9 are present
+bun test            # with ZEKNO_REAL_DOCKER=1, also a run with a real container when Docker and caddy:2.11.9 are present
 bun run typecheck
 bun run lint        # ESLint with typescript-eslint; any finding fails
 bun run format      # Prettier, the repository's settings
 bun run compile     # dist/zekno, a single file (build.ts)
 ```
+
+A plain `bun test` starts no Docker command, not even `docker info`. The tests that reach this
+machine's Docker (a real container, the templates deployed with real Docker, and `docker compose
+config` reading the files zekno writes) run only with `ZEKNO_REAL_DOCKER=1`, and otherwise skip with
+one line that names it. GitHub's check sets it.
 
 Commands never print. They call the `Ui` they are given (`src/ui/types.ts`): `src/ui/ink/ink.tsx` at
 a terminal, `src/ui/plain/plain.ts` everywhere else. What a command does lives in `src/ops/`, which the

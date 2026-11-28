@@ -275,7 +275,7 @@ Run these from the repository root. Turborepo runs each one across every workspa
 | `bun run lint` | Lint with ESLint |
 | `bun run typecheck` | Type-check with `tsc` |
 | `bun run format` | Format with Prettier |
-| `bun run test` | Run unit tests with Bun's test runner |
+| `bun run test` | Run unit tests with Bun's test runner. The tests that reach this machine's Docker run only with `ZEKNO_REAL_DOCKER=1` |
 
 Addresses that are still to be decided (the early-access form, contact, privacy and terms pages) are empty strings at the top of `apps/web/config/site.ts`. The sources for claims about other companies are in the same file.
 

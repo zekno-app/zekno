@@ -6,9 +6,10 @@
  * keeps its data in the named volume `zekno-<app>_<service>-data`; a wrong
  * password is refused.
  *
- * Skipped unless Docker answers and the four pinned images are in the local
- * image store, as real-docker.test.ts gates its own, so a plain `bun test`
- * never downloads anything. Each app is named `probe-<template>-<pid>`, so
+ * It runs only with ZEKNO_REAL_DOCKER=1 (test/support/real-docker-switch.ts),
+ * and starts no Docker command without it. Even then it is skipped unless
+ * Docker answers and the four pinned images are in the local image store, as
+ * real-docker.test.ts gates its own, so it never downloads anything. Each app is named `probe-<template>-<pid>`, so
  * its Compose project is `zekno-probe-…`; every container, network and
  * volume of each is removed in `afterAll`. The passwords are made by `zekno
  * add` and stay in the containers: the client reads the connection secret
@@ -24,6 +25,7 @@ import { join } from "node:path"
 import { tempDir } from "../../../runner/test/support/helpers"
 import { settingsText } from "../../src/settings/text"
 import { ready } from "../support/helpers"
+import { realDocker } from "../support/real-docker-switch"
 import { FIRST_TEMPLATES } from "../support/template-files"
 import { CLIENTS } from "../templates/clients"
 
@@ -45,22 +47,28 @@ const NAMES = ["postgres", "mysql", "mongodb", "redis"] as const
 const imageOf = (name: string): string =>
   FIRST_TEMPLATES[name]!.services[0]![1].image
 
-const available = await (async () => {
-  try {
-    if ((await docker("info", "--format", "{{.ServerVersion}}")).code !== 0)
-      return false
-    for (const name of NAMES)
-      if ((await docker("image", "inspect", imageOf(name))).code !== 0)
+const available = await realDocker(
+  "the templates with real Docker",
+  async () => {
+    const answers = await (async () => {
+      try {
+        if ((await docker("info", "--format", "{{.ServerVersion}}")).code !== 0)
+          return false
+        for (const name of NAMES)
+          if ((await docker("image", "inspect", imageOf(name))).code !== 0)
+            return false
+        return true
+      } catch {
         return false
-    return true
-  } catch {
-    return false
+      }
+    })()
+    if (!answers)
+      console.log(
+        "Skipping the templates with real Docker: Docker is not running or a pinned image is not present."
+      )
+    return answers
   }
-})()
-if (!available)
-  console.log(
-    "Skipping the templates with real Docker: Docker is not running or a pinned image is not present."
-  )
+)
 
 /** The app each template is added to: its Compose project is `zekno-probe-<template>-<pid>`. */
 const appOf = (name: string) => `probe-${name}-${process.pid}`

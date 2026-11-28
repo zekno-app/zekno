@@ -6,8 +6,9 @@
  * A few lines of Perl (Ubuntu's `perl-base`, in every Ubuntu image), on
  * 127.0.0.1 only, that log each request's line and headers to a file in
  * the check's folder and answer 404. The check reads the log and says only
- * whether a request carried the value, never the value. Every command runs
- * in the stand-in, through `gate.ts`.
+ * whether a request carried the value, never the value. The builder fetches
+ * with the stand-in's own git, which pins.json pins (`noGitWords` says when
+ * it is not there). Every command runs in the stand-in, through `gate.ts`.
  */
 import { firstLine } from "../host/host-lists"
 import type { InStandIn } from "../build-runs/rb7"
@@ -125,6 +126,20 @@ export function listenerWords(log: string | undefined, value: string): string {
     ? "the value reached it as a credential"
     : "none carried the value"
   return `the listener got ${requests.length} (${shown}${more}); ${carried}`
+}
+
+/**
+ * Whether the stand-in has git, which the builder runs to fetch a git
+ * address (pinned in pins.json since the maintainer's decision D15 of
+ * 2026-11-28): undefined when `git --version` answers, else what the record
+ * says in place of the fetch.
+ */
+export async function noGitWords(run: InStandIn): Promise<string | undefined> {
+  const answer = await run(["git", "--version"])
+  if (answer.code === 0 && /^git version \S/.test(answer.stdout.trim()))
+    return undefined
+  const why = firstLine(answer) || `exit ${answer.code}`
+  return `no git in the stand-in (${why}), so no git address fetched`
 }
 
 /** Starts the listener in the stand-in. */

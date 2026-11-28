@@ -123,7 +123,10 @@ describe("the record line", () => {
     expect(recordLine("B1", "both parts", FLOOR)).toBe(
       "B1 floor containerd: both parts"
     )
-    for (const id of ["L19", "R13", "B1 (Dockerfile)", "B2 (proof part)", ""])
+    expect(recordLine("L20", "keys Name, Ref", FLOOR)).toBe(
+      "L20 floor containerd: keys Name, Ref"
+    )
+    for (const id of ["L99", "R13", "B1 (Dockerfile)", "B2 (proof part)", ""])
       expect(() => recordLine(id, "x", FLOOR)).toThrow(
         "is no check or part of modes.ts"
       )

@@ -131,7 +131,7 @@ describe('jobs.ts and quickstart.md, "The jobs"', () => {
     )
   })
 
-  test("the newest runs only L2, L8, L9, L12, L13, L15, L17 and L18; L11 is the Mac's only, in no job", () => {
+  test("the newest runs only L2, L8, L9, L12, L13, L15, L17, L18, L19 and L20; L11 is the Mac's only, in no job", () => {
     const newest = JOBS.checks.legs.filter((leg) => leg.engine === "newest")
     expect(newest.map((leg) => leg.store)).toEqual(["containerd", "overlay2"])
     for (const leg of newest)
@@ -144,6 +144,8 @@ describe('jobs.ts and quickstart.md, "The jobs"', () => {
         "L15",
         "L17",
         "L18",
+        "L19",
+        "L20",
       ])
     expect([...MAC_ONLY]).toEqual(["L11"])
     for (const name of JOB_NAMES)
@@ -158,8 +160,8 @@ describe('jobs.ts and quickstart.md, "The jobs"', () => {
     const row = ["`memory`", "the floor, held to 2 GB", "L6", "15 min"]
     expect(() => readRow(row, pins)).toThrow('"held to 2 GB"')
     expect(() =>
-      readRow(["`memory`", "the floor", "L6, L19", "15 min"], pins)
-    ).toThrow("L19 is no check")
+      readRow(["`memory`", "the floor", "L6, L99", "15 min"], pins)
+    ).toThrow("L99 is no check")
     expect(() =>
       readRow(["`memory`", "the floor", "L6", "a while"], pins)
     ).toThrow("is not minutes")
@@ -245,7 +247,8 @@ describe("modes.ts", () => {
       })
   })
 
-  test("T011 to T021 for the L checks they write, and T165 for L11, until each puts its file in place of its own name", () => {
+  test("T011 to T021 for the L checks they write, and T165 for L11, until each puts its file in place of its own name; L19 and L20 written with their files", () => {
+    // L19 and L20 came with D15 (2026-11-28), with no task of their own: the task that reads each record stands in.
     const tasks: Record<string, string> = {
       L1: "T021",
       L2: "T011",
@@ -266,6 +269,8 @@ describe("modes.ts", () => {
       L16: "T018",
       L17: "T019",
       L18: "T020",
+      L19: "T117",
+      L20: "T085",
     }
     expect(CHECK_IDS.filter((id) => id.startsWith("L"))).toEqual(
       Object.keys(tasks) as CheckId[]
@@ -277,6 +282,8 @@ describe("modes.ts", () => {
         place: task,
       })
     }
+    for (const id of ["L19", "L20"] as const)
+      expect(isTask(unitsOf(id)[0]!.place)).toBe(false)
   })
 })
 

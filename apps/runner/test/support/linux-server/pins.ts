@@ -28,7 +28,18 @@ export const ENGINE_NAMES = [
 ] as const
 export type EngineName = (typeof ENGINE_NAMES)[number]
 
-/** Ubuntu's own packages in the stand-in (curl and ca-certificates fetch Docker's key). */
+/**
+ * Ubuntu's own packages in the stand-in. curl and ca-certificates fetch
+ * Docker's key; git is the program the builder runs to fetch a git address,
+ * for check L14 (the maintainer's decision D15 of 2026-11-28). Ubuntu's
+ * archive keeps only the newest version of each pocket, so these pins go out
+ * of date when a fix is published: `stand-in/apt-pins.ts` then stops `up`
+ * with the version apt offers. On 2026-11-28 every one of them was the
+ * version of noble-updates (and noble-security, where it is there) in the
+ * `Packages` indexes of archive.ubuntu.com for amd64 and ports.ubuntu.com
+ * for arm64, both dated 28 Nov 2026 04:17:55 UTC; git was
+ * 1:2.43.0-1ubuntu7.4 on both.
+ */
 export const UBUNTU_PACKAGES = [
   "ca-certificates",
   "curl",
@@ -37,6 +48,7 @@ export const UBUNTU_PACKAGES = [
   "iproute2",
   "docker-registry",
   "strace",
+  "git",
 ] as const
 export type UbuntuPackage = (typeof UBUNTU_PACKAGES)[number]
 

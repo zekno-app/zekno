@@ -407,7 +407,9 @@ describe("boundedRestart (RB15, the bounded part)", () => {
     expect(
       await boundedRestart(p.dir, stateOf(p), {
         procRoot: p.procRoot,
-        lookMs: 300,
+        // Long enough for the stand-in to start and write its call down on a
+        // loaded machine: at 300 ms it was sometimes stopped before that.
+        lookMs: 1500,
       })
     ).toEqual({ cleared: false, stale: 0 })
     expect(Date.now() - started).toBeLessThan(5000)
@@ -442,7 +444,9 @@ describe("boundedRestart (RB15, the bounded part)", () => {
     expect(
       await boundedRestart(p.dir, stateOf(p), {
         procRoot: p.procRoot,
-        lookMs: 300,
+        // Long enough for the stand-in to start and write its call down on a
+        // loaded machine: at 300 ms it was sometimes stopped before that.
+        lookMs: 1500,
       })
     ).toEqual({ cleared: false, stale: 0 })
     expect(Date.now() - started).toBeLessThan(5000)

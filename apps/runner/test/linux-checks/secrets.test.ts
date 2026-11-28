@@ -25,7 +25,8 @@
  *
  * L14: a secret named `GIT_AUTH_TOKEN`. The record says whether a step
  * could read it, and whether the builder sent it when an `ADD` fetched a
- * git address from a listener in the stand-in (`git-listener.ts`).
+ * git address from a listener in the stand-in (`git-listener.ts`), with
+ * the stand-in's git that pins.json pins; without git, it says so.
  *
  * L16: a step writes the secret into the app's cache folder; a second
  * build, with no secret and no cached step (`--no-cache --pull`), says
@@ -48,6 +49,7 @@ import {
   LISTENER_PORT,
   listenerFiles,
   listenerWords,
+  noGitWords,
   startListener,
   stopListener,
 } from "../support/linux-server/checks/git-listener"
@@ -329,21 +331,21 @@ async function observeL14(at: Run, value: string): Promise<string> {
   const read = readable.built
     ? readWords(stepOutput(readable.answer.stderr))
     : outcomeWords(readable)
-  let fetched: string
+  const said = `${at.version}; with a secret named ${name}: ${read}`
+  const noGit = await noGitWords(at.run)
+  if (noGit !== undefined) return `${said}; ${noGit}`
   at.made.listener = true
   try {
     await startListener(at.run, LISTENER)
   } catch (error) {
-    fetched = `no listener (${(error as Error).message}), so no git address fetched`
-    return `${at.version}; with a secret named ${name}: ${read}; ${fetched}`
+    return `${said}; no listener (${(error as Error).message}), so no git address fetched`
   }
   const url = `http://127.0.0.1:${LISTENER_PORT}/zekno-check-${at.token.slice(0, 8)}.git`
   const git = await build(at, "git", gitAddDockerfile(FIXTURES, url), [
     [name, value],
   ])
   const log = await readInStandIn(at.run, listenerFiles(LISTENER).log)
-  fetched = `an ADD of a git address on the stand-in ${outcomeWords(git)}; ${listenerWords(log, value)}`
-  return `${at.version}; with a secret named ${name}: ${read}; ${fetched}`
+  return `${said}; an ADD of a git address on the stand-in ${outcomeWords(git)}; ${listenerWords(log, value)}`
 }
 
 async function observeL16(at: Run, value: string): Promise<string> {

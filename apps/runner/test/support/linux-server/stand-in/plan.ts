@@ -15,6 +15,7 @@
 import { isAbsolute } from "node:path"
 
 import { keyCheck } from "./apt-key"
+import { installedLines, offeredLines, PIN_FUNCTIONS } from "./apt-pins"
 import {
   ENGINE_NAMES,
   ENGINE_PACKAGES,
@@ -139,20 +140,28 @@ const START_DOCKERD = [
   "done",
 ]
 
-/** The apt lines: curl and the certificates, Docker's key checked, then every package exactly. */
+/**
+ * The apt lines: curl and the certificates, Docker's key checked, then every
+ * package exactly. Each Ubuntu pin is asked of apt before its install and
+ * checked after it (`apt-pins.ts`), so an outdated pin stops `up` with the
+ * version apt offers.
+ */
 function installLines(pins: Pins, engine: EngineName): string[] {
   const { url, suite, component } = pins.dockerRepository
   const ubuntu = Object.fromEntries(
     UBUNTU_PACKAGES.map((name) => [name, pins.ubuntu[name]])
   )
   const { "ca-certificates": certificates, curl, ...rest } = ubuntu
+  const first = { "ca-certificates": certificates!, curl: curl! }
   return [
     "export DEBIAN_FRONTEND=noninteractive",
     // No package starts a service of its own: dockerd and sshd are started by the plan.
     "printf '#!/bin/sh\\nexit 101\\n' > /usr/sbin/policy-rc.d",
     "chmod 0755 /usr/sbin/policy-rc.d",
+    PIN_FUNCTIONS,
     "apt-get update",
-    `${APT_INSTALL} ${exact({ "ca-certificates": certificates!, curl: curl! }).join(" ")}`,
+    ...offeredLines(first),
+    `${APT_INSTALL} ${exact(first).join(" ")}`,
     "install -d -m 0755 /etc/apt/keyrings",
     `curl --fail --silent --show-error --proto =https --tlsv1.2 --output ${KEY_FILE} ${q(pins.dockerKey.url)}`,
     keyCheck(KEY_FILE, pins.dockerKey.compact),
@@ -160,7 +169,9 @@ function installLines(pins: Pins, engine: EngineName): string[] {
     // Each value of pins.json is one quoted word; only dpkg's answer is read by the shell.
     `printf 'deb [arch=%s signed-by=%s] %s %s %s\\n' "$(dpkg --print-architecture)" ${KEY_FILE} ${[url, suite, component].map(q).join(" ")} > ${SOURCES_FILE}`,
     "apt-get update",
+    ...offeredLines(rest),
     `${APT_INSTALL} ${[...exact(rest), ...exact(engineOf(pins, engine).packages)].join(" ")}`,
+    ...installedLines(ubuntu),
   ]
 }
 

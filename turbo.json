@@ -16,7 +16,9 @@
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },
-    "test": {},
+    "test": {
+      "env": ["ZEKNO_REAL_DOCKER"]
+    },
     "dev": {
       "cache": false,
       "persistent": true

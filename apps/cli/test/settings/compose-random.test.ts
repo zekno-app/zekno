@@ -4,7 +4,8 @@
  * thousand settings within the rules whose every value is read back in its
  * place, and, where Docker Compose is installed, `docker compose config`
  * reading the text of every good file. That command reads a file and
- * contacts nothing.
+ * contacts nothing. It runs only with ZEKNO_REAL_DOCKER=1
+ * (test/support/real-docker-switch.ts); without it no Docker command starts.
  */
 import { describe, expect, test } from "bun:test"
 import { writeFileSync } from "node:fs"
@@ -20,6 +21,7 @@ import {
 import { checkSettings } from "../../src/settings/schema"
 import { settingsText } from "../../src/settings/text"
 import { splitStart } from "../../src/settings/values"
+import { realDocker } from "../support/real-docker-switch"
 import { GOOD_FILES } from "../support/settings-files"
 import {
   doubled,
@@ -82,22 +84,25 @@ describe("a thousand seeded settings within the rules", () => {
 })
 
 /** Whether `docker compose version` works here, as test/scenarios/real-docker.test.ts gates its own runs. */
-const compose = (() => {
-  try {
-    return (
-      Bun.spawnSync(["docker", "compose", "version"], {
-        stdout: "ignore",
-        stderr: "ignore",
-      }).exitCode === 0
+const compose = await realDocker("docker compose config", () => {
+  const answers = (() => {
+    try {
+      return (
+        Bun.spawnSync(["docker", "compose", "version"], {
+          stdout: "ignore",
+          stderr: "ignore",
+        }).exitCode === 0
+      )
+    } catch {
+      return false
+    }
+  })()
+  if (!answers)
+    console.log(
+      "Skipping docker compose config: Docker Compose is not installed here."
     )
-  } catch {
-    return false
-  }
-})()
-if (!compose)
-  console.log(
-    "Skipping docker compose config: Docker Compose is not installed here."
-  )
+  return answers
+})
 
 test.skipIf(!compose)(
   "docker compose config reads the Compose text of every good file, values in their places (it contacts nothing)",

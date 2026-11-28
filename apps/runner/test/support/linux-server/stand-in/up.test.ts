@@ -376,6 +376,23 @@ describe("up", () => {
     }
   )
 
+  test("a pin apt no longer offers stops it with the version apt offers, in the step's line", async () => {
+    const world = fakeWorld()
+    const pinned = world.deps.pins.ubuntu.git
+    const offered = "1:2.43.0-1ubuntu7.99"
+    const said = `pins.json: ubuntu.git is ${pinned}, and apt offers ${offered}; write ${offered} there`
+    world.host.failWhen = (args) =>
+      args[1] === "exec" &&
+      args.at(-1)!.includes(`pin_offered 'git' '${pinned}'`)
+        ? { code: 1, stdout: "Reading package lists...\n", stderr: `${said}\n` }
+        : undefined
+    expect(await up(FLOOR, world.deps)).toBe(1)
+    expect(world.lines).toContain(
+      `packages installed (floor) failed (exit 1): ${said}`
+    )
+    expect(world.host.containers.size + world.host.volumes.size).toBe(0)
+  })
+
   test("an engine other than the pin, an unknown processor and a failed compile each stop it", async () => {
     const versions = fakeWorld()
     versions.host.failWhen = (args) =>

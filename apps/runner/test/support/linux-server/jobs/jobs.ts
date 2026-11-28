@@ -83,7 +83,7 @@ export const JOBS: Readonly<Record<JobName, Job>> = {
     ],
     runs: [
       ...runs("L2", "L3", "L4", "L4b", "L5", "L7", "L8", "L9", "L10"),
-      ...runs("L12", "L13", "L14", "L15", "L16", "L17", "L18"),
+      ...runs("L12", "L13", "L14", "L15", "L16", "L17", "L18", "L19", "L20"),
       ...runs("R1", "R4", "R5", "R6", "R7", "R8", "R9", "R10"),
       { id: "R16", note: "Linux side" },
       { id: "B2" },
@@ -91,7 +91,18 @@ export const JOBS: Readonly<Record<JobName, Job>> = {
       { id: "R3", note: "the Linux half" },
     ],
     only: {
-      newest: ["L2", "L8", "L9", "L12", "L13", "L15", "L17", "L18"],
+      newest: [
+        "L2",
+        "L8",
+        "L9",
+        "L12",
+        "L13",
+        "L15",
+        "L17",
+        "L18",
+        "L19",
+        "L20",
+      ],
     },
   },
   "older-engine": {

@@ -42,6 +42,9 @@ const AT_START: Readonly<Record<CheckId, Check>> = {
   L16: { mode: "record", at: "T018" },
   L17: { mode: "record", at: "T019" },
   L18: { mode: "assert", at: "T020" },
+  // Added on 2026-11-28 with their files (D15); the task that reads each record stands in here.
+  L19: { mode: "record", at: "T117" },
+  L20: { mode: "record", at: "T085" },
   R1: { mode: "record", at: "T219" },
   R2: { mode: "record", at: "T217" },
   R3: { mode: "record", at: "T217" },

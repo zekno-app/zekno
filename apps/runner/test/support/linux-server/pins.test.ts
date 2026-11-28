@@ -63,6 +63,11 @@ describe("the committed pins.json", () => {
     expect(loadPins().ubuntu["docker-registry"]).toStartWith("2.8.2+")
   })
 
+  test("git is pinned for check L14 (D15), at a version of Ubuntu 24.04's git 2.43.0", () => {
+    const { ubuntu } = loadPins()
+    expect(ubuntu.git).toMatch(/^1:2\.43\.0-1ubuntu7(?:\.\d+)?$/)
+  })
+
   test("every image is name@sha256:<64 hex>", () => {
     for (const image of Object.values(loadPins().images))
       expect(image.image).toMatch(
@@ -216,6 +221,16 @@ describe("the reader refuses, in one line naming the key", () => {
       "an unknown Ubuntu package",
       edited((p) => (p.ubuntu.gpg = "2.4.4-2ubuntu17.6")),
       "pins.json: ubuntu.gpg is not a known key",
+    ],
+    [
+      "no git",
+      edited((p) => delete p.ubuntu.git),
+      "pins.json: ubuntu.git is missing",
+    ],
+    [
+      "a git version with a wildcard",
+      edited((p) => (p.ubuntu.git = "2.43.*")),
+      'pins.json: ubuntu.git is "2.43.*", not an exact apt version',
     ],
     [
       "a version range",

@@ -10,6 +10,11 @@
  * check's line, and that removes the check's skip line from run-checks.ts. A
  * check with two parts names each part so. Files are paths from the
  * repository's root, of the form FILE_FORM gives.
+ *
+ * L19 (how the builder reads a line in the JSON form followed by more text)
+ * and L20 (what `docker buildx history inspect` gives) were added on the
+ * maintainer's decision D15 of 2026-11-28, written with no task of their
+ * own; T117's reader and T085 read their records.
  */
 
 export const CHECK_IDS = [
@@ -32,6 +37,8 @@ export const CHECK_IDS = [
   "L16",
   "L17",
   "L18",
+  "L19",
+  "L20",
   "R1",
   "R2",
   "R3",
@@ -126,6 +133,14 @@ export const MODES: Readonly<Record<CheckId, Check>> = {
   },
   L17: { mode: "record", at: "apps/cli/test/linux-checks/file-choice.test.ts" },
   L18: { mode: "assert", at: "apps/runner/test/linux-checks/sandbox.test.ts" },
+  L19: {
+    mode: "record",
+    at: "apps/runner/test/linux-checks/json-form.test.ts",
+  },
+  L20: {
+    mode: "record",
+    at: "apps/runner/test/linux-checks/history-inspect.test.ts",
+  },
   R1: { mode: "record", at: "T219" },
   R2: { mode: "record", at: "T217" },
   R3: { mode: "record", at: "T217" },

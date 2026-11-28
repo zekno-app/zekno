@@ -1,5 +1,5 @@
 {
-  "lookedUp": "2026-11-27",
+  "lookedUp": "2026-11-28",
   "images": {
     "ubuntu": {
       "tag": "ubuntu:24.04",
@@ -26,7 +26,8 @@
     "openssh-client": "1:9.6p1-3ubuntu13.20",
     "iproute2": "6.1.0-1ubuntu6.4",
     "docker-registry": "2.8.2+ds1-1ubuntu0.24.04.3",
-    "strace": "6.8-0ubuntu2"
+    "strace": "6.8-0ubuntu2",
+    "git": "1:2.43.0-1ubuntu7.4"
   },
   "engines": {
     "floor": {

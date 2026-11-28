@@ -1,12 +1,14 @@
 import { afterAll, expect, test } from "bun:test"
 
 import { ready } from "../support/helpers"
+import { realDocker } from "../support/real-docker-switch"
 import { wire } from "../support/wire"
 
 /**
- * One run with real Docker and a real container. It only uses an image that
- * is already on this machine, so it never downloads anything, and it removes
- * what it started.
+ * One run with real Docker and a real container. It runs only with
+ * ZEKNO_REAL_DOCKER=1 (test/support/real-docker-switch.ts) and starts no
+ * Docker command without it. It only uses an image that is already on this
+ * machine, so it never downloads anything, and it removes what it started.
  */
 const IMAGE = "caddy:2.11.9"
 const app = `e2e-${process.pid}`
@@ -22,20 +24,23 @@ async function docker(...args: string[]) {
   }
 }
 
-const available = await (async () => {
-  try {
-    return (
-      (await docker("info", "--format", "{{.ServerVersion}}")).code === 0 &&
-      (await docker("image", "inspect", IMAGE)).code === 0
+const available = await realDocker("the real-Docker run", async () => {
+  const answers = await (async () => {
+    try {
+      return (
+        (await docker("info", "--format", "{{.ServerVersion}}")).code === 0 &&
+        (await docker("image", "inspect", IMAGE)).code === 0
+      )
+    } catch {
+      return false
+    }
+  })()
+  if (!answers)
+    console.log(
+      `Skipping the real-Docker run: Docker is not running or ${IMAGE} is not present.`
     )
-  } catch {
-    return false
-  }
-})()
-if (!available)
-  console.log(
-    `Skipping the real-Docker run: Docker is not running or ${IMAGE} is not present.`
-  )
+  return answers
+})
 
 afterAll(async () => {
   if (available)
