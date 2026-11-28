@@ -1,0 +1,15 @@
+{
+  "zekno": 1,
+  "services": {
+    "web": {
+      "build": { "builder": "dockerfile", "dockerfile": "Dockerfile" },
+      "networking": { "port": 8080 },
+      "variables": {
+        "plain": {
+          "API_URL": "https://api.example.com/v1",
+          "NODE_ENV": "production"
+        }
+      }
+    }
+  }
+}

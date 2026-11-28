@@ -4,7 +4,8 @@
  * apps/cli/test/templates/workflow.test.ts reads its contract; `modes.ts`,
  * every check id or part with its file or the task that writes it and a
  * place to run; `run-checks.ts`, the skip line of each id still to write and
- * no check against the machine's own engine (map-checks part 3); and
+ * no check against the machine's own engine (map-checks part 3), every check
+ * file gated but SC-013's, which runs no Docker (T166); and
  * `record.ts`'s line. Nothing here runs Docker.
  */
 import { describe, expect, test } from "bun:test"
@@ -264,21 +265,11 @@ describe("modes.ts", () => {
   })
 
   test("L18 asserts from its first run (quickstart.md, phase 0, item 3), and each check its task turned to assert; the rest record", () => {
-    // T158: L2. T159: L3, L4 and L4b. T160: L5. T161: L6 and L7. T162: L8, L9 and L10. T164: L1.
-    const asserting: readonly CheckId[] = [
-      "L1",
-      "L2",
-      "L3",
-      "L4",
-      "L4b",
-      "L5",
-      "L6",
-      "L7",
-      "L8",
-      "L9",
-      "L10",
-      "L18",
-    ]
+    // T158: L2. T159: L3, L4 and L4b. T160: L5. T161: L6 and L7. T162: L8, L9 and L10. T163: L17. T164: L1. T165: L11.
+    // T168 to T170: B4's proof part. T173: B1's Dockerfile part and B4's ARM64 part. T171: B5. T166: B2 and B3.
+    const asserting = ["L1", "L2", "L3", "L4", "L4b", "L5", "L6", "L7", "L8"]
+    asserting.push("L9", "L10", "L11", "L17", "L18", "B1", "B2", "B3", "B4")
+    asserting.push("B5")
     for (const id of CHECK_IDS)
       expect({ id, mode: MODES[id].mode }).toEqual({
         id,
@@ -422,16 +413,19 @@ describe("run-checks.ts", () => {
         harness({ ZEKNO_LINUX_SERVER: "zekno-check-a1b2c3d4-server" }).deps
       )
     ).toBe(2)
-    // Every check file reaches Docker through gate.ts, or the proof's helper that uses it.
+    // Every check file reaches Docker through gate.ts, or the proof's helper that uses it; SC-013's packs on the machine itself, with no Docker at all (T166).
+    const noDocker = ["apps/cli/test/linux-checks/fingerprint.test.ts"]
     for (const id of CHECK_IDS)
       for (const unit of unitsOf(id))
-        for (const file of filesOf(unit.place))
-          expect({
-            file,
-            gated: /linux-server\/gate|support\/linux-proof/.test(
-              readFileSync(join(ROOT, file), "utf8")
-            ),
-          }).toEqual({ file, gated: true })
+        for (const file of filesOf(unit.place)) {
+          const text = readFileSync(join(ROOT, file), "utf8")
+          const gated = noDocker.includes(file)
+            ? !/"docker"|inStandIn|Bun\.spawn|linux-server\/(?:gate|host)/.test(
+                text
+              )
+            : /linux-server\/gate|support\/linux-proof/.test(text)
+          expect({ file, gated }).toEqual({ file, gated: true })
+        }
   })
 })
 

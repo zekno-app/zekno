@@ -6,9 +6,14 @@
  * has none, the task that writes it. L18 asserts from its first run
  * (quickstart.md, phase 0, item 3); each task of phase 5 that turns a check
  * to assert changes its line (T158 L2, T159 L3, L4 and L4b, T160 L5, T161
- * L6 and L7, T162 L8, L9 and L10, T164 L1). A check that asserts may still
- * only be observed where its job's row says so (`jobs.ts`, `observedHere`):
- * there it records.
+ * L6 and L7, T162 L8, L9 and L10, T163 L17, T164 L1, T165 L11, which the
+ * CLI's checks hold since its driver and clean-up are the CLI's, on the Mac
+ * only). The B checks assert
+ * with their files: B4's proof part, the proofs of T168, T169 and T170; B1's
+ * Dockerfile part and B4's ARM64 part, the proofs of T168 and T169 on ARM64
+ * (T173); B5, T171's proof with T172's part; B2 and B3's fingerprint part,
+ * SC-013's comparison (T166). A check that asserts may still only be observed
+ * where its job's row says so (`jobs.ts`, `observedHere`): there it records.
  *
  * L7 has two parts: its disk part, and the check of US9's kept images
  * (T167), which quickstart.md's table gives no row of its own; both run in
@@ -76,6 +81,12 @@ export type Check =
   | { readonly mode: Mode; readonly at: Place }
   | { readonly mode: Mode; readonly parts: Readonly<Record<string, Place>> }
 
+/** The proofs of a folder with a Dockerfile (T168, T169), which B1 and B4 run on each processor (T173). */
+const DOCKERFILE_PROOFS = [
+  "apps/cli/test/scenarios/linux-proof-dockerfile.test.ts",
+  "apps/cli/test/scenarios/linux-proof-failed.test.ts",
+] as const
+
 export const MODES: Readonly<Record<CheckId, Check>> = {
   L1: {
     mode: "assert",
@@ -121,7 +132,10 @@ export const MODES: Readonly<Record<CheckId, Check>> = {
     mode: "assert",
     at: "apps/runner/test/linux-checks/materials-and-records.test.ts",
   },
-  L11: { mode: "record", at: "T165" },
+  L11: {
+    mode: "assert",
+    at: "apps/cli/test/linux-checks/upload-times.test.ts",
+  },
   L12: {
     mode: "record",
     at: "apps/runner/test/linux-checks/secrets.test.ts",
@@ -142,7 +156,7 @@ export const MODES: Readonly<Record<CheckId, Check>> = {
     mode: "record",
     at: "apps/runner/test/linux-checks/secrets.test.ts",
   },
-  L17: { mode: "record", at: "apps/cli/test/linux-checks/file-choice.test.ts" },
+  L17: { mode: "assert", at: "apps/cli/test/linux-checks/file-choice.test.ts" },
   L18: { mode: "assert", at: "apps/runner/test/linux-checks/sandbox.test.ts" },
   L19: {
     mode: "record",
@@ -163,11 +177,32 @@ export const MODES: Readonly<Record<CheckId, Check>> = {
   R9: { mode: "record", at: "T220" },
   R10: { mode: "record", at: "T220" },
   R16: { mode: "record", at: "T218" },
-  B1: { mode: "record", parts: { Dockerfile: "T173", Railpack: "T247" } },
-  B2: { mode: "record", at: "T166" },
-  B3: { mode: "record", parts: { fingerprint: "T166", Railpack: "T247" } },
-  B4: { mode: "record", parts: { proof: "T168", ARM64: "T173" } },
-  B5: { mode: "record", at: "T171" },
+  B1: {
+    mode: "assert",
+    parts: { Dockerfile: DOCKERFILE_PROOFS, Railpack: "T247" },
+  },
+  B2: { mode: "assert", at: "apps/cli/test/linux-checks/fingerprint.test.ts" },
+  B3: {
+    mode: "assert",
+    parts: {
+      fingerprint: "apps/cli/test/linux-checks/fingerprint.test.ts",
+      Railpack: "T247",
+    },
+  },
+  B4: {
+    mode: "assert",
+    parts: {
+      proof: [
+        ...DOCKERFILE_PROOFS,
+        "apps/cli/test/scenarios/linux-proof-rollback.test.ts",
+      ],
+      ARM64: DOCKERFILE_PROOFS,
+    },
+  },
+  B5: {
+    mode: "assert",
+    at: "apps/cli/test/scenarios/linux-proof-older-engine.test.ts",
+  },
   B6: { mode: "record", at: "T174" },
 }
 

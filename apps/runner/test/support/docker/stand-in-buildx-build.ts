@@ -323,7 +323,10 @@ export async function build(
           vertex: RUN.digest,
           stream: 1,
           data: Buffer.from(text).toString("base64"),
-          timestamp: now(),
+          // The step's own start, so a line always reads `#7 0.000 ...`:
+          // with the time of printing, a stored screen of it read 0.000 or
+          // 0.001 by the millisecond.
+          timestamp: started,
         },
       ],
     })

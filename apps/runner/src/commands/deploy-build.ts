@@ -43,7 +43,7 @@ import {
   removeRecord,
   type BuildRef,
 } from "../builder/history"
-import { checkBuiltImage, readMeta } from "../builder/metadata"
+import { builtDigests, checkBuiltImage, readMeta } from "../builder/metadata"
 import { reasonOf, type DeployReason } from "../builder/reasons"
 import {
   clearUnpacked,
@@ -374,8 +374,12 @@ async function buildOne(
     return { ...failedWith(key, reason), ...madeIn(client.work, key) }
   }
 
-  // RB11: the image is this build's, of the server's processor, from no reserved image.
-  const meta = readMeta(client.work)
+  // RB11: the image is this build's, of the server's processor, from no
+  // reserved image, by name or by the digest of a built one (S1-1).
+  const meta = readMeta(
+    client.work,
+    builtDigests(verified.nextState.builds, app, key)
+  )
   const made = meta.digests === undefined ? undefined : { key, ...meta.digests }
   const image = await checkBuiltImage(dir, app, key, meta, facts.arch)
   if (image.ok && made !== undefined && !(fresh && ended.seen.cached))

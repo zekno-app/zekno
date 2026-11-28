@@ -48,11 +48,11 @@ secret by its version. The runner keeps each secret's latest record, so a deploy
 records it lacks. It answers two more requests in a session, `deploy` and `records`. It still opens
 no network port and makes no connection of its own.
 
-Deploy format 2 also has fields for builds from source and a command to run before a deploy. The
-runner carries out neither, and refuses a deploy that uses one. It takes a deploy in deploy format
-1, through `apply`, only for the apps it held before it was updated that have had no deploy in
-format 2 since (see [What it refuses](#what-it-refuses)). The checks of format 2, in their order,
-are [`specs/014-deploy-v2/contracts/runner-checks.md`](../../specs/014-deploy-v2/contracts/runner-checks.md).
+Deploy format 2 also has fields for a command to run before a deploy. The runner does not carry it
+out, and refuses a deploy that uses it. It builds from source from protocol 6 (with a Dockerfile).
+It takes a deploy in deploy format 1, through `apply`, only for the apps it held before it was
+updated that have had no deploy in format 2 since (see [What it refuses](#what-it-refuses)). The
+checks of format 2, in their order, are [`specs/014-deploy-v2/contracts/runner-checks.md`](../../specs/014-deploy-v2/contracts/runner-checks.md).
 
 ### Protocol 4
 
@@ -80,6 +80,13 @@ The runner itself still makes no connection of its own. The proxy connects to Le
 certificates, and Docker fetches the proxy's pinned image the first time it is needed. The rules
 are [`specs/015-domains-https/contracts/runner.md`](../../specs/015-domains-https/contracts/runner.md)
 and [`contracts/core.md`](../../specs/015-domains-https/contracts/core.md).
+
+### Protocol 6
+
+Protocol 6 means the runner also builds an app from source with a Dockerfile: it checks the sealed
+code against the signature, then builds the image with the server's own Docker (see
+[Building from source](https://www.zekno.dev/docs/building)). A deploy can end with one more
+outcome, after its number is used: `build_failed`, with its reason.
 
 ### `session`
 
@@ -182,6 +189,13 @@ that folder exists and belongs to them (a server set up by an earlier version); 
 | `proxy/etc/caddy.json` | The proxy's configuration, written whole by the runner. The proxy reads the folder read-only. |
 | `proxy/etc/caddy.next.json` | A new configuration while Caddy checks it. It replaces `caddy.json` only when it is valid, and is removed when it is not. |
 | `lock` | Present while a `setup`, `sync`, `apply`, `deploy` or `proxy` is at work, so two runs never overlap. |
+
+For an app built on the server, the runner's folder also holds `packs/`, the code of a deploy
+waiting to be built, at most 2 GiB and none older than 24 hours; `building/`, the code of the build
+under way; `kept/`, a record of each image it keeps, as the server's word; and `buildx/`, a note of
+each build until Docker's record of it is removed. Each build has a work folder of its own outside
+the runner's folder, in `zekno-unpacked/`, deleted when the build ends. Docker's own storage holds
+the images, the build cache and, until the runner removes it, Docker's record of each build.
 
 Decrypted secrets are never written here. They are handed to Docker Compose through its
 environment. Docker itself keeps a container's environment in its own configuration. App state
@@ -362,53 +376,6 @@ it arrives; it must answer with the version the CLI carries; then it is put in p
 installer would. A runner already on the server is used as it is.
 
 ### Releases
-
-A runner release is a GitHub Release of this repository, started by pushing a tag
-`runner-v<version>`. There are two kinds, called environments:
-
-| | dev | prod |
-|---|---|---|
-| Tag | `runner-v<x.y.z>-dev.<n>`, such as `runner-v0.1.0-dev.1` | `runner-v<x.y.z>`, such as `runner-v0.1.0` |
-| Cut from | a commit on `dev` | a commit on `main` |
-| On GitHub | a pre-release, never shown as the latest | a release |
-| Approval | none | waits for the maintainer in the GitHub Environment `prod` before anything is published |
-| Installed by | a zekno built from `dev` | a zekno built from `main` |
-
-`.github/workflows/runner-release.yml` runs on such a tag. Its first job, `check`, runs
-`scripts/release.ts check`, which stops the release when the tag is not a version, when the
-tagged commit is not on the branch for its kind, when `package.json` here says another version,
-when the root `package.json` pins no Bun version, or, for prod, when
-`apps/cli/src/version/runner-release.json` names a development version. Then `build-dev` or `build-prod`
-builds the runner for Linux on x86-64 and ARM64 with the pinned Bun, checks that the x86-64 runner
-answers with the tag's version, and hands four files on to `publish-dev` or `publish-prod`, which
-publishes them:
-
-- `zekno-runner-linux-x64.gz` and `zekno-runner-linux-arm64.gz`: the two runners, compressed with
-  gzip;
-- `SHA256SUMS`: the SHA-256 of each unpacked runner;
-- `RELEASE-NOTES.md`, which is also the release's text: the commit, the Bun version, what the
-  runner is built for, the checksums, and the second build's record once it is made.
-
-A tag that already has a release gets no second one. The actions are pinned to full commits. Every
-install skips the packages' own install scripts, and each job after `check` checks the tag itself
-before it does anything else. The workflow uses no secret beyond the token GitHub gives every
-workflow, and that token can write only in the two publish jobs. They check out nothing, install
-nothing and run nothing of the repository, of its packages or of what the build handed on: they
-check that exactly the four files are there, within their sizes, and that the two runners unpack to
-what `SHA256SUMS` says, then publish them with `gh`. The packages and the built runner run only in
-the build jobs, which can read and not write (RV1 in
-[`specs/005-runner-release/security-review.md`](../../specs/005-runner-release/security-review.md)).
-For a prod release, the build runs at once and the publish job waits for the maintainer's approval,
-so the approval guards the token that can publish. A build can still hand on files other than its
-source makes: that is what the second build catches, and no zekno installs a release before it.
-
-Another workflow, `.github/workflows/main-versions.yml`, fails on a push to `main`, or a pull
-request into it, that carries a development version. It reports; it holds a push back only where
-`main`'s branch rule makes it a required check.
-
-The workflow does not record checksums in zekno. Only the maintainer's second build does, once a
-build of the same commit on their own machine gave the same files
-([docs](https://www.zekno.dev/docs/servers#how-a-release-is-trusted)).
 
 How to cut a release, from start to end, and how to withdraw one: [RELEASING.md](./RELEASING.md).
 

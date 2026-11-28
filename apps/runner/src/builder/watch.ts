@@ -1,11 +1,12 @@
 /**
  * The watches and the stop (specs/016-build-from-source, contracts/runner.md
  * RB10, RB6; FR-039, FR-040, FR-044). During each build three things watch
- * the client: a timer at the signed time limit; the disk, read every 5
- * seconds against the floor (RB6); and the team list watch, every 5 seconds
- * and before each build: `state.json` read without a lock (the runner
- * writes it atomically) and, when its team lists differ from those K17
- * checked against, core's `stillAllowed` (CO9).
+ * the client: a timer at the signed time limit; the disk, read every second
+ * against the floor (RB6; every 5 seconds until security review S1-4, which
+ * found one build can pass the floor's margin in less); and the team list
+ * watch, every 5 seconds and before each build: `state.json` read without a
+ * lock (the runner writes it atomically) and, when its team lists differ
+ * from those K17 checked against, core's `stillAllowed` (CO9).
  *
  * At the limit, below the floor, or when `stillAllowed` fails, the client is
  * asked to stop and killed after 2 seconds (as `stopChild` does); under S,
@@ -20,7 +21,7 @@
  *   const watched = await watchBuild({ dir, run, client, limitMs, places, team })
  *   if (watched.outcome === "stopped" && !watched.settled) …   // still running
  *
- * The bounds (5 s, 2 s, 120 s and the rest) are an options object with the
+ * The bounds (1 s, 5 s, 2 s, 120 s and the rest) are an options object with the
  * contract's figures when not said; in-process tests pass milliseconds. The
  * watch never throws, and makes no Docker call while it holds S (RB1).
  */
@@ -62,8 +63,10 @@ export type TeamWatch = {
 
 /** RB10's bounds, each the contract's figure when not said. */
 export type WatchBounds = {
-  /** How often the disk and the team lists are read during a build: 5 seconds. */
+  /** How often the team lists are read during a build: 5 seconds. */
   readonly everyMs?: number
+  /** How often the disk is read during a build: 1 second, and never less often than the team lists. */
+  readonly diskEveryMs?: number
   /** How long a client asked to stop has before it is killed: 2 seconds. */
   readonly graceMs?: number
   /** How long the record is waited for once the client stopped: 120 seconds. */
@@ -120,6 +123,7 @@ export type WatchInput = {
 }
 
 const EVERY_MS = 5000
+const DISK_EVERY_MS = 1000
 const GRACE_MS = 2000
 const WAIT_MS = 120_000
 const LOOK_EVERY_MS = 1000
@@ -136,6 +140,8 @@ type Bounds = Required<WatchBounds>
 
 const boundsOf = (bounds: WatchBounds = {}): Bounds => ({
   everyMs: bounds.everyMs ?? EVERY_MS,
+  diskEveryMs:
+    bounds.diskEveryMs ?? Math.min(DISK_EVERY_MS, bounds.everyMs ?? EVERY_MS),
   graceMs: bounds.graceMs ?? GRACE_MS,
   waitMs: bounds.waitMs ?? WAIT_MS,
   lookEveryMs: bounds.lookEveryMs ?? LOOK_EVERY_MS,
@@ -180,10 +186,14 @@ export function teamAllows(dir: string, team: TeamWatch): boolean {
   }
 }
 
-/** One look of the 5-second watches, in RB16's order: the disk, then the team lists. */
-function lookAround(input: WatchInput): StopReason | undefined {
-  if (belowFloor(leastFree(input.places, input.statfs))) return "out_of_disk"
-  if (!teamAllows(input.dir, input.team)) return "team_changed"
+/** One look of the watches that are due, in RB16's order: the disk, then the team lists. */
+function lookAround(
+  input: WatchInput,
+  due: { readonly disk: boolean; readonly team: boolean }
+): StopReason | undefined {
+  if (due.disk && belowFloor(leastFree(input.places, input.statfs)))
+    return "out_of_disk"
+  if (due.team && !teamAllows(input.dir, input.team)) return "team_changed"
   return undefined
 }
 
@@ -272,10 +282,11 @@ export async function recordEnded(
 
 /**
  * Watches one build until its client ends or a watch stops it (RB10). The
- * timer fires at `startedAt + limitMs`; the disk and the team lists are read
- * every `everyMs`. A client that ends by itself is `ended`, unless it failed
- * with `/usr/bin/timeout`'s status or at the limit: the prefix stopped it
- * there, and it is `stopped` with `time_limit`. A stopped build is marked
+ * timer fires at `startedAt + limitMs`; the disk is read every
+ * `diskEveryMs`, the team lists every `everyMs`. A client that ends by
+ * itself is `ended`, unless it failed with `/usr/bin/timeout`'s status or at
+ * the limit: the prefix stopped it there, and it is `stopped` with
+ * `time_limit`. A stopped build is marked
  * `stopping` under S, then its record waited for with no lock held.
  */
 export async function watchBuild(input: WatchInput): Promise<Watched> {
@@ -290,7 +301,8 @@ export async function watchBuild(input: WatchInput): Promise<Watched> {
       code = -1
     }
   )
-  let next = Date.now() + bounds.everyMs
+  let nextDisk = Date.now() + bounds.diskEveryMs
+  let nextTeam = Date.now() + bounds.everyMs
   let reason: StopReason | undefined
   let over: boolean
   // The first wait is none: it only lets a client that has already ended be seen as such.
@@ -309,12 +321,15 @@ export async function watchBuild(input: WatchInput): Promise<Watched> {
       reason = "time_limit"
       break
     }
-    if (Date.now() >= next) {
-      reason = lookAround(input)
+    const now = Date.now()
+    const due = { disk: now >= nextDisk, team: now >= nextTeam }
+    if (due.disk || due.team) {
+      reason = lookAround(input, due)
       if (reason !== undefined) break
-      next = Date.now() + bounds.everyMs
+      if (due.disk) nextDisk = Date.now() + bounds.diskEveryMs
+      if (due.team) nextTeam = Date.now() + bounds.everyMs
     }
-    wait = Math.min(next, deadline) - Date.now()
+    wait = Math.min(nextDisk, nextTeam, deadline) - Date.now()
   }
 
   const gone = await stopClient(input.client, ended, over, bounds)

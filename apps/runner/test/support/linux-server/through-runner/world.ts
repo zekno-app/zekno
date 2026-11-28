@@ -43,6 +43,7 @@ import { buildDeployV2, payloadOf } from "../../deploy-v2"
 import { BASE, buildLines, deployText, type Inventory } from "../../real-build"
 import { inventoryOf, must } from "../../real-build-calls"
 import { cacheRecords, removeCacheMade } from "../build-runs/build-cache"
+import { legOf } from "../jobs/record"
 import type { InStandIn } from "../build-runs/rb7"
 import { firstLine } from "../host/host-lists"
 import { builtTags, recordCount, runnerJson, sessionOf } from "./calls"
@@ -66,6 +67,23 @@ export type WorldInput = {
   /** The apps the check deploys, each `check-...`. */
   readonly apps: readonly string[]
 }
+
+/** The engines whose Docker has no build plugin, or one too old to read its history and cache: nothing of them is counted. */
+const NO_BUILD_READS = new Set([
+  "distro",
+  "distro-no-buildx",
+  "floor-no-buildx",
+])
+
+/**
+ * Whether a check may ask this leg's Docker for its build history and
+ * cache. Below the buildx floor it may not: with no plugin the commands do
+ * not exist, and Ubuntu's buildx 0.30.1 answered `history ls` with an rpc
+ * error after which the daemon was gone (the Mac's stand-in, 2026-11-29).
+ * The checks that run there build nothing, so nothing is lost.
+ */
+export const readsBuilds = (engine: string): boolean =>
+  !NO_BUILD_READS.has(engine)
 
 /** A Dockerfile build's change from `dockerfileBuild`'s defaults: its time limit, network, variables, fresh. */
 export type Change = Parameters<typeof dockerfileBuild>[2]
@@ -120,10 +138,12 @@ export function runnerWorld(run: InStandIn, input: WorldInput) {
     w.unpackedThere = prepared.stdout.trim().endsWith("there")
     const base = ["docker", "image", "inspect", "--format", "{{.Id}}", BASE]
     w.basePresent = (await run(base)).code === 0
-    w.cacheBefore = (await cacheRecords(run, places.reads)).map(
-      (record) => record.id
-    )
-    w.records = await recordCount(run, places)
+    if (readsBuilds(legOf(process.env).engine)) {
+      w.cacheBefore = (await cacheRecords(run, places.reads)).map(
+        (record) => record.id
+      )
+      w.records = await recordCount(run, places)
+    }
 
     const signer = createSigner(generateMemberKeyPair().secretKey)
     const team = await createTeam({ founderName: "Ada", signer })

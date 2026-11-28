@@ -23,7 +23,13 @@
  * `ONBUILD`; so a build the source policy (`policy.ts`) let through still
  * fails here. `checkBuiltImage` holds both, in RB16's order.
  *
- *   const meta = readMeta(work)
+ * The policy and the name go by `zekno.invalid/` only. A material whose
+ * digest is one the state records for an image a runner built, under
+ * another name (`FROM docker.io/library/busybox@sha256:<that digest>`),
+ * fails the same way (security review S1-1). Whether Docker would take such
+ * a base from its local store is not known: refused either way.
+ *
+ *   const meta = readMeta(work, builtDigests(state.builds, app, key))
  *   const image = await checkBuiltImage(dir, app, key, meta, facts.arch)
  */
 import {
@@ -32,6 +38,7 @@ import {
   isImageRef,
   LIMITS,
   namesReservedRegistry,
+  type AppBuilds,
   type Arch,
 } from "@workspace/core"
 import {
@@ -58,8 +65,30 @@ export type Meta = {
   readonly digests?: Digests
   /** The base images by digest, each held to core's reference pattern, sorted, each once, at most 16 (CO14). */
   readonly bases: readonly string[]
-  /** Present when a material names an image under `zekno.invalid/` (item 17 (a)): the build fails as `reserved_image`. */
+  /** Present when a material names an image under `zekno.invalid/` (item 17 (a)), or one by the digest of a built image (S1-1): the build fails as `reserved_image`. */
   readonly reserved?: true
+}
+
+/**
+ * Both digests of every image the state records for any app, under
+ * `images` or `drop` (CO13), but those of `key` under `app`, this build's
+ * own: what no material of this build may be (security review S1-1).
+ */
+export function builtDigests(
+  builds: Readonly<
+    Record<string, Pick<AppBuilds, "images" | "drop"> | undefined>
+  >,
+  app: string,
+  key: string
+): ReadonlySet<string> {
+  const digests = new Set<string>()
+  for (const [name, entry] of Object.entries(builds))
+    for (const image of [...(entry?.images ?? []), ...(entry?.drop ?? [])])
+      if (name !== app || image.key !== key) {
+        digests.add(image.manifest)
+        digests.add(image.config)
+      }
+  return digests
 }
 
 type Raw = Record<string, unknown>
@@ -144,6 +173,22 @@ function namesReserved(material: unknown): boolean {
 }
 
 /**
+ * True when `material` carries one of `built`, in its `digest` or written
+ * anywhere in its name (S1-1). Every material is looked at, whatever it
+ * names: refusing more is the safe side.
+ */
+function usesBuilt(material: unknown, built: ReadonlySet<string>): boolean {
+  if (built.size === 0 || !isObject(material)) return false
+  const digest = isObject(material.digest) ? material.digest.sha256 : undefined
+  if (typeof digest === "string" && built.has(`sha256:${digest}`)) return true
+  if (typeof material.uri !== "string") return false
+  const uri = decoded(material.uri) ?? material.uri
+  for (const found of uri.matchAll(/sha256:[0-9a-f]{64}/g))
+    if (built.has(found[0])) return true
+  return false
+}
+
+/**
  * One material as a reference by digest, `<host>/<path>[:<tag>]@sha256:<64
  * hex>`, when it names an image with a SHA-256 digest and the reference
  * fits core's pattern (CO3: at most 255 characters, a registry named, never
@@ -183,9 +228,12 @@ function materialsOf(provenance: unknown): unknown[] {
  * deletes it, whatever it held. A file missing, too long, not JSON or a
  * link gives no digests and no bases. `reserved` when any material, among
  * all of them and not only the 16 kept, names an image under
- * `zekno.invalid/`.
+ * `zekno.invalid/`, or carries one of `built` (`builtDigests`, S1-1).
  */
-export function readMeta(work: string): Meta {
+export function readMeta(
+  work: string,
+  built: ReadonlySet<string> = new Set()
+): Meta {
   const path = join(work, "meta.json")
   const text = readBounded(path)
   try {
@@ -215,7 +263,7 @@ export function readMeta(work: string): Meta {
   for (const material of materialsOf(parsed["buildx.build.provenance"])) {
     const base = baseOf(material)
     if (base !== undefined) bases.add(base)
-    if (namesReserved(material)) reserved = true
+    if (namesReserved(material) || usesBuilt(material, built)) reserved = true
   }
   return {
     ...(manifest === undefined || config === undefined

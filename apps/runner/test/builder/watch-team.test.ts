@@ -19,6 +19,7 @@ import type { BuildWorld } from "../support/docker/build-client"
 import {
   changeTeam,
   disk,
+  fakeClient,
   makeTeam,
   place,
   plenty,
@@ -87,6 +88,47 @@ describe("the disk watch (RB6, RB10)", () => {
     expect(statfs.readings()).toBeGreaterThanOrEqual(4)
     expect(statfs.readings() % 2).toBe(0)
   }, 60_000)
+
+  test("with the contract's bounds the disk is read every second, not every 5 seconds (security review S1-4)", async () => {
+    const w = place(team)
+    const fake = fakeClient()
+    const input = {
+      ...inputOf(
+        w,
+        fake.client,
+        60_000,
+        disk(() => FLOOR - 4096)
+      ),
+      bounds: { graceMs: 100, waitMs: 1000, lookEveryMs: 100 },
+    }
+    const started = Date.now()
+    expect(await watchBuild(input)).toMatchObject({
+      outcome: "stopped",
+      reason: "out_of_disk",
+    })
+    const took = Date.now() - started
+    expect(took).toBeGreaterThanOrEqual(1000)
+    expect(took).toBeLessThan(4000)
+  }, 30_000)
+
+  test("with the contract's bounds the team list is still read every 5 seconds, the disk at each second before (security review S1-4)", async () => {
+    const w = place(team)
+    changeTeam(w, await withoutSigner(team))
+    const fake = fakeClient()
+    const statfs = plenty()
+    const input = {
+      ...inputOf(w, fake.client, 60_000, statfs),
+      bounds: { graceMs: 100, waitMs: 1000, lookEveryMs: 100 },
+    }
+    const started = Date.now()
+    expect(await watchBuild(input)).toMatchObject({
+      outcome: "stopped",
+      reason: "team_changed",
+    })
+    expect(Date.now() - started).toBeGreaterThanOrEqual(5000)
+    // Two places at each look: at least the looks of seconds 1 to 4, and the one at 5.
+    expect(statfs.readings()).toBeGreaterThanOrEqual(8)
+  }, 30_000)
 
   test("a place that cannot be read counts as no free space: out_of_disk at the first look", async () => {
     const w = place(team, { hang: true })

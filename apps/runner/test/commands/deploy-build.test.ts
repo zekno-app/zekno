@@ -20,8 +20,15 @@ import {
   RunnerReportSchema,
 } from "@workspace/core"
 
+import { writeFileSync } from "node:fs"
+
 import { refsNow } from "../../src/builder/history"
-import { APP, FACTS_AND_DISK, stateOf } from "../support/build-checks"
+import {
+  APP,
+  FACTS_AND_DISK,
+  stateFile,
+  stateOf,
+} from "../support/build-checks"
 import {
   BOUNDS,
   deployOf,
@@ -107,6 +114,48 @@ describe("B1 and B2: a build that fails", () => {
     })
     expect(events.some((event) => event.event === "build_error")).toBe(false)
     failedAndClean(w, made, "reserved_image")
+  }, 30_000)
+
+  test("reserved_image: a base named by the digest of another app's built image, under another name (security review S1-1)", async () => {
+    const other = `sha256:${"1".repeat(64)}`
+    const w = await world({
+      materials: [
+        { uri: `pkg:docker/library/busybox@${other}`, digest: other },
+      ],
+    })
+    const state = stateOf(w.home)
+    const otherKey = "f".repeat(64)
+    writeFileSync(
+      stateFile(w.home),
+      JSON.stringify({
+        ...state,
+        formats: { ...(state.formats as object), api: 2 },
+        lastSequence: { ...(state.lastSequence as object), api: 1 },
+        builds: {
+          ...(state.builds as object),
+          api: {
+            running: null,
+            images: [{ key: otherKey, manifest: other, config: other }],
+            deploys: [{ sequence: 1, keys: [otherKey] }],
+            drop: [],
+            fresh: [],
+            last: null,
+          },
+        },
+      }),
+      { mode: 0o600 }
+    )
+    const { input, keys } = await deployOf(w)
+    const { answer, made } = await send(w, input)
+    expect(answer).toEqual({
+      outcome: "build_failed",
+      app: APP,
+      sequence: 2,
+      build: { key: keys[0]!, reason: "reserved_image" },
+    })
+    expect(made).toContain(`image rm ${builtImageName(APP, keys[0]!)}`)
+    const builds = stateOf(w.home).builds as Record<string, { last: unknown }>
+    expect(builds[APP]!.last).toMatchObject({ reason: "reserved_image" })
   }, 30_000)
 
   test("wrong_processor: the image of another processor, with both named; the image it tagged removed", async () => {

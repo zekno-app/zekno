@@ -14,6 +14,7 @@ import { join } from "node:path"
 import { JOB_NAMES, JOBS, MACOS_LABEL, type Leg } from "./jobs"
 import { isTask, unitsOf, type CheckId } from "./modes"
 import { loadPins } from "../pins"
+import { planChecks } from "../run-checks"
 import { type Step, type Workflow, legsOf } from "./workflow-reading"
 
 const ROOT = join(import.meta.dir, "../../../../../..")
@@ -232,6 +233,39 @@ describe("linux checks: the jobs of jobs.ts", () => {
       ZEKNO_MACOS_FINGERPRINT: "${{ needs.macos.outputs.fingerprint }}",
       ZEKNO_MACOS_PLAN: "${{ needs.macos.outputs.plan }}",
     })
+  })
+
+  test("arm64 runs the Dockerfile proofs on GitHub's ARM64 machine, where up compiles the runner for the stand-in's processor (T173)", () => {
+    expect(workflow.jobs.arm64!["runs-on"]).toBe("ubuntu-24.04-arm")
+    const plan = planChecks("arm64", "floor", "containerd")
+    expect(plan.files.get("apps/cli")).toEqual([
+      "./test/scenarios/linux-proof-dockerfile.test.ts",
+      "./test/scenarios/linux-proof-failed.test.ts",
+    ])
+    expect(plan.files.has("apps/runner")).toBe(false)
+    expect(plan.skips).toEqual(["B1 (Railpack part) skipped: not written yet"])
+    // up reads `uname -m` in the stand-in and compiles for it: the file names no target.
+    expect(text.includes("compile:linux-")).toBe(false)
+  })
+
+  test("SC-013's one check writes the fingerprint macos hands on and compares the one checks is handed (T166)", () => {
+    const [b2] = unitsOf("B2")
+    const [b3] = unitsOf("B3", ["fingerprint"])
+    expect(b3!.place).toBe(b2!.place)
+    expect(isTask(b2!.place)).toBe(false)
+    const source = readFileSync(join(ROOT, String(b2!.place)), "utf8")
+    for (const word of [
+      "GITHUB_OUTPUT",
+      "fingerprint=",
+      "ZEKNO_MACOS_FINGERPRINT",
+    ])
+      expect({ word, written: source.includes(word) }).toEqual({
+        word,
+        written: true,
+      })
+    expect(planChecks("macos").files.get("apps/cli")).toEqual([
+      "./test/linux-checks/fingerprint.test.ts",
+    ])
   })
 
   test("a skip line comes from run-checks.ts, never from the workflow; each B and R id or part names T010's task or its file", () => {
