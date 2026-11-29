@@ -270,6 +270,8 @@ describe("modes.ts", () => {
     const asserting = ["L1", "L2", "L3", "L4", "L4b", "L5", "L6", "L7", "L8"]
     asserting.push("L9", "L10", "L11", "L17", "L18", "B1", "B2", "B3", "B4")
     asserting.push("B5")
+    // Step 1b (T205): L12 to L15 through the runner; L16 stays a record.
+    asserting.push("L12", "L13", "L14", "L15")
     for (const id of CHECK_IDS)
       expect({ id, mode: MODES[id].mode }).toEqual({
         id,

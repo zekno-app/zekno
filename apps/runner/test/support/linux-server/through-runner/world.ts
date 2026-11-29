@@ -14,7 +14,11 @@
  *
  * `deployWith` signs several builds in one deploy, or none with a Compose
  * text of its own (T164, T167); `signDeploy` gives the sealed pieces too,
- * for a check that stages them on a session of their own (L7).
+ * for a check that stages them on a session of their own (L7). Since step
+ * 1b a deploy sets the secrets it is given, or lists again records the
+ * runner holds, and a build may read them (T205): each key takes the
+ * deploy's listing (CO4), and what was sent and what came back are given
+ * whole, for a check that reads what a relay reads.
  *
  * `setUp` refuses, before it makes anything, a stand-in that holds already
  * what the check would make; `cleanUp` then removes nothing. Every call is
@@ -28,6 +32,8 @@ import {
   generateMemberKeyPair,
   proposeRoster,
   type Envelope,
+  type ListedSecret,
+  type SecretRecord,
   type ServerPublicKey,
   type Signer,
   type TeamTrust,
@@ -97,11 +103,15 @@ export type BuildInput = {
 /**
  * What a deploy signs: its builds, none or several, and a Compose text of
  * its own in place of the one that runs each built image (check L1's, with
- * no build).
+ * no build); the secrets it sets, each a new record, and records the
+ * runner holds already, listed again with the fingerprint they had and not
+ * sent. With neither, it sets GREETING alone, as `buildDeployV2` does.
  */
 export type DeployInput = {
   readonly builds: readonly BuildInput[]
   readonly compose?: string
+  readonly values?: Readonly<Record<string, string>>
+  readonly held?: readonly SecretRecord[]
 }
 
 /** The world of the check `input` names, in the stand-in reached by `run`. */
@@ -235,10 +245,17 @@ export function runnerWorld(run: InStandIn, input: WorldInput) {
       app,
       builds: made.map((each) => each.recipe),
       ...(deploy.compose === undefined ? {} : { compose: deploy.compose }),
+      // GREETING alone, `buildDeployV2`'s default, only when neither is given.
+      ...(deploy.values === undefined && deploy.held === undefined
+        ? {}
+        : { values: { ...deploy.values } }),
+      statements: (deploy.held ?? []).map((record) => record.envelope),
     })
-    // No build names a secret, so the listing does not change a key (CO4).
-    const keys = made.map((each) => buildKey(each.recipe, []))
-    const signed = (payloadOf(envelope).builds ?? []) as { key: string }[]
+    // Each key takes what the deploy lists of the secrets its build reads (CO4).
+    const payload = payloadOf(envelope)
+    const listed = (payload.secrets ?? []) as ListedSecret[]
+    const keys = made.map((each) => buildKey(each.recipe, listed))
+    const signed = (payload.builds ?? []) as { key: string }[]
     if (
       JSON.stringify(signed.map((build) => build.key)) !==
       JSON.stringify([...keys].sort())
@@ -256,6 +273,9 @@ export function runnerWorld(run: InStandIn, input: WorldInput) {
       keys,
       input,
       sealed,
+      /** The records this deploy set, which a later one lists again as `held`. */
+      records,
+      listed,
       text: (send = true) => deployText(input, send ? sealed : []),
     }
   }
@@ -282,11 +302,8 @@ export function runnerWorld(run: InStandIn, input: WorldInput) {
     options: { send?: boolean; previous?: number } = {}
   ) {
     const signed = await signDeploy(app, deploy, options)
-    const frames = await sessionOf(
-      run,
-      places,
-      signed.text(options.send !== false)
-    )
+    const sent = signed.text(options.send !== false)
+    const frames = await sessionOf(run, places, sent)
     expect(frames.unreadable).toEqual([])
     // To place a failure: ZEKNO_CHECK_SHOW=1 prints what each deploy sent back.
     if (process.env.ZEKNO_CHECK_SHOW === "1")
@@ -298,20 +315,38 @@ export function runnerWorld(run: InStandIn, input: WorldInput) {
       ...frames,
       result,
       keys: signed.keys,
+      records: signed.records,
+      listed: signed.listed,
+      /** What the session was given, as a relay passes it on. */
+      sent,
       staged: frames.results.slice(0, -1),
       states: frames.events.filter((event) => event.event === "build"),
       lines: buildLines(frames.events),
     }
   }
 
-  /** `deployWith` of one Dockerfile build of `files`: its one key first. */
+  /** `deployWith` of one Dockerfile build of `files`, with the secrets `options` sets or lists again: its one key first. */
   async function deploy(
     app: string,
     files: readonly PackFile[],
     change: Change = {},
-    options: { send?: boolean; previous?: number } = {}
+    options: {
+      send?: boolean
+      previous?: number
+      values?: DeployInput["values"]
+      held?: DeployInput["held"]
+    } = {}
   ) {
-    const sent = await deployWith(app, { builds: [{ files, change }] }, options)
+    const { values, held, ...rest } = options
+    const sent = await deployWith(
+      app,
+      {
+        builds: [{ files, change }],
+        ...(values === undefined ? {} : { values }),
+        ...(held === undefined ? {} : { held }),
+      },
+      rest
+    )
     return { ...sent, key: sent.keys[0]! }
   }
 

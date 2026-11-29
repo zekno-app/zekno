@@ -41,134 +41,15 @@ import {
 import { dockerCommand } from "../../src/docker/compose"
 import { tempDir } from "../support/helpers"
 import { SOURCE_POLICY as CHECKED_POLICY } from "../support/linux-server/checks/materials"
-
-const KEY = "b".repeat(64)
-const SEQUENCE = 7
-const WORK = "/var/lib/zekno-unpacked/0123456789abcdef01234567"
-
-type Arg = { name: string; value: string }
-
-/** Values a person could sign, each a single argument whatever it holds. */
-const TRICKY = [
-  "--network=host",
-  "x y",
-  "a=b=c",
-  "",
-  "-",
-  "'quoted' \"too\"",
-  "$(touch /tmp/pwned)",
-  "naïve ✓",
-  "--allow=security.insecure",
-  "-o type=local,dest=/",
-]
-
-const ONE: Arg[] = [{ name: "NODE_ENV", value: "production" }]
-const MANY: Arg[] = Array.from({ length: 32 }, (_, index) => ({
-  name: `ARG_${String(index).padStart(2, "0")}`,
-  value: TRICKY[index % TRICKY.length]!,
-}))
-
-/** A Dockerfile build of `web` with these choices. */
-function input(change: {
-  target?: string | null
-  network?: "default" | "none"
-  fresh?: number | null
-  args?: Arg[]
-  policy?: boolean
-  dockerfile?: string
-}): ArgsInput {
-  return {
-    app: "web",
-    build: {
-      key: KEY,
-      builder: {
-        name: "dockerfile",
-        dockerfile: change.dockerfile ?? "deploy/Dockerfile.prod",
-        target: change.target ?? null,
-      },
-      args: change.args ?? [],
-      network: change.network ?? "default",
-      fresh: change.fresh ?? null,
-    },
-    sequence: SEQUENCE,
-    context: "default",
-    policyReset: change.policy ?? false,
-    work: WORK,
-  }
-}
-
-/** The options of `docker buildx build` that take a value, so a value is never read as a flag. */
-const WITH_VALUE = new Set([
-  ...["--builder", "--file", "-f", "--target", "--network", "--build-arg"],
-  ...["--secret", "--add-host", "--policy", "--tag", "-t", "--platform"],
-  ...["--metadata-file", "--progress", "--label", "--output", "-o"],
-  ...["--cache-from", "--cache-to", "--iidfile", "--ssh", "--allow"],
-  ...["--attest", "--build-context", "--cgroup-parent", "--security-opt"],
-])
-
-const NEVER_FLAGS = new Set([
-  ...["--allow", "--ssh", "--build-context", "--output", "-o", "--load"],
-  ...["--push", "--attest", "--cgroup-parent", "--security-opt"],
-])
-
-/**
- * What RB7's "Never passed" names, found in a list that starts `buildx
- * build`: each option read with its value, so a signed value never counts
- * as a flag. Empty when there is none.
- */
-function neverPassed(list: readonly string[]): string[] {
-  const found: string[] = []
-  const contexts: string[] = []
-  if (list[0] !== "buildx" || list[1] !== "build")
-    found.push("not buildx build")
-  for (let at = 2; at < list.length; at++) {
-    const word = list[at]!
-    if (word === "-" || !word.startsWith("-")) {
-      contexts.push(word)
-      continue
-    }
-    const equals = word.startsWith("--") ? word.indexOf("=") : -1
-    const flag = equals > 0 ? word.slice(0, equals) : word
-    const value =
-      equals > 0
-        ? word.slice(equals + 1)
-        : WITH_VALUE.has(word)
-          ? (list[++at] ?? "")
-          : ""
-    if (NEVER_FLAGS.has(flag) || /^-o./.test(word)) found.push(word)
-    if (flag === "--network" && value === "host") found.push("--network host")
-    if (
-      flag === "--secret" &&
-      value.split(",").some((p) => p.startsWith("src="))
-    )
-      found.push(`--secret ${value}`)
-    if (
-      (flag === "--file" || flag === "-f") &&
-      (value.startsWith("/") ||
-        value.split("/").some((part) => part === ".." || part === "."))
-    )
-      found.push(`--file ${value}`)
-    if (flag === "--build-arg" && /^BUILDKIT_SYNTAX=/i.test(value))
-      found.push(`--build-arg ${value}`)
-    if (flag === "--policy" && value !== "reset=true")
-      found.push(`--policy ${value}`)
-  }
-  if (contexts.length !== 1 || contexts[0] !== "-" || list.at(-1) !== "-")
-    found.push("a context other than -")
-  if (list.some((word) => /BUILDKIT_SYNTAX/i.test(word.split("=")[0]!)))
-    found.push("BUILDKIT_SYNTAX")
-  return found
-}
-
-/** Every combination T073 names: target, network, fresh, arguments, policy. */
-function* combinations() {
-  for (const target of [null, "web"])
-    for (const network of ["default", "none"] as const)
-      for (const fresh of [null, SEQUENCE - 4, SEQUENCE])
-        for (const args of [[], ONE, MANY])
-          for (const policy of [false, true])
-            yield { target, network, fresh, args, policy }
-}
+import {
+  combinations,
+  input,
+  KEY,
+  MANY,
+  neverPassed,
+  SEQUENCE,
+  WORK,
+} from "./args-lists"
 
 const saved = { ...process.env }
 afterEach(() => {
@@ -296,7 +177,7 @@ describe("dockerfileArgs (RB7)", () => {
     for (const each of bad) expect(() => dockerfileArgs(each)).toThrow()
   })
 
-  test("a Railpack build, or a build with secrets or a salt, is not step 1's", () => {
+  test("a Railpack build is step 2's: it throws (a build with secrets is args-secrets.test.ts's)", () => {
     const railpack = {
       ...input({}),
       build: {
@@ -305,10 +186,6 @@ describe("dockerfileArgs (RB7)", () => {
       },
     } as unknown as ArgsInput
     expect(() => dockerfileArgs(railpack)).toThrow()
-    const secrets = { ...input({}), secrets: ["TOKEN"] } as unknown as ArgsInput
-    expect(() => dockerfileArgs(secrets)).toThrow()
-    const salt = { ...input({}), salt: "a".repeat(32) } as unknown as ArgsInput
-    expect(() => dockerfileArgs(salt)).toThrow()
   })
 })
 
@@ -335,7 +212,7 @@ describe("buildEnv (RB7 'Environment', FR-033a)", () => {
     delete process.env.DOCKER_CONTEXT
     delete process.env.XDG_RUNTIME_DIR
     const policy = join(WORK, SOURCE_POLICY_FILE)
-    const env = buildEnv({ dir: home, run: TOKEN, policy })
+    const env = buildEnv({ dir: home, run: TOKEN, policy, secrets: [] })
     expect(env).toEqual({
       PATH: "/usr/local/bin:/usr/bin:/bin",
       HOME: "/home/runner",
@@ -355,9 +232,14 @@ describe("buildEnv (RB7 'Environment', FR-033a)", () => {
     const home = tempDir("args-home")
     const policy = join(WORK, SOURCE_POLICY_FILE)
     for (const run of ["", "ABCDEF0123456789abcdef0123456789", "0".repeat(31)])
-      expect(() => buildEnv({ dir: home, run, policy })).toThrow()
+      expect(() => buildEnv({ dir: home, run, policy, secrets: [] })).toThrow()
     expect(() =>
-      buildEnv({ dir: home, run: TOKEN, policy: SOURCE_POLICY_FILE })
+      buildEnv({
+        dir: home,
+        run: TOKEN,
+        policy: SOURCE_POLICY_FILE,
+        secrets: [],
+      })
     ).toThrow()
   })
 })
@@ -410,6 +292,7 @@ describe("the source policy (item 17 (c), RB7 'The source policy')", () => {
         dir: home,
         run: "f".repeat(32),
         policy,
+        secrets: [],
       })
       expect(env[SOURCE_POLICY_VARIABLE]).toBe(policy)
       expect(list.some((word) => word.includes(policy))).toBe(false)

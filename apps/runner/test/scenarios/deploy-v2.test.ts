@@ -219,10 +219,11 @@ describe("what this runner does not carry out yet (FR-036, FR-083, SC-003)", () 
       plan: { hash: "e".repeat(64), size: 1, piece: "f".repeat(64) },
     },
   }
-  const withSecrets: BuildRecipeInput = { ...recipe, secrets: ["GREETING"] }
+  // Since step 1b a Dockerfile build that reads a secret is carried out; a Railpack build with secrets is not (FR-037h).
+  const withSecrets: BuildRecipeInput = { ...railpack, secrets: ["GREETING"] }
   const predeploy = { service: "web", command: ["bin/migrate"], timeout: 600 }
 
-  test("a deploy with a Railpack build, a build with secrets or a pre-deploy command, each alone, is unsupported_version: no number used, Docker not called", async () => {
+  test("a deploy with a Railpack build, a Railpack build with secrets or a pre-deploy command, each alone, is unsupported_version: no number used, Docker not called", async () => {
     const w = await ready()
     for (const change of [
       { builds: [railpack] },

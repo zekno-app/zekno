@@ -397,6 +397,7 @@ export async function afterNumber(
       plan,
       building: input.building!,
       serverSecretKey: input.serverSecretKey,
+      secrets: input.secrets,
       onBuild: input.onBuild,
       seams: input.seams,
     })

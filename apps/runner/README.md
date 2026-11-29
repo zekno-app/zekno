@@ -86,7 +86,8 @@ and [`contracts/core.md`](../../specs/015-domains-https/contracts/core.md).
 Protocol 6 means the runner also builds an app from source with a Dockerfile: it checks the sealed
 code against the signature, then builds the image with the server's own Docker (see
 [Building from source](https://www.zekno.dev/docs/building)). A deploy can end with one more
-outcome, after its number is used: `build_failed`, with its reason.
+outcome, after its number is used: `build_failed`, with its reason. It also gives a build the
+secrets its settings name.
 
 ### `session`
 

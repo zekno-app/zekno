@@ -30,10 +30,19 @@ export type CarriedOutTable = Readonly<
   Record<CarriedOutRow, { readonly refused: boolean }>
 >
 
-/** The table of this release, at step 1's column of CO7: every row refused. */
+/**
+ * The table of this release, at step 1b's column of CO7: a Dockerfile build
+ * that reads named secrets is carried out (FR-037), and every other row is
+ * refused. Step 1b ships with step 1, in runner 0.1.2-dev.1, so protocol 6
+ * holds the lift and step 1b adds no number of its own (CO17, FR-081). If
+ * step 1b waits for 0.1.2-dev.2, `build_secrets` is refused here again until
+ * step 2's table and protocol 7. A credential name is `malformed` by the
+ * build entry's schema, and a Railpack build with secrets stays refused by
+ * its own row (FR-037b, FR-037h).
+ */
 export const CARRIED_OUT: CarriedOutTable = Object.freeze({
   railpack: Object.freeze({ refused: true }),
-  build_secrets: Object.freeze({ refused: true }),
+  build_secrets: Object.freeze({ refused: false }),
   railpack_secrets: Object.freeze({ refused: true }),
   railpack_fresh: Object.freeze({ refused: true }),
   railpack_no_network: Object.freeze({ refused: true }),
@@ -71,9 +80,9 @@ export function rowsAskedFor(deploy: DeployV2): CarriedOutRow[] {
  * F7 (CO7): refuses `unsupported_version` a deploy that asks for a row the
  * table refuses, as one refusal however many rows it asks for. It reads only
  * what F4 to F6 read, so a deploy that breaks a rule is `malformed` first.
- * A Dockerfile build with no secret is carried out, with any network and
- * with `fresh` up to the deploy's own number. `table` is this release's,
- * unless a test gives another.
+ * A Dockerfile build is carried out, with or without named secrets, with
+ * any network and with `fresh` up to the deploy's own number. `table` is
+ * this release's, unless a test gives another.
  */
 export function carriedOut(
   read: Result<DeployV2, "malformed">,

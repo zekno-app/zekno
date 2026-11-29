@@ -1,236 +1,174 @@
 /**
- * Check L15, in record mode (specs/016-build-from-source, T017; FR-037d,
- * plan item 12 and "Risks", the row on `--add-host`). It runs only in the
- * Linux stand-in `gate.ts` names; without ZEKNO_LINUX_SERVER it prints its
- * one skip line. It asserts nothing about Docker: it prints one record
- * line, `L15 <engine> <store>: ...`, and fails only on its own fault.
+ * Check L15, asserting item 12 (a) through the runner of step 1b
+ * (specs/016-build-from-source, T205, after T017's record of 2026-11-28;
+ * FR-037d, FR-037e; SC-022; plan item 12 and step 1b item 5; quickstart.md
+ * US12, "GitHub (L15)"). It runs only in the Linux stand-in `gate.ts`
+ * names; without ZEKNO_LINUX_SERVER it prints its one skip line. `jobs.ts`
+ * runs it in `checks` at the floor and the newest, on both stores.
  *
- * One Dockerfile (`secret-salts.ts`): a step that mounts the secret
- * `NPM_TOKEN` and writes into the image a word made when it ran. Five
- * builds with RB7's list, each secret passed as `--secret
- * id=NPM_TOKEN,env=ZEKNO_BUILD_SECRET_0` with that variable set, and
- * `--add-host zekno-<salt>:127.0.0.1` with a salt of 32 random hex made in
- * the run for each app and value: app a with value 1 (salt A); a with
- * value 2 (salt B); a with no secret and no salt; app b with a secret of
- * the same name (salt C); a with value 1 and salt A again. The word each
- * image holds says whether its step ran or reused an earlier build's. When
- * two different salts ever share the step, the record line ends `item 12
- * goes back to the maintainer`. The values are markers, never printed.
+ * Through the runner itself (`through-runner/`), set up for a team made in
+ * the run, every deploy signed in the test, each pack the one Dockerfile of
+ * `secret-salts.ts` (a step that mounts `NPM_TOKEN` and writes into the
+ * image a word made when it ran), with a note that changes the pack and no
+ * step. The runner gives each build that reads a secret `--add-host
+ * zekno-<salt>:127.0.0.1`, the salt core's `buildSalt` of the app and the
+ * listing (`args.ts`). Five deploys, in `SALT_DEPLOYS`' order
+ * (`secret-runner.ts`): app `a` with value 1; app `a` with the same record
+ * listed again, other code; app `a` with value 2 set again; app `a` with a
+ * build that reads no secret; app `b` with a secret of the same name. The
+ * word in each image, read in its running container, says which deploy's
+ * step it holds. Asserted: the second reuses the first's step (the same app
+ * and fingerprint, SC-022), and every other runs its own: no reuse across
+ * values, apps or no secret. The salts are checked against core's for the
+ * same deploys. The values are markers made in the run, never printed.
  *
- * Every command runs in the stand-in. It removes what it made there, by
- * name, also after a failure: the container that read each word, its
- * images, its build records, the build cache it made (by each record's id,
- * `cache-records.ts`), the fixtures' base when its builds pulled it, and
- * its folder.
+ * It prints its record line, `L15 <engine> <store>: ...`, ending `item 12
+ * goes back to the maintainer` when two salts shared a step, then asserts.
+ * Every command runs in the stand-in. It removes, by name, also after a
+ * failure, what it and the runner made.
  */
-import { describe, test } from "bun:test"
+import { describe, expect, test } from "bun:test"
+import type { SecretRecord } from "@workspace/core"
 
-import {
-  cacheIds,
-  pruneNewCache,
-} from "../support/linux-server/build-runs/cache-records"
+import { GREETING } from "../support/deploy-v2"
+import { BASE, cachedStageSteps } from "../support/real-build"
+import { must } from "../support/real-build-calls"
 import { gate } from "../support/linux-server/gate"
-import { firstLine } from "../support/linux-server/host/host-lists"
-import {
-  newMarker,
-  randomHex,
-} from "../support/linux-server/build-runs/marker-search"
-import { loadPins } from "../support/linux-server/pins"
+import { record } from "../support/linux-server/jobs/record"
+import { newMarker } from "../support/linux-server/build-runs/marker-search"
 import { hide } from "../support/linux-server/build-runs/rawjson-logs"
 import {
-  builtName,
-  buildxVersionOf,
-  type Built,
-  type InStandIn,
   newRunToken,
-  rb7Build,
-  rb7Command,
-  rb7Env,
-  type Rb7Options,
-  refOf,
-  removeImages,
-  removeRecords,
+  type InStandIn,
 } from "../support/linux-server/build-runs/rb7"
-import { record } from "../support/linux-server/jobs/record"
+import {
+  SALT_DEPLOYS,
+  SALT_ORIGINS,
+  saltFiles,
+  saltOf,
+  SECRET,
+} from "../support/linux-server/checks/secret-runner"
 import {
   RAN_FILE,
   ranWordOf,
-  SALT_BUILDS,
-  saltDockerfile,
+  saltsShared,
   type SaltSeen,
   saltWords,
-  SECRET_NAME,
+  stepOrigins,
 } from "../support/linux-server/checks/secret-salts"
+import { appContainer } from "../support/linux-server/through-runner/calls"
+import {
+  throughRunner,
+  type RunnerWorld,
+} from "../support/linux-server/through-runner/world"
 
 const CHECK = "L15"
 const open = gate(CHECK)
 if (!open.ready) console.log(open.skip)
 
 const MINUTE = 60_000
-const ROOT = "/tmp/zekno-check-secret-salts"
-const HOME = `${ROOT}/home`
+const ROOT = "/tmp/zekno-check-secret-salts-runner"
 const APPS = { a: "check-salt-a", b: "check-salt-b" } as const
-const READER = "zekno-check-secret-salts-read"
-const FIXTURES = loadPins().images.fixtures.image
 
-/** What the check made, for the removal. */
-type Made = {
-  readonly options: Rb7Options[]
-  readonly results: Built[]
-  /** The cache's records before the first build. */
-  cache?: readonly string[]
-  basePresent?: boolean
+/** What one deploy gave: its answer, the salt its build got, the word its image holds, the steps the builder took from its cache. */
+type DeploySeen = {
+  readonly result: Record<string, unknown>
+  readonly salt: string | undefined
+  readonly seen: SaltSeen
+  readonly cached: number
 }
 
-async function must(run: InStandIn, args: readonly string[]): Promise<void> {
-  const answer = await run(args)
-  if (answer.code !== 0)
-    throw new Error(`${args.join(" ")}: ${firstLine(answer)}`)
-}
-
-const present = async (run: InStandIn, image: string) =>
-  (await run(["docker", "image", "inspect", "--format", "{{.Id}}", image]))
-    .code === 0
-
-/** The word the step wrote in `image`, read by a container that never reaches a network. */
-async function wordOf(run: InStandIn, image: string): Promise<SaltSeen> {
-  await run(["docker", "rm", "--force", READER])
-  const answer = await run([
-    ...["docker", "run", "--rm", "--network", "none"],
-    ...["--name", READER, image, "cat", RAN_FILE],
+/** The word the step wrote, read in `app`'s running container. */
+async function wordOf(run: InStandIn, app: string): Promise<SaltSeen> {
+  const answer = await must(run, [
+    ...["docker", "exec", await appContainer(run, app)],
+    ...["cat", RAN_FILE],
   ])
-  if (answer.code !== 0)
-    return { built: true, why: `docker run failed: ${firstLine(answer)}` }
   const word = ranWordOf(answer.stdout)
   return word === undefined
     ? { built: true, why: `${RAN_FILE} holds no word` }
     : { built: true, word }
 }
 
-/** Runs the five builds and gives what the record line says. */
-async function observe(
+/** The five deploys through the runner, in their order. */
+async function fiveDeploys(
   run: InStandIn,
-  made: Made,
+  world: RunnerWorld,
   values: Readonly<Record<1 | 2, string>>
-): Promise<string> {
+): Promise<DeploySeen[]> {
   const token = newRunToken()
-  await must(run, ["rm", "-rf", ROOT])
-  await must(run, ["mkdir", "-p", HOME])
-  const version = await run(
-    rb7Command(
-      ["docker", "buildx", "version"],
-      rb7Env({ home: HOME, run: token })
+  const held = new Map<string, readonly SecretRecord[]>()
+  const seen: DeploySeen[] = []
+  for (const [at, each] of SALT_DEPLOYS.entries()) {
+    const app = APPS[each.app]
+    const secrets = each.secret === "none" ? [] : [SECRET]
+    const sent = await world.deploy(
+      app,
+      saltFiles(BASE, token, `deploy ${at + 1}`),
+      { secrets },
+      each.secret === "set"
+        ? { values: { GREETING, [SECRET]: values[each.value!] } }
+        : { held: held.get(app) ?? [] }
     )
-  )
-  if (version.code !== 0)
-    return `no buildx (${firstLine(version)}); nothing built`
-  made.cache = await cacheIds(run, HOME)
-  made.basePresent = await present(run, FIXTURES)
-
-  const salts = { A: randomHex(), B: randomHex(), C: randomHex() } as const
-  const seen: SaltSeen[] = []
-  for (const [at, build] of SALT_BUILDS.entries()) {
-    const key = `k${at + 1}`
-    const secret = build.value !== undefined && build.salt !== undefined
-    const options: Rb7Options = {
-      app: APPS[build.app],
-      key,
-      dockerfile: "Dockerfile",
-      network: "default",
-      work: `${ROOT}/${key}`,
-      ...(secret ? { secrets: [SECRET_NAME], salt: salts[build.salt!] } : {}),
-    }
-    made.options.push(options)
-    const built = await rb7Build(run, {
-      options,
-      home: HOME,
-      run: token,
-      files: [{ path: "Dockerfile", data: saltDockerfile(FIXTURES, token) }],
-      ...(secret ? { secrets: [values[build.value!]] } : {}),
+    if (each.secret === "set") held.set(app, sent.records)
+    seen.push({
+      result: sent.result,
+      salt: saltOf(app, secrets, sent.listed),
+      seen:
+        sent.result.outcome === "started"
+          ? await wordOf(run, app)
+          : { built: false, why: JSON.stringify(sent.result) },
+      cached: cachedStageSteps(sent.lines).length,
     })
-    made.results.push(built)
-    seen.push(
-      built.built
-        ? await wordOf(run, builtName(options))
-        : { built: false, why: built.error ?? "no error read" }
-    )
   }
-  return [
-    `buildx ${buildxVersionOf(version.stdout) ?? firstLine(version)}`,
-    saltWords(SALT_BUILDS, seen),
-  ].join("; ")
-}
-
-/** Removes, by name, what the check made in the stand-in; gives what it could not. */
-async function cleanUp(run: InStandIn, made: Made): Promise<string[]> {
-  const reader = await run(["docker", "rm", "--force", READER])
-  const left =
-    reader.code === 0 || /no such container/i.test(reader.stderr)
-      ? []
-      : [`${READER} (${firstLine(reader)})`]
-  left.push(...(await removeImages(run, made.options.map(builtName))))
-  if (made.basePresent === false && (await present(run, FIXTURES)))
-    left.push(...(await removeImages(run, [FIXTURES])))
-  const records = await removeRecords(
-    run,
-    HOME,
-    made.results.map((built) => refOf(built.metadata))
-  )
-  if (records.length > 0)
-    console.log(
-      `L15 could not remove its build records ${records.join(", ")}; they go with the stand-in`
-    )
-  if (made.cache !== undefined) {
-    try {
-      const cache = await pruneNewCache(run, HOME, made.cache)
-      if (cache.length > 0)
-        console.log(
-          `L15 could not remove its build cache ${cache.join(", ")}; it goes with the stand-in`
-        )
-    } catch (error) {
-      left.push(`its build cache (${(error as Error).message})`)
-    }
-  }
-  const folder = await run(["rm", "-rf", ROOT])
-  if (folder.code !== 0) left.push(`${ROOT} (${firstLine(folder)})`)
-  return left
+  return seen
 }
 
 describe.skipIf(!open.ready)(
-  "L15: a step built with a secret, reused only with the same salt (record mode)",
+  "L15: a step built with a secret, reused only by the same app with the same fingerprint, through the runner's salt (asserts)",
   () => {
     test(
-      "records whether each build ran its step or reused one",
+      "the same record again reuses the step; another value, no secret, or another app never does",
       async () => {
         if (!open.ready) return
+        const run = open.inStandIn
         const values = {
           1: newMarker("zekno-l15-one"),
           2: newMarker("zekno-l15-two"),
         } as const
-        const hidden = [values[1], values[2]]
-        const made: Made = { options: [], results: [] }
-        let failure: { error: unknown } | undefined
-        try {
-          record(
-            CHECK,
-            hide(await observe(open.inStandIn, made, values), hidden)
+        const deploys = await throughRunner(
+          run,
+          { root: ROOT, apps: Object.values(APPS) },
+          (world) => fiveDeploys(run, world, values)
+        )
+        const seen = deploys.map((each) => each.seen)
+        record(
+          CHECK,
+          hide(
+            [
+              saltWords(SALT_DEPLOYS, seen),
+              `cached steps by deploy: ${deploys.map((each) => each.cached).join(", ")}`,
+            ].join("; "),
+            [values[1], values[2]]
           )
-        } catch (error) {
-          failure = { error }
-        }
-        const left = await cleanUp(open.inStandIn, made)
-        if (failure !== undefined) {
-          const error =
-            failure.error instanceof Error
-              ? failure.error
-              : new Error(String(failure.error))
-          error.message = hide(error.message, hidden)
-          throw error
-        }
-        if (left.length > 0)
-          throw new Error(
-            `L15 left in the stand-in: ${hide(left.join("; "), hidden)}`
-          )
+        )
+        expect(deploys.map((each) => each.result)).toEqual([
+          { outcome: "started", app: APPS.a, sequence: 1 },
+          { outcome: "started", app: APPS.a, sequence: 2 },
+          { outcome: "started", app: APPS.a, sequence: 3 },
+          { outcome: "started", app: APPS.a, sequence: 4 },
+          { outcome: "started", app: APPS.b, sequence: 1 },
+        ])
+        expect(stepOrigins(seen)).toEqual([...SALT_ORIGINS])
+        expect(saltsShared(SALT_DEPLOYS, seen)).toBe(false)
+        expect(
+          seen.map((each) => (each.built ? each.word?.secret : undefined))
+        ).toEqual([true, true, true, false, true])
+        // The salts the runner gave, by core's buildSalt: the first two alike, every other its own, none without a secret.
+        const [one, two, three, none, other] = deploys.map((each) => each.salt)
+        expect(two).toBe(one)
+        expect(none).toBeUndefined()
+        expect(new Set([one, three, other]).size).toBe(3)
       },
       30 * MINUTE
     )

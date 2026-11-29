@@ -81,18 +81,28 @@ export const sha256 = (bytes: Uint8Array) =>
 /**
  * A server, a deploy of `web` with one Dockerfile build of `files`, its
  * pieces sealed for that server and placed in `<home>/building/web/` under
- * their fingerprints.
+ * their fingerprints. `values` are the secrets the deploy lists, none when
+ * left out.
  */
 export async function placedBuild(
   files: readonly PackFile[] = project(),
-  change: Parameters<typeof dockerfileBuild>[2] = {}
+  change: Parameters<typeof dockerfileBuild>[2] = {},
+  values: Record<string, string> = {}
 ) {
   const s = await server()
   const pack = packOf(files)
   const pieces = sealAll(pack.tar, s.keys.publicKey)
-  const { verified } = await deployOf(s, [
-    dockerfileBuild({ hash: pack.hash, size: pack.tar.length }, pieces, change),
-  ])
+  const { verified } = await deployOf(
+    s,
+    [
+      dockerfileBuild(
+        { hash: pack.hash, size: pack.tar.length },
+        pieces,
+        change
+      ),
+    ],
+    values
+  )
   const building = join(s.home, "building", "web")
   mkdirSync(building, { recursive: true, mode: 0o700 })
   for (const piece of pieces)

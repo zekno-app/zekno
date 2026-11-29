@@ -35,7 +35,10 @@ import { RUNNER_VERSION_PATTERN } from "./version"
  * `builds` and `builder`, and may answer `build_failed` and CO10's refusals
  * (`pack_missing`, `pack_mismatch`, `low_disk`, `docker_too_old`,
  * `no_build_plugin`) to a `deploy`, which also sends the events `build`,
- * `build_line` and `build_error`. The `version` answer stays the strict
+ * `build_line` and `build_error`. Step 1b ships in the same protocol and adds
+ * no number (CO17): the runner also carries out a Dockerfile build that reads
+ * named secrets, may answer `docker_unchecked`, and its `builder` answer may
+ * carry `covered`. The `version` answer stays the strict
  * `{ version, protocol }`, so every released zekno still reads it; zekno's
  * thresholds (`BUILD_PROTOCOL` and the others) are the CLI's, not core's.
  * 5 (specs/015-domains-https, contracts/core.md, "The

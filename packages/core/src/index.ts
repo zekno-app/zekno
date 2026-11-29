@@ -119,6 +119,7 @@ export {
 export {
   baseKey,
   buildKey,
+  buildSalt,
   builtImageName,
   ImageRefSchema,
   isImageRef,

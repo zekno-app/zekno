@@ -8,6 +8,12 @@
  * word of an earlier build reused that build's step; when that build had
  * another salt (or none), two salts shared the step and item 12 goes back
  * to the maintainer. Pure.
+ *
+ * `SALT_BUILDS` are the five builds of the record of 2026-11-28, each salt
+ * made in the run. Since T205 the check goes through the runner, whose
+ * salts are core's `buildSalt`, with the deploys of `secret-runner.ts`
+ * (`SALT_DEPLOYS`); it takes the Dockerfile, the word and the reading of
+ * which step each build used from here.
  */
 
 /** The secret's name every build of the check reads. */

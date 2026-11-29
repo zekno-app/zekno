@@ -11,7 +11,11 @@
  * and the floor; `stale`, the build records whose refs are left because
  * Docker could not remove them (item 28); and, only when asked with
  * `usage`, what the runner's images and the build cache take, which costs
- * Docker more work.
+ * Docker more work. Since step 1b, `covered`: the newest Docker Engine and
+ * buildx the Linux check covered for a build with secrets (`covered.ts`,
+ * item 12 (i)), the runner's own value whatever the server has, so zekno
+ * stops before signing such a build on a newer Docker (contracts/cli.md CL7
+ * step 8). `can` never says `docker_unchecked`: that refusal is per build.
  *
  * It takes no lock and does not run RB15's bounded part: data-model.md,
  * "The locks", and RB1 say so, where CO12 and RB17 say "as builds" (tasks
@@ -30,6 +34,7 @@ import {
 } from "@workspace/core"
 import { lstatSync, statfsSync } from "node:fs"
 
+import { COVERED } from "../builder/covered"
 import { canBuild, dockerFacts, type DockerFacts } from "../builder/facts"
 import { refFile, refsNow } from "../builder/history"
 import { buildPlaces, dockerRoot, freeBytes, type StatFs } from "../disk/free"
@@ -235,6 +240,7 @@ export async function builder(
     },
     can: canBuild(facts).can,
     stale: staleRefs(dir, state),
+    covered: { engine: COVERED.engine, buildx: COVERED.buildx },
   }
   if (request.value.usage) {
     const images = await imagesSize(dir, state)

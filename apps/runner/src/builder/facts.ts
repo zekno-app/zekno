@@ -15,12 +15,14 @@
  *
  * The engine's floor is 29.5.0 (item 11). The buildx floor is 0.34.1 (item
  * 11 (a), as check L2 settled it on 2026-11-28): the build plugin the floor
- * engine was checked with. The newest versions covered for a build with
- * secrets (`docker_unchecked`, item 12 (i)) are step 1b's, not here.
+ * engine was checked with. A build with secrets also refuses an engine or
+ * buildx newer than the newest the Linux check covered (`covered.ts`,
+ * `docker_unchecked`, item 12 (i)).
  */
 import { DOCKER_VERSION, type Arch } from "@workspace/core"
 
 import { runDocker } from "../docker/run"
+import { COVERED } from "./covered"
 
 /** The oldest Docker Engine a build may run on (item 11). */
 export const ENGINE_FLOOR = "29.5.0"
@@ -61,6 +63,12 @@ export type CanBuild =
     }
   | { readonly can: "no_build_plugin" }
 
+/** A build with secrets on a Docker newer than the check covered (item 12 (i)): never `builder`'s `can`. */
+export type Unchecked = {
+  readonly can: "docker_unchecked"
+  readonly docker: { readonly engine: string; readonly buildx: string }
+}
+
 /** A version as Docker prints it, and its three numbers. */
 export type Version = {
   /** Without a leading `v`, held to `DOCKER_VERSION`. */
@@ -96,6 +104,8 @@ function before(
 
 const FLOOR = readVersion(ENGINE_FLOOR)!.numbers
 const PLUGIN_FLOOR = readVersion(BUILDX_FLOOR)!.numbers
+const ENGINE_COVERED = readVersion(COVERED.engine)!.numbers
+const BUILDX_COVERED = readVersion(COVERED.buildx)!.numbers
 
 /** The processor as core names it: Docker on Linux says `aarch64` where images say `arm64`. */
 function archOf(value: unknown): Arch {
@@ -259,10 +269,23 @@ export async function dockerFacts(
  * `docker_too_old` with the engine's and buildx's versions; buildx missing,
  * failing or not read is `no_build_plugin`; buildx below `BUILDX_FLOOR` is
  * `docker_too_old` with both versions; a builder whose driver is not
- * `docker` is `no_build_plugin`; else `yes`. Versions are compared by their
- * three numbers, so `0.34.1-desktop.1` is at the floor.
+ * `docker` is `no_build_plugin`. Then, only when asked for a build with
+ * secrets (K14b), an engine or buildx newer than `COVERED` is
+ * `docker_unchecked` with both versions (item 12 (i), RB5's last bullet);
+ * else `yes`. Versions are compared by their three numbers, so
+ * `0.34.1-desktop.1` is at the floor and `29.10.1-rc.1` is not past
+ * 29.10.1. `builder` never asks for secrets, so its `can` never says
+ * `docker_unchecked` (CO12).
  */
-export function canBuild(facts: DockerFacts): CanBuild {
+export function canBuild(facts: DockerFacts): CanBuild
+export function canBuild(
+  facts: DockerFacts,
+  build: { readonly secrets: boolean }
+): CanBuild | Unchecked
+export function canBuild(
+  facts: DockerFacts,
+  build: { readonly secrets: boolean } = { secrets: false }
+): CanBuild | Unchecked {
   const engine = facts.engine === null ? undefined : readVersion(facts.engine)
   if (engine === undefined) return { can: "no_docker" }
   if (before(engine.numbers, FLOOR))
@@ -278,5 +301,14 @@ export function canBuild(facts: DockerFacts): CanBuild {
       docker: { engine: engine.text, buildx: buildx.text },
     }
   if (facts.driver !== "docker") return { can: "no_build_plugin" }
+  if (
+    build.secrets &&
+    (before(ENGINE_COVERED, engine.numbers) ||
+      before(BUILDX_COVERED, buildx.numbers))
+  )
+    return {
+      can: "docker_unchecked",
+      docker: { engine: engine.text, buildx: buildx.text },
+    }
   return { can: "yes" }
 }

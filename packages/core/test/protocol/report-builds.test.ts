@@ -3,7 +3,9 @@
  * contracts/core.md CO10): the refusals of building from source and the
  * fields that carry their values (`missing`, `disk`, `docker`, `building`),
  * and the outcome `build_failed` with its `build`. Each field comes only with
- * its outcome or reason, and none is free text.
+ * its outcome or reason, and none is free text. Step 1b adds
+ * `docker_unchecked` (item 12 (i)), which carries `docker` as
+ * `docker_too_old` does.
  */
 import { describe, expect, test } from "bun:test"
 
@@ -36,14 +38,16 @@ const refused = (reason: string, fields: Record<string, unknown> = {}) => ({
 const MISSING = { pieces: pieces(2), images: images(1) }
 const DISK = { free: 1_000_000, floor: 2 * 1024 * 1024 * 1024 }
 const DOCKER = { engine: "20.10.24", buildx: null }
+/** A Docker newer than the versions the runner was checked with (item 12 (i)). */
+const NEWER = { engine: "29.11.0", buildx: "0.39.1" }
 const BUILDING = { app: "shop", seconds: 75, limit: 1800, phase: "building" }
 
-/** One field and the reason it comes with. */
-const FIELDS = [
-  ["missing", MISSING, "pack_missing"],
-  ["disk", DISK, "low_disk"],
-  ["docker", DOCKER, "docker_too_old"],
-] as const
+/** One field and the reasons it comes with. */
+const FIELDS: readonly [string, unknown, readonly string[]][] = [
+  ["missing", MISSING, ["pack_missing"]],
+  ["disk", DISK, ["low_disk"]],
+  ["docker", DOCKER, ["docker_too_old", "docker_unchecked"]],
+]
 
 const KEY = hex(0xabc)
 
@@ -64,7 +68,7 @@ const failed = (reason: string, build: Record<string, unknown> = {}) => ({
 })
 
 describe("the refusals of building from source (T045)", () => {
-  test("pack_missing and pack_mismatch join version 2's; low_disk, docker_too_old and no_build_plugin the runner's", () => {
+  test("pack_missing and pack_mismatch join version 2's; low_disk, docker_too_old, no_build_plugin and step 1b's docker_unchecked the runner's", () => {
     expect(DEPLOY_V2_REFUSALS.slice(-2)).toEqual([
       "pack_missing",
       "pack_mismatch",
@@ -78,6 +82,7 @@ describe("the refusals of building from source (T045)", () => {
       "low_disk",
       "docker_too_old",
       "no_build_plugin",
+      "docker_unchecked",
     ])
   })
 
@@ -96,6 +101,13 @@ describe("the refusals of building from source (T045)", () => {
       refused("docker_too_old", {
         docker: { engine: "27.3.1", buildx: "0.10.4-desktop.1" },
       }),
+      refused("docker_unchecked", { docker: NEWER }),
+      refused("docker_unchecked", {
+        docker: { engine: "29.10.1", buildx: "0.40.0" },
+      }),
+      refused("docker_unchecked", {
+        docker: { engine: "30.0.0-rc.1", buildx: null },
+      }),
       refused("busy", { building: BUILDING }),
       refused("busy", {
         building: { ...BUILDING, phase: "stopping", seconds: 0 },
@@ -112,7 +124,12 @@ describe("the refusals of building from source (T045)", () => {
   })
 
   test("each field's reason without the field is refused", () => {
-    for (const reason of ["pack_missing", "low_disk", "docker_too_old"])
+    for (const reason of [
+      "pack_missing",
+      "low_disk",
+      "docker_too_old",
+      "docker_unchecked",
+    ])
       expect([reason, reads(refused(reason))]).toEqual([reason, false])
   })
 
@@ -125,11 +142,11 @@ describe("the refusals of building from source (T045)", () => {
       "invalid_request",
       "malformed",
       "expired",
-      ...FIELDS.map(([, , reason]) => reason),
+      ...FIELDS.flatMap(([, , reasons]) => reasons),
     ]
     for (const [name, value, own] of FIELDS) {
       for (const reason of others) {
-        if (reason === own) continue
+        if (own.includes(reason)) continue
         const report = refused(reason, { [name]: value })
         if (reads(report)) wrong.push(report)
       }
@@ -198,20 +215,43 @@ describe("the refusals of building from source (T045)", () => {
       ])
   })
 
-  test("docker: the engine by its version pattern, buildx by it or null", () => {
-    for (const docker of [
-      { engine: "v20.10.24", buildx: null },
-      { engine: "20.10", buildx: null },
-      { engine: null, buildx: null },
-      { engine: "20.10.24", buildx: "latest" },
-      { engine: "20.10.24", buildx: "v0.10.0" },
-      { engine: "20.10.24" },
-      { engine: "20.10.24", buildx: null, buildkit: "0.12.0" },
-    ])
-      expect([docker, reads(refused("docker_too_old", { docker }))]).toEqual([
-        docker,
-        false,
+  test("docker: the engine by its version pattern, buildx by it or null, with either reason", () => {
+    for (const reason of ["docker_too_old", "docker_unchecked"])
+      for (const docker of [
+        { engine: "v20.10.24", buildx: null },
+        { engine: "20.10", buildx: null },
+        { engine: null, buildx: null },
+        { engine: "20.10.24", buildx: "latest" },
+        { engine: "20.10.24", buildx: "v0.10.0" },
+        { engine: "20.10.24" },
+        { engine: "20.10.24", buildx: null, buildkit: "0.12.0" },
+        { engine: "29.11.0", buildx: "0.39.1", covered: "29.10.1" },
       ])
+        expect([reason, docker, reads(refused(reason, { docker }))]).toEqual([
+          reason,
+          docker,
+          false,
+        ])
+  })
+
+  test("docker_unchecked (item 12 (i)): with docker it reads; without it, or docker with another reason, it is refused", () => {
+    expect(reads(refused("docker_unchecked", { docker: NEWER }))).toBe(true)
+    expect(reads(refused("docker_unchecked"))).toBe(false)
+    expect(
+      reads(refused("docker_unchecked", { docker: NEWER, disk: DISK }))
+    ).toBe(false)
+    // low_disk with its own disk still takes no docker.
+    expect(reads(refused("low_disk", { disk: DISK }))).toBe(true)
+    for (const reason of ["busy", "no_build_plugin", "low_disk", "malformed"])
+      expect([
+        reason,
+        reads(refused(reason, { docker: NEWER, disk: DISK })),
+        reads(refused(reason, { docker: NEWER })),
+      ]).toEqual([reason, false, false])
+    expect(reads({ outcome: "ok", docker: NEWER })).toBe(false)
+    expect(
+      reads({ ...refused("docker_unchecked", { docker: NEWER }), build: {} })
+    ).toBe(false)
   })
 
   test("building: an app, seconds from 0, a limit of 1 to 57,600, a phase of the list", () => {

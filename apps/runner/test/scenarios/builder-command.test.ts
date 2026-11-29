@@ -6,6 +6,8 @@
  * least free disk and the floor, the build records left that could not be
  * removed (`stale`, item 28), and with `usage` what the runner's images and
  * the build cache take. No lock, and RB15's bounded part is not run.
+ * Since step 1b, `covered`: the newest Docker Engine and buildx the Linux
+ * check covered for a build with secrets (T196, item 12 (i)).
  */
 import { describe, expect, test } from "bun:test"
 import {
@@ -17,6 +19,7 @@ import {
 import { mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
+import { COVERED } from "../../src/builder/covered"
 import { DOCKER_DEFAULTS, type ScriptedDocker } from "../support/docker/model"
 import { deployed, session, tempDir, world } from "../support/helpers"
 import { addApp, changeState, digest, hex, tagOf } from "../support/kept-builds"
@@ -92,6 +95,7 @@ describe("builder", () => {
         disk: { free: expect.any(Number), floor: FLOOR },
         can: "yes",
         stale: 0,
+        covered: COVERED,
       })
       expect(Object.hasOwn(answer, "usage")).toBe(false)
       expect((answer.disk as { free: number }).free).toBeGreaterThan(0)
@@ -158,6 +162,7 @@ describe("builder", () => {
       disk: { free: null, floor: FLOOR },
       can: "no_docker",
       stale: 0,
+      covered: COVERED,
     })
     expect(isBuilder(answer)).toBe(true)
     const asked = await ask(w, env, { usage: true }, missing)
@@ -258,6 +263,29 @@ describe("builder", () => {
     })
     expect((await ask(w, env)).stale).toBe(3)
   }, 30_000)
+
+  test("covered: the runner's own versions for a build with secrets, whatever the server has; can never says docker_unchecked (T196, item 12 (i))", async () => {
+    const w = await world()
+    expect(COVERED).toEqual({ engine: "29.10.1", buildx: "0.39.1" })
+    for (const docker of [
+      {},
+      { engine: "29.10.2", buildx: "v0.39.2" },
+      { engine: null },
+    ]) {
+      const answer = await ask(w, places(w, docker))
+      expect(answer.covered).toEqual(COVERED)
+      expect(isBuilder(answer)).toBe(true)
+    }
+    const newer = await ask(
+      w,
+      places(w, { engine: "30.0.0", buildx: "v1.0.0" })
+    )
+    expect(newer).toMatchObject({
+      docker: { engine: "30.0.0", buildx: "1.0.0" },
+      can: "yes",
+      covered: COVERED,
+    })
+  }, 60_000)
 
   test("answers while another request holds both locks, and leaves them as they are", async () => {
     const w = await world()

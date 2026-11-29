@@ -4,7 +4,9 @@
  * can build with, its Docker versions and driver, its processor, memory and
  * disk, the refs whose Docker record could not be removed, and, only when
  * asked, what images and the build cache take. Versions and numbers only,
- * every field held to a pattern or a list, within a frame of 16 KiB.
+ * every field held to a pattern or a list, within a frame of 16 KiB. Step 1b
+ * adds `covered`, the versions the runner was checked with (item 12 (i)),
+ * optional, so a step-1 runner's answer still reads.
  */
 import { describe, expect, test } from "bun:test"
 
@@ -49,6 +51,9 @@ const answer = (fields: Record<string, unknown> = {}) => ({
 const docker = (fields: Record<string, unknown>) => ({
   docker: { ...answer().docker, ...fields },
 })
+
+/** The versions a runner of step 1b was checked with (the first, of 2026-11-28). */
+const COVERED = { engine: "29.10.1", buildx: "0.39.1" }
 
 describe("the command builder", () => {
   test("is a command of a session, with an answer frame of 16 KiB", () => {
@@ -231,6 +236,103 @@ describe("the answer", () => {
       { outcome: "ok" },
     ])
       expect(reads(RunnerBuilderSchema, wrong)).toBe(false)
+  })
+
+  test("covered (step 1b, item 12 (i)): the answer reads with it and without it", () => {
+    // Without it: a runner of step 1, whose answer still reads.
+    expect(reads(RunnerBuilderSchema, answer())).toBe(true)
+    expect(reads(RunnerBuilderSchema, answer({ covered: COVERED }))).toBe(true)
+    expect(
+      reads(
+        RunnerBuilderSchema,
+        answer({ covered: COVERED, usage: { images: 0, cache: 0 } })
+      )
+    ).toBe(true)
+    // Beside a server with no Docker: the runner's own value, whatever the server has.
+    expect(
+      reads(
+        RunnerBuilderSchema,
+        answer({
+          docker: { engine: null, buildx: null, buildkit: null, driver: null },
+          can: "no_docker",
+          covered: COVERED,
+        })
+      )
+    ).toBe(true)
+  })
+
+  test("covered: engine and buildx each by DOCKER_VERSION, both there, nothing else", () => {
+    for (const field of ["engine", "buildx"]) {
+      for (const value of ["29.10.1", "0.39.1-desktop.1", "1.2.3+azure-1"])
+        expect([
+          field,
+          value,
+          reads(
+            RunnerBuilderSchema,
+            answer({ covered: { ...COVERED, [field]: value } })
+          ),
+        ]).toEqual([field, value, true])
+      for (const value of [
+        "v29.10.1",
+        "29.10",
+        "",
+        "29.10.1 (build)",
+        `29.10.1-${"x".repeat(65)}`,
+        null,
+        29,
+      ])
+        expect([
+          field,
+          value,
+          reads(
+            RunnerBuilderSchema,
+            answer({ covered: { ...COVERED, [field]: value } })
+          ),
+        ]).toEqual([field, value, false])
+      const without: Record<string, unknown> = { ...COVERED }
+      delete without[field]
+      expect([
+        field,
+        reads(RunnerBuilderSchema, answer({ covered: without })),
+      ]).toEqual([field, false])
+    }
+    for (const covered of [
+      null,
+      "29.10.1",
+      {},
+      { ...COVERED, buildkit: "0.25.0" },
+      [COVERED],
+    ])
+      expect([
+        covered,
+        reads(RunnerBuilderSchema, answer({ covered })),
+      ]).toEqual([covered, false])
+  })
+
+  test("the longest answer with covered, times 1.5, still fits 16 KiB", () => {
+    const version = `9999.9999.999999-${"x".repeat(64)}`
+    const longest = {
+      docker: {
+        engine: version,
+        buildx: version,
+        buildkit: version,
+        driver: `d${"a".repeat(31)}`,
+      },
+      arch: "amd64",
+      memory: Number.MAX_SAFE_INTEGER,
+      disk: { free: Number.MAX_SAFE_INTEGER, floor: Number.MAX_SAFE_INTEGER },
+      can: "no_build_plugin",
+      stale: Number.MAX_SAFE_INTEGER,
+      usage: {
+        images: Number.MAX_SAFE_INTEGER,
+        cache: Number.MAX_SAFE_INTEGER,
+      },
+      covered: { engine: version, buildx: version },
+    }
+    expect(reads(RunnerBuilderSchema, longest)).toBe(true)
+    expect(written({ result: longest }) * 1.5).toBeLessThan(
+      SESSION_FRAME_BYTES.builder
+    )
   })
 
   test("the longest answer, times 1.5, fits 16 KiB", () => {

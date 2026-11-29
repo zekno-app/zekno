@@ -182,6 +182,10 @@ export const RUNNER_REFUSALS = [
   "low_disk",
   "docker_too_old",
   "no_build_plugin",
+  // Step 1b (contracts/core.md CO10, item 12 (i); FR-037d): a build with
+  // secrets on a Docker Engine or buildx newer than the newest the runner
+  // was checked with (`docker`), refused before the number.
+  "docker_unchecked",
 ] as const
 
 export const RUNNER_OUTCOMES = [

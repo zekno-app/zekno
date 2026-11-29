@@ -18,7 +18,7 @@ import {
   railpackBuild,
 } from "../support/payload-v2"
 
-/** What a deploy whose builds are all Dockerfile builds with no secret reads as: carried out at step 1 (CO7). */
+/** What a deploy whose builds are all Dockerfile builds reads as: carried out at step 1, and with named secrets at step 1b (CO7). */
 const GOOD = "read"
 /** What a deploy with a build this step does not carry out reads as, when it keeps every rule (CO7). */
 const LATER = "unsupported_version"
@@ -89,9 +89,10 @@ describe("CO2: the deploy's secrets and the builds'", () => {
   const reading = build({ secrets: ["NPM_TOKEN"] }, [NPM_TOKEN])
 
   test("a build secret not listed", () => {
+    // Listed, it reads: step 1b carries a build with named secrets out (CO7).
     expect(
       shop({ secrets: [DATABASE_URL, NPM_TOKEN], builds: [reading] })
-    ).toBe(LATER)
+    ).toBe(GOOD)
     expect(shop({ secrets: [DATABASE_URL], builds: [reading] })).toBe(
       "malformed"
     )

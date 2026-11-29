@@ -1,13 +1,20 @@
 /**
  * The build key (specs/016-build-from-source, contracts/core.md CO4; FR-021a,
  * FR-022, FR-037e; SC-006): the text it hashes, written out here so zekno and
- * the runner make the same bytes, and what changes it.
+ * the runner make the same bytes, and what changes it. And the salt of a
+ * build with secrets (step 1b; FR-037d, item 12 (a)), which names the
+ * runner's host entry.
  */
 import { describe, expect, test } from "bun:test"
 
 import { toHex, utf8 } from "../../src/crypto/encoding"
 import { hash } from "../../src/crypto/hash"
-import { baseKey, buildKey, type Build } from "../../src/deploy/builds"
+import {
+  baseKey,
+  buildKey,
+  buildSalt,
+  type Build,
+} from "../../src/deploy/builds"
 import { readDeployV2Payload } from "../../src/deploy/message"
 import { hex, image, payload } from "../support/payload-v2"
 
@@ -333,5 +340,101 @@ describe("CO4: the base key", () => {
       expect(() => key(build, lacking)).toThrow(
         expect.objectContaining({ code: "invalid_argument" })
       )
+  })
+})
+
+/** The salt as CO4 writes it: the first 32 hex characters of the hash of this text. */
+const saltOf = (written: string) =>
+  toHex(hash("zekno/v1/build-salt", utf8(written))).slice(0, 32)
+
+describe("CO4: the build salt of a build with secrets (step 1b, item 12 (a))", () => {
+  const listing = [
+    { name: "NPM_TOKEN", hash: hex(8) },
+    { name: "OTHER", hash: hex(9) },
+  ]
+  const reading = { ...FULL.dockerfile, secrets: ["NPM_TOKEN", "OTHER"] }
+
+  test("the text it hashes: the app, then each build secret and its listed hash in the build's order", () => {
+    const written = `["web",[["NPM_TOKEN","${hex(8)}"],["OTHER","${hex(9)}"]]]`
+    expect(buildSalt("web", reading, listing)).toBe(saltOf(written))
+    const one = `["shop",[["OTHER","${hex(9)}"]]]`
+    expect(buildSalt("shop", { secrets: ["OTHER"] }, listing)).toBe(saltOf(one))
+  })
+
+  test("32 lowercase hex, so zekno-<salt> is one host name label", () => {
+    const salt = buildSalt("web", reading, listing)
+    expect(salt).toMatch(/^[0-9a-f]{32}$/)
+    expect(`zekno-${salt}`).toMatch(/^[a-z0-9-]{1,63}$/)
+    // Its own domain: never the start of the build key.
+    expect(buildKey(reading, listing).startsWith(salt)).toBe(false)
+  })
+
+  test("the same app and listed hashes give the same salt, whatever else the build or the listing holds", () => {
+    const salt = buildSalt("web", reading, listing)
+    // Another pack, recipe, arguments, network and fresh: the same salt.
+    for (const other of [
+      FULL.railpack,
+      { ...DOCKERFILE, secrets: reading.secrets },
+    ])
+      expect(buildSalt("web", other, listing)).toBe(salt)
+    // The listing in another order, or with a secret the build does not read.
+    const more = [{ name: "LATER", hash: hex(7) }, ...listing].reverse()
+    expect(buildSalt("web", reading, more)).toBe(salt)
+  })
+
+  test("another app, another listed hash and another secret name each give another salt", () => {
+    const salt = buildSalt("web", reading, listing)
+    const others = [
+      buildSalt("shop", reading, listing),
+      buildSalt("web", reading, [
+        listing[0]!,
+        { name: "OTHER", hash: hex(77) },
+      ]),
+      buildSalt("web", reading, [
+        { name: "NPM_TOKEN", hash: hex(78) },
+        listing[1]!,
+      ]),
+      buildSalt("web", { secrets: ["NPM_TOKEM", "OTHER"] }, [
+        { name: "NPM_TOKEM", hash: hex(8) },
+        listing[1]!,
+      ]),
+      buildSalt("web", { secrets: ["NPM_TOKEN"] }, listing),
+    ]
+    expect(new Set([salt, ...others]).size).toBe(others.length + 1)
+  })
+
+  test("defined only for a build with secrets the listing names, and an app's name", () => {
+    const throws = (run: () => unknown) =>
+      expect(run).toThrow(expect.objectContaining({ code: "invalid_argument" }))
+    throws(() => buildSalt("web", { secrets: [] }, listing))
+    throws(() => buildSalt("web", reading, [listing[0]!]))
+    throws(() => buildSalt("web", reading, []))
+    throws(() => buildSalt("web", { secrets: "NPM_TOKEN" } as never, listing))
+    throws(() => buildSalt("web", { secrets: [1] } as never, listing))
+    throws(() =>
+      buildSalt("web", reading, [
+        { name: "NPM_TOKEN", hash: 1 },
+        listing[1]!,
+      ] as never)
+    )
+    for (const app of ["", "Web", "web app", 7, null])
+      throws(() => buildSalt(app as never, reading, listing))
+  })
+
+  test("it takes the listing's names and fingerprints only, never a value", () => {
+    expect(buildSalt.length).toBe(3)
+    const salt = buildSalt("web", reading, listing)
+    // A value made for this test, beside each entry, is never read.
+    const marker = `marker-${crypto.randomUUID()}`
+    const withValues = listing.map((secret) => ({ ...secret, value: marker }))
+    expect(buildSalt("web", reading, withValues)).toBe(salt)
+    // The deploy's own listing, with versions, gives the same salt as the bare pairs.
+    expect(buildSalt("web", reading, DEPLOY_LISTS)).toBe(
+      buildSalt(
+        "web",
+        reading,
+        DEPLOY_LISTS.map(({ name, hash }) => ({ name, hash }))
+      )
+    )
   })
 })

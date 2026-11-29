@@ -51,18 +51,22 @@ export async function runnerJson(
   }
 }
 
-/** A session given `text`, read to its end: its frames and its exit status. */
+/** A session given `text`, read to its end: its frames, its exit status, and its whole output, as a relay reads it. */
 export async function sessionOf(
   run: InStandIn,
   places: Places,
   text: string,
   timeoutMs = 15 * MINUTE
-): Promise<Frames & { readonly code: number }> {
+): Promise<Frames & { readonly code: number; readonly output: string }> {
   const answer = await run(runnerCommand(places, "session"), {
     stdin: { text },
     timeoutMs,
   })
-  return { ...framesOf(answer.stdout), code: answer.code }
+  return {
+    ...framesOf(answer.stdout),
+    code: answer.code,
+    output: answer.stdout,
+  }
 }
 
 /** The runner's `state.json`, parsed. */

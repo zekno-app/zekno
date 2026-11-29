@@ -2,8 +2,9 @@
  * The build entry of the signed deploy's version 2: a build of an image on
  * the server, from source zekno packed (specs/016-build-from-source,
  * contracts/core.md CO1 to CO4; 014's contracts/message.md, F20 to F30). The
- * name of a built image, the entry's schema, its key and the rules that look
- * across the deploy's builds (F6) are here, and the image reference grammar
+ * name of a built image, the entry's schema, its key, the salt of a build
+ * with secrets (step 1b) and the rules that look across the deploy's builds
+ * (F6) are here, and the image reference grammar
  * (CO3, from `image-ref.ts`) is given from here too;
  * `message.ts` reads them as part of the payload, and `carried-out.ts` says
  * which builds this release carries out (CO7).
@@ -270,6 +271,45 @@ export function baseKey(
   listed: readonly ListedSecret[]
 ): string {
   return buildKey({ ...build, fresh: null }, listed)
+}
+
+/**
+ * The salt of a build that reads named secrets (CO4; FR-037d, FR-037e; item
+ * 12 (a), as check L15 settled it on 2026-11-28): the first 32 characters of
+ * the hex of `hash("zekno/v1/build-salt", …)` of the UTF-8 of
+ * `JSON.stringify([app, [[secret name, its listed hash]…]])`, the pairs in
+ * the build's order of `secrets`. The runner names its host entry
+ * `zekno-<salt>` (`--add-host`, RB7), so a step built with a secret is
+ * reused only by a build of the same app that reads the same secrets with
+ * the same sealed values. It takes the listing's names and fingerprints
+ * only, never a value. Defined only for a build with secrets: a build with
+ * none, a build secret the listing does not name, or an app outside
+ * `APP_NAME` throws.
+ */
+export function buildSalt(
+  app: string,
+  build: Pick<BuildRecipe, "secrets">,
+  listed: readonly ListedSecret[]
+): string {
+  const hashes = new Map(listed.map((secret) => [secret.name, secret.hash]))
+  if (
+    !isText(app) ||
+    !APP_NAME.test(app) ||
+    !Array.isArray(build?.secrets) ||
+    build.secrets.length === 0 ||
+    !build.secrets.every((name) => isText(name) && isText(hashes.get(name)))
+  )
+    throw new CoreError(
+      "invalid_argument",
+      "A build's salt is made of its app and the secrets the deploy lists for it."
+    )
+  const bytes = utf8(
+    JSON.stringify([
+      app,
+      build.secrets.map((name) => [name, hashes.get(name)!]),
+    ])
+  )
+  return toHex(hash("zekno/v1/build-salt", bytes)).slice(0, 32)
 }
 
 /** A character that goes on a reference: after a built image's name, it would make the name another (CO2). */

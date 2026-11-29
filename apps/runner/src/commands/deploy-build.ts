@@ -89,16 +89,21 @@ const NONE: BuildPlan = { reuse: [], toBuild: [], facts: undefined }
 
 /**
  * K14b's answer for a deploy (RB5): `docker_too_old` with the versions, or
- * `no_build_plugin`; undefined when Docker can build. A Docker whose engine
- * does not answer is `no_build_plugin`: the builder's driver cannot be read
- * as `docker`, which RB5 refuses so, and the deploy's refusals have no
- * `no_docker` (CO10; only `builder` names it, RB17).
+ * `no_build_plugin`; with `secrets`, a build not kept that reads named
+ * secrets, also `docker_unchecked` with the versions, on a Docker newer than
+ * the check covered (item 12 (i)); undefined when Docker can build. A
+ * Docker whose engine does not answer is `no_build_plugin`: the builder's
+ * driver cannot be read as `docker`, which RB5 refuses so, and the deploy's
+ * refusals have no `no_docker` (CO10; only `builder` names it, RB17).
  */
-function dockerRefusal(facts: DockerFacts): RunnerReport | undefined {
-  const can = canBuild(facts)
+function dockerRefusal(
+  facts: DockerFacts,
+  secrets: boolean
+): RunnerReport | undefined {
+  const can = canBuild(facts, { secrets })
   if (can.can === "yes") return undefined
-  if (can.can === "docker_too_old")
-    return { outcome: "refused", reason: "docker_too_old", docker: can.docker }
+  if (can.can === "docker_too_old" || can.can === "docker_unchecked")
+    return { outcome: "refused", reason: can.can, docker: can.docker }
   return { outcome: "refused", reason: "no_build_plugin" }
 }
 
@@ -107,7 +112,8 @@ function dockerRefusal(facts: DockerFacts): RunnerReport | undefined {
  * K14a: each build is kept when the state K4 to K14 read (`state`) records
  * its key for the app and Docker still has its image (`keptBuilds`). Only
  * when a build is not kept: K14b, Docker's facts held to RB5
- * (`docker_too_old`, `no_build_plugin`); then K14c, the least free space of
+ * (`docker_too_old`, `no_build_plugin`, and `docker_unchecked` when a build
+ * not kept reads named secrets); then K14c, the least free space of
  * the places a build writes to against `LIMITS.diskFloorBytes`, `low_disk`
  * with `disk` below it (RB6; a place that cannot be read is free 0). A work
  * folders' parent that is not private throws (`unpackedDir`), as a runner's
@@ -130,7 +136,8 @@ export async function planBuilds(
   if (toBuild.length === 0) return { reuse, toBuild, facts: undefined }
   // K14b.
   const facts = await dockerFacts(dir)
-  const refusal = dockerRefusal(facts)
+  const secrets = toBuild.some((build) => build.secrets.length > 0)
+  const refusal = dockerRefusal(facts, secrets)
   if (refusal !== undefined) return refusal
   // K14c, once per deploy, before the number.
   const places = buildPlaces(dir, await dockerRoot(dir))
@@ -217,6 +224,8 @@ export type BuildRun = {
   /** The `building` K17 wrote: the run token, `since` and the limit. */
   readonly building: Building
   readonly serverSecretKey: ServerSecretKey
+  /** The secrets K16 opened, by name: a build's named secrets reach its client from here (RB7). */
+  readonly secrets: Readonly<Record<string, string>>
   readonly onBuild: BuildSink
   readonly seams?: BuildSeams
 }
@@ -331,6 +340,7 @@ async function buildOne(
         build,
         building,
         facts,
+        secrets: run.secrets,
         onLine: (line) => run.onBuild({ event: "build_line", key, line }),
       },
       seams.timeoutProgram === undefined

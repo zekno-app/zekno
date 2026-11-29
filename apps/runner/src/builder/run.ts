@@ -8,7 +8,9 @@
  * (`workFolder()`, outside the runner's folder) and the source policy
  * written into it (`policy.ts`, item 17 (c)). The client starts with
  * `Bun.spawn`, no shell: RB7's list (`args.ts`), the environment of
- * `buildEnv` and nothing else, its working folder the work folder. Its
+ * `buildEnv` and nothing else, its working folder the work folder. A build
+ * that reads named secrets gets their values, as K16 opened them, in that
+ * environment only, under the runner's names (step 1b, FR-037). Its
  * standard error goes to `progress.ts`; its standard output is drained and
  * dropped. Its standard input gets the checked pack again, each piece's
  * fingerprint checked before it is opened, and each header given the
@@ -27,7 +29,7 @@
  * started, its work folder, when it must end, its exit status, and how to
  * signal and stop it, so that under `timeout` nothing of the build is left.
  *
- *   const client = startClient({ dir, app, verified, serverSecretKey, build, building, facts, onLine })
+ *   const client = startClient({ dir, app, verified, serverSecretKey, build, building, facts, secrets, onLine })
  *   const ended = await client.ended   // { code, input, timedOut, seen }
  *   client.kill("SIGTERM")             // or await client.stop(): asked, then killed
  */
@@ -48,6 +50,7 @@ import {
   clientCommand,
   dockerfileArgs,
   KILL_AFTER_SECONDS,
+  secretValues,
   timeoutProgram,
 } from "./args"
 import type { DockerFacts } from "./facts"
@@ -68,6 +71,8 @@ export type ClientInput = {
   readonly building: Pick<Building, "sequence" | "since" | "limit" | "run">
   /** What Docker said of itself at K14b (RB5): the context, and whether buildx has `--policy`. */
   readonly facts: Pick<DockerFacts, "context" | "policy">
+  /** The secrets K16 opened, by name: the build's named secrets go to its client from here, nowhere else (RB7). */
+  readonly secrets: Readonly<Record<string, string>>
   /** Each line of the plain form, for a `build_line` event (RB9). */
   readonly onLine: LineSink
 }
@@ -338,8 +343,14 @@ export function startClient(
     context: facts.context,
     policyReset: facts.policy,
     work,
+    listed: input.verified.deploy.secrets,
   })
-  const env = buildEnv({ dir, run: building.run, policy })
+  const env = buildEnv({
+    dir,
+    run: building.run,
+    policy,
+    secrets: secretValues(build, input.secrets),
+  })
   const program =
     options.timeoutProgram === undefined
       ? timeoutProgram()

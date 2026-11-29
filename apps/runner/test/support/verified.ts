@@ -34,19 +34,27 @@ export async function server() {
 }
 export type Server = Awaited<ReturnType<typeof server>>
 
-/** A deploy of `web` made against 0 with these builds, signed by the admin and verified by core on the server's state. */
-export async function deployOf(s: Server, builds: readonly BuildRecipeInput[]) {
-  const { envelope } = await buildDeployV2({
+/**
+ * A deploy of `web` made against 0 with these builds, signed by the admin
+ * and verified by core on the server's state. `values` are the secrets it
+ * lists, each sealed for the server, none when left out.
+ */
+export async function deployOf(
+  s: Server,
+  builds: readonly BuildRecipeInput[],
+  values: Record<string, string> = {}
+) {
+  const { envelope, records } = await buildDeployV2({
     trust: s.trust,
     serverId: s.keys.serverId,
     signer: s.signer,
     previous: 0,
-    values: {},
+    values,
     builds,
   })
   const result = verifyDeployV2({
     envelope,
-    records: [],
+    records,
     held: () => undefined,
     state: s.state,
     now: new Date(),

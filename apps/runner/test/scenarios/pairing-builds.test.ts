@@ -398,8 +398,8 @@ describe("this runner on a folder runner 0.1.1 left (RB18, CO18, FR-085)", () =>
   )
 })
 
-describe("this runner, of step 1, handed what it does not carry out yet (RB18, CO18, FR-083)", () => {
-  test("a Railpack build, or a Dockerfile build with secrets, is unsupported_version at pack and at deploy: no number used, nothing staged, Docker not called", async () => {
+describe("this runner, of step 1b, handed what it does not carry out yet (RB18, CO18, FR-083)", () => {
+  test("a Railpack build, with or without secrets, is unsupported_version at pack and at deploy: no number used, nothing staged, Docker not called", async () => {
     const w = await serverBy(THIS_RUNNER)
     expect(RUNNER_PROTOCOL).toBe(6)
     w.docker.app("web", { web: 1 })
@@ -421,7 +421,8 @@ describe("this runner, of step 1, handed what it does not carry out yet (RB18, C
         plan: { hash: "e".repeat(64), size: 1, piece: "f".repeat(64) },
       },
     }
-    const withSecrets: BuildRecipeInput = { ...recipe, secrets: ["GREETING"] }
+    // A Dockerfile build that reads a secret is carried out since step 1b (pairing-build-secrets.test.ts); Railpack's stays refused (FR-037h).
+    const withSecrets: BuildRecipeInput = { ...railpack, secrets: ["GREETING"] }
     const unsupported = {
       events: [],
       result: { outcome: "refused", reason: "unsupported_version" },

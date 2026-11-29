@@ -5,11 +5,14 @@
  * One fixed argument list, passed as a list with no shell, so no signed
  * value can ever be read as more than the one argument it is. Nothing in it
  * is taken from a deploy but the app's name, the key, the Dockerfile's path,
- * the target, the network and the plain build arguments, each checked again
- * here though the deploy's schema checked it already:
+ * the target, the network, the plain build arguments and the names of the
+ * secrets the build reads, each checked again here though the deploy's
+ * schema checked it already:
  *
  *   dockerfileArgs(input)   // ["buildx", "build", "--builder", ..., "-"]
  *   buildEnv(input)         // the client's whole environment
+ *   secretValues(build, opened)
+ *                           // the values buildEnv hands on, in the build's order
  *   clientCommand(list, { timeout, seconds })
  *                           // ["/usr/bin/timeout", "-k", "2", "<seconds>", "docker", ...list]
  *
@@ -22,15 +25,27 @@
  * (a): the client runs under `/usr/bin/timeout -k 2` on a server that has
  * it, and without it on one that does not.
  *
- * The slots of step 1b, a build's secrets and its salt host, are inputs
- * left empty here: a runner of step 1 refuses a build with secrets before
- * the number (RB18).
+ * Step 1b (FR-037, FR-037d): each secret the build names is `--secret
+ * id=<NAME>,env=ZEKNO_BUILD_SECRET_<i>`, in the signed order, and its value
+ * reaches the client only in its environment under that variable, never
+ * under its own name, never in the list, a file, the state, a record, an
+ * event or a log. A build with secrets also gets `--add-host
+ * zekno-<salt>:127.0.0.1`, the salt core's `buildSalt` of the app and the
+ * listed fingerprints of its secrets, never a value: item 12 (a), as check
+ * L15 settled it on 2026-11-28 (two salts never shared a step, at the floor
+ * and the newest, on both stores), so a step built with a secret is reused
+ * only by a build of the same app that reads the same secrets with the same
+ * sealed values.
  */
 import {
+  buildSalt,
   builtImageName,
+  isCredentialName,
   isNeverGivenArg,
+  LIMITS,
   SECRET_NAME,
   type Build,
+  type ListedSecret,
 } from "@workspace/core"
 import { accessSync, constants, statSync } from "node:fs"
 import { isAbsolute, join } from "node:path"
@@ -66,12 +81,27 @@ const TARGET = /^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$/
 /** A run token, as the state holds it (CO13). */
 const RUN_TOKEN = /^[0-9a-f]{32}$/
 
+/** The address a salt host names: the build's own loopback, which no step needs to reach by that name. */
+const SALT_ADDRESS = "127.0.0.1"
+
+/**
+ * The variable the client gets the build's `index`th secret under (RB7
+ * "Environment", the "Names" table; FR-037): the runner's name, never the
+ * secret's own, so no secret can act as a setting of the client.
+ */
+export const secretVariable = (index: number): string =>
+  `ZEKNO_BUILD_SECRET_${index}`
+
 /** What the list is made of: the signed build, and what the runner knows of this deploy and this server. */
 export type ArgsInput = {
   /** The app's name, checked by core when the tag is made. */
   readonly app: string
-  /** The signed build: a Dockerfile build. */
-  readonly build: Pick<Build, "key" | "builder" | "args" | "network" | "fresh">
+  /** The signed build: a Dockerfile build. Its `secrets` left out reads as none, as the Linux checks build their lists. */
+  readonly build: Pick<
+    Build,
+    "key" | "builder" | "args" | "network" | "fresh"
+  > &
+    Partial<Pick<Build, "secrets">>
   /** The deploy's number: the build is fresh when its `fresh` equals it (FR-021a). */
   readonly sequence: number
   /** The current context's name, which is also its builder's (RB5). */
@@ -80,10 +110,12 @@ export type ArgsInput = {
   readonly policyReset: boolean
   /** The build's own work folder, an absolute path: it receives `meta.json`. */
   readonly work: string
-  /** Step 1b's secrets (`--secret id=<NAME>,env=ZEKNO_BUILD_SECRET_<i>`): left empty in step 1. */
-  readonly secrets?: readonly []
-  /** Step 1b's salt host (`--add-host zekno-<salt>:127.0.0.1`): left empty in step 1. */
-  readonly salt?: null
+  /**
+   * The deploy's listing of its secrets, each name and the fingerprint of
+   * its sealed value, never a value: a build with secrets takes its salt
+   * from it (item 12 (a)). Not needed for a build without.
+   */
+  readonly listed?: readonly ListedSecret[]
 }
 
 function refuse(message: string): never {
@@ -122,23 +154,64 @@ function signedArgs(args: ArgsInput["build"]["args"]): string[] {
 }
 
 /**
+ * The build's named secrets (FR-037, FR-037a, FR-037b): `--secret
+ * id=<NAME>,env=ZEKNO_BUILD_SECRET_<i>` for each, in the signed order, `i`
+ * from 0. The builder mounts each under its own name and the client reads
+ * its value from the runner's variable; never `src=`, so no file holds a
+ * value. A name core would not sign (not a secret's name, a credential name
+ * the builder would send to a host, named twice, more than 32) throws.
+ */
+function secretArgs(secrets: readonly string[]): string[] {
+  if (
+    !Array.isArray(secrets) ||
+    secrets.length > LIMITS.buildSecretsPerBuild ||
+    new Set(secrets).size !== secrets.length
+  )
+    refuse("A build names at most 32 secrets, each once.")
+  return secrets.flatMap((name, index) => {
+    if (
+      typeof name !== "string" ||
+      !SECRET_NAME.test(name) ||
+      isCredentialName(name)
+    )
+      refuse(`${JSON.stringify(name)} is not a secret a build is given.`)
+    return ["--secret", `id=${name},env=${secretVariable(index)}`]
+  })
+}
+
+/**
+ * Item 12 (a): `--add-host zekno-<salt>:127.0.0.1` for a build with
+ * secrets, the salt core's `buildSalt` of the app and the listed
+ * fingerprints; nothing for a build without. Throws, as core does, for a
+ * build secret the listing does not name.
+ */
+function saltArgs(
+  app: string,
+  build: Pick<Build, "secrets">,
+  listed: readonly ListedSecret[]
+): string[] {
+  if (build.secrets.length === 0) return []
+  const salt = buildSalt(app, build, listed)
+  return ["--add-host", `zekno-${salt}:${SALT_ADDRESS}`]
+}
+
+/**
  * RB7's list for a Dockerfile build, exactly and in its order, without the
  * leading `docker`: `--builder` the current context's name, `--file` the
  * signed path inside the pack, `--target` when signed, `--network` as
  * signed, the app's cache space, the ten proxy names empty, the signed
- * arguments in their order, `--no-cache --pull` for a fresh build,
- * `--policy reset=true` when buildx has it, no attestations, the tag
- * `zekno.invalid/<app>:<key>`, the metadata file in the work folder, the
- * raw progress, and `-`: the checked pack on standard input. Throws for any
- * value core would not have signed, a Railpack build (step 2) and a build
- * with secrets or a salt (step 1b).
+ * arguments in their order, each named secret's `--secret` in its order and
+ * the salt host when there is one (step 1b), `--no-cache --pull` for a
+ * fresh build, `--policy reset=true` when buildx has it, no attestations,
+ * the tag `zekno.invalid/<app>:<key>`, the metadata file in the work folder,
+ * the raw progress, and `-`: the checked pack on standard input. Throws for
+ * any value core would not have signed and for a Railpack build (step 2).
  */
 export function dockerfileArgs(input: ArgsInput): string[] {
   const { app, build, sequence, context, policyReset, work } = input
   if (build.builder.name !== "dockerfile")
     refuse("Only a Dockerfile build has this list; Railpack is step 2's.")
-  if ((input.secrets?.length ?? 0) > 0 || (input.salt ?? null) !== null)
-    refuse("A build's secrets and salt are step 1b's.")
+  const secrets = build.secrets ?? []
   if (context === null || !CONTEXT.test(context))
     refuse("The builder is the current context's, by a name Docker allows.")
   const { dockerfile, target } = build.builder
@@ -157,6 +230,8 @@ export function dockerfileArgs(input: ArgsInput): string[] {
     ...["--build-arg", `BUILDKIT_CACHE_MOUNT_NS=zekno-${app}`],
     ...PROXY_NAMES.flatMap((name) => ["--build-arg", `${name}=`]),
     ...signedArgs(build.args),
+    ...secretArgs(secrets),
+    ...saltArgs(app, { secrets }, input.listed ?? []),
     ...(fresh ? ["--no-cache", "--pull"] : []),
     ...(policyReset ? ["--policy", "reset=true"] : []),
     ...["--provenance=false", "--sbom=false"],
@@ -175,17 +250,36 @@ export type EnvInput = {
   readonly run: string
   /** The source policy's path in the work folder (`policy.ts`, item 17 (c)). */
   readonly policy: string
+  /**
+   * The values of the build's named secrets, in its order of `secrets`, as
+   * K16 opened them (`secretValues`): the `i`th goes under
+   * `ZEKNO_BUILD_SECRET_<i>`. Empty, or left out, for a build without
+   * secrets; `run.ts` always passes them.
+   */
+  readonly secrets?: readonly string[]
 }
 
 /**
  * The client's whole environment (FR-033a): what Docker needs of the
  * runner's (`dockerEnv`), buildx's own folder, buildx's git facts off, the
- * run token, and the source policy's path. Nothing else of the runner's
- * environment; never a secret, never `BUILDKIT_SYNTAX`.
+ * run token, the source policy's path, and each named secret's value under
+ * the runner's name for it (FR-037). Nothing else of the runner's
+ * environment; never a secret under its own name, never `BUILDKIT_SYNTAX`.
+ * A value with a NUL, which no environment can hold, or more than 32
+ * values throw, naming no value.
  */
 export function buildEnv(input: EnvInput): Record<string, string> {
   if (!RUN_TOKEN.test(input.run)) refuse("A run token is 32 hex.")
   if (!isAbsolute(input.policy)) refuse("The source policy's path is absolute.")
+  const { secrets = [] } = input
+  if (!Array.isArray(secrets) || secrets.length > LIMITS.buildSecretsPerBuild)
+    refuse("A build reads at most 32 secrets.")
+  const values: Record<string, string> = {}
+  for (const [index, value] of secrets.entries()) {
+    if (typeof value !== "string" || value.includes("\0"))
+      refuse("A build secret's value is text without a NUL.")
+    values[secretVariable(index)] = value
+  }
   return {
     ...dockerEnv(),
     BUILDX_CONFIG: buildxConfig(input.dir),
@@ -193,7 +287,26 @@ export function buildEnv(input: EnvInput): Record<string, string> {
     BUILDX_GIT_LABELS: "0",
     ZEKNO_BUILD_RUN: input.run,
     [SOURCE_POLICY_VARIABLE]: input.policy,
+    ...values,
   }
+}
+
+/**
+ * The values of `build`'s named secrets, in its order, from the secrets K16
+ * opened, by name (`opened`): what `buildEnv` hands the client. A build
+ * secret K16 did not open throws, naming no value; an inherited name such
+ * as `constructor` is never one.
+ */
+export function secretValues(
+  build: Pick<Build, "secrets">,
+  opened: Readonly<Record<string, string>>
+): string[] {
+  return build.secrets.map((name) => {
+    const value = Object.hasOwn(opened, name) ? opened[name] : undefined
+    if (typeof value !== "string")
+      refuse(`The secret ${JSON.stringify(name)} was not opened for the build.`)
+    return value
+  })
 }
 
 /**

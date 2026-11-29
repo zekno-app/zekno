@@ -7,7 +7,12 @@
  * made whatever `observe` did. No process starts here, Docker least of all.
  */
 import { describe, expect, test } from "bun:test"
-import { generateServerKeyPair, serverIdOf } from "@workspace/core"
+import {
+  buildKey,
+  generateServerKeyPair,
+  serverIdOf,
+  type Build,
+} from "@workspace/core"
 
 import { file } from "../../code-packs"
 import { payloadOf } from "../../deploy-v2"
@@ -204,6 +209,52 @@ describe("a check's world through the runner", () => {
     expect((payload.builds as { key: string }[]).map((b) => b.key)).toEqual(
       [...sent.keys].sort()
     )
+  })
+
+  test("a deploy whose build reads a secret it sets: the key takes the listing, the record sent sealed; a later deploy lists it again, unsent, with the same fingerprint", async () => {
+    const stand = standIn(
+      () => `{"result":{"outcome":"started","app":"${APP}","sequence":1}}`
+    )
+    const world = runnerWorld(stand.run, { root: ROOT, apps: [APP] })
+    await world.setUp()
+    const value = "zekno-world-marker-0123456789abcdef"
+    const files = [file("Dockerfile", "FROM x\n")]
+    const first = await world.deploy(
+      APP,
+      files,
+      { secrets: ["NPM_TOKEN"] },
+      { values: { NPM_TOKEN: value } }
+    )
+    expect(first.listed.map((each) => each.name)).toEqual(["NPM_TOKEN"])
+    expect(first.records).toHaveLength(1)
+    const lines = stand.calls.at(-1)!.stdin!.trim().split("\n")
+    const deploy = JSON.parse(lines.at(-1)!).input
+    expect(deploy.records).toHaveLength(1)
+    const build = (payloadOf(deploy.envelope).builds as Build[])[0]!
+    expect(build.secrets).toEqual(["NPM_TOKEN"])
+    expect(build.key).toBe(first.key)
+    expect(first.key).toBe(buildKey(build, first.listed))
+    expect(first.key).not.toBe((await world.sign(APP, files)).key)
+    // What a relay passes on holds the value only sealed.
+    expect(first.sent).toBe(stand.calls.at(-1)!.stdin!)
+    expect(first.sent).not.toContain(value)
+    expect(first.output).toBe(
+      `{"result":{"outcome":"started","app":"${APP}","sequence":1}}`
+    )
+
+    const again = await world.deploy(
+      APP,
+      [file("Dockerfile", "FROM y\n")],
+      { secrets: ["NPM_TOKEN"] },
+      { held: first.records }
+    )
+    expect(again.listed).toEqual(first.listed)
+    expect(again.records).toEqual([])
+    const resent = JSON.parse(
+      stand.calls.at(-1)!.stdin!.trim().split("\n").at(-1)!
+    ).input
+    expect(resent.records).toEqual([])
+    expect(payloadOf(resent.envelope).previous).toBe(1)
   })
 
   test("a deploy with no build and a Compose text of its own: that text signed, nothing sent before it", async () => {

@@ -8,12 +8,15 @@
  * `ubuntu-24.04`, x86-64, run 46113655947 on `bfb4efb`): the build plugin
  * the floor engine, 29.5.0, was checked with. Real Docker: job
  * `older-engine` (B5) on 29.4.3, Ubuntu's `docker.io` with and without its
- * buildx (0.30.1), and `floor-no-buildx`.
+ * buildx (0.30.1), and `floor-no-buildx`. A build with secrets on an
+ * engine or buildx newer than `COVERED` is `docker_unchecked` (T196, item
+ * 12 (i)); `covered.test.ts` holds `COVERED` to the newest leg checked.
  */
 import { afterEach, describe, expect, test } from "bun:test"
 import { chmodSync, realpathSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
+import { COVERED } from "../../src/builder/covered"
 import {
   BUILDX_FLOOR,
   canBuild,
@@ -325,6 +328,92 @@ describe("dockerFacts and the buildx floor (T074)", () => {
       can: "docker_too_old",
       docker: { engine: "29.6.1", buildx: "0.34.0" },
     })
+  })
+})
+
+describe("canBuild for a build with secrets (T196, item 12 (i))", () => {
+  const AT_COVERED: DockerFacts = { ...ABLE, ...COVERED }
+  const SECRETS = { secrets: true } as const
+
+  test("an engine one patch newer than COVERED: docker_unchecked with both versions", () => {
+    expect(COVERED).toEqual({ engine: "29.10.1", buildx: "0.39.1" })
+    expect(canBuild({ ...AT_COVERED, engine: "29.10.2" }, SECRETS)).toEqual({
+      can: "docker_unchecked",
+      docker: { engine: "29.10.2", buildx: "0.39.1" },
+    })
+  })
+
+  test("a buildx one patch newer: docker_unchecked with both versions", () => {
+    expect(canBuild({ ...AT_COVERED, buildx: "0.39.2" }, SECRETS)).toEqual({
+      can: "docker_unchecked",
+      docker: { engine: "29.10.1", buildx: "0.39.2" },
+    })
+  })
+
+  test("both equal to COVERED, or below it down to the floors: yes", () => {
+    expect(canBuild(AT_COVERED, SECRETS)).toEqual({ can: "yes" })
+    for (const versions of [
+      { engine: "29.10.0", buildx: "0.39.1" },
+      { engine: "29.10.1", buildx: "0.39.0" },
+      { engine: ENGINE_FLOOR, buildx: BUILDX_FLOOR },
+      { engine: "29.10.1-rc.1", buildx: "0.39.1-desktop.1" },
+      { engine: "29.10.1+dfsg1", buildx: "0.39.1" },
+    ])
+      expect(canBuild({ ...ABLE, ...versions }, SECRETS)).toEqual({
+        can: "yes",
+      })
+  })
+
+  test("newer by a minor or a major part, compared as numbers, not as text", () => {
+    for (const versions of [
+      { engine: "29.11.0", buildx: "0.39.1" },
+      { engine: "30.0.0", buildx: "0.39.1" },
+      { engine: "29.10.11", buildx: "0.39.1" },
+      { engine: "29.10.1", buildx: "0.40.0" },
+      { engine: "29.10.1", buildx: "1.0.0" },
+      { engine: "29.10.2-rc.1", buildx: "0.39.1" },
+    ])
+      expect(canBuild({ ...ABLE, ...versions }, SECRETS)).toEqual({
+        can: "docker_unchecked",
+        docker: versions,
+      })
+    // 29.9.9 is below 29.10.1, though it sorts after it as text.
+    expect(canBuild({ ...ABLE, engine: "29.9.9" }, SECRETS)).toEqual({
+      can: "yes",
+    })
+  })
+
+  test("a build without secrets on a newer engine and buildx is not affected; that is builder's can too", () => {
+    const newer = { ...ABLE, engine: "29.10.2", buildx: "0.39.2" }
+    expect(canBuild(newer)).toEqual({ can: "yes" })
+    expect(canBuild(newer, { secrets: false })).toEqual({ can: "yes" })
+  })
+
+  test("the refusals before it come first: no engine, an engine or buildx too old, no plugin, a builder not Docker's", () => {
+    const newer = { ...ABLE, engine: "30.0.0", buildx: "1.0.0" }
+    expect(canBuild({ ...newer, engine: null }, SECRETS)).toEqual({
+      can: "no_docker",
+    })
+    expect(canBuild({ ...newer, buildx: null }, SECRETS)).toEqual({
+      can: "no_build_plugin",
+    })
+    expect(canBuild({ ...newer, driver: "remote" }, SECRETS)).toEqual({
+      can: "no_build_plugin",
+    })
+    expect(canBuild({ ...newer, buildx: "0.30.1" }, SECRETS)).toEqual({
+      can: "docker_too_old",
+      docker: { engine: "30.0.0", buildx: "0.30.1" },
+    })
+  })
+
+  test("through the stand-in: Docker Engine 29.10.2 with buildx v0.39.1, as Docker prints them", async () => {
+    standIn({ engine: "29.10.2", buildx: "v0.39.1" })
+    const facts = await dockerFacts(home())
+    expect(canBuild(facts, SECRETS)).toEqual({
+      can: "docker_unchecked",
+      docker: { engine: "29.10.2", buildx: "0.39.1" },
+    })
+    expect(canBuild(facts)).toEqual({ can: "yes" })
   })
 })
 

@@ -300,6 +300,9 @@ export function checkBuild(
     rmSync(folder, { recursive: true, force: true })
     return MISMATCH
   }
+  // Item 11 (a): every build refuses the line. A build that reads named
+  // secrets would refuse it whatever check L2 had shown (T195, FR-037c), so
+  // no frontend a Dockerfile names is ever handed a secret.
   if (checked.dockerfile !== null && hasSyntaxLine(checked.dockerfile)) {
     rmSync(folder, { recursive: true, force: true })
     return SYNTAX_LINE

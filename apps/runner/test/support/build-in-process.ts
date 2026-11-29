@@ -69,11 +69,20 @@ export async function world(build: ScriptedBuild = {}) {
   return w
 }
 
-/** A deploy of `web` against `previous` with one Dockerfile build for each change, its pieces staged. */
+/**
+ * A deploy of `web` against `previous` with one Dockerfile build for each
+ * change, its pieces staged. `values` are the secrets it lists: GREETING
+ * alone when left out, as `buildDeployV2` lists it.
+ */
 export async function deployOf(
   w: Ready,
   changes: Partial<BuildRecipeInput>[] = [{}],
-  sign: { signer?: Signer; trust?: Ready["newer"]; previous?: number } = {}
+  sign: {
+    signer?: Signer
+    trust?: Ready["newer"]
+    previous?: number
+    values?: Record<string, string>
+  } = {}
 ) {
   const previous = sign.previous ?? 1
   const newer = sign.trust ?? w.newer
@@ -85,6 +94,7 @@ export async function deployOf(
     serverId: w.serverId,
     signer: sign.signer ?? w.signer,
     previous,
+    ...(sign.values === undefined ? {} : { values: sign.values }),
     builds: changes.map((change) => dockerfileBuild(signed, pieces, change)),
   })
   const keys = (payloadOf(envelope).builds as { key: string }[]).map(

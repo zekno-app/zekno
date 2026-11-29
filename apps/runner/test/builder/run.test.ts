@@ -83,6 +83,7 @@ async function world(
       run: TOKEN,
     },
     facts: { context: "default", policy: true },
+    secrets: {},
     onLine: (line) => {
       lines.push(line)
     },

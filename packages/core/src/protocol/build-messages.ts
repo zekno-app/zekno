@@ -56,9 +56,10 @@ export const ReportDiskSchema = z.strictObject({ free: bytes, floor: bytes })
 export type ReportDisk = z.infer<typeof ReportDiskSchema>
 
 /**
- * `docker`, with `docker_too_old`: the engine's version, and buildx's or
- * null. The runner sets `buildx` only when check L2 settles item 11 as (a)
- * and sets a buildx floor; the schema allows both (FR-034a).
+ * `docker`, with `docker_too_old` or `docker_unchecked`: the engine's
+ * version, and buildx's or null (FR-034a, FR-037d). `docker_unchecked` is
+ * step 1b's (item 12 (i)): a build with secrets on an engine or buildx newer
+ * than the newest the runner was checked with.
  */
 export const ReportDockerSchema = z.strictObject({
   engine: dockerVersion,
@@ -118,9 +119,9 @@ export const reportBuildFields = {
 /**
  * Each field of building from source comes only with its own outcome or
  * reason (CO10): `missing` exactly with `pack_missing`, `disk` exactly with
- * `low_disk`, `docker` exactly with `docker_too_old`, `building` only with
- * `busy`, and `build` exactly with `build_failed`, which also carries `app`
- * and `sequence`, since the number was used.
+ * `low_disk`, `docker` exactly with `docker_too_old` or `docker_unchecked`,
+ * `building` only with `busy`, and `build` exactly with `build_failed`,
+ * which also carries `app` and `sequence`, since the number was used.
  */
 export function buildFieldsFit(report: {
   readonly outcome: string
@@ -134,10 +135,12 @@ export function buildFieldsFit(report: {
   readonly build?: unknown
 }): boolean {
   const failed = report.outcome === "build_failed"
+  const dockerReason =
+    report.reason === "docker_too_old" || report.reason === "docker_unchecked"
   return (
     (report.reason === "pack_missing") === (report.missing !== undefined) &&
     (report.reason === "low_disk") === (report.disk !== undefined) &&
-    (report.reason === "docker_too_old") === (report.docker !== undefined) &&
+    dockerReason === (report.docker !== undefined) &&
     (report.building === undefined || report.reason === "busy") &&
     failed === (report.build !== undefined) &&
     (!failed || (report.app !== undefined && report.sequence !== undefined))
@@ -363,8 +366,14 @@ const DRIVER = /^[a-z][a-z0-9-]{0,31}$/
  * versions and buildx's driver, each null when not found; the processor;
  * memory and free disk in bytes, null when not known, and the floor; whether
  * it can build; `stale`, the build refs whose Docker record could not be
- * removed (item 28); and `usage`, the bytes images and the build cache take,
- * only when asked, null when Docker did not say. Versions and numbers only.
+ * removed (item 28); `usage`, the bytes images and the build cache take,
+ * only when asked, null when Docker did not say; and `covered`, the newest
+ * Docker Engine and buildx the runner was checked with for build secrets
+ * (step 1b, item 12 (i); contracts/cli.md CL7 step 8). `covered` is the
+ * runner's own value, whatever the server has, so zekno can stop before
+ * signing a build with secrets on a newer Docker. It is optional: a runner
+ * that carries step 1b sends it, a runner of step 1 does not, and its answer
+ * still reads. Versions and numbers only.
  */
 export const RunnerBuilderSchema = z.strictObject({
   docker: z.strictObject({
@@ -379,5 +388,8 @@ export const RunnerBuilderSchema = z.strictObject({
   can: z.enum(BUILDER_CAN),
   stale: count,
   usage: z.strictObject({ images: bytes, cache: bytes }).nullable().optional(),
+  covered: z
+    .strictObject({ engine: dockerVersion, buildx: dockerVersion })
+    .optional(),
 })
 export type RunnerBuilder = z.infer<typeof RunnerBuilderSchema>

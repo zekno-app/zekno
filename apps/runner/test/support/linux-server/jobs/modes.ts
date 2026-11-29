@@ -8,8 +8,11 @@
  * to assert changes its line (T158 L2, T159 L3, L4 and L4b, T160 L5, T161
  * L6 and L7, T162 L8, L9 and L10, T163 L17, T164 L1, T165 L11, which the
  * CLI's checks hold since its driver and clean-up are the CLI's, on the Mac
- * only). The B checks assert
- * with their files: B4's proof part, the proofs of T168, T169 and T170; B1's
+ * only), and in step 1b T205 L12 to L15, through the runner, while L16
+ * stays a record (plan.md's step 1b item 5 has it assert; T260 writes the
+ * difference into "As built"). The B checks assert
+ * with their files: B4's proof part, the proofs of T168, T169, T170 and
+ * step 1b's T206; B1's
  * Dockerfile part and B4's ARM64 part, the proofs of T168 and T169 on ARM64
  * (T173); B5, T171's proof with T172's part; B2 and B3's fingerprint part,
  * SC-013's comparison (T166). A check that asserts may still only be observed
@@ -137,19 +140,19 @@ export const MODES: Readonly<Record<CheckId, Check>> = {
     at: "apps/cli/test/linux-checks/upload-times.test.ts",
   },
   L12: {
-    mode: "record",
-    at: "apps/runner/test/linux-checks/secrets.test.ts",
+    mode: "assert",
+    at: "apps/runner/test/linux-checks/secret-reads.test.ts",
   },
   L13: {
-    mode: "record",
-    at: "apps/runner/test/linux-checks/secrets.test.ts",
+    mode: "assert",
+    at: "apps/runner/test/linux-checks/secret-reads.test.ts",
   },
   L14: {
-    mode: "record",
+    mode: "assert",
     at: "apps/runner/test/linux-checks/secrets.test.ts",
   },
   L15: {
-    mode: "record",
+    mode: "assert",
     at: "apps/runner/test/linux-checks/secret-salts.test.ts",
   },
   L16: {
@@ -195,6 +198,7 @@ export const MODES: Readonly<Record<CheckId, Check>> = {
       proof: [
         ...DOCKERFILE_PROOFS,
         "apps/cli/test/scenarios/linux-proof-rollback.test.ts",
+        "apps/cli/test/scenarios/linux-proof-secrets.test.ts",
       ],
       ARM64: DOCKERFILE_PROOFS,
     },

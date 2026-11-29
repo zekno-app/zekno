@@ -1,9 +1,15 @@
 /**
  * What this core carries out (specs/016-build-from-source, contracts/core.md
- * CO7 and CO8; FR-037h, FR-082, FR-083): the table at step 1's column, the
- * rows a deploy asks for, and the order of the readers: a deploy that breaks
- * a rule is `malformed` first, and only a well-formed one that asks for a
- * refused row is `unsupported_version`.
+ * CO7 and CO8; FR-037, FR-037b, FR-037h, FR-081, FR-082, FR-083): the table
+ * at step 1b's column, the rows a deploy asks for, and the order of the
+ * readers: a deploy that breaks a rule is `malformed` first, and only a
+ * well-formed one that asks for a refused row is `unsupported_version`.
+ *
+ * Which release carries the lift (T193): step 1b ships with step 1, in runner
+ * 0.1.2-dev.1, so protocol 6's table holds it, and step 1b adds no number of
+ * its own (CO17). If step 1b waits for 0.1.2-dev.2, `build_secrets` is
+ * refused again in this table, and the lift lands with step 2's table and
+ * protocol 7.
  */
 import { describe, expect, test } from "bun:test"
 
@@ -21,7 +27,26 @@ import {
   readDeployV2Payload,
   readDeployV2PayloadBytes,
 } from "../../src/deploy/message"
-import { build, hex, payload, railpackBuild } from "../support/payload-v2"
+import { openSecrets } from "../../src/deploy/open"
+import { RUNNER_PROTOCOL } from "../../src/protocol/session"
+import type { SecretRecord } from "../../src/secrets/secret-record"
+import {
+  deployV2,
+  payloadOf,
+  reason,
+  signV2,
+  verify,
+  world,
+  type World,
+} from "../support/deploy-v2"
+import { setSecret } from "../support/helpers"
+import {
+  build,
+  composeFor,
+  hex,
+  payload,
+  railpackBuild,
+} from "../support/payload-v2"
 
 const ROWS: readonly CarriedOutRow[] = [
   "railpack",
@@ -31,6 +56,40 @@ const ROWS: readonly CarriedOutRow[] = [
   "railpack_no_network",
   "predeploy",
 ]
+
+/** CO7's columns, row by row: true where the row is refused. */
+const COLUMNS: Record<
+  "step 1" | "step 1b" | "step 2",
+  Record<CarriedOutRow, boolean>
+> = {
+  "step 1": {
+    railpack: true,
+    build_secrets: true,
+    railpack_secrets: true,
+    railpack_fresh: true,
+    railpack_no_network: true,
+    predeploy: true,
+  },
+  "step 1b": {
+    railpack: true,
+    build_secrets: false,
+    railpack_secrets: true,
+    railpack_fresh: true,
+    railpack_no_network: true,
+    predeploy: true,
+  },
+  "step 2": {
+    railpack: false,
+    build_secrets: false,
+    railpack_secrets: true,
+    railpack_fresh: true,
+    railpack_no_network: true,
+    predeploy: true,
+  },
+}
+
+/** The column this release carries out: step 1b's, with step 1, in protocol 6 (T193). */
+const SHIPPED = COLUMNS["step 1b"]
 
 const code = (json: unknown) => {
   const read = readDeployV2Payload(json)
@@ -50,7 +109,16 @@ const refusing = (...rows: CarriedOutRow[]): CarriedOutTable =>
     ROWS.map((row) => [row, { refused: rows.includes(row) }])
   ) as unknown as CarriedOutTable
 
+/** The table of one of CO7's columns. */
+const tableOf = (column: Record<CarriedOutRow, boolean>) =>
+  refusing(...ROWS.filter((row) => column[row]))
+
+/** What this release answers a well-formed deploy that asks for these rows. */
+const shippedAnswer = (asked: readonly CarriedOutRow[]) =>
+  asked.some((row) => SHIPPED[row]) ? "unsupported_version" : "read"
+
 const NPM_TOKEN = { name: "NPM_TOKEN", hash: hex(4), version: 1 }
+const OTHER = { name: "OTHER", hash: hex(5), version: 2 }
 const PREDEPLOY = { service: "web", command: ["bun", "migrate"], timeout: 60 }
 /** The payload's own number: `fresh` may be at most this (CO2). */
 const SEQUENCE = 42
@@ -87,11 +155,28 @@ const CASES: [CarriedOutRow, Record<string, unknown>, CarriedOutRow[]][] = [
   ["predeploy", payload({ predeploy: PREDEPLOY }), ["predeploy"]],
 ]
 
-describe("CO7: the table at step 1", () => {
-  test("one entry per row of CO7, in its order, every one refused", () => {
+describe("CO7: the table at step 1b", () => {
+  test("one entry per row of CO7, in its order, each as step 1b's column says", () => {
     expect(Object.keys(CARRIED_OUT)).toEqual([...ROWS])
     for (const row of ROWS)
-      expect([row, CARRIED_OUT[row].refused]).toEqual([row, true])
+      expect([row, CARRIED_OUT[row].refused]).toEqual([row, SHIPPED[row]])
+  })
+
+  test("step 1b lifts build_secrets alone; every other row stays as step 1 had it", () => {
+    for (const row of ROWS)
+      expect([row, COLUMNS["step 1"][row] !== SHIPPED[row]]).toEqual([
+        row,
+        row === "build_secrets",
+      ])
+    expect(SHIPPED.build_secrets).toBe(false)
+  })
+
+  test("the lift is in protocol 6's table, runner 0.1.2-dev.1: step 1b adds no number (CO17, T193)", () => {
+    // Shipped with step 1. Waiting for 0.1.2-dev.2 would refuse
+    // build_secrets here again, and lift it with step 2's table and 7.
+    expect(RUNNER_PROTOCOL).toBe(6)
+    expect(CARRIED_OUT.build_secrets.refused).toBe(false)
+    expect(CARRIED_OUT.railpack.refused).toBe(true)
   })
 
   test("is frozen, all the way down", () => {
@@ -104,8 +189,8 @@ describe("CO7: each row alone", () => {
   test.each(CASES)("%s", (row, json, asked) => {
     const read = formatOf(json)
     expect(rowsAskedFor(read.value)).toEqual(asked)
-    // Refused at step 1.
-    expect(code(json)).toBe("unsupported_version")
+    // As step 1b's column says.
+    expect(code(json)).toBe(shippedAnswer(asked))
     // Refused by a table that refuses only this row; carried out once every row is lifted.
     expect(carriedOut(read, refusing(row))).toEqual({
       ok: false,
@@ -209,17 +294,159 @@ describe("CO7: Dockerfile builds with no secret are carried out", () => {
   })
 })
 
+/** The listed hash of a secret record: the fingerprint of its sealed value. */
+const hashOf = (record: SecretRecord) =>
+  payloadOf(record.envelope).hash as string
+
+/** Sets `name` for web in this world, at version 1. */
+const setFor = (w: World, name: string, value: string) =>
+  setSecret({
+    relay: w.relay,
+    trust: w.trust,
+    server: w.server,
+    signer: w.founder.signer,
+    name,
+    value,
+  })
+
+describe("step 1b: a Dockerfile build that reads named secrets is carried out (FR-037)", () => {
+  test("reads with one secret and with two, with any network and fresh", () => {
+    const secrets = [NPM_TOKEN, OTHER]
+    for (const read of [["NPM_TOKEN"], ["NPM_TOKEN", "OTHER"], ["OTHER"]])
+      for (const network of ["default", "none"] as const)
+        for (const fresh of [null, SEQUENCE]) {
+          const json = payload({
+            secrets,
+            builds: [build({ secrets: read, network, fresh }, secrets)],
+          })
+          expect(rowsAskedFor(formatOf(json).value)).toEqual(["build_secrets"])
+          expect([read, network, fresh, code(json)]).toEqual([
+            read,
+            network,
+            fresh,
+            "read",
+          ])
+        }
+  })
+
+  test("verifyDeployV2 accepts it, and openSecrets opens its secrets; the value is in no signed or kept field", async () => {
+    const w = await world()
+    // A value made for this test, so a search for it finds only where it must be.
+    const marker = `marker-${crypto.randomUUID()}`
+    const record = await setFor(w, "NPM_TOKEN", marker)
+    const made = build({ secrets: ["NPM_TOKEN"] }, [
+      { name: "NPM_TOKEN", hash: hashOf(record) },
+    ])
+    const { envelope } = await deployV2(w, {
+      statements: [record.envelope],
+      builds: [made],
+    })
+    expect(payloadOf(envelope).builds).toEqual([made])
+    const result = verify(w, envelope, { records: [record] })
+    if (!result.ok) throw new Error(result.error.code)
+    expect(result.value.deploy.builds).toEqual([made])
+    expect(openSecrets(result.value, w.server.secretKey)).toEqual({
+      ok: true,
+      value: { NPM_TOKEN: marker },
+    })
+    for (const kept of [
+      JSON.stringify(envelope),
+      JSON.stringify(payloadOf(envelope)),
+      JSON.stringify(record),
+      JSON.stringify(result.value.nextState),
+      JSON.stringify(result.value.deploy),
+    ])
+      expect(kept.includes(marker)).toBe(false)
+  })
+
+  test("a credential name is still malformed, read, signed or handed to the runner (FR-037b, check L14)", async () => {
+    for (const name of [
+      "GIT_AUTH_TOKEN",
+      "git_auth_token",
+      "GIT_AUTH_HEADER",
+      "HTTP_AUTH_TOKEN_GITHUB",
+      "Http_Auth_Header_example",
+    ]) {
+      const secrets = [{ name, hash: hex(9), version: 1 }]
+      const made = build({ secrets: [name] }, secrets)
+      expect([name, code(payload({ secrets, builds: [made] }))]).toEqual([
+        name,
+        "malformed",
+      ])
+    }
+    // A near name is a secret like any other, now carried out.
+    for (const name of ["HTTP_AUTH_TOKEN", "GIT_AUTH_TOKENS"]) {
+      const secrets = [{ name, hash: hex(9), version: 1 }]
+      const made = build({ secrets: [name] }, secrets)
+      expect([name, code(payload({ secrets, builds: [made] }))]).toEqual([
+        name,
+        "read",
+      ])
+    }
+
+    const w = await world()
+    const record = await setFor(w, "GIT_AUTH_TOKEN", "a value")
+    const listed = [{ name: "GIT_AUTH_TOKEN", hash: hashOf(record) }]
+    const made = build({ secrets: ["GIT_AUTH_TOKEN"] }, listed)
+    // zekno never signs it.
+    const signing = deployV2(w, {
+      statements: [record.envelope],
+      builds: [made],
+    })
+    await expect(signing).rejects.toMatchObject({ code: "invalid_argument" })
+    // Signed anyway, by a member's own program: refused, and no number used.
+    const { envelope } = await deployV2(w, { statements: [record.envelope] })
+    const hand = {
+      ...payloadOf(envelope),
+      compose: composeFor("web", [made]),
+      builds: [made],
+    }
+    const signed = await signV2(hand, w.founder.signer)
+    const refused = verify(w, signed, { records: [record] })
+    expect(reason(refused)).toBe("malformed")
+    // The same deploy without the build is accepted: only the build's name is refused.
+    expect(reason(verify(w, envelope, { records: [record] }))).toBe("accepted")
+  })
+
+  test("a Railpack build with secrets is still unsupported_version, even at step 2's column (FR-037h)", async () => {
+    const json = payload({
+      secrets: [NPM_TOKEN],
+      builds: [railpackBuild({ secrets: ["NPM_TOKEN"] }, [NPM_TOKEN])],
+    })
+    const read = formatOf(json)
+    expect(rowsAskedFor(read.value)).toContain("railpack_secrets")
+    expect(code(json)).toBe("unsupported_version")
+    expect(carriedOut(read, tableOf(COLUMNS["step 2"]))).toMatchObject({
+      ok: false,
+      error: { code: "unsupported_version" },
+    })
+
+    const w = await world()
+    const record = await setFor(w, "NPM_TOKEN", "a value")
+    const made = railpackBuild({ secrets: ["NPM_TOKEN"] }, [
+      { name: "NPM_TOKEN", hash: hashOf(record) },
+    ])
+    const { envelope } = await deployV2(w, {
+      statements: [record.envelope],
+      builds: [made],
+    })
+    expect(reason(verify(w, envelope, { records: [record] }))).toBe(
+      "unsupported_version"
+    )
+  })
+})
+
 describe("CO8: the readers that do not judge what a runner carries out", () => {
   test.each(CASES)(
-    "readDeployV2Format and readDeployV2Bytes read %s; the payload readers refuse it",
-    (_, json) => {
+    "readDeployV2Format and readDeployV2Bytes read %s; the payload readers answer as step 1b's column",
+    (_, json, asked) => {
       const read = formatOf(json)
       const bytes = utf8(JSON.stringify(read.value))
       expect(readDeployV2Bytes(bytes).ok).toBe(true)
-      expect(readDeployV2PayloadBytes(bytes)).toEqual({
-        ok: false,
-        error: { code: "unsupported_version", message: expect.any(String) },
-      })
+      const payloadRead = readDeployV2PayloadBytes(bytes)
+      expect(payloadRead.ok ? "read" : payloadRead.error.code).toBe(
+        shippedAnswer(asked)
+      )
     }
   )
 })

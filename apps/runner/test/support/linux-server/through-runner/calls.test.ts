@@ -52,18 +52,17 @@ describe("the runner's commands", () => {
     )
   })
 
-  test("a session is given its text and read to its end: results, events, and lines that were not JSON", async () => {
-    const { run, calls } = fakeRun(() => ({
-      stdout:
-        '{"event":"build","state":"building"}\n{"result":{"outcome":"started"}}\nnot json\n',
-      code: 0,
-    }))
+  test("a session is given its text and read to its end: results, events, lines that were not JSON, and the whole output", async () => {
+    const stdout =
+      '{"event":"build","state":"building"}\n{"result":{"outcome":"started"}}\nnot json\n'
+    const { run, calls } = fakeRun(() => ({ stdout, code: 0 }))
     const frames = await sessionOf(run, places, "text\n", 60_000)
     expect(frames).toEqual({
       results: [{ outcome: "started" }],
       events: [{ event: "build", state: "building" }],
       unreadable: ["not json"],
       code: 0,
+      output: stdout,
     })
     expect(calls[0]!.args).toEqual(runnerCommand(places, "session"))
     expect(calls[0]!.options).toEqual({

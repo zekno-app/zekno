@@ -1,45 +1,45 @@
 /**
- * Checks L12, L13, L14 and L16, in record mode (specs/016-build-from-source,
- * T018; FR-089, FR-037, FR-037b, FR-037c, FR-037g; quickstart.md US12;
- * plan step 1b item 1), run from phase 0 so that their records exist
- * before step 1b is built. They run only in the Linux stand-in `gate.ts`
- * names; without ZEKNO_LINUX_SERVER the file prints its one skip line.
- * Each asks `jobs.ts` whether it runs on this leg (L12 and L13 at the floor
- * and the newest, L14 and L16 at the floor). They assert nothing about
- * Docker: each prints one record line and fails only on its own fault.
- * Every build has RB7's list (`rb7.ts`) and `--secret
+ * Checks L14 and L16 (specs/016-build-from-source, T018, T205; FR-037,
+ * FR-037b, FR-037g, FR-089; quickstart.md US12; plan step 1b items 1 and
+ * 5). They run only in the Linux stand-in `gate.ts` names; without
+ * ZEKNO_LINUX_SERVER the file prints its one skip line. Each asks `jobs.ts`
+ * whether it runs on this leg: both in `checks` at the floor, on both
+ * stores. L12 and L13 assert through the runner in secret-reads.test.ts,
+ * L15 in secret-salts.test.ts.
+ *
+ * L14, asserting through the runner of step 1b (T205): a build secret
+ * named `GIT_AUTH_TOKEN`, a credential name (core's `isCredentialName`), is
+ * refused before signing (core's `createDeployV2`, which zekno signs with,
+ * throws, naming no value); a deploy signed by hand whose build reads it
+ * (`readingSigned`, `secret-runner.ts`), sent as zekno sends a deploy, is
+ * `malformed`: no number used, no event, the value in nothing the session
+ * printed. Beside it, L14 keeps its record of what the builder itself does
+ * with that name, as it showed on 2026-11-28 with git in the stand-in: a
+ * step can read it, and the builder sends it as a credential when an `ADD`
+ * fetches a git address from a listener in the stand-in (`git-listener.ts`),
+ * which is why the name is refused. That part asserts nothing about
+ * Docker; without git it says so.
+ *
+ * L16, in record mode: a step writes the secret into the app's cache
+ * folder; a second build, with no secret and no cached step (`--no-cache
+ * --pull`), says whether it reads the earlier contents (FR-037g, for the
+ * docs).
+ *
+ * The records build with RB7's list (`rb7.ts`) and `--secret
  * id=<NAME>,env=ZEKNO_BUILD_SECRET_<i>`; every value is a marker made in
  * the run, and no record, error or Dockerfile holds it (`secret-checks.ts`).
- *
- * L12: a step reads the mounted secret and checks its value by its hash.
- * The record says whether the value is found in the image's files (`docker
- * export`), its history, its metadata (`docker image inspect`, meta.json),
- * and, once Docker's record of the build is removed, anywhere in Docker's
- * root, `/var/lib/containerd` (the build cache) or the check's own folder,
- * which stands in for the runner's (`grep -r -a -l`).
- *
- * L13: a build with a secret and a `# syntax=` line naming a frontend the
- * check's registry serves. The record says whether the registry logged a
- * request for it, and whether the value is in the registry's log, dockerd's
- * log or what the build printed.
- *
- * L14: a secret named `GIT_AUTH_TOKEN`. The record says whether a step
- * could read it, and whether the builder sent it when an `ADD` fetched a
- * git address from a listener in the stand-in (`git-listener.ts`), with
- * the stand-in's git that pins.json pins; without git, it says so.
- *
- * L16: a step writes the secret into the app's cache folder; a second
- * build, with no secret and no cached step (`--no-cache --pull`), says
- * whether it reads the earlier contents.
- *
  * Every command runs in the stand-in. Each check removes what it made
- * there, by name, also after a failure: its container, images, build
- * records and build cache (by each record's id, `cache-records.ts`), the
- * registry or the listener it started, the fixtures' base when its builds
- * pulled it, and its folder.
+ * there, by name, also after a failure: its images, build records and
+ * build cache (by each record's id, `cache-records.ts`), the listener it
+ * started, the fixtures' base when its builds pulled it, its folder, and
+ * through the runner what the runner made.
  */
-import { describe, test } from "bun:test"
+import { describe, expect, test } from "bun:test"
+import { isCredentialName } from "@workspace/core"
 
+import { file } from "../support/code-packs"
+import { GREETING } from "../support/deploy-v2"
+import { BASE, deployText } from "../support/real-build"
 import {
   cacheIds,
   pruneNewCache,
@@ -56,11 +56,7 @@ import {
 import { firstLine } from "../support/linux-server/host/host-lists"
 import { runsHere } from "../support/linux-server/jobs/jobs"
 import {
-  DOCKERD_LOG,
-  foundWords,
   newMarker,
-  searchPlaces,
-  searchStandIn,
   sha256Hex,
 } from "../support/linux-server/build-runs/marker-search"
 import { loadPins } from "../support/linux-server/pins"
@@ -85,14 +81,6 @@ import {
 } from "../support/linux-server/build-runs/rb7"
 import { record } from "../support/linux-server/jobs/record"
 import {
-  inRegistry,
-  REGISTRY_FILES,
-  requestWords,
-  smallImage,
-  startRegistry,
-  stopRegistry,
-} from "../support/linux-server/build-runs/registry"
-import {
   CACHE_ID,
   cacheReadDockerfile,
   cacheReadWords,
@@ -100,14 +88,27 @@ import {
   gitAddDockerfile,
   readingDockerfile,
   readWords,
-  syntaxDockerfile,
 } from "../support/linux-server/checks/secret-checks"
+import {
+  CREDENTIAL,
+  readingSigned,
+} from "../support/linux-server/checks/secret-runner"
+import { withKeepRunning } from "../support/linux-server/checks/reuse-runner"
 import { readInStandIn } from "../support/linux-server/build-runs/stand-in-files"
+import {
+  sessionOf,
+  stateNow,
+} from "../support/linux-server/through-runner/calls"
+import { lastNumberOf } from "../support/linux-server/through-runner/places"
+import {
+  throughRunner,
+  type RunnerWorld,
+} from "../support/linux-server/through-runner/world"
 
-const open = gate("L12, L13, L14 and L16")
+const open = gate("L14 and L16")
 if (!open.ready) console.log(open.skip)
 
-type Id = "L12" | "L13" | "L14" | "L16"
+type Id = "L14" | "L16"
 
 const MINUTE = 60_000
 const ROOT = "/tmp/zekno-check-secrets"
@@ -115,15 +116,14 @@ const HOME = `${ROOT}/home`
 const LISTENER = `${ROOT}/listener`
 const FIXTURES = loadPins().images.fixtures.image
 const SECRET = "NPM_TOKEN"
-const FRONTEND = "check/secret-frontend:1"
-const FRONTEND_REPOSITORY = "check/secret-frontend"
-const SOURCE = "zekno-check-secrets-source:1"
-const EXPORTER = "zekno-check-secrets-export"
 const APPS: Readonly<Record<Id, string>> = {
-  L12: "check-secret-read",
-  L13: "check-secret-syntax",
   L14: "check-secret-git",
   L16: "check-secret-cache",
+}
+// L14 through the runner.
+const L14 = {
+  root: "/tmp/zekno-check-secret-names-runner",
+  app: "check-secret-names",
 }
 
 /** What a check made, for the removal. */
@@ -132,7 +132,6 @@ type Made = {
   readonly results: Built[]
   cache?: readonly string[]
   basePresent?: boolean
-  registry: boolean
   listener: boolean
 }
 
@@ -214,114 +213,9 @@ async function build(
   return built
 }
 
-/** `found` or `not found` in what a call printed, or why it could not be read. */
-async function lookIn(
-  run: InStandIn,
-  args: readonly string[],
-  value: string
-): Promise<string> {
-  const answer = await run(args, { timeoutMs: 5 * MINUTE })
-  if (answer.code !== 0) return `not read (${firstLine(answer)})`
-  return `${answer.stdout}${answer.stderr}`.includes(value)
-    ? "found"
-    : "not found"
-}
-
-async function observeL12(at: Run, value: string): Promise<string> {
-  const built = await build(
-    at,
-    "read",
-    readingDockerfile(FIXTURES, SECRET, sha256Hex(value), at.token),
-    [[SECRET, value]]
-  )
-  if (!built.built)
-    return `${at.version}; ${outcomeWords(built)}; nothing searched`
-  const image = builtName(at.made.options.at(-1)!)
-  await at.run(["docker", "rm", "--force", EXPORTER])
-  await must(at.run, ["docker", "create", "--name", EXPORTER, image])
-  const files = await lookIn(at.run, ["docker", "export", EXPORTER], value)
-  await must(at.run, ["docker", "rm", "--force", EXPORTER])
-  const history = await lookIn(
-    at.run,
-    [
-      "docker",
-      "image",
-      "history",
-      "--no-trunc",
-      "--format",
-      "{{.CreatedBy}}",
-      image,
-    ],
-    value
-  )
-  const inspect = await lookIn(
-    at.run,
-    ["docker", "image", "inspect", image],
-    value
-  )
-  const meta = JSON.stringify(built.metadata ?? {}).includes(value)
-    ? "found"
-    : "not found"
-  const ref = refOf(built.metadata)
-  let removal = "no buildx.build.ref in its metadata, so no record removed"
-  if (ref !== undefined) {
-    const removed = await at.run(
-      rb7Command(
-        ["docker", "buildx", "history", "rm", "--builder", "default", ref],
-        rb7Env({ home: HOME, run: at.token })
-      )
-    )
-    removal =
-      removed.code === 0
-        ? `once its record ${ref} was removed by docker buildx history rm`
-        : `docker buildx history rm ${ref} failed (${firstLine(removed)}), then`
-  }
-  const places = await searchPlaces(at.run, ROOT)
-  const found = await searchStandIn(at.run, value, places)
-  return [
-    at.version,
-    readWords(stepOutput(built.answer.stderr)),
-    `the value in the image's files: ${files}`,
-    `in its history: ${history}`,
-    `in its metadata: docker image inspect ${inspect}, meta.json ${meta}`,
-    `${removal}, the value was ${foundWords(found, places)}`,
-  ].join("; ")
-}
-
-async function observeL13(at: Run, value: string): Promise<string> {
-  at.made.registry = true
-  const registry = await startRegistry(at.run)
-  const image = await smallImage(at.run, SOURCE)
-  try {
-    await registry.push(image.name, FRONTEND)
-  } finally {
-    await image.remove()
-  }
-  const mark = await registry.mark()
-  const built = await build(
-    at,
-    "syntax",
-    syntaxDockerfile(inRegistry(FRONTEND), FIXTURES, SECRET, at.token),
-    [[SECRET, value]]
-  )
-  const asked = await registry.requestsSince(mark, FRONTEND_REPOSITORY)
-  const places = [
-    { path: REGISTRY_FILES.log, name: "the registry's log" },
-    { path: DOCKERD_LOG, name: "dockerd's log" },
-  ]
-  const found = await searchStandIn(at.run, value, places, 120)
-  const printed = `${built.answer.stdout}${built.answer.stderr}`.includes(value)
-  return [
-    at.version,
-    `a # syntax= line naming the registry's frontend, in a build with a secret: ${outcomeWords(built)}`,
-    requestWords(asked, FRONTEND_REPOSITORY),
-    `the value ${foundWords(found, places)}`,
-    `in what the build printed: ${printed ? "found" : "not found"}`,
-  ].join("; ")
-}
-
+/** L14's record: what the builder itself does with a secret of the credential name, as on 2026-11-28. */
 async function observeL14(at: Run, value: string): Promise<string> {
-  const name = "GIT_AUTH_TOKEN"
+  const name = CREDENTIAL
   const readable = await build(
     at,
     "read",
@@ -331,7 +225,7 @@ async function observeL14(at: Run, value: string): Promise<string> {
   const read = readable.built
     ? readWords(stepOutput(readable.answer.stderr))
     : outcomeWords(readable)
-  const said = `${at.version}; with a secret named ${name}: ${read}`
+  const said = `the builder itself: ${at.version}; with a secret named ${name}: ${read}`
   const noGit = await noGitWords(at.run)
   if (noGit !== undefined) return `${said}; ${noGit}`
   at.made.listener = true
@@ -377,17 +271,7 @@ async function observeL16(at: Run, value: string): Promise<string> {
 
 /** Removes, by name, what a check made in the stand-in; gives what it could not. */
 async function cleanUp(run: InStandIn, id: Id, made: Made): Promise<string[]> {
-  const exporter = await run(["docker", "rm", "--force", EXPORTER])
-  const left =
-    exporter.code === 0 || /no such container/i.test(exporter.stderr)
-      ? []
-      : [`${EXPORTER} (${firstLine(exporter)})`]
-  left.push(
-    ...(await removeImages(run, [
-      ...made.options.map(builtName),
-      ...(made.registry ? [inRegistry(FRONTEND), SOURCE] : []),
-    ]))
-  )
+  const left = await removeImages(run, made.options.map(builtName))
   if (made.basePresent === false && (await present(run, FIXTURES)))
     left.push(...(await removeImages(run, [FIXTURES])))
   const records = await removeRecords(
@@ -399,16 +283,12 @@ async function cleanUp(run: InStandIn, id: Id, made: Made): Promise<string[]> {
     console.log(
       `${id} could not remove its build records ${records.join(", ")}; they go with the stand-in`
     )
-  for (const [started, stop] of [
-    [made.listener, () => stopListener(run, LISTENER)],
-    [made.registry, () => stopRegistry(run)],
-  ] as const)
-    if (started)
-      try {
-        await stop()
-      } catch (error) {
-        left.push((error as Error).message)
-      }
+  if (made.listener)
+    try {
+      await stopListener(run, LISTENER)
+    } catch (error) {
+      left.push((error as Error).message)
+    }
   if (made.cache !== undefined)
     try {
       const cache = await pruneNewCache(run, HOME, made.cache)
@@ -431,12 +311,7 @@ async function runCheck(
 ): Promise<void> {
   if (!open.ready) return
   const value = newMarker(`zekno-${id.toLowerCase()}`)
-  const made: Made = {
-    options: [],
-    results: [],
-    registry: false,
-    listener: false,
-  }
+  const made: Made = { options: [], results: [], listener: false }
   let failure: { error: unknown } | undefined
   try {
     const at = await begin(open.inStandIn, id, made)
@@ -459,33 +334,104 @@ async function runCheck(
     )
 }
 
-const CHECKS: readonly [
-  Id,
-  string,
-  (at: Run, value: string) => Promise<string>,
-][] = [
-  [
-    "L12",
-    "a named secret reaches its step and stays out of the image, its history, its metadata and the build cache",
-    observeL12,
-  ],
-  ["L13", "a frontend named by # syntax= in a build with a secret", observeL13],
-  ["L14", "a secret named GIT_AUTH_TOKEN", observeL14],
-  [
-    "L16",
-    "a build with no cached step and a cache folder the app wrote earlier",
-    observeL16,
-  ],
-]
-
-for (const [id, what, observe] of CHECKS)
-  describe.skipIf(!open.ready || !runsHere(id))(
-    `${id}: ${what} (record mode)`,
-    () => {
-      test(
-        "records what the builder did",
-        () => runCheck(id, observe),
-        20 * MINUTE
+/** L14 through the runner: refused before signing, and `malformed` when signed by hand. */
+async function credentialThroughRunner(run: InStandIn, world: RunnerWorld) {
+  const value = newMarker("zekno-l14-runner")
+  const files = [
+    file(
+      "Dockerfile",
+      withKeepRunning(
+        readingDockerfile(BASE, CREDENTIAL, sha256Hex(value), newRunToken())
       )
-    }
+    ),
+  ]
+  // The app may hold a secret of that name; no build may read it.
+  const values = { GREETING, [CREDENTIAL]: value }
+  let refused = "signed"
+  try {
+    await world.signDeploy(L14.app, {
+      builds: [{ files, change: { secrets: [CREDENTIAL] } }],
+      values,
+    })
+  } catch (error) {
+    refused = hide((error as Error).message, [value])
+  }
+  const signed = await world.signDeploy(L14.app, {
+    builds: [{ files }],
+    values,
+  })
+  const hand = readingSigned(
+    signed.input.envelope,
+    world.w.team!.signer,
+    CREDENTIAL
   )
+  const frames = await sessionOf(
+    run,
+    world.places,
+    deployText({ ...signed.input, envelope: hand.envelope }, signed.sealed)
+  )
+  return {
+    value,
+    refused,
+    results: frames.results,
+    events: frames.events,
+    printed: frames.output.includes(value),
+    last: lastNumberOf(await stateNow(run, world.places), L14.app),
+  }
+}
+
+describe.skipIf(!open.ready || !runsHere("L14"))(
+  "L14: a build secret named GIT_AUTH_TOKEN, refused before signing and malformed through the runner (asserts), beside the builder's own record",
+  () => {
+    test(
+      "records what the builder does with the name (as on 2026-11-28)",
+      () => runCheck("L14", observeL14),
+      20 * MINUTE
+    )
+
+    test(
+      "core refuses to sign it; signed by hand, every request is malformed, no number used, no event, the value printed nowhere",
+      async () => {
+        if (!open.ready) return
+        const run = open.inStandIn
+        const seen = await throughRunner(
+          run,
+          { root: L14.root, apps: [L14.app] },
+          (world) => credentialThroughRunner(run, world)
+        )
+        record(
+          "L14",
+          hide(
+            [
+              `through the runner: before signing, ${seen.refused === "signed" ? "core signed it" : "core refused to sign it"}`,
+              `signed by hand, ${seen.results.map((each) => `${String(each.outcome)} ${String(each.reason ?? "")}`).join(", ")}`,
+              `last number ${seen.last}`,
+              `the value in what the session printed: ${seen.printed ? "found" : "not found"}`,
+            ].join("; "),
+            [seen.value]
+          )
+        )
+        expect(isCredentialName(CREDENTIAL)).toBe(true)
+        expect(seen.refused).not.toBe("signed")
+        expect(seen.results.length).toBeGreaterThan(0)
+        for (const result of seen.results)
+          expect(result).toEqual({ outcome: "refused", reason: "malformed" })
+        expect(seen.events).toEqual([])
+        expect(seen.last).toBe(0)
+        expect(seen.printed).toBe(false)
+      },
+      20 * MINUTE
+    )
+  }
+)
+
+describe.skipIf(!open.ready || !runsHere("L16"))(
+  "L16: a build with no cached step and a cache folder the app wrote earlier (record mode)",
+  () => {
+    test(
+      "records what the builder did",
+      () => runCheck("L16", observeL16),
+      20 * MINUTE
+    )
+  }
+)

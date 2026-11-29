@@ -81,18 +81,27 @@ function placed(home: string, pieces: readonly Piece[]): string {
  * A server, a deploy of one Dockerfile build of `files` whose pieces are
  * sealed for that server and placed in `building/web/`, ready to check. With
  * `pack`, the signed pack is that one's (its fingerprint and size) and the
- * pieces are cut from its bytes.
+ * pieces are cut from its bytes. `values` are the secrets the deploy lists.
  */
 async function ready(
   files: readonly PackFile[] = project(),
-  change: Parameters<typeof dockerfileBuild>[2] = {}
+  change: Parameters<typeof dockerfileBuild>[2] = {},
+  values: Record<string, string> = {}
 ) {
   const s = await server()
   const pack = packOf(files)
   const pieces = sealAll(pack.tar, s.keys.publicKey)
-  const { verified } = await deployOf(s, [
-    dockerfileBuild({ hash: pack.hash, size: pack.tar.length }, pieces, change),
-  ])
+  const { verified } = await deployOf(
+    s,
+    [
+      dockerfileBuild(
+        { hash: pack.hash, size: pack.tar.length },
+        pieces,
+        change
+      ),
+    ],
+    values
+  )
   const building = placed(s.home, pieces)
   return { ...s, pack, pieces, verified, building }
 }
@@ -356,5 +365,60 @@ describe("checkBuild: a # syntax= line (T074, item 11 (a))", () => {
     expect(check(w)).toEqual({
       dockerfile: new TextEncoder().encode(DOCKERFILE),
     })
+  })
+})
+
+describe("checkBuild: a # syntax= line in a build that reads a secret (T195, item 11)", () => {
+  const UNSUPPORTED = {
+    outcome: "refused",
+    reason: "unsupported_version",
+  } as const
+  const without = () => project().filter((each) => each.name !== "Dockerfile")
+  const SECRET = { secrets: ["NPM_TOKEN"] }
+  const VALUES = { NPM_TOKEN: "marker-for-open-test" }
+
+  test("each form, on line 1, after the first instruction, in any case and spacing: unsupported_version before the number, building/<app>/ deleted", async () => {
+    const dockerfiles = [
+      "# syntax=docker/dockerfile:1\nFROM scratch\n",
+      "FROM scratch\n# syntax=attacker.example/frontend\nRUN --mount=type=secret,id=NPM_TOKEN true\n",
+      "#SYNTAX=x\nFROM scratch\n",
+      "  #\tSyntax\t=\tx\nFROM scratch\n",
+      "\uFEFF# syntax=x\nFROM scratch\n",
+      "FROM scratch\r\n# syntax=x\r\n",
+      "//syntax=attacker.example/frontend\nFROM scratch\n",
+      '{"syntax":"attacker.example/frontend"}\n',
+    ]
+    for (const dockerfile of dockerfiles) {
+      const w = await ready(
+        [...without(), file("Dockerfile", dockerfile)],
+        SECRET,
+        VALUES
+      )
+      expect(buildOf(w.verified).secrets).toEqual(["NPM_TOKEN"])
+      expect([dockerfile, check(w)]).toEqual([dockerfile, UNSUPPORTED])
+      expect(existsSync(w.building)).toBe(false)
+    }
+  })
+
+  test("the same Dockerfile without secrets follows item 11 (a) as check L2 settled it: refused too", async () => {
+    const dockerfile = "FROM scratch\n# syntax=docker/dockerfile:1\n"
+    const w = await ready([...without(), file("Dockerfile", dockerfile)])
+    expect(buildOf(w.verified).secrets).toEqual([])
+    expect(check(w)).toEqual(UNSUPPORTED)
+  })
+
+  test("a build with secrets and no such line passes, its Dockerfile given whole; nothing written under <home>", async () => {
+    const dockerfile =
+      "FROM scratch\nRUN --mount=type=secret,id=NPM_TOKEN true\nRUN echo '# syntax=x'\n"
+    const w = await ready(
+      [...without(), file("Dockerfile", dockerfile)],
+      SECRET,
+      VALUES
+    )
+    const before = filesUnder(w.home)
+    expect(check(w)).toEqual({
+      dockerfile: new TextEncoder().encode(dockerfile),
+    })
+    expect(filesUnder(w.home)).toEqual(before)
   })
 })
