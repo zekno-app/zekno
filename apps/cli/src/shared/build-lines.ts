@@ -10,14 +10,16 @@
  * or `unset` refuses is a `BuildValueRefused` (exit status 2), as CL11's
  * table gives them (contracts/cli.md CL11, CL1).
  *
- * Left out, each to be added beside its part by the task that needs it:
- * rows of steps 1b and 2 (parts H and I, B19, F2, F3, F4b, R12b, G21, G23,
- * G24, G31, G40, G45, G46); rows removed on 2026-11-27 (C30, E14, R15); rows
- * kept as today's lines, said where today's code says them; and a line's
- * plain form, which is the same line with no terminal (B29, D10, E18, G32,
- * G42). The stage row's labels (D1, D7, D8's time) and the settings' row
- * labels (G1 to G11, G14, J13 to J18) are drawn by the screens from the
- * deploy's stage and the settings.
+ * Step 1b's rows are here since T200 to T202 (part H, B19, C31, F3, F4b,
+ * R12b, G45, G46), and say their words since T203 and T204. Left out, each
+ * to be added beside its part by the task that needs it: rows of step 2
+ * (part I, F2, G21, G23, G24, G31, G40, H15, H16); rows removed on
+ * 2026-11-27 (C30, E14, R15); rows kept as today's lines, said where today's
+ * code says them (H6 is B25's); H1, the change line of `build-secrets`,
+ * drawn as every change line is; and a line's plain form, which is the same
+ * line with no terminal (B29, D10, E18, G32, G42). The stage row's labels
+ * (D1, D7, D8's time) and the settings' row labels (G1 to G11, G14, J13 to
+ * J18) are drawn by the screens from the deploy's stage and the settings.
  */
 import type { Arch, BuildReason, BuildRecord } from "@workspace/core"
 
@@ -253,14 +255,15 @@ interface BuildLineValues {
   }
   /**
    * `made`: from the code packed here; at deploy since the server reports a
-   * fresh build; or, in a folder with no zekno.json, a second note after the
-   * service's other one: the name holds the app as `<app>` (decided
-   * 2026-11-28, D6).
+   * fresh build, or (step 1b) since the build reads secrets, whose versions
+   * on the server make its key; or, in a folder with no zekno.json, a second
+   * note after the service's other one: the name holds the app as `<app>`
+   * (decided 2026-11-28, D6).
    */
   G22: {
     service: string
     server: string
-    made: "from_code" | "fresh" | "no_zekno_json"
+    made: "from_code" | "fresh" | "secrets" | "no_zekno_json"
   }
   G25: { ignore: boolean }
   /** `built`: the record's time. */
@@ -288,6 +291,48 @@ interface BuildLineValues {
   // J. The full-screen app.
   J10: Fixed
   J19: Fixed
+
+  // H and the rows of step 1b (T200 to T202). `secret`: a build secret's name, `secrets` a build's, in the order signed.
+  B19: { service: string; name: string; app: string }
+  /** More than 32 build secrets for one build, read from the file. */
+  C31: { file: string; service: string }
+  /** A build with secrets for a runner below `BUILD_SECRETS_PROTOCOL` (ops/deploy-format.ts). */
+  F3: { server: string; version: string }
+  /** The server's engine or build plugin, as `builder` reports it, newer than the runner's `covered` (plan item 12 (i)). */
+  F4b: {
+    server: string
+    part: "engine" | "buildx"
+    version: string
+    service: string
+    secrets: string[]
+  }
+  /** `docker_unchecked` (plan item 12 (i)). */
+  R12b: Fixed
+  /** A rollback whose build read a secret set again (G45) or removed (G46) since; `deploy`: the one rolled back to. */
+  G45: { secret: string; deploy: number; app: string; server: string }
+  G46: { secret: string; deploy: number; app: string; server: string }
+  /** B10 in its step-1b form, for a deploy whose builds read a named secret: for each build, its plain variables and its build secrets. */
+  H2: { reads: { service: string; names: string[]; secrets: string[] }[] }
+  /** B14 in its form for a build that reads named secrets, one line for each base image named without a digest. */
+  H3: { service: string; image: string; secrets: string[] }
+  /** The question, once for each secret, service, app and server. Its block holds an H4a for each of `images`, the base images of that build named without a digest, then H5. */
+  H4: { service: string; secret: string; images: string[] }
+  H4a: { secret: string; image: string }
+  H5: Fixed
+  /** A note: the build reads a secret set again since the app's latest accepted deploy from this machine. */
+  H7: { service: string; secret: string }
+  /** No terminal, and no yes on this machine for that secret, service, app and server. */
+  H9: { service: string; secret: string }
+  /** A credential name, at deploy (H10, exit status 1) and at `zekno settings set` (H11, exit status 2). */
+  H10: { name: string }
+  H11: { name: string }
+  /** Not a secret of the app on the server (H12), or one removed (H13), as the listing found it. */
+  H12: { service: string; secret: string; app: string; server: string }
+  H13: { service: string; secret: string; app: string }
+  /** More than 32 build secrets for one build, at `zekno settings set`. */
+  H14: { service: string }
+  /** A `# syntax=` line in a build that reads a secret; `line`: the first core's `syntaxLinesOf` finds, from 1. */
+  H20: { service: string; secrets: string[]; line: number; server: string }
 }
 
 /** The id of a row of design/lines.md that the logic says. */
@@ -309,6 +354,9 @@ const STOPS = [
   ...["C21", "C21a", "C21b", "C21c", "D20", "F1", "F4", "F4a", "F5", "G43"],
   // G44, and B15's refusal of a `# syntax=` line (plan item 11 (a)).
   ...["G44", "B15"],
+  // Step 1b: its stops before signing, C31 read from the file, and the runner's `docker_unchecked`.
+  ...["C31", "F3", "F4b", "G45", "G46", "H9", "H10", "H12", "H13", "H20"],
+  "R12b",
   // A fault of the settings file, said when it is read (lines.md part C).
   ...["C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29"],
   // `build_failed`: the lead of each reason.
@@ -322,7 +370,7 @@ const STOPS = [
 ] as const satisfies readonly BuildLineId[]
 
 /**
- * CL11's status 2: a value `zekno settings set` refuses (G20), and, made as
+ * CL11's status 2: a value `zekno settings set` refuses (G20, H11, H14), and, made as
  * today's refusals of `set` and `unset` are (CS5, CS6, CS15), an unset it
  * refuses and a setting it does not know.
  */
@@ -332,6 +380,9 @@ const REFUSED_SETTINGS = [
   "G18",
   "G19",
   "G20",
+  // Step 1b: a credential name and more than 32 build secrets (CL1).
+  "H11",
+  "H14",
 ] as const satisfies readonly BuildLineId[]
 
 /** The ids a `BuildStop` holds. */

@@ -3,14 +3,16 @@
  * "Remember this folder?" (board "Two questions the app asks"): whether to
  * remember a folder, whether to deploy a linked folder to another app,
  * whether to use a zekno.json signed by the team, and a deploy that builds'
- * first-time yes (specs/016-build-from-source, J12; tasks T149). Split from
- * deploy.tsx, which draws the deploy itself.
+ * first-time yes (specs/016-build-from-source, J12; tasks T149, and H4's
+ * T203). Split from deploy.tsx, which draws the deploy itself.
  */
 import { Box, Text } from "ink"
 import type { ReactNode } from "react"
 
 import { lineText } from "../../shared/build-lines"
+import { secretBlock } from "../../shared/build-words"
 import { Wrapped, wrapPieces } from "../../ui/ink/wrap"
+import type { UnderLine } from "../../ui/types"
 import { Confirm } from "../../ui/parts/confirm"
 import type { KeyHint } from "../../ui/parts/key-hints"
 import { useTheme } from "../../ui/terminal/theme"
@@ -173,6 +175,40 @@ export function RememberFolderScreen({
   )
 }
 
+/**
+ * H4's block in the panel (J12, board `BuildAppScreens`): its H4a lines
+ * together, then H5 dim, each a part of the panel's body with the gap the
+ * panel puts between its parts.
+ */
+function SecretLines({
+  under,
+  inner,
+}: {
+  under: readonly UnderLine[]
+  inner: number
+}) {
+  const images = under.filter((line) => line.dim !== true)
+  const dim = under.filter((line) => line.dim === true)
+  return (
+    <>
+      {images.length === 0 ? null : (
+        <Box flexDirection="column">
+          {images.map((line, at) => (
+            <Wrapped key={at} pieces={[{ text: line.text }]} columns={inner} />
+          ))}
+        </Box>
+      )}
+      {dim.map((line, at) => (
+        <Wrapped
+          key={`dim-${at}`}
+          pieces={[{ text: line.text, dim: true }]}
+          columns={inner}
+        />
+      ))}
+    </>
+  )
+}
+
 /** The answers to a first-time yes, the reducer's own (state/questions.ts `CHOICES`): `y deploy  n do not deploy`. */
 const BUILD_YES_HINTS: readonly KeyHint[] = CHOICES["build-yes"].map(
   (choice) => [choice.key, choice.does] as const
@@ -192,12 +228,14 @@ export function questionParts(text: string): { title: string; rest: string } {
 
 /**
  * J12 (choice J-a (a); board `BuildAppScreens`): a deploy that builds needs a
- * first-time yes, B24 or B26, asked in the panel of "Remember this folder?".
- * Its title is the question; its body the summary's blocks and their
- * warnings, as much as fits in `rows` (J4's rule: the block's rows give way
- * from its end, the warnings last), then what the question means, then the
- * keys. A title too long for the panel's top line is cut there, so it is
- * then said in full first. Only `y` deploys.
+ * first-time yes, B24, B26 or H4, asked in the panel of "Remember this
+ * folder?". Its title is the question; for B24 and B26 its body the
+ * summary's blocks and their warnings, as much as fits in `rows` (J4's rule:
+ * the block's rows give way from its end, the warnings last), then what the
+ * question means, then the keys. For H4 (step 1b) its body is H4's own
+ * block: what the question means, H4a for each base image named without a
+ * digest, then H5 dim (`secretBlock`). A title too long for the panel's top
+ * line is cut there, so it is then said in full first. Only `y` deploys.
  */
 export function BuildYesScreen({
   question,
@@ -212,6 +250,8 @@ export function BuildYesScreen({
 }) {
   const theme = useTheme()
   const { title, rest } = questionParts(lineText(question.line))
+  const under =
+    question.line.id === "H4" ? secretBlock(question.line).under : undefined
   const width = Math.min(columns - 2, 76)
   // Inside the panel: its border and a column of padding each side.
   const inner = width - 4
@@ -225,7 +265,9 @@ export function BuildYesScreen({
     2 + 1 + (cut ? rowsOf(title) + 1 : 0) + (rest === "" ? 0 : rowsOf(rest) + 1)
   const units = fitUnits(
     blockUnits(
-      { ...(question.summary ?? { blocks: [], warnings: [] }), notes: [] },
+      under === undefined
+        ? { ...(question.summary ?? { blocks: [], warnings: [] }), notes: [] }
+        : { blocks: [], warnings: [], notes: [] },
       inner,
       theme.warning
     ),
@@ -248,6 +290,9 @@ export function BuildYesScreen({
           {unitRows(units) > 0 ? <BlockLines units={units} /> : null}
           {rest === "" ? null : (
             <Wrapped pieces={[{ text: rest }]} columns={inner} />
+          )}
+          {under === undefined ? null : (
+            <SecretLines under={under} inner={inner} />
           )}
         </Confirm>
       </Box>

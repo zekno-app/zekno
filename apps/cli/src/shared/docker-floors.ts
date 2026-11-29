@@ -8,7 +8,8 @@
  * with the versions it found. zekno only tells which of the two is below its
  * floor, to say F4 or F4a before signing, R12 or R12a for the runner's
  * refusal, and G34 or G34a in `zekno doctor`. The engine is said first: when
- * both are old, updating Docker comes first.
+ * both are old, updating Docker comes first. Step 1b compares the versions
+ * with those the runner was checked with for build secrets (F4b).
  */
 
 /** The engine's floor (FR-034a). */
@@ -37,6 +38,26 @@ export function below(version: string, floor: string): boolean {
   if (a === undefined || b === undefined) return false
   for (let at = 0; at < 3; at++) if (a[at] !== b[at]) return a[at]! < b[at]!
   return false
+}
+
+/**
+ * Which part of a server's Docker, as `builder` reports it, is newer than
+ * the versions its runner was checked with for build secrets (`covered`;
+ * plan item 12 (i), step 1b), compared as the runner compares them: the
+ * first three numbers, part by part, so `29.10.1-1` is not newer than
+ * `29.10.1`. The engine first, as `tooOld` says it. Undefined when neither
+ * is newer, or a version is not known or cannot be read: the runner then
+ * decides (R12b).
+ */
+export function newerThanCovered(
+  docker: { readonly engine: string | null; readonly buildx: string | null },
+  covered: { readonly engine: string; readonly buildx: string }
+): { part: "engine" | "buildx"; version: string } | undefined {
+  if (docker.engine !== null && below(covered.engine, docker.engine))
+    return { part: "engine", version: docker.engine }
+  if (docker.buildx !== null && below(covered.buildx, docker.buildx))
+    return { part: "buildx", version: docker.buildx }
+  return undefined
 }
 
 /**

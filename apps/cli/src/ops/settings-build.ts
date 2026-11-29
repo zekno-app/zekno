@@ -12,7 +12,11 @@
  * - A build whose base key this machine's history shows with a fresh
  *   generation: the deploy signs that generation, so the key is made at
  *   deploy and the name holds the placeholder `MADE_AT_DEPLOY`. G22 says why
- *   (`fresh`). Steps 1b and 2 add their own placeholders.
+ *   (`fresh`).
+ * - A build that reads secrets (step 1b): its key takes their listed
+ *   fingerprints, which only the server's listing gives, so the name holds
+ *   `MADE_AT_DEPLOY` and its folder is not packed. G22 says why (`secrets`).
+ *   Step 2 adds Railpack's placeholder.
  *
  * The stops of a deploy apply as they do there, before anything is packed:
  * C21c for the app's name, C21b, pass 1 and its limits (C1 to C4), C20,
@@ -120,6 +124,15 @@ async function whereOf(
 /** How G22 says an image name was made. */
 type Made = LineOf<"G22">["made"]
 
+/** A build whose key is made at deploy: the name of its image holds the placeholder, with the app or its placeholder. */
+const madeAtDeploy = (
+  where: Where,
+  made: Made
+): { name: string; made: Made } => ({
+  name: `${BUILT_REGISTRY}/${where.app}:${MADE_AT_DEPLOY}`,
+  made,
+})
+
 /** The image name of one build: its key, or the placeholder when the history shows a fresh generation for it. */
 function imageOf(
   where: Where,
@@ -136,7 +149,7 @@ function imageOf(
         target: first.target,
       },
       args: first.reads.args.map(({ name, value }) => ({ name, value })),
-      // Step 1 has no build secret (SV6): nothing listed goes in.
+      // A build with secrets never comes here (`builtCompose`): nothing listed goes in.
       secrets: [],
       network: first.network,
       fresh: null,
@@ -148,11 +161,7 @@ function imageOf(
     where.team === undefined || where.server === undefined
       ? null
       : newestFresh(where.team, where.server, where.app, key)
-  if (fresh !== null)
-    return {
-      name: `${BUILT_REGISTRY}/${where.app}:${MADE_AT_DEPLOY}`,
-      made: "fresh",
-    }
+  if (fresh !== null) return madeAtDeploy(where, "fresh")
   // A folder with no zekno.json: the app is the placeholder, which core's name refuses (D6).
   if (where.app === UNNAMED_APP)
     return {
@@ -193,8 +202,10 @@ export async function builtCompose(
   const images = new Map<string, string>()
   const made = new Map<string, Made>()
   for (const group of groups) {
-    const pack = await packs.pack(group.first.walk)
-    const image = imageOf(where, group, pack.hash)
+    const image =
+      group.first.reads.secrets.length > 0
+        ? madeAtDeploy(where, "secrets")
+        : imageOf(where, group, (await packs.pack(group.first.walk)).hash)
     for (const { service } of group.members) {
       images.set(service, image.name)
       made.set(service, image.made)

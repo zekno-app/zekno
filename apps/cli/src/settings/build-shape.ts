@@ -8,12 +8,13 @@
  * `buildPartsOf`.
  *
  * Each issue carries an id as its message, as shape.ts's do: a row of
- * design/lines.md (C24 to C29, F5), or one of build-faults.ts's own ids. The
- * reach of `source.root` needs the disk, so build-reach.ts checks it after
- * this schema (C22, C23). `build.secrets` is a key this schema does not know
- * (SV6) until step 1b.
+ * design/lines.md (C24 to C29, C31, F5), or one of build-faults.ts's own ids.
+ * The reach of `source.root` needs the disk, so build-reach.ts checks it
+ * after this schema (C22, C23). `build.secrets` is step 1b's (T200): secret
+ * names, each once, at most 32. A credential name reads, and stops the
+ * deploy before signing (H10), so the file can be shown and changed.
  */
-import { LIMITS, namesReservedRegistry } from "@workspace/core"
+import { LIMITS, namesReservedRegistry, SECRET_NAME } from "@workspace/core"
 import { z } from "zod"
 
 import type { BuildFault } from "./build-faults"
@@ -31,6 +32,8 @@ export const DEFAULT_TIMEOUT = 1800
 export const DEFAULT_DOCKERFILE = "Dockerfile"
 /** A stage of a Dockerfile, as core's build entry holds `target` (data-model.md; core.md CO1). */
 export const STAGE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$/
+/** The most secrets one build may read (data-model.md; core.md CO1). */
+export const MAX_BUILD_SECRETS = LIMITS.buildSecretsPerBuild
 /** A time limit as written: a whole number of seconds, no sign, fraction or exponent. At most 7,200 is checked apart. */
 const SECONDS = /^[1-9][0-9]{0,3}$/
 
@@ -69,6 +72,10 @@ export const isIncludePath = (path: string): boolean =>
   readable(path) &&
   staysInside(path) &&
   path.split("/").every((part) => part !== "")
+
+/** A build secret's name as written: the secret-name rule core holds a build's `secrets` to (CO1). */
+export const isBuildSecretName = (name: string): boolean =>
+  SECRET_NAME.test(name) && name.length <= LIMITS.secretNameLength
 
 /** A time limit as written, read as seconds from 1 to 7,200 (C27), or undefined. */
 export function timeoutOf(text: string): number | undefined {
@@ -125,10 +132,37 @@ export const IncludeSchema = z
   })
 
 /**
+ * `build.secrets` (step 1b; FR-037a): a list of secret names, each once, at
+ * most 32 (C31). The count is checked whenever it is a list, even when a
+ * name is wrong, as `source.include`'s is.
+ */
+export const BuildSecretsSchema = z
+  .array(checkedText("secrets_form", isBuildSecretName), fails("secrets_form"))
+  .refine((names) => names.length <= MAX_BUILD_SECRETS, {
+    error: "C31",
+    when: (payload) => Array.isArray(payload.value),
+  })
+  .superRefine((names, context) => {
+    const seen = new Set<string>()
+    for (const [index, name] of names.entries()) {
+      if (seen.has(name)) {
+        context.addIssue({
+          code: "custom",
+          message: "secrets_twice",
+          path: [index],
+        })
+        return
+      }
+      seen.add(name)
+    }
+  })
+
+/**
  * The Build section (data-model.md; CL1): a builder, `dockerfile` alone in
- * step 1, F5 for `railpack`, which a zekno of step 1 does not build; the
- * Dockerfile's path (C24), its stage, the time limit (C27) and the network
- * (C28), each optional. Anything else, or not an object, is SV5.
+ * step 1, F5 for `railpack`, which this zekno does not build; the
+ * Dockerfile's path (C24), its stage, the time limit (C27), the network
+ * (C28) and the build secrets (step 1b), each optional. Anything else, or
+ * not an object, is SV5.
  */
 export const BuildSchema = z.strictObject(
   {
@@ -147,6 +181,7 @@ export const BuildSchema = z.strictObject(
       .refine((number) => timeoutOf(number.text) !== undefined, fails("C27"))
       .optional(),
     network: z.enum(["internet", "none"], fails("C28")).optional(),
+    secrets: BuildSecretsSchema.optional(),
   },
   fails("SV5")
 )
@@ -194,7 +229,9 @@ export const serviceRules = {
 }
 
 /** The ids of this file's issues that are rows of design/lines.md. */
-const ROW_IDS = new Set(["C24", "C25", "C26", "C27", "C28", "C29", "F5"])
+const ROW_IDS = new Set([
+  ...["C24", "C25", "C26", "C27", "C28", "C29", "C31", "F5"],
+])
 /** The ids of this file's issues that are build-faults.ts's own. */
 const OWN_IDS = new Set([
   "include_form",
@@ -204,6 +241,8 @@ const OWN_IDS = new Set([
   "builder_missing",
   "root_form",
   "stage_form",
+  "secrets_form",
+  "secrets_twice",
 ])
 
 /** The fault of an issue of this file in service `svc`, a name that passed its rule; undefined for an issue of another file. */
@@ -230,6 +269,7 @@ type ParsedParts = {
     stage?: string
     timeout?: JsonNumber
     network?: "internet" | "none"
+    secrets?: string[]
   }
 }
 
@@ -247,7 +287,7 @@ export function buildPartsOf(
   }
 }
 
-/** The Build section as settings: the builder, then each setting that is set. */
+/** The Build section as settings: the builder, then each setting that is set; no build secret is a list left out. */
 function buildSettingsOf(
   build: NonNullable<ParsedParts["build"]>
 ): BuildSettings {
@@ -257,6 +297,9 @@ function buildSettingsOf(
     ...(build.stage === undefined ? {} : { stage: build.stage }),
     ...(build.timeout === undefined ? {} : { timeout: build.timeout.value }),
     ...(build.network === undefined ? {} : { network: build.network }),
+    ...(build.secrets === undefined || build.secrets.length === 0
+      ? {}
+      : { secrets: build.secrets }),
   }
 }
 

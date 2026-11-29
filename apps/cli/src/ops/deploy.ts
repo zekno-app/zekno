@@ -29,7 +29,7 @@ import { checkDomains, rollbackAsksRoutes } from "./deploy-domains"
 import { reopenSession } from "./deploy-drops"
 import { chooseFormat } from "./deploy-format"
 import { deployVersionOne, deployVersionTwo } from "./deploy-send"
-import { keptForRollback } from "./rollback-build"
+import { keptForRollback, readsSecrets } from "./rollback-build"
 import { answersRoutes, askStatus, checkIdentity } from "./status"
 
 export type DeployCallbacks = {
@@ -396,6 +396,7 @@ export async function sendDeploy(
       carried,
       routed,
       builds: build !== undefined || plan.rollbackBuilds !== undefined,
+      secrets: readsSecrets(plan),
     })
 
     // CL2. Who answers, and the number it holds for the app; with the routes in force when they matter (CL3 step 2).
@@ -445,6 +446,7 @@ export async function sendDeploy(
             app,
             build,
             fresh: plan.fresh === true,
+            say,
           })
     for (const line of building?.older ?? []) say(line)
     // CL8: a rollback to a deploy that built signs its builds as they were, once `builds` with `check` found each kept.
@@ -453,6 +455,7 @@ export async function sendDeploy(
         ? undefined
         : await keptForRollback({
             session,
+            team,
             server,
             app,
             of: plan.rollbackOf ?? 0,

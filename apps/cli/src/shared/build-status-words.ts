@@ -6,7 +6,9 @@
  * the app's latest build ended when it failed (G30), and with no terminal
  * one line a build (G32); then a rollback whose build the server no longer
  * keeps (G43) or whose kept image changed (G44), found by the runner or
- * before signing. Split from build-words.ts by subject. Each sentence is its
+ * before signing, and one whose build read a secret set again (G45) or
+ * removed (G46) since, found before signing (step 1b; T203). Split from
+ * build-words.ts by subject. Each sentence is its
  * row's, word for word; test/shared/build-status-words.test.ts pins each one
  * against lines.md.
  *
@@ -199,4 +201,18 @@ export const G44 = ({ server, deploy, found }: LineOf<"G44">): string =>
   refusal(
     `The image ${server} kept for deploy ${deploy} has changed since it was built, so ${server} will not run it.`,
     AFTER[found]
+  )
+
+/** G45 (step 1b): the build rolled back to read a secret set again since, found before signing. */
+export const G45 = ({ secret, deploy, app, server }: LineOf<"G45">): string =>
+  refusal(
+    `${secret} was set again after deploy ${deploy} of ${app} was built, so ${server} cannot reuse that build.`,
+    AFTER.before_signing
+  )
+
+/** G46 (step 1b): the same, a secret removed since, worded as G45. */
+export const G46 = ({ secret, deploy, app, server }: LineOf<"G46">): string =>
+  refusal(
+    `${secret} was removed after deploy ${deploy} of ${app} was built, so ${server} cannot reuse that build.`,
+    AFTER.before_signing
   )

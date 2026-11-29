@@ -28,7 +28,7 @@ import {
   B12,
   B13,
 } from "../pack/words"
-import { B14 } from "../dockerfile/words"
+import { B14, H3 } from "../dockerfile/words"
 import type {
   BuildSummary,
   BuildSummaryBlock,
@@ -44,9 +44,10 @@ import {
 } from "./build-words"
 import { megabytes } from "./sizes"
 
-/** A warning as the summary draws it: B14 with its dim line, any other its sentence. */
+/** A warning as the summary draws it: B14 and H3 with B14's dim line, any other its sentence. */
 function warningOf(line: BuildLine): { text: string; dim?: string } {
   if (line.id === "B14") return B14(line)
+  if (line.id === "H3") return H3(line)
   if (line.id === "B12") return { text: B12(line) }
   if (line.id === "B13") return { text: B13 }
   return { text: lineText(line) }
@@ -81,11 +82,11 @@ export function folderBlock(folder: FolderFacts): BuildSummaryBlock {
   return { title: title.text, detail: title.detail, rows }
 }
 
-/** The rows said once for the deploy: B9 and B10. */
+/** The rows said once for the deploy: B9, and B10 or its step-1b form H2. */
 function deployRows(lines: readonly BuildLine[]): BuildSummaryRow[] {
   return lines.flatMap((line) => {
     if (line.id === "B9") return [rowOf(buildsRow(line.builds))]
-    if (line.id === "B10") return readsRows(line).map(rowOf)
+    if (line.id === "B10" || line.id === "H2") return readsRows(line).map(rowOf)
     return []
   })
 }
@@ -115,7 +116,12 @@ function folderPlain(folder: FolderFacts): string[] {
   })
 }
 
-/** B29 for the rows said once: B9 for each build, `web and worker are built once, with Dockerfile.`, and B10. */
+/**
+ * B29 for the rows said once: B9 for each build, `web and worker are built
+ * once, with Dockerfile.`, and B10. For H2 (step 1b), B10's sentence for the
+ * plain variables only: B29 has no form that names a build secret (board
+ * `BuildSecrets`), so a build secret is not said here.
+ */
 function deployPlain(lines: readonly BuildLine[]): string[] {
   return lines.flatMap((line) => {
     if (line.id === "B9")
@@ -123,11 +129,13 @@ function deployPlain(lines: readonly BuildLine[]): string[] {
         ({ services, dockerfile }) =>
           `${andList(services)} ${services.length === 1 ? "is" : "are"} built once, with ${dockerfile}.`
       )
-    if (line.id === "B10")
-      return line.reads.map(
-        ({ service, names }) =>
-          `The build of ${service} reads ${andList(names)}.`
-      )
+    if (line.id === "B10" || line.id === "H2")
+      return line.reads
+        .filter(({ names }) => names.length > 0)
+        .map(
+          ({ service, names }) =>
+            `The build of ${service} reads ${andList(names)}.`
+        )
     return []
   })
 }

@@ -186,6 +186,8 @@ function buildOf(
     ...(target === null ? {} : { stage: target }),
     timeout: build.timeout,
     network: build.network === "none" ? "none" : "internet",
+    // Step 1b: the names signed, sorted as core holds them; none is a list left out.
+    ...(build.secrets.length === 0 ? {} : { secrets: [...build.secrets] }),
   }
 }
 

@@ -1,8 +1,8 @@
 /**
  * What is wrong with a service's build settings, as the settings file is
  * read or as `zekno settings set` is asked (specs/016-build-from-source,
- * contracts/cli.md CL1; tasks T105, T111, T112): a row of design/lines.md
- * (C22 to C29, F5), or, for a rule lines.md has no row for yet, an id of its
+ * contracts/cli.md CL1; tasks T105, T111, T112, T200): a row of design/lines.md
+ * (C22 to C29, C31, F5), or, for a rule lines.md has no row for yet, an id of its
  * own. Their sentences wait for rows (T156); until then the text said is the
  * id (FR-092), as `lineText` says a row's.
  *
@@ -23,6 +23,7 @@ export type BuildSettingName =
   | "stage"
   | "build-timeout"
   | "build-network"
+  | "build-secrets"
 
 /**
  * The lines with no row in design/lines.md yet (T156), each by an id of its
@@ -43,6 +44,9 @@ export type BuildSettingName =
  *   parts (data-model.md), read from the file; at `set` it is G20's form.
  * - `stage_form`: `build.stage` breaks its pattern, read from the file; at
  *   `set` it is G20's form.
+ * - `secrets_form`: `build.secrets` is not a list of secret names (step 1b),
+ *   read from the file or typed for `set`; `secrets_twice`: a name is there
+ *   twice. More than 32 is C31 read from the file and H14 at `set`.
  */
 export type OwnBuildLine = {
   id:
@@ -54,6 +58,8 @@ export type OwnBuildLine = {
     | "builder_missing"
     | "root_form"
     | "stage_form"
+    | "secrets_form"
+    | "secrets_twice"
   service: string
   /** For `needs_build`: the setting given to a service with no build. */
   setting?: BuildSettingName
@@ -62,7 +68,8 @@ export type OwnBuildLine = {
 }
 
 /** The ids of a fault of the Build section that are rows of design/lines.md, with no value beyond the service. */
-type RowFaultId = "C23" | "C24" | "C25" | "C26" | "C27" | "C28" | "C29" | "F5"
+type RowFaultId =
+  "C23" | "C24" | "C25" | "C26" | "C27" | "C28" | "C29" | "C31" | "F5"
 
 /** A fault of a service's build settings found by the reader, before the file is named in it. */
 export type BuildFault =
@@ -97,6 +104,7 @@ export function buildStop(fault: BuildFault, file: string): CliError {
     case "C27":
     case "C28":
     case "C29":
+    case "C31":
     case "F5":
       return new BuildStop({ id: fault.id, file, service: fault.service })
     default:

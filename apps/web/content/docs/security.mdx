@@ -64,11 +64,11 @@ server only apps whose deployers you trust with all of it.
 ## Building from source
 
 What is built is signed: the code, the recipe (the Dockerfile's path and
-stage), the builder and its version, the plain variables the build reads. The
-code travels sealed for the server, so no other machine can open it. The
-server holds the code in plain text, in Docker's storage and in the image.
-What the builder prints can quote the code; it goes only to the zekno that
-deployed, and the runner keeps none of it. See
+stage), the builder and its version, the plain variables the build reads and
+the names of the secrets it may read. The code travels sealed for the server,
+so no other machine can open it. The server holds the code in plain text, in
+Docker's storage and in the image. What the builder prints can quote the code;
+it goes only to the zekno that deployed, and the runner keeps none of it. See
 [what the signature covers](/docs/building#what-is-signed).
 
 ## What it protects against
@@ -88,6 +88,7 @@ deployed, and the runner keeps none of it. See
 | A Zekno release (the CLI or the runner) is tampered with | The client is the trust anchor. A server installs a runner only when it matches the checksum the command-line tool holds, recorded after a second build of the same source gave the same file. Runner releases are not signed |
 | What a build downloads while it runs | Base images named by tag, packages are fetched on the server during the build. No signature covers them. |
 | A build that runs out of memory | A build shares the server's memory, processor and disk with the apps already running there. One that runs out of memory can make the server stop other programs, the running app among them. |
+| A secret named for a build | It stays on your server, so Zekno cannot read it. But the build's steps run other people's code, and a build that reads a secret and has the network can send it anywhere. No signature prevents it. |
 
 How a runner release is checked, and the limits of that route, are on
 [Your key and servers](/docs/servers#how-a-release-is-trusted). The limits of
@@ -107,8 +108,8 @@ this version are in [Status and limits](/docs#status-and-limits).
 
   - Domains
   - For each build: the Dockerfile's path and stage; the plain variables the
-    build reads, with their values; its network and time limit; and whether a
-    fresh build was asked for
+    build reads, with their values; the names of the secrets it reads; its
+    network and time limit; and whether a fresh build was asked for
   - Pre-deploy commands and health-check paths
   - The size, the number of pieces and the fingerprint of each build's code:
     enough to confirm a guess of the exact code (a public repository at a

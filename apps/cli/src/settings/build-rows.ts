@@ -8,8 +8,9 @@
  * Values read as G10 reads them: the builder `Dockerfile`, and the time limit
  * in whole minutes, else in seconds, also given as a value
  * (`SettingRow.value`) for the screens; a path, a stage and the network as
- * the file holds them. A row's label, and a setting not set, are its row's
- * words (G1 to G8; settings/build-words.ts; tasks T146). Only the settings
+ * the file holds them, build secrets joined with `, ` (G9, J16; T200). A
+ * row's label, and a setting not set, are its row's words (G1 to G8;
+ * settings/build-words.ts; tasks T146). Only the settings
  * that are set, or marked, for `zekno settings`; every row for the screen.
  *
  * "Changed, not deployed" compares each build setting, as it takes effect
@@ -53,7 +54,11 @@ type Part = {
 const text = (value: string | undefined): Shown | undefined =>
   value === undefined ? undefined : { text: value }
 
-/** The rows in their order: G1 and G8 under Source, G2 to G6 under Build. */
+/** The build secrets as compared with the build signed, which holds them sorted (core.md CO1): their order is not signed. */
+const secretsCompared = (secrets: readonly string[] | undefined): string =>
+  [...(secrets ?? [])].sort().join(",")
+
+/** The rows in their order: G1 and G8 under Source, G2 to G7 under Build. */
 const PARTS: readonly Part[] = [
   { section: "Source", key: "root", shown: (s) => text(s.root) },
   {
@@ -101,6 +106,12 @@ const PARTS: readonly Part[] = [
     key: "build-network",
     shown: (s) => text(s.build?.network),
     compared: (s) => s.build && (s.build.network ?? "internet"),
+  },
+  {
+    section: "Build",
+    key: "build-secrets",
+    shown: (s) => text(s.build?.secrets?.join(", ")),
+    compared: (s) => s.build && secretsCompared(s.build.secrets),
   },
 ]
 

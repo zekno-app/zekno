@@ -54,8 +54,9 @@ const healthNode = (health: Health): Node => ({
 
 /**
  * A service's Build section (specs/016-build-from-source, data-model.md, "The
- * settings' Build section"; tasks T115): the builder, then the Dockerfile,
- * the stage, the time limit and the network, each only when set.
+ * settings' Build section"; tasks T115, T200): the builder, then the
+ * Dockerfile, the stage, the time limit, the network and the build secrets,
+ * each only when set.
  */
 function buildNode(build: BuildSettings): Node {
   return {
@@ -74,6 +75,12 @@ function buildNode(build: BuildSettings): Node {
       [
         "network",
         build.network === undefined ? undefined : string(build.network),
+      ],
+      [
+        "secrets",
+        build.secrets?.length
+          ? { kind: "list", items: build.secrets.map(string) }
+          : undefined,
       ],
     ]),
   }

@@ -172,6 +172,7 @@ The mechanism is end-to-end encryption plus digital signatures. Zekno does not u
 | A Zekno release (the CLI or the runner) is tampered with | The client is the trust anchor. A server installs a runner only when it matches the checksum the CLI holds, recorded after a second build of the same source gave the same file. Runner releases are not signed |
 | What a build downloads while it runs | Base images named by tag, packages are fetched on the server during the build. No signature covers them. |
 | A build that runs out of memory | A build shares the server's memory, processor and disk with the apps already running there. One that runs out of memory can make the server stop other programs, the running app among them. |
+| A secret named for a build | It stays on your server, so Zekno cannot read it. But the build's steps run other people's code, and a build that reads a secret and has the network can send it anywhere. No signature prevents it. |
 
 > [!NOTE]
 > **The control plane, when it exists, will never see a secret's value.** It will see:
@@ -184,7 +185,7 @@ The mechanism is end-to-end encryption plus digital signatures. Zekno does not u
 > With domains, building from source and health checks, it will also see:
 >
 > - Domains
-> - For each build: the Dockerfile's path and stage; the plain variables the build reads, with their values; its network and time limit; and whether a fresh build was asked for
+> - For each build: the Dockerfile's path and stage; the plain variables the build reads, with their values; the names of the secrets it reads; its network and time limit; and whether a fresh build was asked for
 > - Pre-deploy commands and health-check paths
 > - The size, the number of pieces and the fingerprint of each build's code: enough to confirm a guess of the exact code (a public repository at a known commit), not to read it
 >
@@ -198,7 +199,7 @@ The server holds the TLS certificate and private key of each domain it serves, i
 
 ### Building from source
 
-What is built is signed: the code, the recipe (the Dockerfile's path and stage), the builder and its version, the plain variables the build reads. The code travels sealed for the server, so no other machine can open it. The server holds the code in plain text, in Docker's storage and in the image. What the builder prints can quote the code; it goes only to the zekno that deployed, and the runner keeps none of it. See [what the signature covers](https://www.zekno.dev/docs/building#what-is-signed).
+What is built is signed: the code, the recipe (the Dockerfile's path and stage), the builder and its version, the plain variables the build reads and the names of the secrets it may read. The code travels sealed for the server, so no other machine can open it. The server holds the code in plain text, in Docker's storage and in the image. What the builder prints can quote the code; it goes only to the zekno that deployed, and the runner keeps none of it. See [what the signature covers](https://www.zekno.dev/docs/building#what-is-signed).
 
 ### Open-source boundary
 

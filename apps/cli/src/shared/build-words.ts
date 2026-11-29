@@ -6,12 +6,15 @@
  * of a deploy's builds (C8, C9, C17, C21, C21c), the runner's refusals (R11
  * to R14, R12a), what old and new programs say (F1, F4, F4a), the deploy
  * while it runs (D2 to D9, D14 to D17, D19, D20), and what every words file
- * of the feature writes its sentences with. A failed build's words are in
- * build-failed-words.ts, those of status and rollback (G28 to G32, G43, G44)
- * in build-status-words.ts. Each sentence
+ * of the feature writes its sentences with. Step 1b's (T203, T204): B19, H2
+ * in `readsRows`, the question H4 with H4a and H5, H7, the stops H9, H10,
+ * H12 and H13, H11, R12b, F3 and F4b. A failed build's words are in
+ * build-failed-words.ts, those of status and rollback (G28 to G32, G43 to
+ * G46) in build-status-words.ts. Each sentence
  * is its row's, word for word, filled in with real values;
- * test/shared/build-words.test.ts, build-deploy-words.test.ts and
- * build-runner-words.test.ts pin each one against lines.md.
+ * test/shared/build-words.test.ts, build-deploy-words.test.ts,
+ * build-runner-words.test.ts and build-secrets-words.test.ts pin each one
+ * against lines.md.
  *
  * A command is in backticks where lines.md puts it there: a terminal drops
  * them, plain output prints them. The runner's refusals keep 014's R-lines'
@@ -19,6 +22,7 @@
  * rule, paths already cleaned, numbers and fixed words. This file imports
  * nothing of zekno's but types, the Docker floors, the sizes and the times.
  */
+import type { UnderLine } from "../ui/types"
 import type { BuildGroup, LineOf } from "./build-lines"
 import { BUILDX_FLOOR, ENGINE_FLOOR, floorShown } from "./docker-floors"
 import { freeAndFloor } from "./sizes"
@@ -66,22 +70,47 @@ export const buildsRow = (
   value: builds.map((group) => buildWords(group, fresh)).join(", "),
 })
 
+/** The reason of a build secret in the `reads` row (H2, step 1b). */
+const BUILD_SECRET = "(a build secret)"
+
 /**
  * B10's rows, `reads     API_URL (a plain variable)`: with one build, one
  * name a row with its reason; with several, a row a build that starts with
- * its service, `web: API_URL`.
+ * its service, `web: API_URL`. H2, its form for builds that read named
+ * secrets (step 1b): with one build, a row a build secret after the plain
+ * variables, `NPM_TOKEN (a build secret)`; with several, a row a build
+ * secret after its build's row, `web: NPM_TOKEN (a build secret)`, a form
+ * lines.md does not draw, made of B10's and H2's.
  */
-export function readsRows(line: LineOf<"B10">): WordsRow[] {
-  if (line.reads.length === 1)
-    return line.reads[0]!.names.map((name, at) => ({
-      label: at === 0 ? "reads" : "",
-      value: name,
-      reason: "(a plain variable)",
-    }))
-  return line.reads.map(({ service, names }, at) => ({
-    label: at === 0 ? "reads" : "",
-    value: `${service}: ${names.join(", ")}`,
-  }))
+export function readsRows(line: LineOf<"B10" | "H2">): WordsRow[] {
+  const reads: readonly {
+    service: string
+    names: readonly string[]
+    secrets?: readonly string[]
+  }[] = line.reads
+  const builds = reads.map((read) => ({ ...read, secrets: read.secrets ?? [] }))
+  const rows: Omit<WordsRow, "label">[] =
+    builds.length === 1
+      ? [
+          ...builds[0]!.names.map((name) => ({
+            value: name,
+            reason: "(a plain variable)",
+          })),
+          ...builds[0]!.secrets.map((name) => ({
+            value: name,
+            reason: BUILD_SECRET,
+          })),
+        ]
+      : builds.flatMap(({ service, names, secrets }) => [
+          ...(names.length === 0
+            ? []
+            : [{ value: `${service}: ${names.join(", ")}` }]),
+          ...secrets.map((name) => ({
+            value: `${service}: ${name}`,
+            reason: BUILD_SECRET,
+          })),
+        ])
+  return rows.map((row, at) => ({ label: at === 0 ? "reads" : "", ...row }))
 }
 
 /** B11, a note. */
@@ -99,6 +128,10 @@ export const B17 = ({ service, name }: LineOf<"B17">): string =>
 /** B18, a warning after its mark (step 1, before step 1b ships). */
 export const B18 = ({ service, name, app }: LineOf<"B18">): string =>
   `The build of ${service} is not given ${name}: it is a secret of ${app}, and a secret never reaches a build through ARG.`
+
+/** B19, a warning after its mark (step 1b): B18's sentence, then how a build reads a secret. */
+export const B19 = ({ service, name, app }: LineOf<"B19">): string =>
+  `${B18({ id: "B18", service, name, app })} To give it to the build, run \`zekno settings set ${service}.build-secrets ${name}\`, and read it in the Dockerfile with RUN --mount=type=secret,id=${name}.`
 
 /** B20, a note: what reaches only the running app. */
 export const B20 = ({ service, names }: LineOf<"B20">): string =>
@@ -279,6 +312,14 @@ export const R12 = `The server's Docker is older than ${floorShown(ENGINE_FLOOR)
 /** R12a: `docker_too_old`, the build plugin below its floor (plan item 11 (a)). */
 export const R12a = `The server's Docker build plugin is older than ${BUILDX_FLOOR}, too old to build. Nothing of this deploy ran. Update it on that server; zekno doctor shows its version.`
 
+/**
+ * R12b: `docker_unchecked` (step 1b, plan item 12 (i)), a build that reads a
+ * secret on a Docker newer than the runner was checked with, when zekno did
+ * not know it before signing (written after the approval of 2026-11-27).
+ */
+export const R12b =
+  "The server's Docker is newer than this runner was checked with for build secrets. Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once a newer one is out."
+
 /** R13: `no_build_plugin`. */
 export const R13 =
   "The server's Docker has no build plugin, so it cannot build. Nothing of this deploy ran. Run zekno doctor to see what to install."
@@ -314,4 +355,107 @@ export const F4a = ({ server, buildx }: LineOf<"F4a">): string =>
   refusal(
     `${server} runs Docker's build plugin ${buildx}, and building needs ${BUILDX_FLOOR} or newer.`,
     `Update Docker's build plugin on ${server}, then run \`zekno deploy\` again. ${NOTHING_SIGNED}`
+  )
+
+/**
+ * F3 (step 1b): a build that reads a secret, to a runner that builds but
+ * gives a build no secret. Said only if step 1b ships after step 1
+ * (`BUILD_SECRETS_PROTOCOL`, ops/deploy-format.ts); with step 1b in protocol
+ * 6, F1 comes first and F3 is never said.
+ */
+export const F3 = ({ server, version }: LineOf<"F3">): string =>
+  refusal(
+    `The runner on ${server} is version ${version}, too old to give a build its secrets.`,
+    updateTheRunner(server)
+  )
+
+/**
+ * F4b (step 1b, plan item 12 (i); written after the approval of
+ * 2026-11-27): a build that reads a secret, and the server's engine is newer
+ * than its runner was checked with, as `builder` told zekno. Several build
+ * secrets are listed as a sentence lists names. The row says the build
+ * plugin "has the same form" and draws none: named as F4a names it, its
+ * first sentence would pass the 100 columns a refusal's first sentence fits
+ * in, so that form is said by its id until a row gives it words.
+ */
+export function F4b({
+  server,
+  part,
+  version,
+  service,
+  secrets,
+}: LineOf<"F4b">): string | undefined {
+  if (part === "buildx") return undefined
+  return refusal(
+    `${server} runs Docker ${version}, newer than this runner was checked with for build secrets.`,
+    `A build that reads a secret waits for a runner checked with that version: run \`zekno server update ${server}\` once one is out, or take ${andList(secrets)} off ${service}'s build secrets. ${NOTHING_SIGNED}`
+  )
+}
+
+// H. Step 1b, build secrets. H2 is `readsRows`; H3 and H20 are with B14 and B15 (dockerfile/words.ts).
+
+/** H4, the question, once for each secret, service, app and server: bold first, then what it means. */
+export const H4 = ({ service, secret }: LineOf<"H4">): string =>
+  `Give ${secret} to the build of ${service}? A build that reads a secret and reaches the internet can send it anywhere, and no signature prevents it.`
+
+/** H4a, in H4's block: one line for each base image of that build named without a digest. */
+export const H4a = ({ secret, image }: LineOf<"H4a">): string =>
+  `It starts from ${image} by tag: whoever controls that tag can read ${secret} during the build.`
+
+/** H5, under H4, dim. */
+export const H5 =
+  "zekno asks once on this machine for each secret, service, app and server."
+
+/**
+ * H4's block as a terminal and the app ask it (board `BuildSecrets`; J12):
+ * the question, then under it H4a for each image in the text colour, then
+ * H5 dim.
+ */
+export const secretBlock = (
+  line: LineOf<"H4">
+): { question: string; under: UnderLine[] } => ({
+  question: H4(line),
+  under: [
+    ...line.images.map((image) => ({
+      text: H4a({ id: "H4a", secret: line.secret, image }),
+    })),
+    { text: H5, dim: true },
+  ],
+})
+
+/** H7, a note: built again because a build secret it reads was set again (B23's pattern). */
+export const H7 = ({ service, secret }: LineOf<"H7">): string =>
+  `${secret} was set again, and the build of ${service} reads it, so ${service} is sent and built again.`
+
+/** H9: no terminal, and no yes on this machine for that secret, service, app and server. */
+export const H9 = ({ service, secret }: LineOf<"H9">): string =>
+  refusal(
+    `The build of ${service} reads ${secret}, and no one said yes to that on this machine.`,
+    `Run \`zekno deploy\` once at a terminal to answer. ${NOTHING_SIGNED}`
+  )
+
+/** The first sentence of H10 and H11: a credential name the builder would send on (FR-037b). */
+const credentialName = (name: string): string =>
+  `${name} cannot be given to a build: the builder would send it to the hosts it fetches from.`
+
+/** H10: a credential name, at deploy (exit status 1). */
+export const H10 = ({ name }: LineOf<"H10">): string =>
+  refusal(credentialName(name), `Set it under another name. ${NOTHING_SIGNED}`)
+
+/** H11: the same, at `zekno settings set` (exit status 2). */
+export const H11 = ({ name }: LineOf<"H11">): string =>
+  refusal(credentialName(name), "Set it under another name.")
+
+/** H12: the app has no secret of that name on the server. */
+export const H12 = ({ service, secret, app, server }: LineOf<"H12">) =>
+  refusal(
+    `The build of ${service} reads ${secret}, and ${app} has no secret of that name on ${server}.`,
+    `Set it with \`zekno secret set ${secret}\`, or take it off ${service}'s build secrets. ${NOTHING_SIGNED}`
+  )
+
+/** H13: the secret was removed with `zekno secret rm`. */
+export const H13 = ({ service, secret, app }: LineOf<"H13">): string =>
+  refusal(
+    `The build of ${service} reads ${secret}, which was removed from ${app}.`,
+    `Set it again with \`zekno secret set ${secret}\`, or take it off ${service}'s build secrets. ${NOTHING_SIGNED}`
   )

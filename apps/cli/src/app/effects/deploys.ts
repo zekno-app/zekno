@@ -332,7 +332,7 @@ export function createDeploys(context: Context) {
       for (const event of stopped) dispatch(event)
     })
     if (planned === undefined) return undefined
-    // specs/016-build-from-source, J12: B24 and B26, one at a time, before anything is signed; each yes is kept, so the
+    // specs/016-build-from-source, J12: B24, B26 and H4, one at a time, before anything is signed; each yes is kept, so the
     // deploy is prepared again with it and the next one is asked. Its sealed pieces go: the next plan seals again.
     const question = nextBuildQuestion(planned)
     if (question !== undefined) {
@@ -344,7 +344,7 @@ export function createDeploys(context: Context) {
         source,
         question,
       }
-      // Its body is the summary's blocks and warnings (J12).
+      // Its body is the summary's blocks and warnings (J12); H4's is its own block (screens/deploy-questions.tsx).
       const { summary } = summaryOf(planned)
       dispatch({
         type: "ask-build-yes",

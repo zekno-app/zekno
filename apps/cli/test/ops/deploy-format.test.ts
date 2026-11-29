@@ -25,6 +25,7 @@ import { CliError } from "../../src/cli/errors"
 import * as format from "../../src/ops/deploy-format"
 import {
   BUILD_PROTOCOL,
+  BUILD_SECRETS_PROTOCOL,
   chooseFormat,
   ROUTES_PROTOCOL,
 } from "../../src/ops/deploy-format"
@@ -269,21 +270,26 @@ describe("F1: a deploy that builds, to a runner below protocol 6 (specs/016-buil
  * runner it sends to does not carry out, because each threshold stops such
  * a deploy before signing. `null`: a Dockerfile build with no secret, which
  * asks for no row of the table and which a runner carries out from
- * BUILD_PROTOCOL on. Step 2's RAILPACK_PROTOCOL (`railpack`, F2) and step
- * 1b's BUILD_SECRETS_PROTOCOL (`build_secrets`, F3) join this table with
- * their steps. ROUTES_PROTOCOL is feature 015's, for routes and health,
- * which the table does not hold.
+ * BUILD_PROTOCOL on. Step 1b's BUILD_SECRETS_PROTOCOL (`build_secrets`, F3)
+ * joined it with step 1b (T201); step 2's RAILPACK_PROTOCOL (`railpack`,
+ * F2) joins it with its step. ROUTES_PROTOCOL is feature 015's, for routes
+ * and health, which the table does not hold.
  */
 const STANDS_FOR: Record<string, CarriedOutRow | null> = {
   BUILD_PROTOCOL: null,
+  BUILD_SECRETS_PROTOCOL: "build_secrets",
 }
 
 describe("each threshold and the row of CO7 it stands for (core.md CO8)", () => {
-  test("the thresholds of ops/deploy-format.ts are BUILD_PROTOCOL and 015's ROUTES_PROTOCOL, each paired here", () => {
+  test("the thresholds of ops/deploy-format.ts are BUILD_PROTOCOL, step 1b's BUILD_SECRETS_PROTOCOL and 015's ROUTES_PROTOCOL, each paired here", () => {
     const thresholds = Object.keys(format).filter((name) =>
       name.endsWith("_PROTOCOL")
     )
-    expect(thresholds.sort()).toEqual(["BUILD_PROTOCOL", "ROUTES_PROTOCOL"])
+    expect(thresholds.sort()).toEqual([
+      "BUILD_PROTOCOL",
+      "BUILD_SECRETS_PROTOCOL",
+      "ROUTES_PROTOCOL",
+    ])
     expect(Object.keys(STANDS_FOR)).toEqual(
       thresholds.filter((name) => name !== "ROUTES_PROTOCOL")
     )
@@ -305,10 +311,37 @@ describe("each threshold and the row of CO7 it stands for (core.md CO8)", () => 
     ).toThrow(BuildStop)
   })
 
-  test("every row step 1's table refuses has no threshold yet, and a build that asks for one is refused by this core", () => {
+  test("BUILD_SECRETS_PROTOCOL (6): build_secrets, which this core carries out since step 1b; it ships with step 1, so it is BUILD_PROTOCOL", () => {
+    expect(BUILD_SECRETS_PROTOCOL).toBe(6)
+    expect(BUILD_SECRETS_PROTOCOL).toBe(BUILD_PROTOCOL)
+    expect(CARRIED_OUT.build_secrets.refused).toBe(false)
+    const listed = [{ name: "NPM_TOKEN", hash: "a".repeat(64) }]
+    const read = readDeployV2Payload(
+      payload({
+        secrets: [{ ...listed[0], version: 1 }],
+        builds: [build({ secrets: ["NPM_TOKEN"] }, listed)],
+      })
+    )
+    if (!read.ok) throw new Error(read.error.code)
+    expect(rowsAskedFor(read.value)).toEqual(["build_secrets"])
+    expect(
+      chooseFormat({
+        ...at("0.1.2", BUILD_SECRETS_PROTOCOL),
+        builds: true,
+        secrets: true,
+      })
+    ).toEqual({ format: 2 })
+  })
+
+  test("every other row this core's table refuses has no threshold yet, and a build that asks for one is refused by this core", () => {
     for (const row of CARRIED_OUT_ROWS)
-      expect([row, CARRIED_OUT[row].refused]).toEqual([row, true])
-    expect(Object.values(STANDS_FOR).filter((row) => row !== null)).toEqual([])
+      expect([row, CARRIED_OUT[row].refused]).toEqual([
+        row,
+        row !== "build_secrets",
+      ])
+    expect(Object.values(STANDS_FOR).filter((row) => row !== null)).toEqual([
+      "build_secrets",
+    ])
     expect(
       readDeployV2Payload(payload({ builds: [railpackBuild()] }))
     ).toMatchObject({ ok: false, error: { code: "unsupported_version" } })

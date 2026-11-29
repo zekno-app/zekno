@@ -269,18 +269,20 @@ export function inkUi(
     },
     async confirm(question, refusal, options) {
       if (!input.isTTY) throw new CliError(refusal)
+      const under = options?.under
       return asking<boolean>((resolve, reject) =>
         showQuestion({
           question: {
             question,
             leave: options?.leave === true,
+            ...(under === undefined ? {} : { under }),
             settle(answer) {
               store.set({ question: undefined })
               if (answer === "left") {
-                add(LEFT_BEHIND.left(question, "yes-or-no"))
+                add(LEFT_BEHIND.left(question, "yes-or-no", undefined, under))
                 return reject(new Left())
               }
-              add(LEFT_BEHIND.confirm(question, answer))
+              add(LEFT_BEHIND.confirm(question, answer, under))
               resolve(answer)
             },
           },

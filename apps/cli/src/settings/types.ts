@@ -26,6 +26,8 @@ export type BuildSettings = {
   timeout?: number
   /** `internet` when left out. */
   network?: "internet" | "none"
+  /** Step 1b: the secrets of the app the build may read, in the file's order; never empty, at most 32 (FR-037a). */
+  secrets?: readonly string[]
 }
 
 /**

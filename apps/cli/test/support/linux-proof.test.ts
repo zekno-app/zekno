@@ -26,9 +26,11 @@ import {
   writeState,
 } from "../../../runner/test/support/linux-server/stand-in/run-folder"
 import { B29Folder } from "../../src/pack/words"
+import { readAgreed } from "../../src/profile/agreed"
 import type { RunnerProcess, Transport } from "../../src/server/transport"
 import { startedSentence } from "../../src/shared/deploy"
 import {
+  agreeBuildSecret,
   BASE_PLACEHOLDER,
   copyFixture,
   FIXTURES,
@@ -305,6 +307,25 @@ describe("the machine", () => {
     )
     void opened.send(new TextEncoder().encode('BBBB"}}\n'))
     expect(requests).toEqual(["status", "version", "deploy", "pack"])
+  })
+
+  test("step 1b's seam: H4's yes for the stand-in written into agreed.json as zekno writes it after a yes; a profile without the stand-in throws (T206)", () => {
+    const home = temp("zekno-proof-agreed-")
+    const serverId = `srv_${"a".repeat(32)}`
+    writeFileSync(
+      join(home, "profile.json"),
+      JSON.stringify({ servers: [{ name: "stand-in", serverId }] })
+    )
+    const entry = { app: "proof-a1b2c3", service: "web", name: "NPM_TOKEN" }
+    agreeBuildSecret({ home }, entry)
+    expect(readAgreed(home).secrets).toEqual([{ server: serverId, ...entry }])
+    writeFileSync(
+      join(home, "profile.json"),
+      JSON.stringify({ servers: [{ name: "prod-1", serverId }] })
+    )
+    expect(() => agreeBuildSecret({ home }, entry)).toThrow(
+      "the proof's profile has no server stand-in"
+    )
   })
 })
 

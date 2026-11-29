@@ -207,6 +207,8 @@ export type Asked = {
   question: string
   rows?: string[]
   fill?: string
+  /** A yes-or-no question's lines under it, dim ones marked `(dim) ` (H4's block, specs/016-build-from-source). */
+  under?: string[]
 }
 
 /**
@@ -291,7 +293,17 @@ export function answering(m: ReturnType<typeof machine>, answers: Answer[]) {
       }
     },
     async confirm(question, _refusal, options) {
-      asked.push({ kind: "confirm", question })
+      asked.push({
+        kind: "confirm",
+        question,
+        ...(options?.under === undefined
+          ? {}
+          : {
+              under: options.under.map(
+                (line) => `${line.dim === true ? "(dim) " : ""}${line.text}`
+              ),
+            }),
+      })
       const answer = next(question)
       if (answer === "leave") {
         if (options?.leave) throw new Left()

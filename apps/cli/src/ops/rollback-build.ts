@@ -18,20 +18,32 @@
  * did not start (CL7, "The answer"); the image its build never made is
  * `gone`, so G43 says it.
  *
+ * Step 1b (FR-064a): a build that read a secret took that secret's listed
+ * fingerprint into its key. Once step 10's listing is made, a secret listed
+ * now with another fingerprint stops the rollback with G45 (set again), one
+ * not listed now with G46 (removed), before anything is signed: the server
+ * cannot reuse a build made with an earlier value, and a rollback never
+ * builds. F3 below `BUILD_SECRETS_PROTOCOL`, as for a deploy (`readsSecrets`).
+ *
  * Every text is said by its row of design/lines.md, never in words (FR-092).
  */
-import { RunnerBuildsSchema } from "@workspace/core"
+import { type Envelope, RunnerBuildsSchema } from "@workspace/core"
 
+import type { Team } from "../cli/context"
 import { CliError } from "../cli/errors"
 import type { Server } from "../profile/profile"
 import { type Session, UNEXPECTED } from "../server/session"
 import { BuildStop } from "../shared/build-lines"
 import type { HistoryBuild } from "../shared/history"
-import type { SessionBuilds } from "./deploy-build-session"
+import { deployNumbered, listedFingerprints } from "../shared/history-builds"
+import type { PreparedBuild } from "./deploy-build"
+import { listedOf, type SessionBuilds } from "./deploy-build-session"
 
 /** What a rollback to a deploy that built is checked and signed with. */
 export type RollbackInput = {
   session: Pick<Session, "request">
+  /** For what the deploy rolled back to listed of each secret, and what the deploy now lists (G45, G46). */
+  team: Pick<Team, "trust" | "store">
   server: Server
   app: string
   /** The deploy rolled back to, as G43 and G44 name it. */
@@ -73,5 +85,53 @@ export async function keptForRollback(
     throw new CliError(UNEXPECTED)
   }
   const builds = input.builds.map(({ build }) => structuredClone(build))
-  return { sign: () => ({ compose: input.compose, builds }) }
+  return {
+    sign: (statements) => {
+      checkSecretsAgain(input, statements)
+      return { compose: input.compose, builds }
+    },
+  }
+}
+
+/**
+ * G45 or G46 for the first secret, in the order signed, whose fingerprint
+ * the deploy lists now is not the one the build's key took (FR-064a): set
+ * again when it is listed with another, removed when it is not listed. A
+ * deploy this machine's history does not hold leaves the runner to refuse.
+ */
+function checkSecretsAgain(
+  input: RollbackInput,
+  statements: readonly Envelope[]
+): void {
+  const { team, server, app, of } = input
+  const reading = input.builds.filter(({ build }) => build.secrets.length > 0)
+  const then = deployNumbered(team, server, app, of)
+  if (reading.length === 0 || then === undefined) return
+  const now = listedOf(team, server, app, statements)
+  for (const { build } of reading)
+    for (const { name, hash } of listedFingerprints(then, build)) {
+      const listed = now.find((secret) => secret.name === name)
+      if (listed?.hash === hash) continue
+      const where = { secret: name, deploy: of, app, server: server.name }
+      throw new BuildStop(
+        listed === undefined ? { id: "G46", ...where } : { id: "G45", ...where }
+      )
+    }
+}
+
+/**
+ * Whether a deploy, or a rollback, signs a build that reads a named secret,
+ * which needs a runner of `BUILD_SECRETS_PROTOCOL` (F3; ops/deploy-format.ts).
+ */
+export function readsSecrets(plan: {
+  readonly build?: {
+    readonly builds: readonly Pick<PreparedBuild, "secrets">[]
+  }
+  readonly rollbackBuilds?: readonly HistoryBuild[]
+}): boolean {
+  return (
+    (plan.build?.builds.some(({ secrets }) => secrets.length > 0) ?? false) ||
+    (plan.rollbackBuilds?.some(({ build }) => build.secrets.length > 0) ??
+      false)
+  )
 }

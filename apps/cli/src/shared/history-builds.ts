@@ -40,6 +40,22 @@ export function latestAcceptedBuilds(
 }
 
 /**
+ * What the latest deploy `latestAcceptedBuilds` reads listed of each secret,
+ * by name and fingerprint, never a value (step 1b; H7, "builds again
+ * because"); undefined with none.
+ */
+export function latestAcceptedListed(
+  team: Reader,
+  server: Server,
+  app: string
+): readonly ListedSecret[] | undefined {
+  const latest = verifiedDeploys(team, server, app)
+    .filter((entry) => entry.outcome !== "sent")
+    .at(-1)
+  return latest?.deploy.secrets.map(({ name, hash }) => ({ name, hash }))
+}
+
+/**
  * The newest fresh generation this machine's history holds for `base`, a
  * base key (core.md CO4), of `app` on `server`, or null with none (CL7 step
  * 9). Every deploy this machine signed counts, whatever its outcome: one
@@ -62,6 +78,22 @@ export function newestFresh(
     }
   }
   return newest
+}
+
+/**
+ * The deploy numbered `sequence` of `app` on `server` this machine signed,
+ * as `verifiedDeploys` reads it, for what it listed of each secret (G45,
+ * G46); undefined when its history lacks it.
+ */
+export function deployNumbered(
+  team: Reader,
+  server: Server,
+  app: string,
+  sequence: number
+): HistoryDeploy | undefined {
+  return verifiedDeploys(team, server, app).find(
+    (entry) => entry.deploy.sequence === sequence
+  )?.deploy
 }
 
 /**

@@ -57,7 +57,7 @@ export type Effect =
         | "values-set"
         | "skip-values"
         | "deploy-elsewhere"
-        // specs/016-build-from-source (J12): a yes to B24 or B26, kept in agreed.json before the deploy goes on.
+        // specs/016-build-from-source (J12): a yes to B24, B26 or H4, kept in agreed.json before the deploy goes on.
         | "build-yes"
     }
   /** `to` undefined: the deploy before the latest. */
@@ -244,12 +244,12 @@ export type AppEvent =
       app: string
       compose: string
     }
-  /** A deploy that builds needs a first-time yes (specs/016-build-from-source, CL5; J12): B24 or B26, in the panel of "Remember this folder?". */
+  /** A deploy that builds needs a first-time yes (specs/016-build-from-source, CL5; J12): B24, B26 or H4, in the panel of "Remember this folder?". */
   | {
       type: "ask-build-yes"
       server: string
       app: string
-      line: LineOf<"B24" | "B26">
+      line: LineOf<"B24" | "B26" | "H4">
       summary?: DeployBlock
     }
   /** `d` in a linked folder with another app selected than the folder's own (`linked`). */

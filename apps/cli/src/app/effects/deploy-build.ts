@@ -27,6 +27,7 @@
  *
  * No sentence is written here: a line is said by its row (FR-092).
  */
+import { secretQuestion } from "../../asking/build-yes"
 import { firstBuildHere } from "../../asking/first-build"
 import type {
   DeployCallbacks,
@@ -72,9 +73,10 @@ export const readForApp = (
 
 /**
  * One first-time question of a deploy that builds (CL5, "The questions";
- * FR-015a, FR-015b), by its line, and the entry a yes keeps in
+ * FR-015a, FR-015b, FR-037f), by its line, and the entry a yes keeps in
  * `agreed.json`: B24 for a folder sent no one agreed to here, B26 for a
- * secret-looking entry `source.include` names.
+ * secret-looking entry `source.include` names, H4 for a build secret (step
+ * 1b), once for each secret, service, app and server.
  */
 export type BuildQuestion =
   | {
@@ -85,15 +87,19 @@ export type BuildQuestion =
       line: LineOf<"B26">
       agreed: { kind: "files"; entry: AgreedEntry<"files"> }
     }
+  | {
+      line: LineOf<"H4">
+      agreed: { kind: "secrets"; entry: AgreedEntry<"secrets"> }
+    }
 
 /**
  * The next question a planned deploy needs, in the single command's order
- * (`asking/build-yes.ts`): each folder first, then each file. Undefined for a
- * deploy that builds nothing or needs no yes. Each yes is kept, so the next
- * plan of the same deploy asks the next one.
+ * (`asking/build-yes.ts`): each folder first, then each file, then each
+ * build secret. Undefined for a deploy that builds nothing or needs no yes.
+ * Each yes is kept, so the next plan of the same deploy asks the next one.
  */
 export function nextBuildQuestion(
-  plan: Pick<DeployPlan, "server" | "build">
+  plan: Pick<DeployPlan, "server" | "app" | "build">
 ): BuildQuestion | undefined {
   const { build } = plan
   if (build === undefined) return undefined
@@ -105,19 +111,41 @@ export function nextBuildQuestion(
       agreed: { kind: "folders", entry: folder },
     }
   const file = build.unagreed[0]
-  if (file === undefined) return undefined
-  const path = agreedPath(file.entry)
+  if (file !== undefined) {
+    const path = agreedPath(file.entry)
+    return {
+      line: {
+        id: "B26",
+        server,
+        file: build.file,
+        path,
+        kind: file.entry.kind,
+      },
+      agreed: { kind: "files", entry: { folder: file.folder, path } },
+    }
+  }
+  const secret = build.secrets[0]
+  if (secret === undefined) return undefined
   return {
-    line: { id: "B26", server, file: build.file, path, kind: file.entry.kind },
-    agreed: { kind: "files", entry: { folder: file.folder, path } },
+    line: secretQuestion(secret),
+    agreed: {
+      kind: "secrets",
+      entry: {
+        server: plan.server.serverId,
+        app: plan.app,
+        service: secret.service,
+        name: secret.secret,
+      },
+    },
   }
 }
 
 /** A yes to `question`, kept in `agreed.json` under the profile folder `home`, as at a terminal. Only a yes writes it. */
 export function agreeTo(home: string, question: BuildQuestion): void {
-  if (question.agreed.kind === "folders")
-    agree(home, "folders", question.agreed.entry)
-  else agree(home, "files", question.agreed.entry)
+  const { agreed } = question
+  if (agreed.kind === "folders") agree(home, "folders", agreed.entry)
+  else if (agreed.kind === "files") agree(home, "files", agreed.entry)
+  else agree(home, "secrets", agreed.entry)
 }
 
 /**
@@ -183,7 +211,7 @@ export function builderText(line: BuildLine): string | undefined {
     : undefined
 }
 
-/** The faults of the settings file, said in today's form, as today's faults are: a notice, not the panel (lines.md part C). */
+/** The faults of the settings file, said in today's form, as today's faults are: a notice, not the panel (lines.md part C; C31, step 1b's). */
 const SETTINGS_FAULTS = new Set<BuildLine["id"]>([
   "C22",
   "C23",
@@ -193,6 +221,7 @@ const SETTINGS_FAULTS = new Set<BuildLine["id"]>([
   "C27",
   "C28",
   "C29",
+  "C31",
 ])
 
 /**

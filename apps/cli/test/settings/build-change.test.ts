@@ -92,6 +92,8 @@ describe("parseSettingPath: the keys of the Build section, with and without thei
       ["web.stage", "web.build.stage", "stage"],
       ["web.build-timeout", "web.build.timeout", "build-timeout"],
       ["web.build-network", "web.build.network", "build-network"],
+      // Step 1b (T200).
+      ["web.build-secrets", "web.build.secrets", "build-secrets"],
     ] as const) {
       expect(parseSettingPath(short)).toEqual({ service: "web", key })
       expect(parseSettingPath(long)).toEqual({ service: "web", key })
@@ -101,8 +103,7 @@ describe("parseSettingPath: the keys of the Build section, with and without thei
   test("G18: a setting not known; G19: `web.build`, today's later setting; both exit status 2", () => {
     for (const [text, id] of [
       ["web.memroy", "G18"],
-      ["web.build-secrets", "G18"],
-      ["web.build.secrets", "G18"],
+      ["web.build-secret", "G18"],
       ["nodot", "G18"],
       ["web.build", "G19"],
       ["web.source.build", "G19"],

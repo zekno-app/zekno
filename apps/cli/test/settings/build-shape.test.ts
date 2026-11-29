@@ -290,17 +290,17 @@ describe("the rules, each by its line's id", () => {
       ).toBe(root)
   })
 
-  test("build.secrets is a key this zekno does not know until step 1b (SV6), and so is source.build", () => {
-    for (const text of [
-      built({ secrets: ["NPM_TOKEN"] }),
-      web({ source: { image: IMAGE, build: { context: "." } } }),
-    ]) {
-      const got = fault(text)
-      expect(got.kind).toBe("form")
-      expect(faultSentence(got, FILE)).toContain(
-        "a setting this zekno does not know"
-      )
-    }
+  test("source.build is a key this zekno does not know (SV6); build.secrets is known since step 1b (test/settings/build-secrets.test.ts)", () => {
+    const got = fault(
+      web({ source: { image: IMAGE, build: { context: "." } } })
+    )
+    expect(got.kind).toBe("form")
+    expect(faultSentence(got, FILE)).toContain(
+      "a setting this zekno does not know"
+    )
+    expect(
+      settings(built({ secrets: ["NPM_TOKEN"] })).services[0]![1].build
+    ).toEqual({ builder: "dockerfile", secrets: ["NPM_TOKEN"] })
   })
 
   test("a Build section that is not an object is SV5, as any section", () => {

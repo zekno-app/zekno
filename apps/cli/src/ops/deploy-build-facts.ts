@@ -5,10 +5,14 @@
  * function, gathered from step 3's reading (`ops/deploy-build-read.ts`),
  * pass 1 of each folder sent, the uncommitted-changes fact, this machine's
  * history and what `agreed.json` keeps of the notes. No sentence is made
- * here: the screens of phase 4 draw each fact by its id (T141).
+ * here: the screens of phase 4 draw each fact by its id (T141). Step 1b adds
+ * each build's secrets, and for H7 what the latest accepted deploy listed of
+ * them and the fingerprints this machine's store holds now, never a value.
  */
 import { realpathSync } from "node:fs"
 import { dirname, sep } from "node:path"
+
+import { currentSecrets, verifySecret } from "@workspace/core"
 
 import type { Team } from "../cli/context"
 import {
@@ -22,7 +26,10 @@ import { notesKept } from "../profile/agreed"
 import type { Server } from "../profile/profile"
 import { gitTop } from "../settings/build-reach"
 import type { Settings, SettingsRead } from "../settings/types"
-import { latestAcceptedBuilds } from "../shared/history-builds"
+import {
+  latestAcceptedBuilds,
+  latestAcceptedListed,
+} from "../shared/history-builds"
 import { type Group, packKeyOf } from "./deploy-build-read"
 
 /** The summary's row of one build (`pack/facts.ts`), but its folder and key. */
@@ -48,7 +55,36 @@ function factsBuildOf(group: Group): Omit<FactsBuild, "folder" | "key"> {
         : [{ service: reads.onlyApp.service, names: reads.onlyApp.names }]
     ),
     unpinned: first.unpinned,
+    secrets: first.reads.secrets,
   }
+}
+
+/**
+ * The fingerprint of each secret's newest value in this machine's store,
+ * verified against the team list, by name (H7): what a deploy from here
+ * would list of it, unless another machine set it since. A store that cannot
+ * be read gives none, and H7 is left out.
+ */
+function hashesHere(
+  team: Pick<Team, "trust" | "store">,
+  server: Server,
+  app: string
+): Map<string, string> {
+  const hashes = new Map<string, string>()
+  try {
+    const where = { trust: team.trust, serverId: server.serverId, app }
+    const current = currentSecrets({
+      ...where,
+      ...team.store.secrets(server.serverId, app),
+    })
+    for (const record of current.secrets) {
+      const checked = verifySecret({ ...where, record })
+      if (checked.ok) hashes.set(checked.value.name, checked.value.hash)
+    }
+  } catch {
+    // Nothing read from the store: no reason is drawn from it.
+  }
+  return hashes
 }
 
 /**
@@ -126,5 +162,11 @@ export function buildFacts(input: {
     fresh: input.fresh,
     history: latestAcceptedBuilds(team, server, app),
     kept: notesKept(input.home, server.serverId, app),
+    ...(input.groups.some(({ first }) => first.reads.secrets.length > 0)
+      ? {
+          listed: latestAcceptedListed(team, server, app) ?? [],
+          hashes: hashesHere(team, server, app),
+        }
+      : {}),
   })
 }

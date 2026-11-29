@@ -7,21 +7,27 @@
  * as the reader reads it. change.ts hands these keys here, and an image whose
  * change concerns a build.
  *
- * A value refused is exit status 2: G20 in its form, or an id of its own for
- * a rule with no row yet (build-faults.ts), whose text stays its id until
- * its row (T156). A change's label is its row's (G1 to G8, and `source` for
+ * A value refused is exit status 2: G20 in its form, H11 and H14 for build
+ * secrets (step 1b, T200), or an id of its own for a rule with no row yet
+ * (build-faults.ts), whose text stays its id until its row (T156). Whether a
+ * build secret is a secret of the app is the deploy's to check (H12, H13).
+ * A change's label is its row's (G1 to G8, and `source` for
  * G12 and G13); a value reads as G10 reads it, a setting not set by its
  * row's words for that (settings/build-words.ts; tasks T146).
  */
+import { isCredentialName } from "@workspace/core"
+
 import { sanitize } from "../server/sanitize"
 import { lineText, type LineOf } from "../shared/build-lines"
 import type { BuildSettingName, OwnBuildLine } from "./build-faults"
 import { rootReach } from "./build-reach"
 import {
   DEFAULT_DOCKERFILE,
+  isBuildSecretName,
   isDockerfilePath,
   isIncludePath,
   isRootText,
+  MAX_BUILD_SECRETS,
   MAX_INCLUDE,
   namesReservedImage,
   STAGE,
@@ -50,7 +56,8 @@ import { CS16, CS17, CS8 } from "./words"
 export type BuildPath = { service: string; key: BuildSettingName }
 
 /** The line a refused change says, for the Build section. */
-export type RefusedLine = LineOf<"G16" | "G17" | "G20"> | OwnBuildLine
+export type RefusedLine =
+  LineOf<"G16" | "G17" | "G20" | "H11" | "H14"> | OwnBuildLine
 
 /** A change refused or with nothing to write: its text, its exit status, and for the Build section the line said. */
 export type Refusal = {
@@ -71,10 +78,13 @@ export const buildSettingWords = (
   return { label, question }
 }
 
-/** What a refused line says: a row's words (G16, G17, G20), or the id of a rule with no row yet (T156). */
+/** The rows of design/lines.md among the refused lines; the others are ids of their own (build-faults.ts). */
+const ROWS = new Set<RefusedLine["id"]>(["G16", "G17", "G20", "H11", "H14"])
+
+/** What a refused line says: a row's words, or its id while they are a later task's (FR-092), or the id of a rule with no row yet (T156). */
 const refusedText = (line: RefusedLine): string =>
-  line.id === "G16" || line.id === "G17" || line.id === "G20"
-    ? lineText(line)
+  ROWS.has(line.id)
+    ? lineText(line as LineOf<"G16" | "G17" | "G20" | "H11" | "H14">)
     : line.id
 
 /** A refusal saying `line`, exit status 2. */
@@ -94,9 +104,11 @@ const FIELD = {
   stage: "stage",
   "build-timeout": "timeout",
   "build-network": "network",
+  "build-secrets": "secrets",
 } as const satisfies Partial<Record<BuildSettingName, keyof BuildSettings>>
 
-type BuildField = keyof typeof FIELD
+/** The keys under `build` whose value is one word, read by `readField`. */
+type BuildField = Exclude<keyof typeof FIELD, "build-secrets">
 
 /** A setting's value as the file holds it, or undefined when it is not set. */
 function valueOf(
@@ -112,9 +124,9 @@ function valueOf(
 /**
  * How a setting reads in a change line and in CS8 and CS16, cleaned: as G10
  * reads it (the builder `Dockerfile`, a time limit in minutes when whole), a
- * path, a stage or the network as the file holds it, paths to include joined
- * with `, `; not set, its row's words for that (G14: `30 minutes`,
- * `internet`).
+ * path, a stage or the network as the file holds it, paths to include and
+ * build secrets joined with `, `; not set, its row's words for that (G14:
+ * `30 minutes`, `internet`; H1: `none`).
  */
 export function buildShown(
   service: ServiceSettings | undefined,
@@ -158,6 +170,25 @@ function readInclude(text: string, service: string): string[] | Refusal {
     seen.add(path)
   }
   return paths
+}
+
+/**
+ * `.build-secrets` as typed (step 1b; FR-037a, FR-037b): the whole list,
+ * comma-separated, spaces around each name dropped, as `.secrets` is read.
+ * More than 32 is H14; a name that is not a secret's name an id of its own;
+ * a credential name H11, which names it; a name twice an id of its own.
+ */
+function readSecrets(text: string, service: string): string[] | Refusal {
+  const names = text.split(",").map((name) => name.replace(/^ +| +$/g, ""))
+  if (names.length > MAX_BUILD_SECRETS) return refuse({ id: "H14", service })
+  const seen = new Set<string>()
+  for (const name of names) {
+    if (!isBuildSecretName(name)) return refuse({ id: "secrets_form", service })
+    if (isCredentialName(name)) return refuse({ id: "H11", name })
+    if (seen.has(name)) return refuse({ id: "secrets_twice", service })
+    seen.add(name)
+  }
+  return names
 }
 
 /** A value typed for a key under `build`, held to its rule, or G20 in its form. */
@@ -337,8 +368,9 @@ export function buildChange(
   if (service.build === undefined)
     return refuse({ id: "needs_build", service: svc, setting: path.key })
   let typed: string | number | readonly string[]
-  if (path.key === "include") {
-    const read = readInclude(value, svc)
+  if (path.key === "include" || path.key === "build-secrets") {
+    const read =
+      path.key === "include" ? readInclude(value, svc) : readSecrets(value, svc)
     if (isRefusal(read)) return read
     typed = read
   } else if (path.key === "root") {

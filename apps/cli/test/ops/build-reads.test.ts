@@ -4,9 +4,10 @@
  * to FR-036e, FR-072, FR-072b; quickstart.md US11; tasks T121), with
  * design/lines.md's example values: the service's plain variables whose
  * names any `ARG` declares, `PORT` set by zekno among them, minus the names a
- * build is never given (B16, B17) and the app's secrets (B18), the deploy
- * going on; the facts B10 and B20; and the limits C14, C15 and C16, each a
- * stop before signing. Only ids are checked, never words.
+ * build is never given (B16, B17) and the app's secrets (B19 since step 1b,
+ * B18 before), the deploy going on; the facts B10 and B20; the limits C14,
+ * C15 and C16, each a stop before signing; and step 1b's build secrets (H2,
+ * H10). Only ids are checked, never words.
  */
 import { describe, expect, test } from "bun:test"
 import { LIMITS } from "@workspace/core"
@@ -166,9 +167,9 @@ describe("names never given: said, and the deploy goes on (FR-036b, FR-036e)", (
     expect(exitStatusOf("B17")).toBeUndefined()
   })
 
-  test("ARG SESSION_KEY where it is a secret is B18, whether this service reads it or not", () => {
+  test("ARG SESSION_KEY where it is a secret is B19 since step 1b (B18 was step 1's), whether this service reads it or not", () => {
     expect(reads("FROM node:22\nARG SESSION_KEY\n").notGiven).toEqual([
-      { id: "B18", service: "web", name: "SESSION_KEY", app: "shop" },
+      { id: "B19", service: "web", name: "SESSION_KEY", app: "shop" },
     ])
     expect(
       reads(
@@ -178,9 +179,9 @@ describe("names never given: said, and the deploy goes on (FR-036b, FR-036e)", (
       )
     ).toMatchObject({
       args: [],
-      notGiven: [{ id: "B18", name: "STRIPE_KEY", app: "shop" }],
+      notGiven: [{ id: "B19", name: "STRIPE_KEY", app: "shop" }],
     })
-    expect(exitStatusOf("B18")).toBeUndefined()
+    expect(exitStatusOf("B19")).toBeUndefined()
   })
 
   test("a never-given name the service has no plain variable of says nothing", () => {
@@ -200,7 +201,7 @@ describe("names never given: said, and the deploy goes on (FR-036b, FR-036e)", (
         ],
       }
     )
-    expect(read.notGiven.map(({ id }) => id)).toEqual(["B17", "B18", "B16"])
+    expect(read.notGiven.map(({ id }) => id)).toEqual(["B17", "B19", "B16"])
   })
 })
 
@@ -261,5 +262,53 @@ describe("the limits, each a stop before signing (FR-036c)", () => {
     })
     expect(() => checkDeployArgs("shop", [values(16, 4096)])).not.toThrow()
     expect(exitStatusOf("C16")).toBe(1)
+  })
+})
+
+describe("step 1b: the build secrets a build reads (FR-037, FR-037b; T201)", () => {
+  const naming = (secrets: string[]): ServiceSettings => ({
+    ...WEB,
+    build: { builder: "dockerfile", secrets },
+    secrets: ["DATABASE_URL", "NPM_TOKEN"],
+  })
+
+  test("by name, sorted as the build entry holds them, and never through ARG: B19 for an ARG naming one", () => {
+    const read = reads(
+      "FROM node:22\nARG NPM_TOKEN\n",
+      naming(["SENTRY_AUTH", "NPM_TOKEN"])
+    )
+    expect(read.secrets).toEqual(["NPM_TOKEN", "SENTRY_AUTH"])
+    expect(read.args).toEqual([])
+    expect(read.notGiven).toEqual([
+      { id: "B19", service: "web", name: "NPM_TOKEN", app: "shop" },
+    ])
+  })
+
+  test("B20 leaves out a secret the build is given too: it reaches more than the running app (H8)", () => {
+    const read = reads("FROM node:22\n", naming(["NPM_TOKEN"]))
+    expect(read.onlyApp?.names).toContain("DATABASE_URL")
+    expect(read.onlyApp?.names).not.toContain("NPM_TOKEN")
+  })
+
+  test("H10 for a credential name, in any case, the first in the file's order", () => {
+    expect(
+      stopOf(() =>
+        reads("FROM node:22\n", naming(["NPM_TOKEN", "Git_Auth_Token"]))
+      )
+    ).toEqual({ id: "H10", name: "Git_Auth_Token" })
+    expect(exitStatusOf("H10")).toBe(1)
+  })
+
+  test("readsFact: H2 once a build reads a secret, B10 otherwise", () => {
+    expect(readsFact([reads("FROM node:22\n", naming(["NPM_TOKEN"]))])).toEqual(
+      {
+        id: "H2",
+        reads: [{ service: "web", names: [], secrets: ["NPM_TOKEN"] }],
+      }
+    )
+    expect(readsFact([reads("FROM node:22\nARG API_URL\n")])).toEqual({
+      id: "B10",
+      reads: [{ service: "web", names: ["API_URL"] }],
+    })
   })
 })

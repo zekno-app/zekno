@@ -103,6 +103,9 @@ const SINGLE = new Map<string, Exclude<SettingPath["key"], "plain" | "volume">>(
     ["build.timeout", "build-timeout"],
     ["build-network", "build-network"],
     ["build.network", "build-network"],
+    // Step 1b (T200): the build secrets, the whole list.
+    ["build-secrets", "build-secrets"],
+    ["build.secrets", "build-secrets"],
   ]
 )
 

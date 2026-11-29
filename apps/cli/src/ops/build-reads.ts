@@ -10,15 +10,21 @@
  *   builder reads it as its own, B17 when zekno reserves it, for a plain
  *   variable of the service the file declares;
  * - never a secret of the app, which never reaches a build through `ARG`
- *   (B18, for any name the file declares that is one).
+ *   (B19 since step 1b, which says how a build reads one, for any name the
+ *   file declares that is one).
  *
  * The deploy goes on after each of those. The limits stop it before signing,
  * exit status 1 (CL11): more than 32 given to a build (C14), a value past
  * 4 KiB in bytes (C15), more than 64 KiB of values across the deploy's builds
- * (C16). The summary names, without values, what each build reads (B10) and
- * what reaches only the running app (B20).
+ * (C16). The summary names, without values, what each build reads (B10, H2
+ * with build secrets) and what reaches only the running app (B20).
+ *
+ * Step 1b (T201; FR-037 to FR-037b): a build also reads the secrets its
+ * settings name, by name, never through `ARG`. A credential name is H10
+ * before anything is read (`buildSecretsOf`); whether each is a secret of
+ * the app is the session's to check, from the listing (H12, H13).
  */
-import { LIMITS } from "@workspace/core"
+import { isCredentialName, LIMITS } from "@workspace/core"
 
 import { declaredArgs, neverGiven } from "../dockerfile/args"
 import type { DockerfileReading } from "../dockerfile/instructions"
@@ -48,8 +54,10 @@ export type BuildReads = {
   readonly args: readonly BuildArg[]
   /** The same by name, for reading the Dockerfile's image places and `ADD` lines with them. */
   readonly given: ReadonlyMap<string, string>
-  /** B16, B17 and B18, in the order the file declares the names. */
-  readonly notGiven: readonly LineOf<"B16" | "B17" | "B18">[]
+  /** The build secrets it reads, sorted, each once: the build entry's `secrets` (step 1b). */
+  readonly secrets: readonly string[]
+  /** B16, B17 and B19, in the order the file declares the names. */
+  readonly notGiven: readonly LineOf<"B16" | "B17" | "B19">[]
   /** B20: the plain variables and secrets only the running app sees; null when there are none. */
   readonly onlyApp: LineOf<"B20"> | null
 }
@@ -76,19 +84,40 @@ function plainOf(settings: BuildReadsInput["settings"]): [string, string][] {
 }
 
 /**
- * What one service's build reads, with what is not given and why. C14 and
- * C15 are thrown before anything is signed.
+ * The secrets a service's build reads (step 1b; FR-037a, FR-037b), sorted as
+ * the build entry holds them (core.md CO1), or H10 for the first credential
+ * name in the file's order, before anything is read or signed: the builder
+ * would send it to the hosts it fetches from.
+ */
+export function buildSecretsOf(
+  settings: Pick<ServiceSettings, "build">
+): string[] {
+  const names = settings.build?.secrets ?? []
+  const credential = names.find((name) => isCredentialName(name))
+  if (credential !== undefined)
+    throw new BuildStop({ id: "H10", name: credential })
+  return [...names].sort()
+}
+
+/**
+ * What one service's build reads, with what is not given and why. C14,
+ * C15 and H10 are thrown before anything is signed.
  */
 export function buildReads(input: BuildReadsInput): BuildReads {
   const { app, service, settings } = input
   const plain = plainOf(settings)
   const values = new Map(plain)
-  const secrets = new Set([...input.appSecrets, ...(settings.secrets ?? [])])
+  const given = buildSecretsOf(settings)
+  const secrets = new Set([
+    ...input.appSecrets,
+    ...(settings.secrets ?? []),
+    ...given,
+  ])
   const chosen = new Map<string, string>()
-  const notGiven: LineOf<"B16" | "B17" | "B18">[] = []
+  const notGiven: LineOf<"B16" | "B17" | "B19">[] = []
   for (const name of declaredArgs(input.reading)) {
     if (secrets.has(name)) {
-      notGiven.push({ id: "B18", service, name, app })
+      notGiven.push({ id: "B19", service, name, app })
       continue
     }
     const value = values.get(name)
@@ -109,29 +138,44 @@ export function buildReads(input: BuildReadsInput): BuildReads {
     if (bytes > LIMITS.argValueBytes)
       throw new BuildStop({ id: "C15", service, name, bytes })
   }
+  // A secret the build is given too reaches more than the running app (H8).
   const onlyApp = [
     ...plain.map(([name]) => name).filter((name) => !chosen.has(name)),
-    ...(settings.secrets ?? []),
+    ...(settings.secrets ?? []).filter((name) => !given.includes(name)),
   ]
   return {
     service,
     args,
     given: new Map(args.map(({ name, value }) => [name, value])),
+    secrets: given,
     notGiven,
     onlyApp:
       onlyApp.length === 0 ? null : { id: "B20", service, names: onlyApp },
   }
 }
 
-/** B10: the names each build reads, a row for each service whose build reads any; null when none reads any. */
-export function readsFact(reads: readonly BuildReads[]): LineOf<"B10"> | null {
+/**
+ * B10: the names each build reads, a row for each service whose build reads
+ * any; null when none reads any. H2 in its place when a build reads a named
+ * secret (step 1b), each row with the build secrets too.
+ */
+export function readsFact(
+  reads: readonly BuildReads[]
+): LineOf<"B10" | "H2"> | null {
   const rows = reads
-    .filter(({ args }) => args.length > 0)
-    .map(({ service, args }) => ({
+    .filter(({ args, secrets }) => args.length > 0 || secrets.length > 0)
+    .map(({ service, args, secrets }) => ({
       service,
       names: args.map(({ name }) => name),
+      secrets: [...secrets],
     }))
-  return rows.length === 0 ? null : { id: "B10", reads: rows }
+  if (rows.length === 0) return null
+  if (rows.some(({ secrets }) => secrets.length > 0))
+    return { id: "H2", reads: rows }
+  return {
+    id: "B10",
+    reads: rows.map(({ service, names }) => ({ service, names })),
+  }
 }
 
 /**

@@ -406,7 +406,8 @@ export function leftOutCopied(
  * with builds; R14 with the free disk and the floor the runner reported for
  * `low_disk` (`server`, the server's name); R12a for `docker_too_old` when
  * only the build plugin is below 0.34.1 (plan item 11 (a), as check L2
- * settled it on 2026-11-28; shared/docker-floors.ts); every other refusal as
+ * settled it on 2026-11-28; shared/docker-floors.ts); R12b for
+ * `docker_unchecked` (step 1b, plan item 12 (i)); every other refusal as
  * `deployAnswer` made it, R11 to R13 among them (cli/errors.ts).
  */
 export function buildRefusal(
@@ -428,5 +429,6 @@ export function buildRefusal(
     tooOld(error.docker) === "buildx"
   )
     return new BuildStop({ id: "R12a" })
+  if (error.reason === "docker_unchecked") return new BuildStop({ id: "R12b" })
   return error
 }

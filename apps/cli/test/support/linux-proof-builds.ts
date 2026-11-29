@@ -23,6 +23,10 @@
  *   afterwards.
  * - The processor an image was built for, and the one the job's machine has
  *   on GitHub (T173).
+ * - Step 1b's proof (T206): the fixture `dockerfile-web` with check L12's
+ *   step, which mounts a build secret and prints only whether its SHA-256 is
+ *   the one given (`secretWebDockerfile`), and what that step printed among
+ *   a deploy's `remote:` lines (`secretRead`).
  */
 import {
   LIMITS,
@@ -39,8 +43,11 @@ import {
   requestLine,
   STAND_IN_PATH,
 } from "../../../runner/test/support/real-build"
+import { readingDockerfile } from "../../../runner/test/support/linux-server/checks/secret-checks"
+import { stepReadWords } from "../../../runner/test/support/linux-server/checks/secret-runner"
 import { must } from "../../../runner/test/support/real-build-calls"
 import { buildSummaryOf } from "../../src/shared/build-summary"
+import { REMOTE_MARK } from "../../src/ui/types"
 import { RUNNER_PATH } from "./linux-proof"
 import { RUNNER_UNPACKED } from "./linux-proof-stand-in"
 
@@ -263,4 +270,30 @@ export function removeOldBuildxScript(): string {
     `rm -f ${OLD_BUILDX} ${OLD_BUILDX}.part`,
     "rmdir /usr/local/lib/docker/cli-plugins /usr/local/lib/docker 2> /dev/null || :",
   ].join("\n")
+}
+
+/**
+ * Step 1b's proof (T206): `dockerfile-web`'s Dockerfile from `base` (by
+ * digest) with check L12's step first, which mounts the build secret `name`
+ * and prints only whether its SHA-256 is `sha` (`readingDockerfile`). No
+ * line holds the value. `token`, the run's own, keeps any earlier run's
+ * cached step from standing in for it.
+ */
+export function secretWebDockerfile(
+  base: string,
+  name: string,
+  sha: string,
+  token: string
+): string {
+  return `${readingDockerfile(base, name, sha, token)}COPY . /app\nCMD ["/bin/sh", "/app/start.sh"]\n`
+}
+
+/** What check L12's step printed, read from a deploy's `remote:` builder lines (`#7 0.21 <text>`), in its check's words. */
+export function secretRead(err: readonly string[]): string {
+  const mark = `${REMOTE_MARK} `
+  return stepReadWords(
+    err
+      .filter((line) => line.startsWith(mark))
+      .map((line) => line.slice(mark.length))
+  )
 }

@@ -7,10 +7,12 @@
  * Dockerfile under exactly its name (C20); `build.dockerfile` left out while
  * the folder sent holds several Dockerfiles in FR-004's sense (C21a); the
  * Dockerfile read (CL3: a `# syntax=` line refused in every build, B15, as
- * check L2 settled plan item 11 as (a) on 2026-11-28; the plain variables it
- * is given, its images, its `ADD` lines). Then the services grouped into builds: more than 8 is C17,
- * the values given across them past 64 KiB C16. `ops/deploy-build.ts` runs
- * these steps and the next.
+ * check L2 settled plan item 11 as (a) on 2026-11-28, and H20 in a build
+ * that reads a secret, whatever L2 settled; the plain variables it is given,
+ * its images, its `ADD` lines). Step 1b: a credential name among the build
+ * secrets is H10 before the folder is walked. Then the services grouped into
+ * builds: more than 8 is C17, the values given across them past 64 KiB C16.
+ * `ops/deploy-build.ts` runs these steps and the next.
  *
  * The folder is the person's: it is walked with `lstat`, a link never
  * followed, and the Dockerfile read once under what pass 1 saw of it.
@@ -41,7 +43,7 @@ import { rootReach, rootRefusal } from "../settings/build-reach"
 import { DEFAULT_DOCKERFILE } from "../settings/build-shape"
 import type { ServiceSettings, Settings, SettingsRead } from "../settings/types"
 import { BuildStop } from "../shared/build-lines"
-import { buildReads, checkDeployArgs } from "./build-reads"
+import { buildReads, buildSecretsOf, checkDeployArgs } from "./build-reads"
 
 /** What one built service's step 3 found. */
 export type ServiceRead = {
@@ -177,7 +179,7 @@ function walkOf(
   return walk
 }
 
-/** Step 3 for one built service: C21b, pass 1, C20, C21a, then CL3's reading and stops, B15 first. */
+/** Step 3 for one built service: H10, C21b, pass 1, C20, C21a, then CL3's reading and stops, B15 or H20 first. */
 function readService(
   reading: Reading,
   service: string,
@@ -185,6 +187,8 @@ function readService(
 ): ServiceRead {
   const { read, app } = reading
   const build = settings.build!
+  // Step 1b: a credential name is refused from the settings alone, before anything is walked (FR-037b).
+  const secrets = buildSecretsOf(settings)
   const root = settings.root ?? "."
   // The reader checked the reach; a folder changed since is said as it would be at the next read.
   const reach = rootReach(read.path, root)
@@ -218,15 +222,15 @@ function readService(
 
   const parsed = readDockerfile(dockerfileBytes(walk, dockerfile), dockerfile)
   // Item 11 (a): every line core's `syntaxLinesOf` finds, wherever it stands, is refused before signing, as the runner
-  // refuses it (RB4). Step 1 has no build secret, so it is always B15's refusal; H20's comes with step 1b.
+  // refuses it (RB4): H20 in a build that reads a secret, whatever L2 settled (FR-037c), else B15.
   const syntax = parsed.syntaxLines[0]
+  const server = reading.server.name
   if (syntax !== undefined)
-    throw new BuildStop({
-      id: "B15",
-      service,
-      line: syntax,
-      server: reading.server.name,
-    })
+    throw new BuildStop(
+      secrets.length > 0
+        ? { id: "H20", service, secrets, line: syntax, server }
+        : { id: "B15", service, line: syntax, server }
+    )
   const reads = buildReads({
     app,
     service,
@@ -237,8 +241,12 @@ function readService(
   const target = build.stage ?? null
   const { given } = reads
   const images = checkImages({ service, reading: parsed, given, stage: target })
-  const server = serverAddresses(reading.server)
-  checkAdds({ service, reading: parsed, given, server })
+  checkAdds({
+    service,
+    reading: parsed,
+    given,
+    server: serverAddresses(reading.server),
+  })
   return {
     service,
     settings,
@@ -258,8 +266,9 @@ export const packKeyOf = (walk: Walk): string =>
 
 /**
  * The services grouped into builds (FR-012): one for each distinct pack,
- * recipe, plain variables and network, which is everything the key is made
- * of in step 1. The time limit is signed and not in the key (FR-022), and
+ * recipe, plain variables, build secrets and network, which is everything
+ * the key is made of but the secrets' listed fingerprints, one for each name
+ * in a deploy. The time limit is signed and not in the key (FR-022), and
  * core refuses two entries with one key, so services of one build key share
  * one build, signed with the longest of their `build.timeout` values, as the
  * maintainer decided on 2026-11-28 (D8). More than 8 builds is C17; the
@@ -273,6 +282,7 @@ function groupBuilds(app: string, services: readonly ServiceRead[]): Group[] {
       each.dockerfile,
       each.target,
       each.reads.args.map(({ name, value }) => [name, value]),
+      each.reads.secrets,
       each.network,
     ])
     const group = groups.get(key)

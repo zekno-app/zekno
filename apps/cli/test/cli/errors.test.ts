@@ -6,8 +6,9 @@
  * sentences for everything else, word for word as at e7b0146. Protocol 6's
  * refusals (specs/016-build-from-source, contracts/core.md CO10;
  * contracts/cli.md CL7, "The answer") say R11 to R13 of that feature's
- * design/lines.md (tasks T143); `low_disk` and `pack_missing` keep their
- * ids here, as `BUILDING` says why.
+ * design/lines.md (tasks T143), and step 1b's `docker_unchecked` R12b
+ * (T204); `low_disk` and `pack_missing` keep their ids here, as `BUILDING`
+ * says why.
  */
 import { describe, expect, test } from "bun:test"
 import {
@@ -76,8 +77,9 @@ const R9 =
 /**
  * Every reason a `deploy` check can give (research R15): the 15 of version
  * 1, the 3 new, protocol 4's `domain_taken`, protocol 6's `pack_missing` and
- * `pack_mismatch`, and the 8 of every request, protocol 6's `low_disk`,
- * `docker_too_old` and `no_build_plugin` among them.
+ * `pack_mismatch`, and the 9 of every request, protocol 6's `low_disk`,
+ * `docker_too_old` and `no_build_plugin` among them, and step 1b's
+ * `docker_unchecked`.
  */
 const EVERY = [...DEPLOY_REFUSALS, ...DEPLOY_V2_REFUSALS, ...RUNNER_REFUSALS]
 
@@ -100,6 +102,9 @@ const BUILDING: Record<string, string> = {
     "The server's Docker has no build plugin, so it cannot build. Nothing of this deploy ran. Run zekno doctor to see what to install.",
   low_disk: "R14",
   pack_missing: "D20",
+  // Step 1b (T204): R12b, a build with secrets on a Docker newer than the runner was checked with.
+  docker_unchecked:
+    "The server's Docker is newer than this runner was checked with for build secrets. Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once a newer one is out.",
 }
 
 /** What a refusal of a version-2 deploy says, reason by reason. */
@@ -132,9 +137,9 @@ const VERSION_ONE: Record<string, string> = {
 }
 
 describe("explainDeploy (SC-011)", () => {
-  test("29 reasons, each named once", () => {
-    expect(EVERY).toHaveLength(29)
-    expect(new Set(EVERY).size).toBe(29)
+  test("30 reasons, each named once", () => {
+    expect(EVERY).toHaveLength(30)
+    expect(new Set(EVERY).size).toBe(30)
   })
 
   test("version 2: every reason has its own sentence, R1 to R8 where they apply, never the general one", () => {

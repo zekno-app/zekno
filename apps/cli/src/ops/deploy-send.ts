@@ -416,7 +416,11 @@ async function versionTwo(going: Going): Promise<DeployResult> {
   const previous = accepted
   const sequence = previous + 1
   // specs/016-build-from-source, CL7 step 10: each build's key from the listing, and the text that runs their images.
-  const built = going.building?.sign(listed.statements, sequence)
+  const built = going.building?.sign(
+    listed.statements,
+    sequence,
+    listed.removals
+  )
   const info: DeployInfo = {
     ...infoOf(going, sequence, listed, 2),
     ...(built === undefined || builtOf(plan) === undefined

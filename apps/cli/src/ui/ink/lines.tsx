@@ -22,6 +22,7 @@ import {
   type Cell,
   type LogOutput,
   type SettingChangeShown,
+  type UnderLine,
 } from "../types"
 import { CellText, drawnCell, linePieces } from "./cells"
 import { DoctorBlock } from "./doctor-report"
@@ -38,7 +39,7 @@ import { BuildSummaryBlock } from "./build-summary"
 import { TemplateListBlock, TemplateViewBlock } from "./templates"
 import { hiddenPieces } from "./hidden-prompts"
 import { COLOR, ErrorLine, MARK, MarkedLine } from "./marks"
-import { yesOrNoPieces } from "./yes-or-no"
+import { QuestionBlock, yesOrNoPieces } from "./yes-or-no"
 import { Wrapped, type Piece } from "./wrap"
 
 /** The error line, drawn by `Line` below and by the app (app/notice.tsx). */
@@ -81,8 +82,16 @@ export type Item =
       question: string
       form: "list" | "typed" | "yes-or-no" | "hidden"
       answer?: string
+      /** A yes-or-no question's lines under it, kept as they were drawn (yes-or-no.tsx). */
+      under?: readonly UnderLine[]
     }
-  | { id: number; kind: "answered"; question: string; yes: boolean }
+  | {
+      id: number
+      kind: "answered"
+      question: string
+      yes: boolean
+      under?: readonly UnderLine[]
+    }
   | { id: number; kind: "hidden"; question: string; skipped: boolean }
   | { id: number; kind: "code"; label: string; value: string; about: string }
   | { id: number; kind: "groups"; rows: readonly (readonly [string, string])[] }
@@ -210,20 +219,22 @@ export function Line({ item, columns }: { item: Item; columns: number }) {
             ? hiddenPieces
             : []
     return (
-      <QuestionLine
+      <QuestionBlock
         pieces={[...questionPieces(item.question), ...end]}
+        under={item.under}
         columns={columns}
       />
     )
   }
   if (item.kind === "answered") {
     return (
-      <QuestionLine
+      <QuestionBlock
         pieces={[
           ...questionPieces(item.question),
           ...yesOrNoPieces,
           { text: ` ${item.yes ? "yes" : "no"}` },
         ]}
+        under={item.under}
         columns={columns}
       />
     )

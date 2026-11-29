@@ -32,7 +32,7 @@ import type { Change, Settings } from "../../src/settings/types"
 import { CS11, CS9 } from "../../src/settings/words"
 import { exitStatusOf, lineText } from "../../src/shared/build-lines"
 import { plainUi } from "../../src/ui/plain/plain"
-import { pins, pinsRefusal, rowsOf } from "../support/build-rows"
+import { pins, pinsRefusal, rowsOf, spanWith } from "../support/build-rows"
 import { machine } from "../support/helpers"
 import { fitsOneLine, keepsTheHabits } from "../support/line-rules"
 import { shows, terminal } from "../support/terminal"
@@ -56,6 +56,7 @@ const ROWS: [BuildSettingName, string][] = [
   ["stage", "G4"],
   ["build-timeout", "G5"],
   ["build-network", "G6"],
+  ["build-secrets", "G7"],
   ["include", "G8"],
 ]
 
@@ -94,7 +95,7 @@ function change(settings: Settings, name: string, value?: string): Change {
 const lineOf = (got: Change): string =>
   `web · ${got.label}  ${got.now} → ${got.next}`
 
-describe("G1 to G6 and G8: each setting's words", () => {
+describe("G1 to G8: each setting's words, G7 since step 1b (T200)", () => {
   test("its set name and place in the file, its row, change label and question, and its words when not set", () => {
     for (const [key, id] of ROWS) {
       const [name, file, row, label, question, notSet] = settingCells(id)
@@ -203,8 +204,16 @@ describe("G16 to G20: the refusals of set and unset, exit status 2", () => {
       expect(exitStatusOf(id)).toBe(2)
   })
 
-  test("G18, the step-1 list, and G19 says it too", () => {
-    pins("G18", G18)
+  test("G18, the step-1b list, and G19 says it too (T200)", () => {
+    // The row writes step 1's list and says step 1b's is the same with `build-secrets` after `build-network`.
+    const stepOne = spanWith("G18", "There is no such setting.")
+    expect(G18).toBe(
+      stepOne.replace("build-network, ", "build-network, build-secrets, ")
+    )
+    expect(G18).not.toBe(stepOne)
+    expect(rowsOf("G18")[0]).toContain(
+      "(step 1b) the same with `build-secrets` after `build-network`"
+    )
     expect(lineText({ id: "G18" })).toBe(G18)
     expect(lineText({ id: "G19" })).toBe(G18)
     fitsOneLine(G18)

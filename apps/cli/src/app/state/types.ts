@@ -341,7 +341,7 @@ export type Question =
   | { kind: "remember-folder"; server: string; app: string; compose: string }
   /**
    * A deploy that builds needs a first-time yes (specs/016-build-from-source,
-   * CL5; J12): B24 or B26, by its line, asked in the panel of "Remember this
+   * CL5; J12): B24, B26 or H4, by its line, asked in the panel of "Remember this
    * folder?", its body the summary's blocks and warnings (`summary`). Only a
    * yes writes agreed.json and goes on.
    */
@@ -349,7 +349,7 @@ export type Question =
       kind: "build-yes"
       server: string
       app: string
-      line: LineOf<"B24" | "B26">
+      line: LineOf<"B24" | "B26" | "H4">
       summary?: DeployBlock
     }
   /** Esc on the list before a deploy: go ahead without the values in `names`, which are not set? */

@@ -23,7 +23,8 @@
  * session by `commands/deploy.ts` (T141), and what its notes B8 and B20 said is kept once
  * the deploy is signed and sent (`keepNotes`, D4). Its questions are asked
  * at a terminal (`asking/build-yes.ts`); with none, `checkAgreed` keeps the
- * rule (C19). The session's part is `ops/deploy-build-session.ts`.
+ * rule (C19, and H9 for a build secret, step 1b). The session's part is
+ * `ops/deploy-build-session.ts`.
  *
  * The folder sent is the person's, maybe a cloned repository's: it is read
  * with bounds, a link is never followed out of it, and nothing found there is
@@ -76,18 +77,36 @@ export type PreparedBuild = {
   readonly target: string | null
   /** The plain variables given, sorted by name (core.md CO1, `args`). */
   readonly args: readonly BuildArg[]
+  /** The build secrets it reads, sorted (core.md CO1, `secrets`; step 1b). */
+  readonly secrets: readonly string[]
   readonly network: "default" | "none"
   /** In seconds; `LIMITS.buildDefaultSeconds` when the settings name none (FR-010). */
   readonly timeout: number
   /** Pass 2's pack: its fingerprint, size and the pieces sealed in this run's folder. */
   readonly pack: Pack
-  /** Core's `baseKey`: the key with `fresh` null (CO4). */
+  /**
+   * Core's `baseKey`: the key with `fresh` null (CO4). A build with secrets
+   * takes their listed fingerprints, which only the session's listing gives
+   * (CL7 step 10): its base is made there, and this one, made without them,
+   * only orders the summary's folders (D5).
+   */
   readonly base: string
   /** What zekno's own secret-looking rule left out of its folder sent, `.git` aside, for E7 when its build fails (CL7, "The answer"). */
   readonly leftOutSecrets: readonly {
     readonly path: string
     readonly kind: SecretKind
   }[]
+}
+
+/**
+ * A build secret given to the build of a service, which H4 asks of once for
+ * each secret, service, app and server (step 1b; FR-037f): `images`, the base
+ * images of that build named without a digest, which its block names (H4a).
+ */
+export type SecretAsk = {
+  readonly service: string
+  readonly secret: string
+  readonly images: readonly string[]
 }
 
 /** What a deploy that builds prepared before its session. */
@@ -104,6 +123,10 @@ export type BuildPlan = {
   readonly folders: readonly AgreedEntry<"folders">[]
   /** B26, or C19 with no terminal: the secret-looking entries `source.include` names that no one agreed to (FR-015a). */
   readonly unagreed: readonly { folder: string; entry: NamedSecret }[]
+  /** H4, or H9 with no terminal: the build secrets no one agreed to give that build on this machine, in the file's order. */
+  readonly secrets: readonly SecretAsk[]
+  /** The same, read again from `agreed.json` now: what is left once the questions were asked. */
+  secretsLeft(): readonly SecretAsk[]
   /** This run's own folder, which holds the sealed pieces; removed when the deploy ends. */
   readonly run: RunFolder
   /**
@@ -259,6 +282,16 @@ export async function prepareBuild(
     const roots = [...new Set(walks.map((walk) => walk.root))]
     const builds = groups.map((group, at) => preparedOf(group, packs[at]!))
     const bases = builds.map(({ base }) => base)
+    const unagreedSecrets = () =>
+      secretAsks(read.settings, groups).filter(
+        ({ service, secret }) =>
+          !isAgreed(deps.home, "secrets", {
+            server: server.serverId,
+            app,
+            service,
+            name: secret,
+          })
+      )
     const facts = buildFacts({
       ...input,
       home: deps.home,
@@ -275,6 +308,8 @@ export async function prepareBuild(
         .map((folder) => ({ folder, settings }))
         .filter((entry) => !isAgreed(deps.home, "folders", entry)),
       unagreed: unagreedOf(walks),
+      secrets: unagreedSecrets(),
+      secretsLeft: unagreedSecrets,
       run,
       keepNotes: () => keepSaid(deps.home, server, app, facts),
     }
@@ -292,10 +327,10 @@ function preparedOf(group: Group, pack: Pack): PreparedBuild {
     dockerfile: first.dockerfile,
     target: first.target,
   }
+  // A build with secrets takes their listed fingerprints in the session (FR-037e); this base, made without, orders the summary.
   const recipe = {
     builder,
     args: first.reads.args,
-    // Step 1 has no build secret, so no listed fingerprint goes in (FR-037e comes with step 1b).
     secrets: [],
     network: first.network,
   }
@@ -304,6 +339,7 @@ function preparedOf(group: Group, pack: Pack): PreparedBuild {
     dockerfile: first.dockerfile,
     target: first.target,
     args: first.reads.args,
+    secrets: first.reads.secrets,
     network: first.network,
     timeout: group.timeout,
     pack,
@@ -330,15 +366,37 @@ function unagreedOf(walks: readonly Walk[]): BuildPlan["unagreed"] {
   return found
 }
 
+/**
+ * Each build secret of each built service, once by service and name, the
+ * services in the file's order, with the base images of its build named
+ * without a digest (H4, H4a).
+ */
+function secretAsks(settings: Settings, groups: readonly Group[]): SecretAsk[] {
+  const order = settings.services.map(([name]) => name)
+  return groups
+    .flatMap(({ first, members }) =>
+      members.flatMap(({ service }) =>
+        first.reads.secrets.map((secret) => ({
+          service,
+          secret,
+          images: first.unpinned,
+        }))
+      )
+    )
+    .sort((a, b) => order.indexOf(a.service) - order.indexOf(b.service))
+}
+
 /** The path `agreed.json` keeps for an entry B26 asks of: a file by its own path, `.git` or a path under it by its entry of `source.include`. */
 export const agreedPath = (entry: NamedSecret): string =>
   entry.kind === "git" ? entry.named : entry.path
 
 /**
- * CL5's rule with no terminal, before anything is signed (FR-015a): a
- * secret-looking entry `source.include` names is sent only once this machine
- * agreed to it; else C19, naming it. At a terminal the questions asked it
- * first (`asking/build-yes.ts`), so nothing is left here.
+ * CL5's rule with no terminal, before anything is signed (FR-015a, FR-037f):
+ * a secret-looking entry `source.include` names is sent only once this
+ * machine agreed to it, else C19, naming it; a build secret is given to a
+ * build only once this machine agreed to give it to that service's build of
+ * the app on this server, else H9, naming it (step 1b). At a terminal the
+ * questions asked them first (`asking/build-yes.ts`), so nothing is left.
  */
 export function checkAgreed(build: BuildPlan): void {
   const left = build.unagreed[0]
@@ -347,5 +405,12 @@ export function checkAgreed(build: BuildPlan): void {
       id: "C19",
       file: build.file,
       path: agreedPath(left.entry),
+    })
+  const secret = build.secretsLeft()[0]
+  if (secret !== undefined)
+    throw new BuildStop({
+      id: "H9",
+      service: secret.service,
+      secret: secret.secret,
     })
 }

@@ -180,7 +180,7 @@ describe("the other rows, warnings and notes (CL5)", () => {
     expect(ids(facts.rows)).not.toContain("B10")
   })
 
-  test("the warnings B12, B13, B14, B16, B17, B18 and B30, in that order", () => {
+  test("the warnings B12, B13, B14, B16, B17, B19 (B18 was step 1's) and B30, in that order", () => {
     const facts = factsOf({
       ...withFolder({ limits: { ...shopFolder.limits, bytes: 184 * MB } }),
       uncommitted: true,
@@ -206,7 +206,7 @@ describe("the other rows, warnings and notes (CL5)", () => {
       { id: "B14", service: "web", image: "node:22-slim" },
       { id: "B16", service: "web", name: "HTTP_PROXY" },
       { id: "B17", service: "web", name: "DOCKER_HOST" },
-      { id: "B18", service: "web", name: "SESSION_KEY", app: "shop" },
+      { id: "B19", service: "web", name: "SESSION_KEY", app: "shop" },
       {
         id: "B30",
         server: "prod-1",

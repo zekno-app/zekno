@@ -12,13 +12,14 @@ description: "zekno deploy in a folder of code: what is sent, what is signed, ho
 ## What is signed
 
 The signature covers the code, the recipe, the builder and its version, the
-plain variables the build reads with their values, its network and its time
-limit. It does not cover what the build downloads while it runs: for a
-Dockerfile, base images named by tag and what its steps fetch. Nor does it
-cover the server's Docker and builder versions, base images already on the
-server, or steps reused from the server's build cache, which every app on the
-server shares. Network `none` applies to the build's own `RUN` steps only: the
-builder still fetches base images, and files that `ADD` names by URL.
+plain variables the build reads with their values, the names of the secrets it
+may read, its network and its time limit. It does not cover what the build
+downloads while it runs: for a Dockerfile, base images named by tag and what
+its steps fetch. Nor does it cover the server's Docker and builder versions,
+base images already on the server, or steps reused from the server's build
+cache, which every app on the server shares. Network `none` applies to the
+build's own `RUN` steps only: the builder still fetches base images, and files
+that `ADD` names by URL.
 
 ## What is sent
 
@@ -66,6 +67,26 @@ by whoever relays the deploy, as it is in the settings, and stays readable in
 the image's history of a Dockerfile build. A secret never reaches a build
 through `ARG`.
 
+## Secrets in a build
+
+A build reads a secret only when its settings name it, one by one, and you
+agreed on this machine. zekno asks once for each secret, service, app and
+server, and not again when the recipe changes. The secret stays on your
+server, so Zekno cannot read it. But it travels further on the server than
+today: it is handed to steps that run other people's code and download from
+the internet. A build that reads a secret and has the network can send it
+anywhere, and no signature prevents it. A step that copies it into a file puts
+it in the image. A step that prints it puts it in the build's output: in
+Docker's record of the build on the server until the runner removes it, in the
+output zekno saves on your machine, and with no terminal in whatever log reads
+standard error. A step that writes it into a cache folder
+(`RUN --mount=type=cache`) leaves it there for later builds of the app, even
+builds that read no secret and reuse no cached step.
+
+```dockerfile
+RUN --mount=type=secret,id=NPM_TOKEN npm ci
+```
+
 ## Files a build fetches
 
 zekno refuses an `ADD` line that fetches from the server itself or from a
@@ -91,6 +112,7 @@ machines, a throwaway Linux container, or the maintainer's own server.
 | L8 | A private base resolved through the stand-in's login; no proxy value of `config.json` reached a step | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
 | L9 | The materials name a local `zekno.invalid/` image, also behind `ONBUILD`. buildx reads a `--policy` file only from the context's folder, so a pack on standard input can be given none. BuildKit's source-policy file stopped both builds before any step and let the control build | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
 | L10 | After `docker buildx history rm`, what the step printed was still in one file under Docker's root, on both stores | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
+| L16 | A secret copied into the app's cache folder was not there in a later build with no cached step | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
 | L17 | The same files copied and the same stages read on the floor and the newest, both stores | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
 | L18 | Passed: host network and insecure steps were refused; a build signed `none` had no address and reached nothing | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
 | L19 | The builder takes the JSON form only when the whole rest of the line is the array; with anything after it the line is read in the shell form, and `<<#x` then starts a heredoc whose body holds the next lines, as zekno's reader reads it | A throwaway Linux container (ARM64, 2026-11-28) |

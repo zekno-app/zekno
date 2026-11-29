@@ -142,7 +142,7 @@ describe("screenRows: every row of the settings screen, those not set by their r
   test("a built service with only its builder: Source and Build in place of the image row, the rest as today", () => {
     const service = ["web", { build: { builder: "dockerfile" } }] as const
     const rows = lines(screenRows(service))
-    expect(rows.slice(0, 7)).toEqual([
+    expect(rows.slice(0, 8)).toEqual([
       "Source root . (the folder of zekno.app.json) (not set)",
       "Source include none (not set)",
       'Build builder Dockerfile {"builder":"dockerfile"}',
@@ -150,10 +150,12 @@ describe("screenRows: every row of the settings screen, those not set by their r
       "Build stage the last stage (not set)",
       "Build time limit 30 minutes (not set)",
       "Build network internet (not set)",
+      // J16's step-1b row (T200).
+      "Build secrets none (not set)",
     ])
     const today = lines(screenRows(["web", { image: "nginx:1.27" }]))
     expect(today[0]).toBe("Source image nginx:1.27")
-    expect(rows.slice(7)).toEqual(today.slice(1))
+    expect(rows.slice(8)).toEqual(today.slice(1))
   })
 
   test("a service that runs an image: today's rows, no Build section", () => {
@@ -174,6 +176,7 @@ describe("screenRows: every row of the settings screen, those not set by their r
       { service: "web", key: "stage" },
       { service: "web", key: "build-timeout" },
       { service: "web", key: "build-network" },
+      { service: "web", key: "build-secrets" },
     ])
   })
 })

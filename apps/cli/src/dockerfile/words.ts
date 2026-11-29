@@ -3,8 +3,10 @@
  * (specs/016-build-from-source, design/lines.md parts B and C; contracts/cli.md
  * CL3; tasks T141, T142, T154): the warning of a base image named without a
  * digest (B14), B15's refusal of a `# syntax=` line, and the stops C10 to C16
- * and C18. Each sentence is its row's, word for word, filled in with real
- * values; test/dockerfile/words.test.ts pins each one against lines.md.
+ * and C18; and step 1b's forms of B14 and B15 for a build that reads a
+ * secret (H3, H20; T203, T204). Each sentence is its row's, word for word,
+ * filled in with real values; test/dockerfile/words.test.ts and
+ * test/shared/build-secrets-words.test.ts pin each one against lines.md.
  *
  * A name in a sentence passed its rule; an image, an instruction or an
  * address read from the Dockerfile is cleaned where the line was made. The
@@ -21,6 +23,32 @@ export const B14 = ({
   text: `The Dockerfile of ${service} starts from ${image}, a tag that can point to another image at any time.`,
   dim: `To pin it, write ${image}@sha256:<digest> in its FROM line.`,
 })
+
+/**
+ * H3, B14 in its form for a build that reads named secrets (step 1b): its
+ * sentence after the mark, then B14's dim line. Several build secrets are
+ * listed as a sentence lists names, a form the row does not draw.
+ */
+export const H3 = ({
+  service,
+  image,
+  secrets,
+}: LineOf<"H3">): { text: string; dim: string } => ({
+  text: `The Dockerfile of ${service} starts from ${image} by tag: whoever controls that tag can read ${andList(secrets)} during the build.`,
+  dim: B14({ id: "B14", service, image }).dim,
+})
+
+/**
+ * H20 (step 1b; written after the approval of 2026-11-27): a `# syntax=`
+ * line in a build that reads a secret, whatever item 11 decided; `line`,
+ * the first one core's `syntaxLinesOf` finds. Said too for the other two
+ * forms, as B15 is.
+ */
+export const H20 = ({ service, secrets, line, server }: LineOf<"H20">) =>
+  refusal(
+    `The build of ${service} reads ${andList(secrets)}, and its Dockerfile has a # syntax= line (line ${line}).`,
+    `A build that reads a secret uses only the Dockerfile version built into ${server}'s Docker. Remove that line, then deploy again. ${NOTHING_SIGNED}`
+  )
 
 /**
  * B15's refusal: a `# syntax=` line, in every build (plan item 11 (a), as

@@ -31,10 +31,12 @@ const STATUS_ONE = {
     ...["F1", "F4", "F5", "G43", "G44"],
     // Item 11 (a), as check L2 settled it on 2026-11-28: B15's refusal of a `# syntax=` line, F4a for the build plugin.
     ...["B15", "F4a"],
+    // Step 1b (T200 to T202): F3 and F4b, G45 and G46, H9, H10, H12, H13, and H20 for a `# syntax=` line.
+    ...["F3", "F4b", "G45", "G46", "H9", "H10", "H12", "H13", "H20"],
   ],
-  // design/lines.md part C: said when the file is read, "Exit status 1, as a fault in the settings".
+  // design/lines.md part C: said when the file is read, "Exit status 1, as a fault in the settings"; C31 is step 1b's.
   "a fault of the settings file": [
-    ...["C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29"],
+    ...["C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29", "C31"],
   ],
   // The lead of each reason (E1, E2, E7 to E13; E14 goes, item 23), and E20 for `reserved_image` (item 17, check L9).
   build_failed: [
@@ -51,6 +53,8 @@ const STATUS_ONE = {
     "F11",
     "E15",
     "E15a",
+    // Step 1b: `docker_unchecked` (plan item 12 (i)).
+    "R12b",
   ],
   "zekno logs --build with nothing saved": ["E17"],
   // Decided on 2026-11-28: D14 (Ctrl-C or a dropped connection during the upload or the wait) and D16 (a drop during the
@@ -59,12 +63,12 @@ const STATUS_ONE = {
 } as const
 
 /**
- * CL11's status 2: a value `zekno settings set` refuses (G20), and, made as
- * today's refusals of `set` and `unset` are (CS5, CS6 and CS15 are status 2
- * today, `ops/settings.ts`), an unset it refuses (G16, G17) and a setting it
- * does not know (G18, G19).
+ * CL11's status 2: a value `zekno settings set` refuses (G20, and step 1b's
+ * H11 and H14), and, made as today's refusals of `set` and `unset` are (CS5,
+ * CS6 and CS15 are status 2 today, `ops/settings.ts`), an unset it refuses
+ * (G16, G17) and a setting it does not know (G18, G19).
  */
-const STATUS_TWO = ["G16", "G17", "G18", "G19", "G20"] as const
+const STATUS_TWO = ["G16", "G17", "G18", "G19", "G20", "H11", "H14"] as const
 
 /** Every other id the logic says: notes, warnings, rows, questions, live lines and the parts of a failed build's panel. No exit status of their own. */
 const NO_STATUS = [
@@ -78,6 +82,8 @@ const NO_STATUS = [
   ...["E3", "E4", "E6"],
   ...["G12", "G13", "G22", "G25", "G28", "G29", "G30", "G33", "G34", "G35"],
   ...["G34a", "G36", "G37", "G38", "G39", "G39a"],
+  // Step 1b: B19 in place of B18, H2 of B10, H3 of B14, the question H4 with H4a and H5, and the note H7.
+  ...["B19", "H2", "H3", "H4", "H4a", "H5", "H7"],
   ...["J10", "J19"],
 ] as const
 
@@ -94,14 +100,17 @@ type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
 const listsEveryId: Same<(typeof ALL)[number], BuildLineId> = true
 
 /**
- * Rows the union leaves out, each with why: steps 1b and 2 add theirs when
- * they are built; rows removed on 2026-11-27; and rows kept as today's
- * lines, said where today's code says them. The rows checks L2 and L9
+ * Rows the union leaves out, each with why: step 2 adds its own when it is
+ * built (step 1b's are in since T200 to T202); rows of step 1b said as other
+ * rows; rows removed on 2026-11-27; and rows kept as today's lines, said
+ * where today's code says them. The rows checks L2 and L9
  * settled on 2026-11-28 are in the union since T139.
  */
 const LEFT_OUT = {
-  "step 1b": ["B19", "F3", "F4b", "R12b", "G45", "G46", "H4", "H9", "H20"],
   "step 2": ["F2", "G21", "G23", "G24", "G31", "G40", "I1", "I24", "I26"],
+  "step 2, of part H": ["H15", "H16"],
+  // H1 is the change line, H6 is B25's, H8 says nothing more, and H17 to H19 and H21 name other rows.
+  "step 1b, said as other rows": ["H1", "H6", "H8", "H17", "H18", "H19", "H21"],
   removed: ["C30", "E14", "R15"],
   kept: ["A11", "A13", "A16", "A17", "B25", "B27", "D11", "D18", "E5"],
   "kept, of part F and G": ["F6", "F7", "F10", "F12", "F14", "G15", "G27"],

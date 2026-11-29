@@ -3,12 +3,14 @@
  * `support/linux-proof-builds.ts`), on what runs no Docker: the runner's
  * session as zekno reaches it, a `builder` answer read and refused, the
  * doctor's rows, B10's sentence against its row, the job's processor, the
- * small disk's commands, and the build plugin below the floor, run with
- * `sh` in a temporary folder and read as the runner reads it. A stand-in
- * for `inStandIn` records each call; nothing reaches a stand-in or Docker.
+ * small disk's commands, the build plugin below the floor, run with
+ * `sh` in a temporary folder and read as the runner reads it, and step 1b's
+ * Dockerfile and what its step printed (T206). A stand-in for `inStandIn`
+ * records each call; nothing reaches a stand-in or Docker.
  */
 import { describe, expect, test } from "bun:test"
 import { LIMITS } from "@workspace/core"
+import { createHash } from "node:crypto"
 import {
   chmodSync,
   mkdtempSync,
@@ -20,6 +22,10 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 import { canBuild } from "../../../runner/src/builder/facts"
+import {
+  DIFFERED,
+  MATCHED,
+} from "../../../runner/test/support/linux-server/checks/secret-checks"
 import type { InStandIn } from "../../../runner/test/support/linux-server/build-runs/rb7"
 import type { Answer } from "../../../runner/test/support/linux-server/host/host-docker"
 import { RUNNER_PATH } from "./linux-proof"
@@ -35,6 +41,8 @@ import {
   readsSentence,
   removeOldBuildxScript,
   runnerSession,
+  secretRead,
+  secretWebDockerfile,
   SMALL_DISK,
   unmountSmallScript,
 } from "./linux-proof-builds"
@@ -241,5 +249,38 @@ describe("a build plugin below the floor (T172)", () => {
     const remove = removeOldBuildxScript()
     expect(remove).toContain(`rm -f ${OLD_BUILDX} ${OLD_BUILDX}.part`)
     expect(remove).not.toContain("rm -rf")
+  })
+})
+
+describe("step 1b's proof (T206)", () => {
+  const base = `busybox@sha256:${"b".repeat(64)}`
+  const value = `zekno-proof-secret-${"c".repeat(32)}`
+  const sha = createHash("sha256").update(value).digest("hex")
+
+  test("dockerfile-web from the base with check L12's step first: the build secret mounted by name, its hash and never its value", () => {
+    const text = secretWebDockerfile(base, "NPM_TOKEN", sha, "d".repeat(32))
+    const lines = text.split("\n")
+    expect(lines[0]).toBe(`FROM ${base}`)
+    expect(lines[1]).toStartWith("RUN --mount=type=secret,id=NPM_TOKEN ")
+    expect(lines[1]).toContain(sha)
+    expect(lines.slice(2)).toEqual([
+      "COPY . /app",
+      'CMD ["/bin/sh", "/app/start.sh"]',
+      "",
+    ])
+    expect(text).not.toContain(value)
+    expect(() =>
+      secretWebDockerfile("busybox:1.36", "NPM_TOKEN", sha, "d".repeat(32))
+    ).toThrow()
+  })
+
+  test("what the step printed, read from the remote: lines in its check's words", () => {
+    const read = (line: string) =>
+      secretRead(["Sends 1 file, 1 MB to stand-in.", `remote: #7 0.21 ${line}`])
+    expect(read(MATCHED)).toBe("a step read the secret, its value as given")
+    expect(read(DIFFERED)).toBe("a step ran and did not read the value given")
+    expect(secretRead(["remote: #7 DONE 0.1s"])).toBe(
+      "the step's output was not seen"
+    )
   })
 })

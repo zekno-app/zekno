@@ -11,10 +11,12 @@
  *   agreed files sent; its warning B12; its notes B7 for each `.env` or
  *   `.env.*` left out, and B8 for other secret-looking files left out.
  * - Then the rows said once for the deploy, every time: B9, one row a
- *   build, two services with one recipe sharing it; B10.
- * - The warnings, every time: B13, B14, B16, B17, B18, and B30 once step 9
- *   has answered (CL7).
- * - The notes: B11, B22 and B23 every time they apply; B20; B21, whose
+ *   build, two services with one recipe sharing it; B10, or H2 when a build
+ *   reads a named secret (step 1b).
+ * - The warnings, every time: B13, B14 (H3 for a build that reads a named
+ *   secret), B16, B17, B19 (B18 was step 1's), and B30 once step 9 has
+ *   answered (CL7).
+ * - The notes: B11, B22, B23 and H7 every time they apply; B20; B21, whose
  *   words never change, while `agreed.json` keeps no hash for a folder sent
  *   to this app and server (CL5); D13 for `--fresh`.
  * - The panel's two rows: B28, and D12 for `--fresh`, whose builds row
@@ -35,6 +37,8 @@
  */
 import { createHash } from "node:crypto"
 
+import type { ListedSecret } from "@workspace/core"
+
 import type {
   BuildGroup,
   BuildLine,
@@ -46,7 +50,7 @@ import type { PackLimits } from "./limits"
 import { sizeWarning } from "./limits"
 import type { Walk } from "./walk"
 
-/** A name the Dockerfile declares with `ARG` that the build is not given, and why: the builder's own (B16), zekno's (B17), a secret of the app (B18). */
+/** A name the Dockerfile declares with `ARG` that the build is not given, and why: the builder's own (B16), zekno's (B17), a secret of the app (B19). */
 export type NotGiven = {
   readonly name: string
   readonly why: "builder" | "reserved" | "secret"
@@ -86,6 +90,8 @@ export type FactsBuild = {
   }[]
   /** The base images named without a digest (B14; FR-042a). */
   readonly unpinned: readonly string[]
+  /** The build secrets it reads, in the order signed (step 1b; H2, H3, H7); none when left out. */
+  readonly secrets?: readonly string[]
 }
 
 export type FactsInput = {
@@ -109,6 +115,10 @@ export type FactsInput = {
   readonly kept: ReadonlyMap<string, string>
   /** B30's builds, once step 9 has answered (CL7): the fresh generation signed from this machine's history. */
   readonly older?: readonly Omit<LineOf<"B30">, "id" | "server">[]
+  /** What the deploy of `history` listed of each secret, by name and fingerprint (H7, step 1b). */
+  readonly listed?: readonly ListedSecret[]
+  /** The fingerprint of each secret's newest value this machine holds, by name (H7). */
+  readonly hashes?: ReadonlyMap<string, string>
 }
 
 /** What one folder sent says, in its group (D5). */
@@ -299,18 +309,35 @@ export function factsOf(input: FactsInput): Facts {
 
   const rows: BuildLine[] = [{ id: "B9", builds: groups }]
   const reads = builds
-    .filter((build) => build.args.length > 0)
+    .filter((build) => build.args.length > 0 || secretsOf(build).length > 0)
     .map((build) => ({
       service: leadOf(build),
       names: build.args.map(({ name }) => name),
+      secrets: [...secretsOf(build)],
     }))
-  if (reads.length > 0) rows.push({ id: "B10", reads })
+  // Step 1b: H2 in place of B10 once a build reads a named secret, each row with the build's secrets.
+  if (reads.some(({ secrets }) => secrets.length > 0))
+    rows.push({ id: "H2", reads })
+  else if (reads.length > 0)
+    rows.push({
+      id: "B10",
+      reads: reads.map(({ service, names }) => ({ service, names })),
+    })
 
   const warnings: BuildLine[] = []
   if (input.uncommitted) warnings.push({ id: "B13" })
   for (const build of builds)
     for (const image of build.unpinned)
-      warnings.push({ id: "B14", service: leadOf(build), image })
+      warnings.push(
+        secretsOf(build).length > 0
+          ? {
+              id: "H3",
+              service: leadOf(build),
+              image,
+              secrets: [...secretsOf(build)],
+            }
+          : { id: "B14", service: leadOf(build), image }
+      )
   for (const build of builds)
     for (const { name, why } of build.notGiven)
       warnings.push(
@@ -318,7 +345,7 @@ export function factsOf(input: FactsInput): Facts {
           ? { id: "B16", service: leadOf(build), name }
           : why === "reserved"
             ? { id: "B17", service: leadOf(build), name }
-            : { id: "B18", service: leadOf(build), name, app: input.app }
+            : { id: "B19", service: leadOf(build), name, app: input.app }
       )
   for (const older of input.older ?? [])
     warnings.push({ id: "B30", server: input.server, ...older })
@@ -335,6 +362,9 @@ export function factsOf(input: FactsInput): Facts {
   for (const build of builds)
     for (const name of changedReads(build, input.history))
       notes.push({ id: "B23", service: leadOf(build), name })
+  for (const build of builds)
+    for (const secret of setAgain(build, input))
+      notes.push({ id: "H7", service: leadOf(build), secret })
   if (input.fresh)
     for (const build of builds)
       notes.push({ id: "D13", service: leadOf(build) })
@@ -351,6 +381,40 @@ export function factsOf(input: FactsInput): Facts {
   return { folders, rows, warnings, notes, panel, said }
 }
 
+/** The build secrets a build reads; none when its facts leave them out. */
+const secretsOf = (build: FactsBuild): readonly string[] => build.secrets ?? []
+
+/** The build of the same services at the app's latest accepted deploy from this machine, or undefined. */
+const buildBefore = (
+  build: FactsBuild,
+  history: readonly HistoryBuild[] | undefined
+): HistoryBuild | undefined =>
+  history?.find((each) =>
+    build.services.some((service) => each.services.includes(service))
+  )
+
+/**
+ * The build secrets a build reads whose fingerprint differs from the one
+ * the app's latest accepted deploy from this machine listed, when the build
+ * of the same service read it then (H7; FR-072c, US12 sc4): set again since.
+ * As B23, a name that build did not read, or whose fingerprint this machine
+ * does not hold, gives no reason.
+ */
+function setAgain(build: FactsBuild, input: FactsInput): string[] {
+  const before = buildBefore(build, input.history)
+  if (before === undefined) return []
+  return secretsOf(build).filter((name) => {
+    const was = input.listed?.find((secret) => secret.name === name)?.hash
+    const now = input.hashes?.get(name)
+    return (
+      before.build.secrets.includes(name) &&
+      was !== undefined &&
+      now !== undefined &&
+      was !== now
+    )
+  })
+}
+
 /**
  * The plain variables a build is given whose value differs from what the
  * build of the same service was given at the app's latest accepted deploy
@@ -363,10 +427,7 @@ function changedReads(
   build: FactsBuild,
   history: readonly HistoryBuild[] | undefined
 ): string[] {
-  if (history === undefined) return []
-  const before = history.find((each) =>
-    build.services.some((service) => each.services.includes(service))
-  )
+  const before = buildBefore(build, history)
   if (before === undefined) return []
   return build.args.flatMap(({ name, value }) => {
     const was = before.build.args.find((arg) => arg.name === name)

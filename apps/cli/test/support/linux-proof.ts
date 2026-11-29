@@ -32,6 +32,8 @@
  *
  * What a proof reads and removes in the stand-in is `linux-proof-stand-in.ts`;
  * the lines it compares, by their word functions, `linux-proof-lines.ts`.
+ * Step 1b's proof writes H4's yes into the throwaway profile as zekno would
+ * after a yes (`agreeBuildSecret`), a test seam and never an option.
  */
 import { spyOn } from "bun:test"
 import {
@@ -59,6 +61,7 @@ import { checkPort } from "../../../runner/test/support/linux-server/stand-in/ss
 import { q } from "../../../runner/test/support/linux-server/stand-in/shell"
 import { run } from "../../src/cli/cli"
 import type { Deps } from "../../src/cli/context"
+import { agree } from "../../src/profile/agreed"
 import { memoryKeyStore } from "../../src/profile/keystore"
 import { connect } from "../../src/server/transport"
 import { plainUi } from "../../src/ui/plain/plain"
@@ -407,6 +410,30 @@ export function proofMachine(
     /** Removes the throwaway folder, the profile and its keys with it. */
     remove: () => rmSync(root, { recursive: true, force: true }),
   }
+}
+
+/**
+ * The seam of step 1b's proof (T206): the yes to H4 that zekno keeps in
+ * `agreed.json` once a person answers it at a terminal, written into the
+ * throwaway profile before a deploy, as zekno writes it after a yes. A proof
+ * runs with no terminal, where a build secret with no yes stops the deploy
+ * with H9; no option of zekno writes it (FR-037f).
+ */
+export function agreeBuildSecret(
+  machine: Pick<ProofMachine, "home">,
+  entry: {
+    readonly app: string
+    readonly service: string
+    readonly name: string
+  }
+): void {
+  const profile = JSON.parse(
+    readFileSync(join(machine.home, "profile.json"), "utf8")
+  ) as { servers: { name: string; serverId: string }[] }
+  const server = profile.servers.find((each) => each.name === SERVER_NAME)
+  if (server === undefined)
+    throw new Error(`the proof's profile has no server ${SERVER_NAME}`)
+  agree(machine.home, "secrets", { server: server.serverId, ...entry })
 }
 
 /** An app name of its own for each proof run: `proof-` and six hex. */

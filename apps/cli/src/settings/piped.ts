@@ -42,8 +42,8 @@ function healthPlaces(service: ServiceSettings): [string, string][] {
 
 /**
  * The Source fields a build adds and the Build section, each as the file
- * holds it (specs/016-build-from-source, G11): files to include joined with
- * `,`, as secrets are; the time limit in seconds.
+ * holds it (specs/016-build-from-source, G11): files to include and build
+ * secrets joined with `,`, as secrets are; the time limit in seconds.
  */
 function buildPlaces(service: ServiceSettings): [string, string | undefined][] {
   const { build } = service
@@ -58,6 +58,7 @@ function buildPlaces(service: ServiceSettings): [string, string | undefined][] {
       build?.timeout === undefined ? undefined : String(build.timeout),
     ],
     ["build.network", build?.network],
+    ["build.secrets", build?.secrets?.join(",")],
   ]
 }
 

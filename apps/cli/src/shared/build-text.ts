@@ -1,7 +1,8 @@
 /**
  * What each line of feature 016 says, as one text (specs/016-build-from-source,
- * design/lines.md; tasks T140 to T147, T152 to T154): the words of its row, from the
- * words file of its part, filled in with the line's values. `lineText`
+ * design/lines.md; tasks T140 to T147, T152 to T154, and step 1b's T203
+ * and T204): the words of its row, from the words file of its part, filled
+ * in with the line's values. `lineText`
  * (build-lines.ts) says it, or the line's id for a row whose words are a
  * later task's (FR-092), so a logic test still finds which line is said.
  *
@@ -24,6 +25,8 @@ import {
   C15,
   C16,
   C18,
+  H20,
+  H3,
 } from "../dockerfile/words"
 import {
   A5,
@@ -63,6 +66,7 @@ import {
   C20,
   C21a,
   C21b,
+  C31,
   F5,
   G16,
   G17,
@@ -70,6 +74,7 @@ import {
   G20,
   G22,
   G25,
+  H14,
   sourceChange,
 } from "../settings/build-words"
 import {
@@ -90,6 +95,7 @@ import {
   B16,
   B17,
   B18,
+  B19,
   B20,
   B21,
   B22,
@@ -113,18 +119,30 @@ import {
   D6,
   D9,
   F1,
+  F3,
   F4,
   F4a,
+  F4b,
+  H10,
+  H11,
+  H12,
+  H13,
+  H4,
+  H4a,
+  H5,
+  H7,
+  H9,
   R11,
   R12,
   R12a,
+  R12b,
   R13,
   R14,
   readsRows,
   sendsRow,
   type WordsRow,
 } from "./build-words"
-import { G28, G29, G30, G43, G44 } from "./build-status-words"
+import { G28, G29, G30, G43, G44, G45, G46 } from "./build-status-words"
 import { megabytes } from "./sizes"
 
 /** A row as plain output would print it: the label, two spaces, the value and its reason. */
@@ -166,7 +184,7 @@ export function sentenceOf(line: BuildLine): string | undefined {
       return A14.question
     case "A15":
       return `${A15_COLLAPSED}  ${line.dockerfile}`
-    // B. The summary before signing (T141; B26's `.git` form and B30, T152). B19 is step 1b's.
+    // B. The summary before signing (T141; B26's `.git` form and B30, T152). B19 is step 1b's, below.
     case "B1":
       return titleText(B1(line))
     case "B2":
@@ -394,6 +412,50 @@ export function sentenceOf(line: BuildLine): string | undefined {
       return G43(line)
     case "G44":
       return G44(line)
+    // Step 1b (T203, T204): B19, H2 as B10's rows, H3 as B14 is, the question H4 alone (its block is `secretBlock`'s),
+    // the stops, the refusals at `set`, the runner's `docker_unchecked`, and F3, which protocol 6 never says.
+    case "B19":
+      return B19(line)
+    case "C31":
+      return C31(line)
+    case "H2":
+      return readsRows(line).map(rowText).join("\n")
+    case "H3": {
+      const { text, dim } = H3(line)
+      return `${text} ${dim}`
+    }
+    case "H4":
+      return H4(line)
+    case "H4a":
+      return H4a(line)
+    case "H5":
+      return H5
+    case "H7":
+      return H7(line)
+    case "H9":
+      return H9(line)
+    case "H10":
+      return H10(line)
+    case "H11":
+      return H11(line)
+    case "H12":
+      return H12(line)
+    case "H13":
+      return H13(line)
+    case "H14":
+      return H14(line)
+    case "H20":
+      return H20(line)
+    case "F3":
+      return F3(line)
+    case "F4b":
+      return F4b(line)
+    case "R12b":
+      return R12b
+    case "G45":
+      return G45(line)
+    case "G46":
+      return G46(line)
     default:
       return undefined
   }

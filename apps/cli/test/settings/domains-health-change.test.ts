@@ -64,7 +64,7 @@ describe("the keys (CL1)", () => {
       expect(parseSettingPath(typed)).toEqual({ service: "web", key })
     // specs/016-build-from-source, CL1: no such setting is G18, thrown with its line and its words (plan item 21 (a); T146).
     expect(() => parseSettingPath("web.health.path")).toThrow(
-      "There is no such setting. The settings are image, root, builder, dockerfile, stage, build-timeout, build-network, include, start, restart, memory, cpus, health, health-timeout, port, publish, domains, secrets, plain.<NAME> and volumes.<name>."
+      "There is no such setting. The settings are image, root, builder, dockerfile, stage, build-timeout, build-network, build-secrets, include, start, restart, memory, cpus, health, health-timeout, port, publish, domains, secrets, plain.<NAME> and volumes.<name>."
     )
     expect(CS5).toContain("health, health-timeout")
     expect(CS5).toContain("domains")

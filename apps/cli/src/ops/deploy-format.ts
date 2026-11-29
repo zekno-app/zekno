@@ -41,6 +41,17 @@ export const ROUTES_PROTOCOL = 4
  */
 export const BUILD_PROTOCOL = 6
 
+/**
+ * The first protocol whose runner gives a Dockerfile build the secrets its
+ * settings name (step 1b; contracts/cli.md CL7 step 6; FR-081): a deploy
+ * whose build reads a secret is signed only for such a runner, F3 below it.
+ * Step 1b ships with step 1, in runner 0.1.2-dev.1, so it is protocol 6, as
+ * `BUILD_PROTOCOL`, and F3 is never said: F1 comes first. If step 1b waits
+ * for 0.1.2-dev.2, this is 7, F3 is said to a runner of step 1, and the
+ * runner's README takes K28's sentence in place of K27's (T207).
+ */
+export const BUILD_SECRETS_PROTOCOL = 6
+
 /** The format chosen. `older`: version 1 because the runner, at `version`, is older than the one this zekno carries (C6). */
 export type ChosenFormat =
   { format: 1; older?: { version: string } } | { format: 2 }
@@ -52,6 +63,8 @@ export type ChosenFormat =
  *   one request at a time: F1, thrown as a `BuildStop`; nothing is signed
  *   (specs/016-build-from-source, contracts/cli.md CL7 step 6). A deploy
  *   that builds nothing is not affected.
+ * - A deploy whose build reads a named secret (`secrets`) for a runner below
+ *   `BUILD_SECRETS_PROTOCOL`: F3, thrown as a `BuildStop` (step 1b).
  * - A deploy with a route or a health check (`routed`) for a runner that
  *   does not carry them out, below protocol 4 or run one request at a time:
  *   B10, thrown; nothing is signed (specs/015-domains-https, CL3 step 1). A
@@ -70,6 +83,7 @@ export function chooseFormat(input: {
   carried: string
   routed?: boolean
   builds?: boolean
+  secrets?: boolean
 }): ChosenFormat {
   const { runner } = input
   const oneShot = input.mode === "one-shot" || runner === undefined
@@ -80,6 +94,16 @@ export function chooseFormat(input: {
       id: "F1",
       server: input.server,
       version: oneShot ? undefined : runner.version,
+    })
+  if (
+    input.secrets === true &&
+    !oneShot &&
+    runner.protocol < BUILD_SECRETS_PROTOCOL
+  )
+    throw new BuildStop({
+      id: "F3",
+      server: input.server,
+      version: runner.version,
     })
   if (input.routed === true && (oneShot || runner.protocol < ROUTES_PROTOCOL))
     throw new CliError(B10(input.server, oneShot ? undefined : runner.version))

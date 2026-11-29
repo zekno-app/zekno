@@ -47,6 +47,14 @@ export type StyledCell = {
 }
 export type Cell = string | MarkedCell | StyledCell
 
+/**
+ * A line under a yes-or-no question (`Ui.confirm`), set in by two, in the
+ * text colour or dim: the block of a question that says more than its own
+ * line, such as H4's base images (H4a) and H5 (specs/016-build-from-source,
+ * board `BuildSecrets`). The words are drawn as they are given.
+ */
+export type UnderLine = { text: string; dim?: boolean }
+
 /** The words of a cell, as plain output prints them. */
 export const cellText = (cell: Cell): string =>
   typeof cell === "string" ? cell : cell.text
@@ -323,11 +331,13 @@ export interface Ui {
    * is the default. Without a terminal it throws `refusal`: a command never
    * asks where nobody can answer, and never takes yes for granted. Esc and
    * Ctrl-C answer no, unless `leave` is given: then they throw `Left`.
+   * `under`: lines drawn under the question, set in by two, while it is
+   * asked and after it is answered or left (`UnderLine`).
    */
   confirm(
     question: string,
     refusal: string,
-    options?: { leave?: boolean }
+    options?: { leave?: boolean; under?: readonly UnderLine[] }
   ): Promise<boolean>
   /**
    * Whether this interface can ask a person anything: true only at a

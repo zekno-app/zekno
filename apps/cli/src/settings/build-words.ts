@@ -7,11 +7,14 @@
  * several (C20, C21a), a root that is or holds the home folder (C21b), the
  * faults of a build's settings read from the file in today's form (C22 to
  * C29), the Railpack builder named to a zekno of step 1 (F5), and the Build
- * section's rows, change lines and refusals (G1 to G6, G8, G10, G12, G13,
- * G16 to G20), and the notes of `zekno settings compose` (G22, T153). Each
+ * section's rows, change lines and refusals (G1 to G8, G10, G12, G13,
+ * G16 to G20; G7 and G18's step-1b form, T200), and the notes of `zekno
+ * settings compose` (G22, T153; its step-1b note, T204). Step 1b's faults
+ * of the build secrets: C31 read from the file, H14 at `set` (T203). Each
  * sentence is its row's, word for word, filled in with real values;
- * test/settings/build-words.test.ts, build-setting-words.test.ts and
- * build-compose-words.test.ts pin each one against lines.md.
+ * test/settings/build-words.test.ts, build-setting-words.test.ts,
+ * build-compose-words.test.ts and test/shared/build-secrets-words.test.ts
+ * pin each one against lines.md.
  *
  * A name in a sentence passed its rule; a path is cleaned where the line was
  * made. A11, the port asked, is today's `settingWords("port")`, and A13,
@@ -25,7 +28,7 @@ import { DEFAULT_DOCKERFILE, DEFAULT_TIMEOUT } from "./build-shape"
 import { notSettings, SV7 } from "./fault-words"
 import { portShown } from "./setting-words"
 import type { BuildSettings } from "./types"
-import { IN3 } from "./words"
+import { CS17, IN3 } from "./words"
 
 // A. The first deploy in a folder with a Dockerfile and no settings file.
 
@@ -220,6 +223,24 @@ export function buildFault(
   return notSettings(line.file, place, rule)
 }
 
+/** The place and the rule of more than 32 build secrets for one build (C31, H14; step 1b). */
+const manySecrets = (service: string) => ({
+  place: `${service}, build.secrets`,
+  rule: "at most 32 names.",
+})
+
+/** C31 (step 1b): more than 32 build secrets for one build, read from the file, in today's form. */
+export const C31 = ({ file, service }: LineOf<"C31">): string => {
+  const { place, rule } = manySecrets(service)
+  return notSettings(file, place, rule)
+}
+
+/** H14 (step 1b): the same at `zekno settings set`, in CS17's form (exit status 2). */
+export const H14 = ({ service }: LineOf<"H14">): string => {
+  const { place, rule } = manySecrets(service)
+  return CS17(place, rule)
+}
+
 /** F5: a settings file names the Railpack builder, read by a zekno of step 1. */
 export const F5 = ({ file, service }: LineOf<"F5">): string =>
   refusal(
@@ -237,9 +258,10 @@ export const builderShown = (builder: BuildSettings["builder"]): string =>
 export const timeLimitShown = (seconds: number): string => limitWords(seconds)
 
 /**
- * G1 to G6 and G8: each setting's row label (G9, J16), its change line's
- * label (G14), its question on the settings screen (J18), and what it reads
- * as when it is not set, drawn dim. G2 and G3 have no words for that, since a
+ * G1 to G8: each setting's row label (G9, J16), its change line's label
+ * (G14, and H1 for the build secrets), its question on the settings screen
+ * (J18), and what it reads as when it is not set, drawn dim. G2 and G3 have
+ * no words for that, since a
  * built service has a builder and zekno writes the Dockerfile's path: a file
  * that leaves either out reads as the value that takes effect, as G10 reads
  * it.
@@ -284,6 +306,12 @@ export const BUILD_SETTING_WORDS: Record<
     question: "Build network",
     notSet: "internet",
   },
+  "build-secrets": {
+    row: "secrets",
+    label: "build secrets",
+    question: "Build secrets",
+    notSet: "none",
+  },
   include: {
     row: "include",
     label: "files sent although they look like secrets",
@@ -315,9 +343,13 @@ export const G16 = ({ service }: LineOf<"G16">): string =>
 export const G17 = ({ service }: LineOf<"G17">): string =>
   `A service needs an image or a build, so build.builder cannot be unset. To run an image instead, run \`zekno settings set ${service}.image <image>\`.`
 
-/** G18, and G19 for today's later setting `build`: no such setting, the step-1 list (CS5 changed, plan item 21 (a)). */
+/**
+ * G18, and G19 for today's later setting `build`: no such setting, the
+ * step-1b list, the step-1 list with `build-secrets` after `build-network`
+ * (CS5 changed, plan item 21 (a); T200).
+ */
 export const G18 =
-  "There is no such setting. The settings are image, root, builder, dockerfile, stage, build-timeout, build-network, include, start, restart, memory, cpus, health, health-timeout, port, publish, domains, secrets, plain.<NAME> and volumes.<name>."
+  "There is no such setting. The settings are image, root, builder, dockerfile, stage, build-timeout, build-network, build-secrets, include, start, restart, memory, cpus, health, health-timeout, port, publish, domains, secrets, plain.<NAME> and volumes.<name>."
 
 /**
  * G20 in CS7's form, `That is not …` then the rule, for each value `set`
@@ -350,9 +382,11 @@ export function G20({ refused }: LineOf<"G20">): string | undefined {
  * G22, the note `zekno settings compose` says on standard error for a built
  * service (plan item 18 (a), written after the approval of 2026-11-27): the
  * name comes from the code in this folder, or, for a fresh build the server
- * reports, it is made at deploy and the text holds the placeholder. Its form
- * for a folder with no zekno.json is a draft of 2026-11-28 the maintainer has
- * not seen, said by its id until then.
+ * reports or (step 1b, T204) a build that reads secrets, it is made at
+ * deploy and the text holds the placeholder. Its form for a folder with no
+ * zekno.json is a draft of 2026-11-28 the maintainer has not seen, said by
+ * its id until then. So is the note of a build with secrets there: its row
+ * names the server, and no zekno.json names one.
  */
 export function G22({ service, server, made }: LineOf<"G22">) {
   switch (made) {
@@ -360,6 +394,10 @@ export function G22({ service, server, made }: LineOf<"G22">) {
       return `${service}'s image name comes from the code in this folder. A fresh build, made from any machine, changes it.`
     case "fresh":
       return `${service}'s image name is made at deploy, since ${service} had a fresh build that ${server} reports.`
+    case "secrets":
+      return server === ""
+        ? undefined
+        : `${service}'s image name is made at deploy, from the versions of its build secrets on ${server}.`
     case "no_zekno_json":
       return undefined
   }
