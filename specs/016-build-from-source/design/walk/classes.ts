@@ -3,8 +3,10 @@
  * program is wrong, fixed with a test that fails first; (b) the board shows
  * what the program cannot know, or a value the walk did not set; (c) a state
  * the program shows that no board covers. Written after reading each
- * scene's rows beside its board's, on 2026-11-29.
+ * scene's rows beside its board's, on 2026-11-29. Step 1b's are
+ * walk/classes-secrets.ts'.
  */
+import { CLASSES_1B } from "./classes-secrets"
 
 /** Differences that come back in many scenes, said once. */
 const SAME = {
@@ -322,4 +324,5 @@ export const CLASSES: Record<string, string[]> = {
   "new-g44": [
     "(b) the walk rolls back to deploy 6; the board's example is deploy 4.",
   ],
+  ...CLASSES_1B,
 }

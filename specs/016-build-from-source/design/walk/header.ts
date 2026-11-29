@@ -3,7 +3,11 @@
  * their scenes are written, each with a line on what its scenes cover.
  */
 
-/** The boards of step 1 (T185), then the board of the rows written after the approval (T186). */
+/**
+ * The parts of walkthrough.md, each a board or a board's step 1b panels:
+ * the boards of step 1 (T185), the board of the rows written after the
+ * approval (T186), then step 1b's (T211, T212).
+ */
 export const BOARDS: { name: string; about: string }[] = [
   {
     name: "BuildFirstDeploy",
@@ -65,12 +69,42 @@ export const BOARDS: { name: string; about: string }[] = [
     about:
       "The rows of step 1 written after the approval of 2026-11-27 and approved on 2026-11-28 (T186).",
   },
+  {
+    name: "BuildSecrets",
+    about:
+      "Step 1b (T211): naming a build secret, the first deploy whose build reads it and its question, no, Esc and no terminal, H3 and H7, the stops, the refusals at `zekno settings set`, B19, and G45 and G46 with no terminal (H1 to H14, H17 to H19, B19, C31, G45, G46). Panel 3 is a note with no rows (H8); panel 15 is compared in `rollback-g45` and `rollback-g46`; panels 18 and 19 are BuildNewLinesLater's rows, drawn there.",
+  },
+  {
+    name: "BuildSummary, step 1b",
+    about:
+      "B10's build secret (H2) at a later deploy whose build reads one (panel 19). Panel 19 is also compared in `secrets-first-deploy`, and panel 20, B18 with how a build reads a secret, in `secrets-arg`. Panel 21 is step 2's.",
+  },
+  {
+    name: "BuildSettings, step 1b",
+    about:
+      "The secrets row (G9), piped (G11), and G18's list with `build-secrets`. Panel 16 is a table of words with no rows; panel 18, G22's note for a build with build secrets, is compared in `later-g22`. Panels 21 to 26 are step 2's.",
+  },
+  {
+    name: "BuildStatus, step 1b",
+    about:
+      "`zekno rollback` to a deploy whose build read a secret set again since (G45) or removed since (G46). Panels 16 to 18 are step 2's.",
+  },
+  {
+    name: "BuildAppScreens, step 1b",
+    about:
+      "H4 in the panel of \"Remember this folder?\" (J12), and the Build section's secrets row and its question (J16, J18). Panels 17 and 18 are step 2's.",
+  },
+  {
+    name: "BuildNewLinesLater, step 1b",
+    about:
+      "The rows of step 1b written after the approval of 2026-11-27 and approved on 2026-11-28 (T212): R12b, F4b, G22's note for a build with build secrets, and H20; H21 is F4b and R12b. BuildRunner's panels 24, 25, 28 and 29, BuildSettings' panel 18 and BuildSecrets' panels 18 and 19 draw the same rows and are compared here. Panel 13, K29's step 1b form, is a docs row, and panels 1 to 8 are step 1's docs rows; the docs are not drawn here. Panels 14 to 21 are step 2's.",
+  },
 ]
 
-/** The opening of walkthrough.md, with the commit the scenes were drawn against. */
+/** The opening of walkthrough.md, with the commits the scenes were drawn against. */
 export const HEADER = (
-  commit: string
-): string => `# Feature 016, step 1: the walkthrough (T185, T186), captured from the real program
+  drawn: string
+): string => `# Feature 016, steps 1 and 1b: the walkthrough (T185, T186, T211, T212), captured from the real program
 
 Drawn by \`driver.ts\` (one scene per process) and \`walk.ts\`, both in this folder, with the scenes in \`walk/\`, run with \`bun --no-env-file walk.ts\` from this folder. Each scene ran with \`FORCE_COLOR=3\`, \`TZ=UTC\`, \`NO_COLOR\` unset and a temporary folder of its own as \`TMPDIR\`, removed after it. The imports are relative paths into \`apps/cli\`, so nothing here names this machine.
 
@@ -88,5 +122,9 @@ No row of any capture holds a path, user name or host name of this machine: walk
 
 Not drawn, each for the reason given, and listed for the maintainer: B12 (a folder of 184 MB); C2 (61,240 files); C3 and C4 (with a \`.dockerignore\` of \`*\` zekno still sends the Dockerfile and the \`.dockerignore\` and deploys, so C4 could not be reached; C3 likewise); C6 (a file changed while it is read); C21b (it names the person's home folder, a path of this machine); D3 (a second round of pieces); D14 and D20 (the upload is over before a Ctrl-C can reach it; a rewritten \`pack_missing\` makes the runner start the deploy first); D16 (a connection dropped during the build); D19, E15 and E15a (another app's build that holds the server while shop waits); E7 (the stand-in for Docker has no failure for a file the Dockerfile copies and zekno left out); E13 (a team list taken during the build); F7 to F10 (zekno 0.1.1 itself); F11; G36 and the Runner line of F14 (\`zekno doctor\` against runner 0.1.1); G43 and G44 found by the runner; J8 past one minute; J12 for B26; J17 to J19 (changes made on the settings screen); BuildRunner's panels 13 to 15, 17, 19 and 21, the kept lines of 015 and zekno 0.1.1. "Today's" panels are compared only where a scene draws them anyway.
 
-Drawn against: ${commit}.
+Step 1b (T211, T212) is drawn in the same world, shop's web reading the build secret NPM_TOKEN as board BuildSecrets names it: the Dockerfile's \`RUN npm ci\`, still on line 9, reads it with \`--mount=type=secret,id=NPM_TOKEN\`, web's \`build.secrets\` names it, and it is set on prod-1 with \`zekno secret set\`, its value a marker made in the scene's own process (\`walk/secrets-kit.ts\`). \`driver.ts\` refuses a scene whose drawing holds one of those markers. The yes to H4 is the program's own, typed at a terminal, never written into \`agreed.json\` by the walk; where a scene needs it kept, shop's first deploy answered y at B24 and at H4, then the number was set to 5 and deploy 6 made with no terminal (\`secretsAt\`; for G45 and G46 deploys 4 and 6, as the boards roll back to deploy 4). The stand-in for Docker says Docker Engine 29.8.2, older than the newest the runner was checked with for build secrets (Docker Engine 29.10.1 with buildx 0.39.1, the runner's \`COVERED\`), so a build with secrets builds; F4b's scenes tell it to say 29.12.0. The rows of step 1b in lines.md's section "Written after the approval of 2026-11-27" (R12b, F4b, G22's note for a build with build secrets, H20) are skipped on the boards of T211 and drawn under BuildNewLinesLater (T212). Step 1b ships with step 1, in runner 0.1.2-dev.1 and protocol 6 (\`BUILD_SECRETS_PROTOCOL\`), so F3 (BuildSecrets' panels 16 and 17, BuildRunner's 26 and 27) is never said: a runner below protocol 6 gets F1 first. Not drawn for step 1b: F3, for that reason; B18's step 1 form (BuildSecrets' panel 13), since step 1b ships with step 1 and says B19 in its place; H6's second form, \`✖ Nothing more was done. …\`, which needs a run that made the key, a server or a value before H4; the docs rows (K29's step 1b form on BuildNewLinesLater, panel 13); the panels with no rows (BuildSecrets' 3, BuildSettings' 16, BuildRunner's 23); \`zekno secret set\` itself on BuildSecrets' panel 8, since the walk's value is a marker; and the panels of step 2. A scene compared with a panel that draws several commands names the one it is compared with ("its command 2"), whose empty rows at the end are left out; one that names none is compared with the command that matches best, as step 1's are. Where another board draws the same state, the scene is compared with it too ("Also compared with"). Since step 1b, walk.ts makes each scene's temporary folder by its real path, so the home under it is a real path, as a person's is: the program names a settings file by its real path, so with a home whose own path goes through a link, as the walk's had, the app's deploy panel showed that real path in its \`from\` row, not \`~/…\`.
+
+Step 1's scenes are kept as drawn, against the commit named below. Drawn again today, some would show step 1b's forms where step 1's boards draw step 1's: \`summary-warnings\` says B19 in place of B18, \`settings-unknown\` lists \`build-secrets\` in G18, and every summary lists \`zekno.app.json\` and \`zekno.json\` under zekno's own rule, as decided on 2026-11-29.
+
+Drawn against: ${drawn}.
 `

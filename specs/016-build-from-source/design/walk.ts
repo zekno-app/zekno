@@ -1,7 +1,7 @@
 /**
- * The walkthrough of step 1 (tasks T185 and T186): every scene of
- * walk/scenes.ts drawn by the real program, each in a process of its own
- * (driver.ts), and compared row by row with its board.
+ * The walkthrough of steps 1 and 1b (tasks T185, T186, T211 and T212):
+ * every scene of walk/scenes.ts drawn by the real program, each in a
+ * process of its own (driver.ts), and compared row by row with its board.
  *
  *   bun --no-env-file walk.ts            draws every scene, then writes walkthrough.md
  *   bun --no-env-file walk.ts <name>...  draws those scenes again, keeps the others as drawn
@@ -9,8 +9,8 @@
  *
  * Each scene runs with FORCE_COLOR=3, TZ=UTC, NO_COLOR unset and a
  * temporary folder of its own as TMPDIR, removed after it. What each drew,
- * looks and all, is kept in walk/built.json; the classes of its differences
- * are walk/classes.ts's.
+ * looks and all, is kept in walk/built.json with the commit it was drawn
+ * against; the classes of its differences are walk/classes.ts's.
  */
 import {
   existsSync,
@@ -27,7 +27,7 @@ import { join } from "node:path"
 import { textOf, type Row } from "../../../apps/cli/test/screens/format"
 import { CLASSES } from "./walk/classes"
 import { BOARDS, HEADER } from "./walk/header"
-import { SCENES } from "./walk/scenes"
+import { SCENES, STEP_1B } from "./walk/scenes"
 
 const HERE = import.meta.dir
 const BUILT = join(HERE, "walk", "built.json")
@@ -46,11 +46,14 @@ type Built = {
   command: string
   status: number
   note?: string
+  /** The commit it was drawn against, as `commit()` says it. */
+  commit?: string
 }
 
 /** Draws one scene in a process of its own; gives what it drew, or why it could not. */
 async function draw(name: string): Promise<Built | string> {
-  const folder = mkdtempSync(join(tmpdir(), "zekno-walk-"))
+  // By its real path, so the home under it is one, as a person's is: the program names files by their real paths.
+  const folder = realpathSync(mkdtempSync(join(tmpdir(), "zekno-walk-")))
   try {
     const out = join(folder, "scene.json")
     // A home of its own, so shop's folder is ~/code/shop as the boards show it, and nothing reaches the real home.
@@ -117,8 +120,14 @@ export function panelsOf(board: string): { title: string; rows: string[] }[] {
   const marks: { at: number; kind: "title" | "row"; text: string }[] = []
   const title =
     /<div style="font-size:12px;line-height:16px;font-weight:600;text-transform:uppercase;[^"]*">(.*?)<\/div>/g
+  // A step's tag in a title (`STEP 1B`) is set apart from the title's words.
+  const tag = /<span style="display:inline-block;[^"]*">/g
   for (const match of html.matchAll(title))
-    marks.push({ at: match.index, kind: "title", text: text(match[1]!) })
+    marks.push({
+      at: match.index,
+      kind: "title",
+      text: text(match[1]!.replace(tag, " · ")),
+    })
   for (const match of html.matchAll(/<div style="height:15px">(.*?)<\/div>/g))
     marks.push({ at: match.index, kind: "row", text: text(match[1]!) })
   marks.sort((a, b) => a.at - b.at)
@@ -212,6 +221,52 @@ function bestBlock(board: string[], drawn: string[]) {
   }
 }
 
+/**
+ * The rows of a panel's command `n`, from 1, as `bestBlock` cuts it, its
+ * empty rows at the end left out, and how many of the panel's rows are not
+ * in it.
+ */
+function blockOf(board: string[], n: number) {
+  const starts = board.flatMap((row, at) => (row.startsWith("$ ") ? [at] : []))
+  const cuts = [0, ...starts.filter((at) => at > 0)]
+  if (n < 1 || n > cuts.length)
+    throw new Error(`The panel draws ${cuts.length} commands, not ${n}`)
+  const rows = board.slice(cuts[n - 1], cuts[n] ?? board.length)
+  while (rows.length > 0 && rows.at(-1) === "") rows.pop()
+  return { rows, others: board.length - rows.length }
+}
+
+/** What a scene drew compared with a board's panel, or its command `block`: the line of counts, then the rows that differ. */
+function compared(
+  rows: string[],
+  drawn: string[],
+  about: string,
+  block?: number
+): string[] {
+  const chosen = block === undefined ? undefined : blockOf(rows, block)
+  const found =
+    chosen === undefined
+      ? bestBlock(rows, drawn)
+      : differences(chosen.rows, drawn)
+  const others = found.others + (chosen?.others ?? 0)
+  const lines = [
+    `${about}: ${found.same} the same, ${found.changes.length} differ. Not compared: ${found.above} rows of the program above the board's frame and ${found.below} below it; ${others} rows of the board's other commands or frames.`,
+    "",
+  ]
+  if (found.changes.length > 0)
+    lines.push(
+      "```diff",
+      ...found.changes.map((step) => `${step.kind} ${step.text}`),
+      "```",
+      ""
+    )
+  return lines
+}
+
+/** The command of a panel a scene is compared with, when it names one. */
+const command = (block: number | undefined): string =>
+  block === undefined ? "" : `, its command ${block}`
+
 /** One scene's section of walkthrough.md. */
 function section(built: Built | undefined, name: string): string {
   const scene = SCENES.find((each) => each.name === name)!
@@ -219,29 +274,35 @@ function section(built: Built | undefined, name: string): string {
   if (built === undefined) return [...lines, "- Not drawn yet.", ""].join("\n")
   const panels = panelsOf(scene.board)
   const panel = scene.panel === null ? undefined : panels[scene.panel - 1]
+  const also = (scene.also ?? []).map((other) => ({
+    ...other,
+    found: panelsOf(other.board)[other.panel - 1]!,
+  }))
   lines.push(`- How: ${built.how}`)
   lines.push(`- Command: \`${built.command}\`, exit status ${built.status}`)
   lines.push(
     panel === undefined
       ? `- Compared with: no panel of ${scene.board} draws this state`
-      : `- Compared with: ${scene.board}, panel ${scene.panel} (${panel.title})`
+      : `- Compared with: ${scene.board}, panel ${scene.panel} (${panel.title})${command(scene.block)}`
   )
+  for (const other of also)
+    lines.push(
+      `- Also compared with: ${other.board}, panel ${other.panel} (${other.found.title})${command(other.block)}`
+    )
   lines.push("", "```text", ...built.rows.map(rowText), "```", "")
   if (built.note) lines.push(built.note, "")
-  if (panel !== undefined) {
-    const found = bestBlock(panel.rows, built.rows.map(rowText))
+  const drawn = built.rows.map(rowText)
+  if (panel !== undefined)
+    lines.push(...compared(panel.rows, drawn, "Rows compared", scene.block))
+  for (const other of also)
     lines.push(
-      `Rows compared: ${found.same} the same, ${found.changes.length} differ. Not compared: ${found.above} rows of the program above the board's frame and ${found.below} below it; ${found.others} rows of the board's other commands or frames.`,
-      ""
-    )
-    if (found.changes.length > 0)
-      lines.push(
-        "```diff",
-        ...found.changes.map((step) => `${step.kind} ${step.text}`),
-        "```",
-        ""
+      ...compared(
+        other.found.rows,
+        drawn,
+        `Rows compared with ${other.board}, panel ${other.panel}`,
+        other.block
       )
-  }
+    )
   const classed = CLASSES[name]
   lines.push("Differences from the board:", "")
   if (classed === undefined) lines.push("- Not classed yet.")
@@ -266,11 +327,33 @@ function commit(): string {
   return `${head}${changed === "" ? ", the tree of apps/ and packages/ clean" : ", with changes in apps/ or packages/ not committed yet"}`
 }
 
+/** The commits the scenes were drawn against, each with how many scenes, and whose. */
+function drawnAgainst(built: Record<string, Built>): string {
+  const groups = new Map<string, string[]>()
+  for (const scene of SCENES) {
+    const at = built[scene.name]?.commit
+    if (at === undefined) continue
+    groups.set(at, [...(groups.get(at) ?? []), scene.name])
+  }
+  return [...groups]
+    .map(([at, names]) => {
+      const whose = names.every((name) => STEP_1B.has(name))
+        ? ", step 1b's"
+        : names.some((name) => STEP_1B.has(name))
+          ? ""
+          : ", step 1's"
+      return `${at} (${names.length} scenes${whose})`
+    })
+    .join("; ")
+}
+
 /** Writes walkthrough.md from what was drawn. */
 function write(built: Record<string, Built>): void {
-  const parts = [HEADER(commit()), "## The scenes", ""]
+  const parts = [HEADER(drawnAgainst(built)), "## The scenes", ""]
   for (const board of BOARDS) {
-    const names = SCENES.filter((scene) => scene.board === board.name)
+    const names = SCENES.filter(
+      (scene) => (scene.part ?? scene.board) === board.name
+    )
     if (names.length === 0) continue
     parts.push(`## ${board.name}`, "", board.about, "")
     for (const scene of names)
@@ -278,6 +361,13 @@ function write(built: Record<string, Built>): void {
   }
   writeFileSync(OUT, `${parts.join("\n").trimEnd()}\n`)
 }
+
+/** built.json's text, as it is kept: every character past ASCII written as its escape, with no newline at the end. */
+const stored = (built: Record<string, Built>): string =>
+  JSON.stringify(built, null, 1).replace(
+    /[\u007f-\uffff]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`
+  )
 
 async function main(args: string[]): Promise<number> {
   const built: Record<string, Built> = existsSync(BUILT)
@@ -291,6 +381,7 @@ async function main(args: string[]): Promise<number> {
       return 2
     }
     const names = asked.length > 0 ? asked : SCENES.map((scene) => scene.name)
+    const now = commit()
     let next = 0
     const worker = async () => {
       while (next < names.length) {
@@ -298,18 +389,17 @@ async function main(args: string[]): Promise<number> {
         const result = await draw(name)
         if (typeof result === "string") {
           delete built[name]
-          // eslint-disable-next-line no-control-regex
           console.log(
             `${name}  could not be drawn:\n${result.replace(/\x1b\[[0-9;]*m/g, "")}`
           )
         } else {
-          built[name] = result
+          built[name] = { ...result, commit: now }
           console.log(`${name}  drawn`)
         }
       }
     }
     await Promise.all(Array.from({ length: AT_ONCE }, worker))
-    writeFileSync(BUILT, `${JSON.stringify(built, null, 1)}\n`)
+    writeFileSync(BUILT, stored(built))
   }
   write(built)
   return 0

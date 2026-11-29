@@ -403,7 +403,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "first-build-port": {
   "name": "first-build-port",
@@ -772,7 +773,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "first-port-refused": {
   "name": "first-port-refused",
@@ -1102,7 +1104,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": -1
+  "status": -1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "first-port-8080": {
   "name": "first-port-8080",
@@ -1471,7 +1474,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "first-no-port": {
   "name": "first-no-port",
@@ -1840,7 +1844,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "first-dockerfile-no-port": {
   "name": "first-dockerfile-no-port",
@@ -2086,7 +2091,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "first-dockerfile-no-port-answered": {
   "name": "first-dockerfile-no-port-answered",
@@ -2313,7 +2319,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "first-several": {
   "name": "first-several",
@@ -2423,7 +2430,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "first-several-chosen": {
   "name": "first-several-chosen",
@@ -2657,7 +2665,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "first-esc": {
   "name": "first-esc",
@@ -2983,7 +2992,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "first-both-files": {
   "name": "first-both-files",
@@ -3075,7 +3085,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "init-asks": {
   "name": "init-asks",
@@ -3203,7 +3214,8 @@
    ]
   ],
   "command": "zekno settings init",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "init-built": {
   "name": "init-built",
@@ -3277,7 +3289,8 @@
    ]
   ],
   "command": "zekno settings init",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "init-image": {
   "name": "init-image",
@@ -3359,7 +3372,8 @@
    ]
   ],
   "command": "zekno settings init",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-first": {
   "name": "summary-first",
@@ -3842,7 +3856,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-monorepo": {
   "name": "summary-monorepo",
@@ -4371,7 +4386,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-later": {
   "name": "summary-later",
@@ -4772,7 +4788,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-fresh": {
   "name": "summary-fresh",
@@ -5173,7 +5190,8 @@
    ]
   ],
   "command": "zekno deploy --fresh",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-warnings": {
   "name": "summary-warnings",
@@ -5656,7 +5674,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-notes": {
   "name": "summary-notes",
@@ -6207,7 +6226,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-no-at-b24": {
   "name": "summary-no-at-b24",
@@ -6467,7 +6487,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-file-question": {
   "name": "summary-file-question",
@@ -6643,7 +6664,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-no-at-b26": {
   "name": "summary-no-at-b26",
@@ -6839,7 +6861,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-plain-monorepo": {
   "name": "summary-plain-monorepo",
@@ -7005,7 +7028,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-plain": {
   "name": "summary-plain",
@@ -7105,7 +7129,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "summary-after-yes": {
   "name": "summary-after-yes",
@@ -7626,7 +7651,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-too-large": {
   "name": "stop-too-large",
@@ -7676,7 +7702,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-too-large-plain": {
   "name": "stop-too-large-plain",
@@ -7704,7 +7731,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-unreadable": {
   "name": "stop-unreadable",
@@ -7744,7 +7772,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-compose-builds": {
   "name": "stop-compose-builds",
@@ -7784,7 +7813,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-compose-reserved": {
   "name": "stop-compose-reserved",
@@ -7824,7 +7854,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-control-character": {
   "name": "stop-control-character",
@@ -7864,7 +7895,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-reserved-base": {
   "name": "stop-reserved-base",
@@ -7904,7 +7936,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-reserved-base-plain": {
   "name": "stop-reserved-base-plain",
@@ -7932,7 +7965,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-unresolved-image": {
   "name": "stop-unresolved-image",
@@ -7982,7 +8016,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-add-no-checksum": {
   "name": "stop-add-no-checksum",
@@ -8022,7 +8057,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-add-private": {
   "name": "stop-add-private",
@@ -8062,7 +8098,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-too-many-variables": {
   "name": "stop-too-many-variables",
@@ -8102,7 +8139,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-too-many-variables-plain": {
   "name": "stop-too-many-variables-plain",
@@ -8130,7 +8168,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-value-too-long": {
   "name": "stop-value-too-long",
@@ -8170,7 +8209,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-variables-too-large": {
   "name": "stop-variables-too-large",
@@ -8200,7 +8240,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-nine-builds": {
   "name": "stop-nine-builds",
@@ -8250,7 +8291,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-no-stage": {
   "name": "stop-no-stage",
@@ -8300,7 +8342,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-fresh-nothing-built": {
   "name": "stop-fresh-nothing-built",
@@ -8340,7 +8383,8 @@
    ]
   ],
   "command": "zekno deploy --fresh",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-no-dockerfile": {
   "name": "stop-no-dockerfile",
@@ -8380,7 +8424,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "stop-named-key-plain": {
   "name": "stop-named-key-plain",
@@ -8480,7 +8525,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "fault-root-above": {
   "name": "fault-root-above",
@@ -8520,7 +8566,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "fault-root-link": {
   "name": "fault-root-link",
@@ -8560,7 +8607,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "fault-dockerfile-outside": {
   "name": "fault-dockerfile-outside",
@@ -8600,7 +8648,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "fault-image-and-build": {
   "name": "fault-image-and-build",
@@ -8640,7 +8689,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "fault-neither": {
   "name": "fault-neither",
@@ -8680,7 +8730,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "fault-neither-plain": {
   "name": "fault-neither-plain",
@@ -8708,7 +8759,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "fault-timeout": {
   "name": "fault-timeout",
@@ -8748,7 +8800,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "fault-network": {
   "name": "fault-network",
@@ -8788,7 +8841,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "fault-reserved-image": {
   "name": "fault-reserved-image",
@@ -8828,7 +8882,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "fault-railpack": {
   "name": "fault-railpack",
@@ -8868,7 +8923,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "fault-railpack-plain": {
   "name": "fault-railpack-plain",
@@ -8896,7 +8952,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-mismatch": {
   "name": "runner-mismatch",
@@ -9279,7 +9336,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-mismatch-plain": {
   "name": "runner-mismatch-plain",
@@ -9379,7 +9437,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-docker-old": {
   "name": "runner-docker-old",
@@ -9762,7 +9821,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-docker-old-plain": {
   "name": "runner-docker-old-plain",
@@ -9862,7 +9922,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-no-plugin": {
   "name": "runner-no-plugin",
@@ -10245,7 +10306,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-no-plugin-plain": {
   "name": "runner-no-plugin-plain",
@@ -10345,7 +10407,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-low-disk": {
   "name": "runner-low-disk",
@@ -10728,7 +10791,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-low-disk-plain": {
   "name": "runner-low-disk-plain",
@@ -10828,7 +10892,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-old-version": {
   "name": "runner-old-version",
@@ -11006,7 +11071,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-old-version-plain": {
   "name": "runner-old-version-plain",
@@ -11106,7 +11172,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-docker-known-old": {
   "name": "runner-docker-known-old",
@@ -11284,7 +11351,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-docker-known-old-plain": {
   "name": "runner-docker-known-old-plain",
@@ -11384,7 +11452,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-status-old": {
   "name": "runner-status-old",
@@ -11474,7 +11543,8 @@
    ]
   ],
   "command": "zekno status",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-invalid-state": {
   "name": "runner-invalid-state",
@@ -11847,7 +11917,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "runner-invalid-state-plain": {
   "name": "runner-invalid-state-plain",
@@ -11941,7 +12012,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-sending": {
   "name": "deploy-sending",
@@ -12314,7 +12386,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-reused": {
   "name": "deploy-reused",
@@ -12716,7 +12789,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-building": {
   "name": "deploy-building",
@@ -13089,7 +13163,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-first-result": {
   "name": "deploy-first-result",
@@ -14099,7 +14174,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-two-builds": {
   "name": "deploy-two-builds",
@@ -14500,7 +14576,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-first-plain": {
   "name": "deploy-first-plain",
@@ -14612,7 +14689,8 @@
    ]
   ],
   "command": "zekno deploy --app shop --server prod-1 2>&1 | cat",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-domain": {
   "name": "deploy-domain",
@@ -15053,7 +15131,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-ctrl-c-building": {
   "name": "deploy-ctrl-c-building",
@@ -15443,7 +15522,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": -1
+  "status": -1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-plain": {
   "name": "deploy-plain",
@@ -15537,7 +15617,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-rollback": {
   "name": "deploy-rollback",
@@ -15733,7 +15814,8 @@
    ]
   ],
   "command": "zekno rollback --to 6",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "failed-step": {
   "name": "failed-step",
@@ -16518,7 +16600,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "failed-plain": {
   "name": "failed-plain",
@@ -16612,7 +16695,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "failed-nothing-runs": {
   "name": "failed-nothing-runs",
@@ -17489,7 +17573,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "why-memory": {
   "name": "why-memory",
@@ -18224,7 +18309,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "why-disk": {
   "name": "why-disk",
@@ -18965,7 +19051,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "why-processor": {
   "name": "why-processor",
@@ -19776,7 +19863,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "why-time-limit": {
   "name": "why-time-limit",
@@ -20789,7 +20877,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "why-cache-used": {
   "name": "why-cache-used",
@@ -21596,7 +21685,8 @@
    ]
   ],
   "command": "zekno deploy --fresh",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "why-nothing-saved": {
   "name": "why-nothing-saved",
@@ -21636,7 +21726,8 @@
    ]
   ],
   "command": "zekno logs --build",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-built": {
   "name": "settings-built",
@@ -21946,7 +22037,8 @@
    ]
   ],
   "command": "zekno settings",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "why-logs-build": {
   "name": "why-logs-build",
@@ -22076,7 +22168,8 @@
    ]
   ],
   "command": "zekno logs --build",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-piped": {
   "name": "settings-piped",
@@ -22182,7 +22275,8 @@
    ]
   ],
   "command": "zekno settings 2>&1 | cat",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-to-build": {
   "name": "settings-to-build",
@@ -22264,7 +22358,8 @@
    ]
   ],
   "command": "zekno settings set web.builder dockerfile",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "why-json": {
   "name": "why-json",
@@ -22364,7 +22459,8 @@
    ]
   ],
   "command": "zekno deploy --json 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-to-image": {
   "name": "settings-to-image",
@@ -22446,7 +22542,8 @@
    ]
   ],
   "command": "zekno settings set web.image ghcr.io/example/shop-web:1.4.2",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-dockerfile": {
   "name": "settings-dockerfile",
@@ -22528,7 +22625,8 @@
    ]
   ],
   "command": "zekno settings set web.dockerfile docker/web.Dockerfile",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-timeout": {
   "name": "settings-timeout",
@@ -22610,7 +22708,8 @@
    ]
   ],
   "command": "zekno settings set web.build-timeout 3600",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-network": {
   "name": "settings-network",
@@ -22692,7 +22791,8 @@
    ]
   ],
   "command": "zekno settings set web.build-network none",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-unset-image": {
   "name": "settings-unset-image",
@@ -22732,7 +22832,8 @@
    ]
   ],
   "command": "zekno settings unset web.image",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-unknown": {
   "name": "settings-unknown",
@@ -22792,7 +22893,8 @@
    ]
   ],
   "command": "zekno settings set web.context .",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-build-key": {
   "name": "settings-build-key",
@@ -22852,7 +22954,8 @@
    ]
   ],
   "command": "zekno settings set web.build dockerfile",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-builder": {
   "name": "settings-not-builder",
@@ -22892,7 +22995,8 @@
    ]
   ],
   "command": "zekno settings set web.builder docker",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-railpack": {
   "name": "settings-railpack",
@@ -22932,7 +23036,8 @@
    ]
   ],
   "command": "zekno settings set web.builder railpack",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-dockerfile": {
   "name": "settings-not-dockerfile",
@@ -22972,7 +23077,8 @@
    ]
   ],
   "command": "zekno settings set web.dockerfile ../Dockerfile",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-stage": {
   "name": "settings-not-stage",
@@ -23012,7 +23118,8 @@
    ]
   ],
   "command": "zekno settings set web.stage the runner",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-timeout": {
   "name": "settings-not-timeout",
@@ -23052,7 +23159,8 @@
    ]
   ],
   "command": "zekno settings set web.build-timeout 9000",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-network": {
   "name": "settings-not-network",
@@ -23092,7 +23200,8 @@
    ]
   ],
   "command": "zekno settings set web.build-network host",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-help": {
   "name": "settings-help",
@@ -23344,7 +23453,8 @@
    ]
   ],
   "command": "zekno --help",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-root": {
   "name": "settings-not-root",
@@ -23384,7 +23494,8 @@
    ]
   ],
   "command": "zekno settings set web.root ../blog",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "settings-unset-builder": {
   "name": "settings-unset-builder",
@@ -23424,7 +23535,8 @@
    ]
   ],
   "command": "zekno settings unset web.builder",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "status-built": {
   "name": "status-built",
@@ -23524,7 +23636,8 @@
    ]
   ],
   "command": "zekno status",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "status-failed": {
   "name": "status-failed",
@@ -23634,7 +23747,8 @@
    ]
   ],
   "command": "zekno status",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "status-plain": {
   "name": "status-plain",
@@ -23698,7 +23812,8 @@
    ]
   ],
   "command": "zekno status 2>&1 | cat",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "doctor-built": {
   "name": "doctor-built",
@@ -23864,7 +23979,8 @@
    ]
   ],
   "command": "zekno doctor",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "doctor-small": {
   "name": "doctor-small",
@@ -24050,7 +24166,8 @@
    ]
   ],
   "command": "zekno doctor",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "doctor-old-docker": {
   "name": "doctor-old-docker",
@@ -24226,7 +24343,8 @@
    ]
   ],
   "command": "zekno doctor",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "doctor-no-plugin": {
   "name": "doctor-no-plugin",
@@ -24406,7 +24524,8 @@
    ]
   ],
   "command": "zekno doctor",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "doctor-plain": {
   "name": "doctor-plain",
@@ -24494,7 +24613,8 @@
    ]
   ],
   "command": "zekno doctor 2>&1 | cat",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "app-deploy-built": {
   "name": "app-deploy-built",
@@ -24983,7 +25103,8 @@
    ]
   ],
   "command": "zekno",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "app-deploy-reused": {
   "name": "app-deploy-reused",
@@ -25449,7 +25570,8 @@
    ]
   ],
   "command": "zekno",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "app-deploy-failed": {
   "name": "app-deploy-failed",
@@ -25976,7 +26098,8 @@
    ]
   ],
   "command": "zekno",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "app-d-dockerfile": {
   "name": "app-d-dockerfile",
@@ -27223,7 +27346,8 @@
    ]
   ],
   "command": "zekno",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "app-deploy-building": {
   "name": "app-deploy-building",
@@ -27685,7 +27809,8 @@
    ]
   ],
   "command": "zekno",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "app-deploy-output": {
   "name": "app-deploy-output",
@@ -28212,7 +28337,8 @@
    ]
   ],
   "command": "zekno",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "app-b24": {
   "name": "app-b24",
@@ -28709,7 +28835,8 @@
    ]
   ],
   "command": "zekno",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-a5a": {
   "name": "new-a5a",
@@ -29125,7 +29252,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-a14": {
   "name": "new-a14",
@@ -29213,7 +29341,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "app-settings-build": {
   "name": "app-settings-build",
@@ -30524,7 +30653,8 @@
    ]
   ],
   "command": "zekno",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "app-screen-failed": {
   "name": "app-screen-failed",
@@ -31603,7 +31733,8 @@
    ]
   ],
   "command": "zekno",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-b15": {
   "name": "new-b15",
@@ -31653,7 +31784,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-b26-git": {
   "name": "new-b26-git",
@@ -31825,7 +31957,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-c7": {
   "name": "new-c7",
@@ -31865,7 +31998,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-b30": {
   "name": "new-b30",
@@ -32283,7 +32417,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-c19-git": {
   "name": "new-c19-git",
@@ -32383,7 +32518,8 @@
    ]
   ],
   "command": "zekno deploy 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-c21a": {
   "name": "new-c21a",
@@ -32433,7 +32569,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-r12a": {
   "name": "new-r12a",
@@ -32816,7 +32953,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-e20": {
   "name": "new-e20",
@@ -33605,7 +33743,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-f4a": {
   "name": "new-f4a",
@@ -33783,7 +33922,8 @@
    ]
   ],
   "command": "zekno deploy",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-g20": {
   "name": "new-g20",
@@ -33823,7 +33963,8 @@
    ]
   ],
   "command": "zekno settings set web.image zekno.invalid/shop:3f9a1c2b7d4e",
-  "status": 2
+  "status": 2,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-g22": {
   "name": "new-g22",
@@ -33994,7 +34135,8 @@
    ]
   ],
   "command": "zekno settings compose",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-g22-fresh": {
   "name": "new-g22-fresh",
@@ -34145,7 +34287,8 @@
    ]
   ],
   "command": "zekno settings compose",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-g25": {
   "name": "new-g25",
@@ -34329,7 +34472,8 @@
    ]
   ],
   "command": "zekno settings init",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-g26": {
   "name": "new-g26",
@@ -34581,7 +34725,8 @@
    ]
   ],
   "command": "zekno --help",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-g30": {
   "name": "new-g30",
@@ -34691,7 +34836,8 @@
    ]
   ],
   "command": "zekno status",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-g34a": {
   "name": "new-g34a",
@@ -34867,7 +35013,8 @@
    ]
   ],
   "command": "zekno doctor",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-g39a": {
   "name": "new-g39a",
@@ -35053,7 +35200,8 @@
    ]
   ],
   "command": "zekno doctor",
-  "status": 0
+  "status": 0,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-g43": {
   "name": "new-g43",
@@ -35099,7 +35247,8 @@
    ]
   ],
   "command": "zekno rollback --to 6",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-g44": {
   "name": "new-g44",
@@ -35145,7 +35294,8 @@
    ]
   ],
   "command": "zekno rollback --to 6",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "new-c21c": {
   "name": "new-c21c",
@@ -35241,7 +35391,8 @@
    ]
   ],
   "command": "zekno deploy --app shop-",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
  },
  "first-plain": {
   "name": "first-plain",
@@ -35263,6 +35414,7700 @@
    ]
   ],
   "command": "zekno deploy --app shop --server prod-1 2>&1 | cat",
-  "status": 1
+  "status": 1,
+  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-set": {
+  "name": "secrets-set",
+  "board": "BuildSecrets",
+  "panel": 1,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; web and worker built with Dockerfile (BuildSettings' file); `zekno settings set web.build-secrets NPM_TOKEN`, y at the question.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings set web.build-secrets NPM_TOKEN"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web \u00b7 build secrets"
+    ],
+    [
+     "",
+     "  none "
+    ],
+    [
+     "dim",
+     "\u2192"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "NPM_TOKEN"
+    ]
+   ],
+   [
+    [
+     "brand",
+     "?"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Write this to zekno.app.json?"
+    ],
+    [
+     "",
+     " Nothing is deployed until you deploy. "
+    ],
+    [
+     "dim",
+     "(y/N)"
+    ],
+    [
+     "",
+     " yes"
+    ]
+   ],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Written  "
+    ],
+    [
+     "dim",
+     "Run zekno deploy to use it."
+    ]
+   ]
+  ],
+  "command": "zekno settings set web.build-secrets NPM_TOKEN",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-too-many": {
+  "name": "secrets-too-many",
+  "board": "BuildSecrets",
+  "panel": 9,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; nothing deployed yet; web's build names 33 secrets, S1 to S33.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "zekno.app.json could not be read as settings."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web, build.secrets: at most 32 names."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-credential": {
+  "name": "secrets-credential",
+  "board": "BuildSecrets",
+  "panel": 9,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; nothing deployed yet; web's build names GIT_AUTH_TOKEN.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "GIT_AUTH_TOKEN cannot be given to a build: the builder would send it to the hosts it fetches from."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Set it under another name. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-set-plain": {
+  "name": "secrets-set-plain",
+  "board": "BuildSecrets",
+  "panel": 2,
+  "how": "`run` of the CLI with no terminal, in shop's folder, linked to shop on prod-1; web and worker built with Dockerfile; `zekno settings set web.build-secrets NPM_TOKEN --yes`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings set web.build-secrets NPM_TOKEN --yes 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "web \u00b7 build secrets  none \u2192 NPM_TOKEN"
+    ]
+   ],
+   [
+    [
+     "",
+     "Written  Run zekno deploy to use it."
+    ]
+   ]
+  ],
+  "command": "zekno settings set web.build-secrets NPM_TOKEN --yes 2>&1 | cat",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-esc-first": {
+  "name": "secrets-esc-first",
+  "board": "BuildSecrets",
+  "panel": 5,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; nothing deployed yet; NPM_TOKEN named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile; the first deploy from the folder on this machine, y at B24, then Esc at H4; the screen as the command ended.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "bold",
+     "Sends this folder to prod-1"
+    ],
+    [
+     "dim",
+     "  sealed, so only prod-1 can open it"
+    ]
+   ],
+   [
+    [
+     "",
+     "  files     1,204 files, 18 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  largest   src 9 MB, public 6 MB, prisma 1 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  left out  .next, node_modules"
+    ],
+    [
+     "dim",
+     " (.dockerignore)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .git, zekno.app.json, zekno.json"
+    ],
+    [
+     "dim",
+     " (zekno's own rule)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .env, .env.local"
+    ],
+    [
+     "dim",
+     " (they look like they hold secrets)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  builds    web with Dockerfile, worker with Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "  reads     web: API_URL"
+    ]
+   ],
+   [
+    [
+     "",
+     "            web: NPM_TOKEN"
+    ],
+    [
+     "dim",
+     " (a build secret)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            worker: API_URL"
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read"
+    ]
+   ],
+   [
+    [
+     "",
+     "  NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any"
+    ]
+   ],
+   [
+    [
+     "",
+     "  time."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "import .env."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "secret import .env.local."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "NODE_ENV, PORT, DATABASE_URL and SESSION_KEY reach only the running app, not the build of web. A"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "build reads a plain variable only when the Dockerfile declares it with ARG."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "NODE_ENV and DATABASE_URL reach only the running app, not the build of worker. A build reads a"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "plain variable only when the Dockerfile declares it with ARG."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "This signature does not cover what the build downloads while it runs, such as base images named by"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "tag and packages."
+    ]
+   ],
+   [
+    [
+     "brand",
+     "?"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Send this folder to prod-1 and build it there?"
+    ],
+    [
+     "",
+     " zekno asks once for each folder on this machine."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "(y/N)"
+    ],
+    [
+     "",
+     " yes"
+    ]
+   ],
+   [
+    [
+     "brand",
+     "?"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Give NPM_TOKEN to the build of web?"
+    ],
+    [
+     "",
+     " A build that reads a secret and reaches the internet can send"
+    ]
+   ],
+   [
+    [
+     "",
+     "  it anywhere, and no signature prevents it. "
+    ],
+    [
+     "dim",
+     "(y/N)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  It starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "zekno asks once on this machine for each secret, service, app and server."
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Nothing was done."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-first-deploy": {
+  "name": "secrets-first-deploy",
+  "board": "BuildSecrets",
+  "panel": 4,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; NPM_TOKEN then named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile's `RUN npm ci`; the code changed since; y at H4; the screen as deploy 7 ended.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "bold",
+     "Sends this folder to prod-1"
+    ],
+    [
+     "dim",
+     "  sealed, so only prod-1 can open it"
+    ]
+   ],
+   [
+    [
+     "",
+     "  files     1,204 files, 18 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  largest   src 9 MB, public 6 MB, prisma 1 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  left out  .next, node_modules"
+    ],
+    [
+     "dim",
+     " (.dockerignore)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .git, zekno.app.json, zekno.json"
+    ],
+    [
+     "dim",
+     " (zekno's own rule)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .env, .env.local"
+    ],
+    [
+     "dim",
+     " (they look like they hold secrets)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  builds    web with Dockerfile, worker with Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "  reads     web: API_URL"
+    ]
+   ],
+   [
+    [
+     "",
+     "            web: NPM_TOKEN"
+    ],
+    [
+     "dim",
+     " (a build secret)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            worker: API_URL"
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read"
+    ]
+   ],
+   [
+    [
+     "",
+     "  NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any"
+    ]
+   ],
+   [
+    [
+     "",
+     "  time."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "import .env."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "secret import .env.local."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>."
+    ]
+   ],
+   [
+    [
+     "brand",
+     "?"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Give NPM_TOKEN to the build of web?"
+    ],
+    [
+     "",
+     " A build that reads a secret and reaches the internet can send"
+    ]
+   ],
+   [
+    [
+     "",
+     "  it anywhere, and no signature prevents it. "
+    ],
+    [
+     "dim",
+     "(y/N)"
+    ],
+    [
+     "",
+     " yes"
+    ]
+   ],
+   [
+    [
+     "",
+     "  It starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "zekno asks once on this machine for each secret, service, app and server."
+    ]
+   ],
+   [],
+   [
+    [
+     "dim",
+     "\u256d\u2500 "
+    ],
+    [
+     "bold",
+     "Deploy 7"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "app"
+    ],
+    [
+     "",
+     "       shop                                               "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "server"
+    ],
+    [
+     "",
+     "    prod-1                                             "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "from"
+    ],
+    [
+     "",
+     "      zekno.app.json"
+    ],
+    [
+     "dim",
+     "  2 services: web, worker"
+    ],
+    [
+     "",
+     "            "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "builds"
+    ],
+    [
+     "",
+     "    web with Dockerfile, worker with Dockerfile        "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "sends"
+    ],
+    [
+     "",
+     "     1,204 files, 18 MB                                 "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "secrets"
+    ],
+    [
+     "",
+     "   3                                                  "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f"
+    ]
+   ],
+   [],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Checked  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Signed  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Sent  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Built  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Started"
+    ]
+   ],
+   [],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "shop is live on prod-1"
+    ],
+    [
+     "dim",
+     " in 1.5s"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "zekno logs to watch it, zekno rollback to undo"
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-no": {
+  "name": "secrets-no",
+  "board": "BuildSecrets",
+  "panel": 5,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; NPM_TOKEN then named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile's `RUN npm ci`; the code changed since; n at H4; the screen as the command ended.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "bold",
+     "Sends this folder to prod-1"
+    ],
+    [
+     "dim",
+     "  sealed, so only prod-1 can open it"
+    ]
+   ],
+   [
+    [
+     "",
+     "  files     1,204 files, 18 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  largest   src 9 MB, public 6 MB, prisma 1 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  left out  .next, node_modules"
+    ],
+    [
+     "dim",
+     " (.dockerignore)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .git, zekno.app.json, zekno.json"
+    ],
+    [
+     "dim",
+     " (zekno's own rule)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .env, .env.local"
+    ],
+    [
+     "dim",
+     " (they look like they hold secrets)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  builds    web with Dockerfile, worker with Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "  reads     web: API_URL"
+    ]
+   ],
+   [
+    [
+     "",
+     "            web: NPM_TOKEN"
+    ],
+    [
+     "dim",
+     " (a build secret)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            worker: API_URL"
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read"
+    ]
+   ],
+   [
+    [
+     "",
+     "  NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any"
+    ]
+   ],
+   [
+    [
+     "",
+     "  time."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "import .env."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "secret import .env.local."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>."
+    ]
+   ],
+   [
+    [
+     "brand",
+     "?"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Give NPM_TOKEN to the build of web?"
+    ],
+    [
+     "",
+     " A build that reads a secret and reaches the internet can send"
+    ]
+   ],
+   [
+    [
+     "",
+     "  it anywhere, and no signature prevents it. "
+    ],
+    [
+     "dim",
+     "(y/N)"
+    ],
+    [
+     "",
+     " no"
+    ]
+   ],
+   [
+    [
+     "",
+     "  It starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "zekno asks once on this machine for each secret, service, app and server."
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Nothing was done."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-no-terminal": {
+  "name": "secrets-no-terminal",
+  "board": "BuildSecrets",
+  "panel": 6,
+  "how": "`run` of the CLI with no terminal, in shop's folder; shop runs deploy 6; NPM_TOKEN then named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile's `RUN npm ci`; the code changed since; no yes to H4 on this machine.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by .dockerignore: .next, node_modules."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "worker is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of worker reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN "
+    ]
+   ],
+   [
+    [
+     "",
+     "during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time"
+    ]
+   ],
+   [
+    [
+     "",
+     "."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret "
+    ]
+   ],
+   [
+    [
+     "",
+     "import .env`."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s"
+    ]
+   ],
+   [
+    [
+     "",
+     "ecret import .env.local`."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web reads NPM_TOKEN, and no one said yes to that on this machine. Run `zekno deploy` on"
+    ]
+   ],
+   [
+    [
+     "",
+     "ce at a terminal to answer. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-credential-plain": {
+  "name": "secrets-credential-plain",
+  "board": "BuildSecrets",
+  "panel": 10,
+  "how": "`run` of the CLI with no terminal, in shop's folder; nothing deployed yet; web's build names GIT_AUTH_TOKEN.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "GIT_AUTH_TOKEN cannot be given to a build: the builder would send it to the hosts it fetches from. S"
+    ]
+   ],
+   [
+    [
+     "",
+     "et it under another name. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-plain": {
+  "name": "secrets-plain",
+  "board": "BuildSecrets",
+  "panel": 7,
+  "how": "`run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; NPM_TOKEN then set again to another marker.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by .dockerignore: .next, node_modules."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "worker is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of worker reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN "
+    ]
+   ],
+   [
+    [
+     "",
+     "during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time"
+    ]
+   ],
+   [
+    [
+     "",
+     "."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret "
+    ]
+   ],
+   [
+    [
+     "",
+     "import .env`."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s"
+    ]
+   ],
+   [
+    [
+     "",
+     "ecret import .env.local`."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`."
+    ]
+   ],
+   [
+    [
+     "",
+     "NPM_TOKEN was set again, and the build of web reads it, so web is sent and built again."
+    ]
+   ],
+   [
+    [
+     "",
+     "Deploy 7 of shop is running on prod-1 with 3 secrets."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-set-again": {
+  "name": "secrets-set-again",
+  "board": "BuildSecrets",
+  "panel": 8,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; NPM_TOKEN then set again to another marker (`zekno secret set` with no terminal, its rows not kept); the screen as deploy 7 ended.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "bold",
+     "Sends this folder to prod-1"
+    ],
+    [
+     "dim",
+     "  sealed, so only prod-1 can open it"
+    ]
+   ],
+   [
+    [
+     "",
+     "  files     1,204 files, 18 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  largest   src 9 MB, public 6 MB, prisma 1 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  left out  .next, node_modules"
+    ],
+    [
+     "dim",
+     " (.dockerignore)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .git, zekno.app.json, zekno.json"
+    ],
+    [
+     "dim",
+     " (zekno's own rule)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .env, .env.local"
+    ],
+    [
+     "dim",
+     " (they look like they hold secrets)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  builds    web with Dockerfile, worker with Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "  reads     web: API_URL"
+    ]
+   ],
+   [
+    [
+     "",
+     "            web: NPM_TOKEN"
+    ],
+    [
+     "dim",
+     " (a build secret)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            worker: API_URL"
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read"
+    ]
+   ],
+   [
+    [
+     "",
+     "  NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any"
+    ]
+   ],
+   [
+    [
+     "",
+     "  time."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "import .env."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "secret import .env.local."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "NPM_TOKEN was set again, and the build of web reads it, so web is sent and built again."
+    ]
+   ],
+   [],
+   [
+    [
+     "dim",
+     "\u256d\u2500 "
+    ],
+    [
+     "bold",
+     "Deploy 7"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "app"
+    ],
+    [
+     "",
+     "       shop                                               "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "server"
+    ],
+    [
+     "",
+     "    prod-1                                             "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "from"
+    ],
+    [
+     "",
+     "      zekno.app.json"
+    ],
+    [
+     "dim",
+     "  2 services: web, worker"
+    ],
+    [
+     "",
+     "            "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "builds"
+    ],
+    [
+     "",
+     "    web with Dockerfile, worker with Dockerfile        "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "sends"
+    ],
+    [
+     "",
+     "     1,204 files, 18 MB                                 "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "secrets"
+    ],
+    [
+     "",
+     "   3                                                  "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f"
+    ]
+   ],
+   [],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Checked  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Signed  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Sent  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Built  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Started"
+    ]
+   ],
+   [],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "shop is live on prod-1"
+    ],
+    [
+     "dim",
+     " in 1.6s"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "zekno logs to watch it, zekno rollback to undo"
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-not-set": {
+  "name": "secrets-not-set",
+  "board": "BuildSecrets",
+  "panel": 9,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; NPM_TOKEN then named in web's build secrets and read by the Dockerfile, never set on prod-1; a deploy at a terminal, y at H4, stopped with H12; then `zekno deploy` again.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "bold",
+     "Sends this folder to prod-1"
+    ],
+    [
+     "dim",
+     "  sealed, so only prod-1 can open it"
+    ]
+   ],
+   [
+    [
+     "",
+     "  files     1,204 files, 18 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  largest   src 9 MB, public 6 MB, prisma 1 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  left out  .next, node_modules"
+    ],
+    [
+     "dim",
+     " (.dockerignore)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .git, zekno.app.json, zekno.json"
+    ],
+    [
+     "dim",
+     " (zekno's own rule)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .env, .env.local"
+    ],
+    [
+     "dim",
+     " (they look like they hold secrets)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  builds    web with Dockerfile, worker with Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "  reads     web: API_URL"
+    ]
+   ],
+   [
+    [
+     "",
+     "            web: NPM_TOKEN"
+    ],
+    [
+     "dim",
+     " (a build secret)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            worker: API_URL"
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read"
+    ]
+   ],
+   [
+    [
+     "",
+     "  NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any"
+    ]
+   ],
+   [
+    [
+     "",
+     "  time."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "import .env."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "secret import .env.local."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>."
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "The build of web reads NPM_TOKEN, and shop has no secret of that name on prod-1."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Set it with zekno secret set NPM_TOKEN, or take it off web's build secrets. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-not-set-plain": {
+  "name": "secrets-not-set-plain",
+  "board": "BuildSecrets",
+  "panel": 10,
+  "how": "`run` of the CLI with no terminal, in shop's folder; as `secrets-not-set`, the second deploy with no terminal.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by .dockerignore: .next, node_modules."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "worker is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of worker reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN "
+    ]
+   ],
+   [
+    [
+     "",
+     "during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time"
+    ]
+   ],
+   [
+    [
+     "",
+     "."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret "
+    ]
+   ],
+   [
+    [
+     "",
+     "import .env`."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s"
+    ]
+   ],
+   [
+    [
+     "",
+     "ecret import .env.local`."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web reads NPM_TOKEN, and shop has no secret of that name on prod-1. Set it with `zekno "
+    ]
+   ],
+   [
+    [
+     "",
+     "secret set NPM_TOKEN`, or take it off web's build secrets. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-removed": {
+  "name": "secrets-removed",
+  "board": "BuildSecrets",
+  "panel": 9,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; then `zekno secret rm NPM_TOKEN`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "bold",
+     "Sends this folder to prod-1"
+    ],
+    [
+     "dim",
+     "  sealed, so only prod-1 can open it"
+    ]
+   ],
+   [
+    [
+     "",
+     "  files     1,204 files, 18 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  largest   src 9 MB, public 6 MB, prisma 1 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  left out  .next, node_modules"
+    ],
+    [
+     "dim",
+     " (.dockerignore)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .git, zekno.app.json, zekno.json"
+    ],
+    [
+     "dim",
+     " (zekno's own rule)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .env, .env.local"
+    ],
+    [
+     "dim",
+     " (they look like they hold secrets)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  builds    web with Dockerfile, worker with Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "  reads     web: API_URL"
+    ]
+   ],
+   [
+    [
+     "",
+     "            web: NPM_TOKEN"
+    ],
+    [
+     "dim",
+     " (a build secret)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            worker: API_URL"
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read"
+    ]
+   ],
+   [
+    [
+     "",
+     "  NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any"
+    ]
+   ],
+   [
+    [
+     "",
+     "  time."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "import .env."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "secret import .env.local."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>."
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "The build of web reads NPM_TOKEN, which was removed from shop."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Set it again with zekno secret set NPM_TOKEN, or take it off web's build secrets. Nothing was"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-too-many-plain": {
+  "name": "secrets-too-many-plain",
+  "board": "BuildSecrets",
+  "panel": 10,
+  "how": "`run` of the CLI with no terminal, in shop's folder; as `secrets-too-many`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "zekno.app.json could not be read as settings. web, build.secrets: at most 32 names."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-set-credential": {
+  "name": "secrets-set-credential",
+  "board": "BuildSecrets",
+  "panel": 11,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; web and worker built with Dockerfile; `zekno settings set web.build-secrets GIT_AUTH_TOKEN`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings set web.build-secrets GIT_AUTH_TOKEN"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "GIT_AUTH_TOKEN cannot be given to a build: the builder would send it to the hosts it fetches from."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Set it under another name."
+    ]
+   ]
+  ],
+  "command": "zekno settings set web.build-secrets GIT_AUTH_TOKEN",
+  "status": 2,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-set-credential-plain": {
+  "name": "secrets-set-credential-plain",
+  "board": "BuildSecrets",
+  "panel": 12,
+  "how": "`run` of the CLI with no terminal, in shop's folder, linked to shop on prod-1; web and worker built with Dockerfile; `zekno settings set web.build-secrets GIT_AUTH_TOKEN --yes`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings set web.build-secrets GIT_AUTH_TOKEN --yes 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "GIT_AUTH_TOKEN cannot be given to a build: the builder would send it to the hosts it fetches from. S"
+    ]
+   ],
+   [
+    [
+     "",
+     "et it under another name."
+    ]
+   ]
+  ],
+  "command": "zekno settings set web.build-secrets GIT_AUTH_TOKEN --yes 2>&1 | cat",
+  "status": 2,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-removed-plain": {
+  "name": "secrets-removed-plain",
+  "board": "BuildSecrets",
+  "panel": 10,
+  "how": "`run` of the CLI with no terminal, in shop's folder; as `secrets-removed`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by .dockerignore: .next, node_modules."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "worker is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of worker reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN "
+    ]
+   ],
+   [
+    [
+     "",
+     "during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time"
+    ]
+   ],
+   [
+    [
+     "",
+     "."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret "
+    ]
+   ],
+   [
+    [
+     "",
+     "import .env`."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s"
+    ]
+   ],
+   [
+    [
+     "",
+     "ecret import .env.local`."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web reads NPM_TOKEN, which was removed from shop. Set it again with `zekno secret set N"
+    ]
+   ],
+   [
+    [
+     "",
+     "PM_TOKEN`, or take it off web's build secrets. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-set-too-many": {
+  "name": "secrets-set-too-many",
+  "board": "BuildSecrets",
+  "panel": 11,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; web and worker built with Dockerfile; `zekno settings set web.build-secrets` with 33 names, S1 to S33.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings set web.build-secrets S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "That change cannot be written."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web, build.secrets: at most 32 names."
+    ]
+   ]
+  ],
+  "command": "zekno settings set web.build-secrets S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33",
+  "status": 2,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-set-too-many-plain": {
+  "name": "secrets-set-too-many-plain",
+  "board": "BuildSecrets",
+  "panel": 12,
+  "how": "`run` of the CLI with no terminal, in shop's folder, linked to shop on prod-1; as `secrets-set-too-many`, with `--yes`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings set web.build-secrets S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33 --yes 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "That change cannot be written. web, build.secrets: at most 32 names."
+    ]
+   ]
+  ],
+  "command": "zekno settings set web.build-secrets S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33 --yes 2>&1 | cat",
+  "status": 2,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-arg-plain": {
+  "name": "secrets-arg-plain",
+  "board": "BuildSecrets",
+  "panel": 14,
+  "how": "`run` of the CLI with no terminal, in shop's folder; as `secrets-arg`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by .dockerignore: .next, node_modules."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
+    ]
+   ],
+   [
+    [
+     "",
+     "web and worker are built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web is not given SESSION_KEY: it is a secret of shop, and a secret never reaches a buil"
+    ]
+   ],
+   [
+    [
+     "",
+     "d through ARG. To give it to the build, run `zekno settings set web.build-secrets SESSION_KEY`, and "
+    ]
+   ],
+   [
+    [
+     "",
+     "read it in the Dockerfile with RUN --mount=type=secret,id=SESSION_KEY."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret "
+    ]
+   ],
+   [
+    [
+     "",
+     "import .env`."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s"
+    ]
+   ],
+   [
+    [
+     "",
+     "ecret import .env.local`."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`."
+    ]
+   ],
+   [
+    [
+     "",
+     "Deploy 7 of shop is running on prod-1 with 2 secrets."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-arg": {
+  "name": "secrets-arg",
+  "board": "BuildSecrets",
+  "panel": 14,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; the Dockerfile then declares ARG SESSION_KEY, a secret of shop; the screen as deploy 7 ended.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "bold",
+     "Sends this folder to prod-1"
+    ],
+    [
+     "dim",
+     "  sealed, so only prod-1 can open it"
+    ]
+   ],
+   [
+    [
+     "",
+     "  files     1,204 files, 18 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  largest   src 9 MB, public 6 MB, prisma 1 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  left out  .next, node_modules"
+    ],
+    [
+     "dim",
+     " (.dockerignore)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .git, zekno.app.json, zekno.json"
+    ],
+    [
+     "dim",
+     " (zekno's own rule)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .env, .env.local"
+    ],
+    [
+     "dim",
+     " (they look like they hold secrets)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  builds    web and worker, one build with Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "  reads     API_URL"
+    ],
+    [
+     "dim",
+     " (a plain variable)"
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The build of web is not given SESSION_KEY: it is a secret of shop, and a secret never reaches a"
+    ]
+   ],
+   [
+    [
+     "",
+     "  build through ARG. To give it to the build, run zekno settings set web.build-secrets SESSION_KEY,"
+    ]
+   ],
+   [
+    [
+     "",
+     "  and read it in the Dockerfile with RUN --mount=type=secret,id=SESSION_KEY."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "import .env."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "secret import .env.local."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>."
+    ]
+   ],
+   [],
+   [
+    [
+     "dim",
+     "\u256d\u2500 "
+    ],
+    [
+     "bold",
+     "Deploy 7"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "app"
+    ],
+    [
+     "",
+     "       shop                                               "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "server"
+    ],
+    [
+     "",
+     "    prod-1                                             "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "from"
+    ],
+    [
+     "",
+     "      zekno.app.json"
+    ],
+    [
+     "dim",
+     "  2 services: web, worker"
+    ],
+    [
+     "",
+     "            "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "builds"
+    ],
+    [
+     "",
+     "    web and worker, one build with Dockerfile          "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "sends"
+    ],
+    [
+     "",
+     "     1,204 files, 18 MB                                 "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "secrets"
+    ],
+    [
+     "",
+     "   2                                                  "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f"
+    ]
+   ],
+   [],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Checked  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Signed  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Sent  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Built  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Started"
+    ]
+   ],
+   [],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "shop is live on prod-1"
+    ],
+    [
+     "dim",
+     " in 1.2s"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "zekno logs to watch it, zekno rollback to undo"
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-g45-plain": {
+  "name": "secrets-g45-plain",
+  "board": "BuildSecrets",
+  "panel": 17,
+  "how": "`run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; deploys 4 and 6 made with no terminal, each from changed code, so shop runs deploy 6; NPM_TOKEN then set again to another marker; `zekno rollback --to 4`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno rollback --to 4 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "NPM_TOKEN was set again after deploy 4 of shop was built, so prod-1 cannot reuse that build. To go b"
+    ]
+   ],
+   [
+    [
+     "",
+     "ack to it, deploy that code again from a checkout. Nothing was signed."
+    ]
+   ],
+   [
+    [
+     "",
+     "Rolling back shop to what deploy 4 ran."
+    ]
+   ]
+  ],
+  "command": "zekno rollback --to 4 2>&1 | cat",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "settings-secrets": {
+  "name": "settings-secrets",
+  "board": "BuildSettings",
+  "panel": 17,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder, linked to shop on prod-1; web and worker built with Dockerfile, the `runner` stage, 3600 seconds, web's build naming NPM_TOKEN; `zekno settings`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "bold",
+     "shop"
+    ],
+    [
+     "dim",
+     "  from zekno.app.json"
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "bold,brand",
+     "web"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "bold",
+     "Source"
+    ],
+    [
+     "",
+     "        "
+    ],
+    [
+     "dim",
+     "root"
+    ],
+    [
+     "",
+     "        ."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "bold",
+     "Build"
+    ],
+    [
+     "",
+     "         "
+    ],
+    [
+     "dim",
+     "builder"
+    ],
+    [
+     "",
+     "     Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "                "
+    ],
+    [
+     "dim",
+     "dockerfile"
+    ],
+    [
+     "",
+     "  Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "                "
+    ],
+    [
+     "dim",
+     "stage"
+    ],
+    [
+     "",
+     "       runner"
+    ]
+   ],
+   [
+    [
+     "",
+     "                "
+    ],
+    [
+     "dim",
+     "time limit"
+    ],
+    [
+     "",
+     "  60 minutes"
+    ]
+   ],
+   [
+    [
+     "",
+     "                "
+    ],
+    [
+     "dim",
+     "secrets"
+    ],
+    [
+     "",
+     "     NPM_TOKEN"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "bold",
+     "Networking"
+    ],
+    [
+     "",
+     "    "
+    ],
+    [
+     "dim",
+     "port"
+    ],
+    [
+     "",
+     "        3000, not published"
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "bold,brand",
+     "worker"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "bold",
+     "Source"
+    ],
+    [
+     "",
+     "        "
+    ],
+    [
+     "dim",
+     "root"
+    ],
+    [
+     "",
+     "        ."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "bold",
+     "Build"
+    ],
+    [
+     "",
+     "         "
+    ],
+    [
+     "dim",
+     "builder"
+    ],
+    [
+     "",
+     "     Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "                "
+    ],
+    [
+     "dim",
+     "dockerfile"
+    ],
+    [
+     "",
+     "  Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "                "
+    ],
+    [
+     "dim",
+     "stage"
+    ],
+    [
+     "",
+     "       runner"
+    ]
+   ],
+   [
+    [
+     "",
+     "                "
+    ],
+    [
+     "dim",
+     "time limit"
+    ],
+    [
+     "",
+     "  60 minutes"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "bold",
+     "Deploy"
+    ],
+    [
+     "",
+     "        "
+    ],
+    [
+     "dim",
+     "start"
+    ],
+    [
+     "",
+     "       bun run worker"
+    ]
+   ]
+  ],
+  "command": "zekno settings",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "settings-secrets-piped": {
+  "name": "settings-secrets-piped",
+  "board": "BuildSettings",
+  "panel": 19,
+  "how": "`run` of the CLI with no terminal, in shop's folder, linked to shop on prod-1; as `settings-secrets`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "web\tsource.root\t."
+    ]
+   ],
+   [
+    [
+     "",
+     "web\tbuild.builder\tdockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "web\tbuild.dockerfile\tDockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "web\tbuild.stage\trunner"
+    ]
+   ],
+   [
+    [
+     "",
+     "web\tbuild.timeout\t3600"
+    ]
+   ],
+   [
+    [
+     "",
+     "web\tbuild.secrets\tNPM_TOKEN"
+    ]
+   ],
+   [
+    [
+     "",
+     "web\tnetworking.port\t3000"
+    ]
+   ],
+   [
+    [
+     "",
+     "worker\tsource.root\t."
+    ]
+   ],
+   [
+    [
+     "",
+     "worker\tbuild.builder\tdockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "worker\tbuild.dockerfile\tDockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "worker\tbuild.stage\trunner"
+    ]
+   ],
+   [
+    [
+     "",
+     "worker\tbuild.timeout\t3600"
+    ]
+   ],
+   [
+    [
+     "",
+     "worker\tdeploy.start\tbun run worker"
+    ]
+   ]
+  ],
+  "command": "zekno settings 2>&1 | cat",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "settings-secrets-unknown": {
+  "name": "settings-secrets-unknown",
+  "board": "BuildSettings",
+  "panel": 20,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder, linked to shop on prod-1; web runs an image; `zekno settings set web.context .`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings set web.context ."
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "There is no such setting."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "The settings are image, root, builder, dockerfile, stage, build-timeout, build-network,"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "build-secrets, include, start, restart, memory, cpus, health, health-timeout, port, publish,"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "domains, secrets, plain.<NAME> and volumes.<name>."
+    ]
+   ]
+  ],
+  "command": "zekno settings set web.context .",
+  "status": 2,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "summary-secret-later": {
+  "name": "summary-secret-later",
+  "board": "BuildSummary",
+  "panel": 19,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; the screen as deploy 7 ended, H4 not asked again.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "bold",
+     "Sends this folder to prod-1"
+    ],
+    [
+     "dim",
+     "  sealed, so only prod-1 can open it"
+    ]
+   ],
+   [
+    [
+     "",
+     "  files     1,204 files, 18 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  largest   src 9 MB, public 6 MB, prisma 1 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  left out  .next, node_modules"
+    ],
+    [
+     "dim",
+     " (.dockerignore)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .git, zekno.app.json, zekno.json"
+    ],
+    [
+     "dim",
+     " (zekno's own rule)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .env, .env.local"
+    ],
+    [
+     "dim",
+     " (they look like they hold secrets)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  builds    web with Dockerfile, worker with Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "  reads     web: API_URL"
+    ]
+   ],
+   [
+    [
+     "",
+     "            web: NPM_TOKEN"
+    ],
+    [
+     "dim",
+     " (a build secret)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            worker: API_URL"
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read"
+    ]
+   ],
+   [
+    [
+     "",
+     "  NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any"
+    ]
+   ],
+   [
+    [
+     "",
+     "  time."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "import .env."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "secret import .env.local."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>."
+    ]
+   ],
+   [],
+   [
+    [
+     "dim",
+     "\u256d\u2500 "
+    ],
+    [
+     "bold",
+     "Deploy 7"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "app"
+    ],
+    [
+     "",
+     "       shop                                               "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "server"
+    ],
+    [
+     "",
+     "    prod-1                                             "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "from"
+    ],
+    [
+     "",
+     "      zekno.app.json"
+    ],
+    [
+     "dim",
+     "  2 services: web, worker"
+    ],
+    [
+     "",
+     "            "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "builds"
+    ],
+    [
+     "",
+     "    web with Dockerfile, worker with Dockerfile        "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "sends"
+    ],
+    [
+     "",
+     "     1,204 files, 18 MB                                 "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "secrets"
+    ],
+    [
+     "",
+     "   3                                                  "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f"
+    ]
+   ],
+   [],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Checked  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Signed  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Sent  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Built  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Started"
+    ]
+   ],
+   [],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "shop is live on prod-1"
+    ],
+    [
+     "dim",
+     " in 1.6s"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "zekno logs to watch it, zekno rollback to undo"
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "secrets-g46-plain": {
+  "name": "secrets-g46-plain",
+  "board": "BuildSecrets",
+  "panel": 17,
+  "how": "`run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; deploys 4 and 6 made with no terminal, each from changed code, so shop runs deploy 6; then `zekno secret rm NPM_TOKEN`; `zekno rollback --to 4`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno rollback --to 4 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "NPM_TOKEN was removed after deploy 4 of shop was built, so prod-1 cannot reuse that build. To go bac"
+    ]
+   ],
+   [
+    [
+     "",
+     "k to it, deploy that code again from a checkout. Nothing was signed."
+    ]
+   ],
+   [
+    [
+     "",
+     "Rolling back shop to what deploy 4 ran."
+    ]
+   ]
+  ],
+  "command": "zekno rollback --to 4 2>&1 | cat",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "app-h4": {
+  "name": "app-h4",
+  "board": "BuildAppScreens",
+  "panel": 15,
+  "how": "the app's store, effects and `AppView` at 100 by 30 (scene/app.ts), in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; NPM_TOKEN then named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile; `d` on Home, the window while H4 is open in the panel of \"Remember this folder?\".",
+  "rows": [
+   [
+    [
+     "",
+     " \u2580\u2580\u2580\u2588 \u2584\u2580\u2580\u2584 \u2588 \u2584\u2580 \u2588\u2580\u2580\u2584 \u2584\u2580\u2580\u2584 "
+    ],
+    [
+     "brand",
+     "     \u2588 \u2584\u2580\u2580\u2584 \u2588   \u2588"
+    ]
+   ],
+   [
+    [
+     "",
+     " \u2584\u2580\u2580  \u2588\u2580\u2580\u2580 \u2588\u2580\u2584  \u2588  \u2588 \u2588  \u2588 "
+    ],
+    [
+     "brand",
+     "  \u2584\u2580\u2580\u2588 \u2588\u2580\u2580\u2580  \u2588 \u2588"
+    ]
+   ],
+   [
+    [
+     "",
+     " \u2580\u2580\u2580\u2580  \u2580\u2580\u2580 \u2580  \u2580 \u2580  \u2580  \u2580\u2580  "
+    ],
+    [
+     "brand",
+     "\u2580  \u2580\u2580\u2580  \u2580\u2580\u2580   \u2580  "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "prod-1"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "shop"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "deploy"
+    ],
+    [
+     "",
+     "            "
+    ],
+    [
+     "dim",
+     "pre-alpha, unaudited"
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u256d\u2500 "
+    ],
+    [
+     "bold",
+     "Give NPM_TOKEN to the build of web?"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " A build that reads a secret and reaches the internet can send it         "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " anywhere, and no signature prevents it.                                  "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                          "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " It starts from node:22-slim by tag: whoever controls that tag can read   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " NPM_TOKEN during the build.                                              "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                          "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "zekno asks once on this machine for each secret, service, app and"
+    ],
+    [
+     "",
+     "        "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "server."
+    ],
+    [
+     "",
+     "                                                                  "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                          "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " y "
+    ],
+    [
+     "dim",
+     "deploy"
+    ],
+    [
+     "",
+     "  n "
+    ],
+    [
+     "dim",
+     "do not deploy"
+    ],
+    [
+     "",
+     "                                                "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f"
+    ]
+   ],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [
+    [
+     "",
+     " y "
+    ],
+    [
+     "dim",
+     "deploy"
+    ],
+    [
+     "",
+     "  n "
+    ],
+    [
+     "dim",
+     "do not deploy"
+    ]
+   ]
+  ],
+  "command": "zekno",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "rollback-g45": {
+  "name": "rollback-g45",
+  "board": "BuildStatus",
+  "panel": 14,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; deploys 4 and 6 made with no terminal, each from changed code, so shop runs deploy 6; NPM_TOKEN then set again to another marker; `zekno rollback --to 4`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno rollback --to 4"
+    ]
+   ],
+   [
+    [
+     "",
+     "  Rolling back shop to what deploy 4 ran."
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "NPM_TOKEN was set again after deploy 4 of shop was built, so prod-1 cannot reuse that build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To go back to it, deploy that code again from a checkout. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno rollback --to 4",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "rollback-g46": {
+  "name": "rollback-g46",
+  "board": "BuildStatus",
+  "panel": 15,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; deploys 4 and 6 made with no terminal, each from changed code, so shop runs deploy 6; then `zekno secret rm NPM_TOKEN`; `zekno rollback --to 4`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno rollback --to 4"
+    ]
+   ],
+   [
+    [
+     "",
+     "  Rolling back shop to what deploy 4 ran."
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "NPM_TOKEN was removed after deploy 4 of shop was built, so prod-1 cannot reuse that build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To go back to it, deploy that code again from a checkout. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno rollback --to 4",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "later-r12b": {
+  "name": "later-r12b",
+  "board": "BuildNewLinesLater",
+  "panel": 9,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{\"outcome\":\"refused\",\"reason\":\"docker_unchecked\",\"docker\":{\"engine\":\"29.12.0\",\"buildx\":\"0.39.1\"}}`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "bold",
+     "Sends this folder to prod-1"
+    ],
+    [
+     "dim",
+     "  sealed, so only prod-1 can open it"
+    ]
+   ],
+   [
+    [
+     "",
+     "  files     1,204 files, 18 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  largest   src 9 MB, public 6 MB, prisma 1 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  left out  .next, node_modules"
+    ],
+    [
+     "dim",
+     " (.dockerignore)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .git, zekno.app.json, zekno.json"
+    ],
+    [
+     "dim",
+     " (zekno's own rule)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .env, .env.local"
+    ],
+    [
+     "dim",
+     " (they look like they hold secrets)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  builds    web with Dockerfile, worker with Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "  reads     web: API_URL"
+    ]
+   ],
+   [
+    [
+     "",
+     "            web: NPM_TOKEN"
+    ],
+    [
+     "dim",
+     " (a build secret)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            worker: API_URL"
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read"
+    ]
+   ],
+   [
+    [
+     "",
+     "  NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any"
+    ]
+   ],
+   [
+    [
+     "",
+     "  time."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "import .env."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "secret import .env.local."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>."
+    ]
+   ],
+   [],
+   [
+    [
+     "dim",
+     "\u256d\u2500 "
+    ],
+    [
+     "bold",
+     "Deploy 7"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "app"
+    ],
+    [
+     "",
+     "       shop                                               "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "server"
+    ],
+    [
+     "",
+     "    prod-1                                             "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "from"
+    ],
+    [
+     "",
+     "      zekno.app.json"
+    ],
+    [
+     "dim",
+     "  2 services: web, worker"
+    ],
+    [
+     "",
+     "            "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "builds"
+    ],
+    [
+     "",
+     "    web with Dockerfile, worker with Dockerfile        "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "sends"
+    ],
+    [
+     "",
+     "     1,204 files, 18 MB                                 "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "secrets"
+    ],
+    [
+     "",
+     "   3                                                  "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f"
+    ]
+   ],
+   [],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Checked  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Signed  "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Sent  "
+    ],
+    [
+     "red",
+     "\u2716 Building"
+    ],
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "\u25cb Starting"
+    ]
+   ],
+   [],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "The server's Docker is newer than this runner was checked with for build secrets."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once a"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "newer one is out."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "later-r12b-plain": {
+  "name": "later-r12b-plain",
+  "board": "BuildRunner",
+  "panel": 25,
+  "how": "`run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{\"outcome\":\"refused\",\"reason\":\"docker_unchecked\",\"docker\":{\"engine\":\"29.12.0\",\"buildx\":\"0.39.1\"}}`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by .dockerignore: .next, node_modules."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "worker is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of worker reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN "
+    ]
+   ],
+   [
+    [
+     "",
+     "during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time"
+    ]
+   ],
+   [
+    [
+     "",
+     "."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret "
+    ]
+   ],
+   [
+    [
+     "",
+     "import .env`."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s"
+    ]
+   ],
+   [
+    [
+     "",
+     "ecret import .env.local`."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`."
+    ]
+   ],
+   [
+    [
+     "",
+     "The server's Docker is newer than this runner was checked with for build secrets. Nothing of this de"
+    ]
+   ],
+   [
+    [
+     "",
+     "ploy ran. Run zekno doctor to see its version, and update the runner once a newer one is out."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "later-f4b": {
+  "name": "later-f4b",
+  "board": "BuildNewLinesLater",
+  "panel": 10,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; prod-1's Docker then says 29.12.0, as `builder` tells zekno before signing.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "bold",
+     "Sends this folder to prod-1"
+    ],
+    [
+     "dim",
+     "  sealed, so only prod-1 can open it"
+    ]
+   ],
+   [
+    [
+     "",
+     "  files     1,204 files, 18 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  largest   src 9 MB, public 6 MB, prisma 1 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "  left out  .next, node_modules"
+    ],
+    [
+     "dim",
+     " (.dockerignore)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .git, zekno.app.json, zekno.json"
+    ],
+    [
+     "dim",
+     " (zekno's own rule)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            .env, .env.local"
+    ],
+    [
+     "dim",
+     " (they look like they hold secrets)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  builds    web with Dockerfile, worker with Dockerfile"
+    ]
+   ],
+   [
+    [
+     "",
+     "  reads     web: API_URL"
+    ]
+   ],
+   [
+    [
+     "",
+     "            web: NPM_TOKEN"
+    ],
+    [
+     "dim",
+     " (a build secret)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            worker: API_URL"
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read"
+    ]
+   ],
+   [
+    [
+     "",
+     "  NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any"
+    ]
+   ],
+   [
+    [
+     "",
+     "  time."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "import .env."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "secret import .env.local."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>."
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "prod-1 runs Docker 29.12.0, newer than this runner was checked with for build secrets."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "A build that reads a secret waits for a runner checked with that version: run zekno server update"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "prod-1 once one is out, or take NPM_TOKEN off web's build secrets. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "later-g22": {
+  "name": "later-g22",
+  "board": "BuildNewLinesLater",
+  "panel": 11,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1, nothing deployed; NPM_TOKEN named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile; `zekno settings compose`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings compose"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "services:"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "  \"web\":"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "    image: \"zekno.invalid/shop:<made at deploy>\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "    pull_policy: \"never\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "    expose: [\"3000\"]"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "    environment:"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "      \"DATABASE_URL\": \"${DATABASE_URL}\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "      \"SESSION_KEY\": \"${SESSION_KEY}\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "      \"API_URL\": \"https://api.shop.example.com\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "      \"NODE_ENV\": \"production\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "      \"PORT\": \"3000\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "  \"worker\":"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "    image: \"zekno.invalid/shop:5b86247429807a4cb7fefe9bc468e061666aa610038c0e1cb2245369bd09777f\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "    pull_policy: \"never\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "    command: [\"bun\", \"run\", \"worker\"]"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "    environment:"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "      \"DATABASE_URL\": \"${DATABASE_URL}\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "      \"API_URL\": \"https://api.shop.example.com\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "      \"NODE_ENV\": \"production\""
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web's image name is made at deploy, from the versions of its build secrets on prod-1."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "worker's image name comes from the code in this folder. A fresh build, made from any machine,"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "changes it."
+    ]
+   ]
+  ],
+  "command": "zekno settings compose",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "later-f4b-plain": {
+  "name": "later-f4b-plain",
+  "board": "BuildRunner",
+  "panel": 29,
+  "how": "`run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; prod-1's Docker then says 29.12.0.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by .dockerignore: .next, node_modules."
+    ]
+   ],
+   [
+    [
+     "",
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "worker is built once, with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of worker reads API_URL."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN "
+    ]
+   ],
+   [
+    [
+     "",
+     "during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time"
+    ]
+   ],
+   [
+    [
+     "",
+     "."
+    ]
+   ],
+   [
+    [
+     "",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret "
+    ]
+   ],
+   [
+    [
+     "",
+     "import .env`."
+    ]
+   ],
+   [
+    [
+     "",
+     ".env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s"
+    ]
+   ],
+   [
+    [
+     "",
+     "ecret import .env.local`."
+    ]
+   ],
+   [
+    [
+     "",
+     "web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`."
+    ]
+   ],
+   [
+    [
+     "",
+     "prod-1 runs Docker 29.12.0, newer than this runner was checked with for build secrets. A build that "
+    ]
+   ],
+   [
+    [
+     "",
+     "reads a secret waits for a runner checked with that version: run `zekno server update prod-1` once o"
+    ]
+   ],
+   [
+    [
+     "",
+     "ne is out, or take NPM_TOKEN off web's build secrets. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "later-h20": {
+  "name": "later-h20",
+  "board": "BuildNewLinesLater",
+  "panel": 12,
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; the Dockerfile's first line then `# syntax=docker/dockerfile:1`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "The build of web reads NPM_TOKEN, and its Dockerfile has a # syntax= line (line 1)."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "A build that reads a secret uses only the Dockerfile version built into prod-1's Docker. Remove"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "that line, then deploy again. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "later-h20-plain": {
+  "name": "later-h20-plain",
+  "board": "BuildSecrets",
+  "panel": 18,
+  "how": "`run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; the Dockerfile's first line then `# syntax=docker/dockerfile:1`.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "The build of web reads NPM_TOKEN, and its Dockerfile has a # syntax= line (line 1). A build that rea"
+    ]
+   ],
+   [
+    [
+     "",
+     "ds a secret uses only the Dockerfile version built into prod-1's Docker. Remove that line, then depl"
+    ]
+   ],
+   [
+    [
+     "",
+     "oy again. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 1,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "app-secrets-row": {
+  "name": "app-secrets-row",
+  "board": "BuildAppScreens",
+  "panel": 16,
+  "how": "the app's store, effects and `AppView` at 100 by 30 (scene/app.ts), in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; shop's screen, `e` for its settings, down to web's `secrets` row, Enter, NPM_TOKEN typed. The field's cursor, drawn in reverse, is drawn plain: the stored screens know no reverse look.",
+  "rows": [
+   [
+    [
+     "",
+     " \u2580\u2580\u2580\u2588 \u2584\u2580\u2580\u2584 \u2588 \u2584\u2580 \u2588\u2580\u2580\u2584 \u2584\u2580\u2580\u2584 "
+    ],
+    [
+     "brand",
+     "     \u2588 \u2584\u2580\u2580\u2584 \u2588   \u2588"
+    ]
+   ],
+   [
+    [
+     "",
+     " \u2584\u2580\u2580  \u2588\u2580\u2580\u2580 \u2588\u2580\u2584  \u2588  \u2588 \u2588  \u2588 "
+    ],
+    [
+     "brand",
+     "  \u2584\u2580\u2580\u2588 \u2588\u2580\u2580\u2580  \u2588 \u2588"
+    ]
+   ],
+   [
+    [
+     "",
+     " \u2580\u2580\u2580\u2580  \u2580\u2580\u2580 \u2580  \u2580 \u2580  \u2580  \u2580\u2580  "
+    ],
+    [
+     "brand",
+     "\u2580  \u2580\u2580\u2580  \u2580\u2580\u2580   \u2580  "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "prod-1"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "shop"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "settings"
+    ],
+    [
+     "",
+     "            "
+    ],
+    [
+     "green",
+     "\u25cf running"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "deploy 6"
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u256d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "web"
+    ],
+    [
+     "",
+     "                                                                             "
+    ],
+    [
+     "dim",
+     "zekno.app.json"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Build"
+    ],
+    [
+     "",
+     "                                                                                          "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     " "
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "builder"
+    ],
+    [
+     "",
+     "     Dockerfile                                                                       "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     " "
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "dockerfile"
+    ],
+    [
+     "",
+     "  Dockerfile                                                                       "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     " "
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "stage"
+    ],
+    [
+     "",
+     "       "
+    ],
+    [
+     "dim",
+     "the last stage"
+    ],
+    [
+     "",
+     "                                                                   "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     " "
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "time limit"
+    ],
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "30 minutes"
+    ],
+    [
+     "",
+     "                                                                       "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     " "
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "network"
+    ],
+    [
+     "",
+     "     "
+    ],
+    [
+     "dim",
+     "internet"
+    ],
+    [
+     "",
+     "                                                                         "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u276f"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "secrets"
+    ],
+    [
+     "",
+     "     "
+    ],
+    [
+     "dim",
+     "none"
+    ],
+    [
+     "",
+     "                                                                             "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                                                "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                                                "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                                                "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                                                "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                                                "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                                                "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                                                "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                                                "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     "                                                                                                "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u256d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Change a setting"
+    ],
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web \u00b7 build secrets"
+    ],
+    [
+     "",
+     "                                                      "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "?"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Build secrets"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " NPM_TOKEN                                                                "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f"
+    ]
+   ],
+   [],
+   [],
+   [
+    [
+     "",
+     " enter "
+    ],
+    [
+     "dim",
+     "next"
+    ],
+    [
+     "",
+     "  esc "
+    ],
+    [
+     "dim",
+     "back"
+    ]
+   ]
+  ],
+  "command": "zekno",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "later-h20-app": {
+  "name": "later-h20-app",
+  "board": "BuildNewLinesLater",
+  "panel": null,
+  "how": "the app's store, effects and `AppView` at 100 by 30 (scene/app.ts), in shop's folder, linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; web and the worker running; the Dockerfile's first line then `# syntax=docker/dockerfile:1`; `d` on Home, the window once the deploy ended.",
+  "rows": [
+   [
+    [
+     "",
+     " \u2580\u2580\u2580\u2588 \u2584\u2580\u2580\u2584 \u2588 \u2584\u2580 \u2588\u2580\u2580\u2584 \u2584\u2580\u2580\u2584 "
+    ],
+    [
+     "brand",
+     "     \u2588 \u2584\u2580\u2580\u2584 \u2588   \u2588"
+    ]
+   ],
+   [
+    [
+     "",
+     " \u2584\u2580\u2580  \u2588\u2580\u2580\u2580 \u2588\u2580\u2584  \u2588  \u2588 \u2588  \u2588 "
+    ],
+    [
+     "brand",
+     "  \u2584\u2580\u2580\u2588 \u2588\u2580\u2580\u2580  \u2588 \u2588"
+    ]
+   ],
+   [
+    [
+     "",
+     " \u2580\u2580\u2580\u2580  \u2580\u2580\u2580 \u2580  \u2580 \u2580  \u2580  \u2580\u2580  "
+    ],
+    [
+     "brand",
+     "\u2580  \u2580\u2580\u2580  \u2580\u2580\u2580   \u2580  "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "prod-1"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "shop"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "deploy"
+    ],
+    [
+     "",
+     "                            "
+    ],
+    [
+     "dim",
+     "0.0s"
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u256d\u2500 "
+    ],
+    [
+     "bold",
+     "Deploy"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "app"
+    ],
+    [
+     "",
+     "       shop                                               "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "server"
+    ],
+    [
+     "",
+     "    prod-1                                             "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "from"
+    ],
+    [
+     "",
+     "      ~/code/shop/zekno.app.json                         "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "secrets"
+    ],
+    [
+     "",
+     "   none                                               "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f"
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "red",
+     "\u2716 Checked"
+    ],
+    [
+     "",
+     "   "
+    ],
+    [
+     "dim",
+     "\u25cb Signed"
+    ],
+    [
+     "",
+     "   "
+    ],
+    [
+     "dim",
+     "\u25cb Sent"
+    ],
+    [
+     "",
+     "   "
+    ],
+    [
+     "dim",
+     "\u25cb Starting"
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "The build of web reads NPM_TOKEN, and its Dockerfile has a # syntax= line (line 1)."
+    ]
+   ],
+   [
+    [
+     "",
+     "     "
+    ],
+    [
+     "dim",
+     "A build that reads a secret uses only the Dockerfile version built into prod-1's Docker."
+    ]
+   ],
+   [
+    [
+     "",
+     "     "
+    ],
+    [
+     "dim",
+     "Remove that line, then deploy again. Nothing was signed."
+    ]
+   ],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [
+    [
+     "",
+     " o "
+    ],
+    [
+     "dim",
+     "show Docker's output"
+    ],
+    [
+     "",
+     "  esc "
+    ],
+    [
+     "dim",
+     "back"
+    ]
+   ]
+  ],
+  "command": "zekno",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+ },
+ "later-r12b-app": {
+  "name": "later-r12b-app",
+  "board": "BuildNewLinesLater",
+  "panel": null,
+  "how": "the app's store, effects and `AppView` at 100 by 30 (scene/app.ts), in shop's folder, linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; web and the worker running; the runner's answer to `deploy` given in its place: `{\"outcome\":\"refused\",\"reason\":\"docker_unchecked\",\"docker\":{\"engine\":\"29.12.0\",\"buildx\":\"0.39.1\"}}`; `d` on Home, the window once the deploy ended.",
+  "rows": [
+   [
+    [
+     "",
+     " \u2580\u2580\u2580\u2588 \u2584\u2580\u2580\u2584 \u2588 \u2584\u2580 \u2588\u2580\u2580\u2584 \u2584\u2580\u2580\u2584 "
+    ],
+    [
+     "brand",
+     "     \u2588 \u2584\u2580\u2580\u2584 \u2588   \u2588"
+    ]
+   ],
+   [
+    [
+     "",
+     " \u2584\u2580\u2580  \u2588\u2580\u2580\u2580 \u2588\u2580\u2584  \u2588  \u2588 \u2588  \u2588 "
+    ],
+    [
+     "brand",
+     "  \u2584\u2580\u2580\u2588 \u2588\u2580\u2580\u2580  \u2588 \u2588"
+    ]
+   ],
+   [
+    [
+     "",
+     " \u2580\u2580\u2580\u2580  \u2580\u2580\u2580 \u2580  \u2580 \u2580  \u2580  \u2580\u2580  "
+    ],
+    [
+     "brand",
+     "\u2580  \u2580\u2580\u2580  \u2580\u2580\u2580   \u2580  "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "prod-1"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "shop"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u203a"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "deploy"
+    ],
+    [
+     "",
+     "                            "
+    ],
+    [
+     "dim",
+     "0.4s"
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "bold",
+     "Sends this folder to prod-1"
+    ],
+    [
+     "dim",
+     "  sealed, so only prod-1 can open it"
+    ]
+   ],
+   [
+    [
+     "",
+     "     files     1,204 files, 18 MB"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read"
+    ]
+   ],
+   [
+    [
+     "",
+     "     NPM_TOKEN during the build."
+    ]
+   ],
+   [
+    [
+     "",
+     "     "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "yellow",
+     "!"
+    ],
+    [
+     "",
+     " The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at"
+    ]
+   ],
+   [
+    [
+     "",
+     "     any time."
+    ]
+   ],
+   [
+    [
+     "",
+     "     "
+    ],
+    [
+     "dim",
+     "To pin it, write node:22-slim@sha256:<digest> in its FROM line."
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u256d\u2500 "
+    ],
+    [
+     "bold",
+     "Deploy 7"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256e"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "app"
+    ],
+    [
+     "",
+     "       shop                                               "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "server"
+    ],
+    [
+     "",
+     "    prod-1                                             "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "from"
+    ],
+    [
+     "",
+     "      ~/code/shop/zekno.app.json                         "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "builds"
+    ],
+    [
+     "",
+     "    web with Dockerfile, worker with Dockerfile        "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "sends"
+    ],
+    [
+     "",
+     "     1,204 files, 18 MB                                 "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "secrets"
+    ],
+    [
+     "",
+     "   3"
+    ],
+    [
+     "dim",
+     " (DATABASE_URL, NPM_TOKEN, SESSION_KEY)"
+    ],
+    [
+     "",
+     "           "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "replaces"
+    ],
+    [
+     "",
+     "  deploy 6                                           "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "brand",
+     "\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u256f"
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Checked   "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Signed   "
+    ],
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Sent   "
+    ],
+    [
+     "red",
+     "\u2716 Building"
+    ],
+    [
+     "",
+     "   "
+    ],
+    [
+     "dim",
+     "\u25cb Starting"
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     "   "
+    ],
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "The server's Docker is newer than this runner was checked with for build secrets."
+    ]
+   ],
+   [
+    [
+     "",
+     "     "
+    ],
+    [
+     "dim",
+     "Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once"
+    ]
+   ],
+   [
+    [
+     "",
+     "     "
+    ],
+    [
+     "dim",
+     "a newer one is out."
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     " o "
+    ],
+    [
+     "dim",
+     "show Docker's output"
+    ],
+    [
+     "",
+     "  esc "
+    ],
+    [
+     "dim",
+     "back"
+    ]
+   ]
+  ],
+  "command": "zekno",
+  "status": 0,
+  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
  }
 }

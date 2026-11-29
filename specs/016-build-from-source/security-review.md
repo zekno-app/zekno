@@ -394,3 +394,339 @@ K17, B3, U, R) line by line; `kept/retain.ts`, `prune.ts`, `records.ts`; `disk/f
 frame bounds; `asking/first-build.ts` and the `.dockerignore` it proposes; the stand-in's privileged
 container; the docs pages; and anything only Docker on Linux shows. The security-audit skill was
 not run (not asked).
+
+# Part 2. Step 1b: named build secrets
+
+## 1. Scope and method
+
+**Source.** The working tree of `016-build-from-source` against `16be148`, step 1's last commit,
+read on 2026-11-29 (T210, FR-088): `packages/core/src`, `apps/runner/src` (with the new
+`builder/covered.ts`) and `apps/cli/src`, with the step 1b tests where they show intent. Other lanes
+were still changing the tree; what is cited is what it held when read. The reviewer wrote none of
+this code, and nothing was fixed as part of the review. Read against spec.md FR-037 to FR-037h and
+FR-064a, plan.md item 12 and "Risks", the step 1b parts of the three contracts, results/ (L10, L12 to
+L16) and part 1.
+
+**Method.** As part 1: source first, then probes in a scratch folder outside the repository, run with
+a `docker` that fails every call first on `PATH`, `bun --no-env-file test`, no real Docker, SSH,
+keychain or network. Every value is a marker made in the run.
+
+- `probe-runner-1b.test.ts` (3 tests, 34 expectations): the argument list and the client's whole
+  environment for a build whose secrets are named `DOCKER_HOST`, `NPM_TOKEN` and `ZEKNO_BUILD_RUN`,
+  with a plain variable named `ZEKNO_BUILD_SECRET_0` (all held, section 3 (1)); the size of the
+  environment with 32 values of 64 KiB (S2-5); `canBuild` with secrets around `COVERED` (S2-4).
+- `probe-cli-1b.test.ts` (3 tests, 11 expectations): the images H3 and H4a name (S2-1); credential
+  names in any case.
+
+The step 1b suites, run as they are: core `test/deploy/build-key`, `carried-out`, `builds-across`,
+`test/protocol/builder-command`, `report-builds` 125 pass, 0 fail; runner `test/builder/args`,
+`args-secrets`, `run-secrets`, `covered`, `facts`, `test/commands/deploy-secrets`, `test/pack/open`,
+`test/scenarios/build-secrets`, `build-secrets-refused`, `pairing-build-secrets` 92 pass, 0 fail; CLI
+`test/scenarios/build-secrets`, `build-secrets-question`, `build-secrets-rollback`,
+`build-secrets-runner`, `test/settings/build-secrets`, `test/app/build-secrets-app`,
+`test/shared/build-secrets-words`, `test/pack/facts-secrets`, `test/ui/ink/build-secrets-question`,
+`deploy-build-secrets` 82 pass, 0 fail. The Linux checks were read from `results/`, not run.
+
+**Parties added to part 1's.** A secret's value must reach one build's steps and nothing else. A
+stranger who wrote the project folder may name any secret of the app in `build.secrets`, and write
+any Dockerfile. Another app's deployer on the same server, and above all another app's build steps,
+must not learn a secret through the build cache. The builder's output may echo a secret. A member who
+signs a Compose text is root on the server (015 S6), so between members the rules of the cache are
+defense in depth; against a hostile recipe or dependency in another app's build they are the
+boundary.
+
+**Summary.** Nothing critical, high or medium. A value reaches the build client only in its
+environment, under `ZEKNO_BUILD_SECRET_<i>`; no file, state, record, event, log or error of zekno or
+the runner holds one unless a step prints it. Only the signed names are given, credential names are
+refused on both sides, no folder gets a secret into a build without a typed yes on the machine that
+signs, the salt keeps a step built with a secret to its app and listed fingerprints, and a build with
+secrets on a newer Docker is refused before the number. Two lows: the question and the summary name
+fewer of those who can read the secret than there are (S2-1); and a secret a step prints leaves past
+`build.network: none` and outlives the removal of Docker's record, where K18 says it does not (S2-2).
+
+## 2. Findings
+
+| #    | Severity                 | Finding                                                                                                                               | Where                                                                                                      | How verified                               |
+| ---- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| S2-1 | Low                      | H3 and H4a name each stage's base only, never an image named by tag in `COPY --from` or `RUN --mount=from`                            | `apps/cli/src/dockerfile/images.ts:265-280`; `ops/deploy-build-read.ts:257`; `ops/deploy-build.ts:374-386` | Probe                                      |
+| S2-2 | Low                      | A printed secret leaves past `build.network: none`, and stays in Docker's storage after its record is removed, where K18 says it goes | `apps/runner/src/commands/deploy-build.ts:344`; `apps/web/content/docs/building.mdx:79-81`; lines.md K18   | Read; results L10                          |
+| S2-3 | Note                     | L15 ran with the network on only: the salt under `--network none` is not shown                                                        | `apps/runner/test/linux-checks/secret-salts.test.ts`; `apps/runner/src/builder/args.ts:188-196`            | Read; BuildKit remembered, unverified      |
+| S2-4 | Note, for the maintainer | `COVERED` bounds the engine's and buildx's three numbers from above only                                                              | `apps/runner/src/builder/facts.ts:304-312`; `covered.ts:20`                                                | Probe                                      |
+| S2-5 | Note                     | 32 values near 64 KiB make an environment past Linux's 2 MiB for a command: the client never starts                                   | `apps/runner/src/builder/args.ts:271-291`; `run.ts:361`; `commands/deploy-build.ts:350-352`                | Probe (the size); Linux's limit remembered |
+| S2-6 | Note                     | The client's environment reaches every program the server's Docker client starts                                                      | `apps/runner/src/builder/args.ts:271-291`                                                                  | Remembered, unverified                     |
+| S2-7 | Note, as specified       | The yes is for a name: a new value, a new recipe, `none` turned to `internet` or another folder for the same app and service reuse it | `apps/cli/src/profile/agreed.ts:57-62`; `ops/deploy-build.ts:285-294`                                      | Read                                       |
+
+### S2-1. The question names fewer images than can read the secret (Low)
+
+**Who.** Whoever answers for an image name written by tag in a Dockerfile, against a build that reads
+a secret.
+
+**Path.** `checkImages` reads every image place (`FROM`, `COPY --from`, `RUN --mount=from`) for C10
+and C11, but puts only each built stage's base in `unpinned` (`images.ts:265-280`). That list is all
+H3 says in the summary and all H4a names under the question (`deploy-build-read.ts:257`,
+`deploy-build.ts:382`). The probe: `FROM node@sha256:…`, `COPY --from=docker.io/acme/tools:1.0
+/bin/install …` and `RUN --mount=from=docker.io/acme/helper:latest,target=/h
+--mount=type=secret,id=NPM_TOKEN /h/run.sh && install` give an empty list. Whoever controls either
+tag runs code in the step that reads `NPM_TOKEN`, and the person is told of no one. FR-037f and
+FR-042a speak of base images, so the code meets their words; it does not meet what H4a says the
+question is for. Step 1's B14 has the same gap, with less at stake.
+
+**Fix proposed.** For a build that reads a secret, also list each image named without a digest in
+`COPY --from` and `RUN --mount=from` of the stages built (`stagesFor` resolves them already). H4a's
+words ("It starts from … by tag") do not fit such an image: a form needs a row, which is the
+maintainer's.
+
+**Outcome (T210, 2026-11-29): real; left for the maintainer, nothing changed.** Read again:
+`stagesFor` resolves each `COPY --from` and mount `from` through `namedBy`, which gives an `image`
+with its name and whether it has a digest, and keeps only a stage of them (`images.ts:221-242`);
+`checkImages` lists the bases alone (`:265-280`). The probe was run again outside the repository,
+from `apps/cli` with `bun --no-env-file test`: C1 gives an empty list, C2 gives `node:22`. A step
+that reads the secret can run code from an image it mounts by tag, as C1's step does; a
+`COPY --from` gives files that a later step may run. Not fixed, because the only places that could name such an image are H3
+and H4a, whose words say the Dockerfile "starts from" it, which is false for an image it copies from
+or mounts, and refusing it would be a new line too: no row exists, so nothing new is written. To
+decide: (1) whether a build that reads a secret names each image without a digest in `COPY --from`
+and `RUN --mount=from` of the stages built, in the summary beside H3 and in H4's block beside H4a,
+or refuses it (safer, but it stops common recipes such as copying a tool from an image by tag); (2)
+the row for it, a form of H3 and of H4a that says how the build uses the image, drafted in lines.md's
+last section and drawn on `BuildSecrets`; (3) whether B14, with no secret, names them too. FR-037f
+and FR-042a say "base image", so either way their words change or are read widely. Once decided:
+`checkImages` collects those images once each beside `unpinned` (`ImagesRead`), `ServiceRead` in
+`ops/deploy-build-read.ts` carries them, H3's lines in `pack/facts.ts:330` and `images` in
+`secretAsks` (`ops/deploy-build.ts:374-387`) take them, the row's line goes into
+`shared/build-lines.ts` with its words in `shared/build-words.ts` and `shared/build-text.ts`, and the
+tests pin it through `test/support/build-rows.ts`. The question's two drawings
+(`ui/ink/yes-or-no.tsx`, `app/screens/deploy-questions.tsx`) draw what the block gives. A
+`COPY --from` inside an `ONBUILD` line is still not read (item 17).
+
+### S2-2. A printed secret goes further and stays longer than said (Low)
+
+**Who.** A step of the recipe, or a dependency it installs, in a build that reads a secret, where the
+person chose `build.network: none` to keep it in.
+
+**Path.** The runner sends each line of the builder's output as a `build_line` event, as it came
+(`deploy-build.ts:344`). It holds every value of the build, and replaces none. A step that prints a
+secret, plain or encoded, puts it in zekno's saved output at a terminal and, with no terminal, on
+standard error, so in a CI job's log, which may be public. `none` holds the build's `RUN` steps off
+the network, and so is no boundary for a secret: the output, and the image the app then runs with
+the network, both carry it out. On the server, L10 found what a step printed in one blob under
+Docker's root after `docker buildx history rm`, on both stores (part 1, S1-5). K18 says a printed
+secret is "in Docker's record of the build on the server until the runner removes it"
+(`building.mdx:79-81`, word for word from its approved row): L10 says it stays after.
+
+**Fix proposed.** (a) The runner replaces each value of the build's secrets in every `line`, `step`
+and `error` with a fixed mark before it leaves; this catches a plain print, not an encoded one, and
+changes the edge case "the line reaches the zekno that sent the deploy", which is the maintainer's.
+(b) The maintainer's word on FR-031b, asked in S1-5, and K18's clause brought in line with L10 (a
+row change). (c) A sentence that `none` does not keep a secret in (no row yet).
+
+**Outcome (T210, 2026-11-29): real; left for the maintainer, nothing changed.** Read again:
+`progress.ts` hands each line of the plain output, cut to its bound, to `onLine` (`:185`), `buildOne`
+sends it as `build_line` (`deploy-build.ts:344`), and the failing step and its error go out as
+`build_error` (`:383`); nothing compares them with the values `startClient` was given (`run.ts:352`).
+`building.mdx:79-81` holds K18's clause word for word, pinned by
+`apps/cli/test/docs/build-secrets-docs.test.ts`. Each part needs the maintainer. (a) Replacing the
+values in the runner changes the spec's edge case "A step that prints a named secret", and its mark
+is text a person reads with no row. To decide: whether, the mark's words, and its limits. It would
+catch a value printed whole on one line, not an encoded one; it must run before the line is cut to
+its bound, or a value cut in two passes; a value of several lines needs each of its lines replaced;
+a short value would blank common text, so a length under which nothing is replaced, or a refusal at
+`zekno secret set`, is needed. It goes in `builder/progress.ts` (each line before `cut`, and what
+`failed` and `lastError` keep), with the values passed down from `startClient`. zekno cannot do it:
+it holds no value at a deploy. (b) K18's clause "until the runner removes it" against L10, with the
+word on FR-031b asked in S1-5: a row change, then `building.mdx`, its pin above and the boards
+`BuildDocs` and `BuildDocsLater`, none of them in this fix's files. (c) A sentence that
+`build.network: none` keeps no secret in: no row; K12 says only that `none` holds the `RUN` steps
+off the network. Not shown on Linux, for the orchestrator: that a secret a step prints through
+`--secret` reaches the builder's output unchanged (remembered: BuildKit replaces no value); L10
+printed a plain marker, and L12 printed none.
+
+### S2-3. The salt with no network is not checked (Note)
+
+L15 builds through the runner with each deploy's network left as `default`
+(`secret-salts.test.ts`); no leg builds with `build.network: none`. A build with secrets and no
+network rests on the same `--add-host` reaching the cache key. Remembered, not run: BuildKit writes a
+state's extra hosts into each exec op whatever its network mode, and its cache key blanks a host's
+address but keeps its name, which is where the runner puts the salt (`args.ts:188-196`). If that
+were wrong, two apps' builds with no network and an identical step reading a secret of the same name
+would share the step. **Fix proposed:** a sixth and seventh deploy in L15 with `none`, two salts and
+one step, at the floor and the newest on both stores.
+
+### S2-4. What `COVERED` holds (Note, for the maintainer)
+
+`canBuild` compares the engine's and buildx's first three numbers with `COVERED` and refuses only
+what is newer (`facts.ts:304-312`). The probe: `29.10.2` and buildx `0.39.2` are `docker_unchecked`;
+`29.10.1+dfsg1` with `0.39.1+ds1` (a distribution's own build of the covered numbers) and `29.7.3`
+with `0.36.0` (between the floor and the newest, where L15 never ran) build; and the BuildKit version
+`dockerFacts` already reads takes no part. The salt rests on BuildKit's behaviour, and a distribution
+may build an engine against another BuildKit. Item 12 decided (i) as "newer than the newest", so this
+is as planned. **Proposed:** hold `facts.buildkit` to the BuildKit versions of the covered legs too,
+recorded in `covered.ts` beside the engine and buildx; or refuse an engine version with a suffix for a
+build with secrets.
+
+### S2-5. Too many large values cannot start (Note)
+
+A secret's value may hold 64 KiB (`LIMITS.secretValueBytes`) and a build may read 32. The probe:
+`buildEnv` with 32 values of 64 KiB is 2,099,344 bytes of environment, over the 2 MiB Linux gives a
+command's arguments and environment under the usual 8 MiB stack (remembered). `Bun.spawn` then
+fails, `buildOne` takes it as `step_failed` after the number was used (`deploy-build.ts:350-352`),
+and nothing says why. Nothing leaks: the error is dropped unread. **Proposed:** a bound on a build's
+secret values together, checked by the runner at K16 before the number and by zekno from the sealed
+records' sizes before signing; a refusal and its row are the maintainer's.
+
+### S2-6. The values reach the server's own Docker programs (Note)
+
+The client is `docker`, which starts `docker-buildx`; both inherit the whole environment, the values
+among it. Remembered, not run: with that environment, buildx starts the credential helper
+`config.json` names when the builder asks for a registry's login (a private base), both start an
+`ssh` for an `ssh://` `DOCKER_HOST`, and `docker` starts any CLI plugin hook the server's Docker
+configuration enables after `buildx build`. These are the
+server's own programs, run as the runner's user, which already holds the server's key; none is chosen
+by the folder or the deploy, and none reads the recipe (FR-037c). **Proposed:** pass
+`DOCKER_CLI_HOOKS=0` among the runner's fixed values (remembered to turn hooks off whatever the
+configuration says); the docs may say that the server's credential helper sees a build's secrets.
+
+### S2-7. What the yes covers (Note, as specified)
+
+An answer kept in `agreed.json` is a server id, an app, a service and a secret's name
+(`agreed.ts:57-62`). FR-037f and K18 ask once for those four, "and not again when the recipe
+changes". So the yes also holds after the secret is removed and set again under its name with
+another value, after the Dockerfile changes to send it, after `build.network` turns from `none` to
+`internet`, and for any other folder deployed to that app, by a `zekno.json` the team signed or by
+`--app`, whose settings name that service: at a terminal B24 asks about the new folder, with no
+terminal nothing does (part 1). Such a folder's settings can already give the running app any secret
+of the app with no question at all, so the build adds little. **Proposed:** none needed; the
+maintainer may want `none` turned to `internet` to ask again.
+
+## 3. Checked and found sound
+
+**(1) The path of a value.** K16 opens every listed secret into an object with no prototype, in
+memory, and again at K17 when the state changed (`commands/deploy.ts:337-374`; core `openSecrets`,
+which opens only the records K13 verified against the listing). `afterNumber` and `buildOne` hand it
+to `startClient` (`deploy-after.ts:400`, `deploy-build.ts:343`). `secretValues` takes the build's
+signed names in order, by own property, and throws naming no value (`args.ts:300-310`); `buildEnv`
+puts the `i`th under `ZEKNO_BUILD_SECRET_<i>` and refuses a NUL or more than 32 (`:271-291`). The
+list holds `--secret id=<NAME>,env=ZEKNO_BUILD_SECRET_<i>`, never `src=`, and the salt host
+(`:164-196`). The probe found the marker in no argument; a plain variable named
+`ZEKNO_BUILD_SECRET_0` went as `ZEKNO_BUILD_SECRET_0=`, so buildx never takes its value from the
+environment (it does only for a name with no `=`, remembered); secrets named `DOCKER_HOST` and
+`ZEKNO_BUILD_RUN` changed no variable. The whole environment: `dockerEnv`'s six names,
+`BUILDX_CONFIG`, `BUILDX_GIT_INFO=0`, `BUILDX_GIT_LABELS=0`, `ZEKNO_BUILD_RUN`,
+`EXPERIMENTAL_BUILDKIT_SOURCE_POLICY` and the values. The argument list is readable by any user of
+the server, the environment only by the runner's user and root (remembered). The runner writes no
+value to a file: the work folder holds the policy and `meta.json`; the build path writes nothing to
+the console; a throw from `startClient` is caught unread and becomes `step_failed`; the record,
+`building`, the events and the answer hold names, keys and reasons, and the runner's tests assert the
+marker under no file of `<home>`, in no event and no answer. RB15 reads `/proc/<pid>/environ` of the
+runner's own user to match one entry, in memory, and writes nothing (`run-processes.ts:98-116`); the
+run token comes before the values, so its 1 MiB read finds it. zekno never holds a value at a
+deploy, only sealed records; its saved output holds one only when a step printed it (S2-2). A build
+stopped: SIGTERM, SIGKILL after 2 seconds, and L5 showed killing the client stops the step, so the
+values go with its processes. A runner that dies: the client runs on under `timeout`, the values in
+its memory and BuildKit's, until it ends or meets its limit; nothing of them reaches a disk from the
+runner's side. Core dumps: Docker's Go programs write none unless `GOTRACEBACK=crash`, which the
+fixed environment never holds (remembered); the runner itself has held every opened secret in
+memory since feature 014. L12, at the floor and the newest on both stores, found the value in none
+of the image, its history, its metadata, Docker's root, containerd's data or the check's folder once
+the record was removed.
+
+**(2) Which secrets a build may read.** Only `secrets` of the signed entry, which core holds to secret
+names, sorted, each once, at most 32, none a credential name, each listed by the deploy
+(`builds.ts:146-150`, `:372-386`), and which the runner checks again (`args.ts:164-184`). The
+credential rule covers `GIT_AUTH_TOKEN`, `GIT_AUTH_HEADER` and both prefixes in any case
+(`build-names.ts:22-32`; probe). BuildKit's git source also asks for `<name>.<host>` first
+(remembered), which no secret can be named, since `SECRET_NAME` allows no `.`. zekno refuses at `set`
+(H11, exit status 2) and before the folder is walked at deploy (H10); L14 is why. A secret the
+service does not read is given when named, and must still be listed (H12, H13 at step 10). One not
+named never reaches the build, though K16 opens it for `up`.
+
+**(3) The question H4 and `agreed.json`.** One gate: `sendDeploy` calls `checkAgreed` for every
+deploy that builds, before the session opens, reading `agreed.json` again (`ops/deploy.ts:379`,
+`deploy-build.ts:401-416`), and the single command and the full-screen app sign only through
+`sendDeploy` (`commands/deploy.ts:162`, `app/effects/deploy-events.ts:61`). An entry is a strict
+object, compared field by field, so no separator can join two (`agreed.ts:57-62`, `:102-120`). It is
+written only after a typed `y`: `askBuildYes` (`build-yes.ts:88-96`) and the app's `agreeTo` for the
+question it showed (`deploys.ts:404-405`; only `y` answers, `questions.ts:26-29`). `zekno deploy`
+takes no `--yes`, and `settings set --yes` writes the setting only (test). With no terminal it is H9.
+A renamed service or app, or another server id, is another entry and asks again; a damaged file reads
+as empty and asks again. Which runs count as having a terminal is the rule of B24 and B26, not looked
+at again. What the yes does not cover: S2-7.
+
+**(4) The salt and `docker_unchecked`.** `buildSalt` hashes `JSON.stringify([app, [[name, listed
+hash]…]])` under its own domain and keeps 128 bits (`builds.ts:289-312`). A value set again is a new
+sealed record, so a new listed hash and a new salt; a removed secret cannot be listed; another app or
+another set of names gives another salt. App B cannot get app A's: the runner takes the app from the
+signed deploy, and neither the Dockerfile nor an allowed build argument adds a host (`add-hosts` is a
+client attribute, remembered). Every `RUN` of a build with secrets carries the salt (remembered: the
+frontend gives a build's hosts to each of its steps), so it reuses no
+unsalted step and no other build reuses its steps (L15, floor and newest, both stores, network on).
+Two services of one app with the same secrets share steps, as FR-037d allows. `docker_unchecked` is
+K14b, before K15 to K17 and so before the number, for any build not kept that reads a secret
+(`deploy-build.ts:139-140`, `facts.ts:304-312`); a version that does not read is `no_docker` or
+`no_build_plugin`, so it fails closed. zekno's F4b reads `covered` from the runner over SSH; a lying
+answer can only make zekno sign what that runner refuses, or stop. S2-3 and S2-4 for what L15 does not
+show.
+
+**(5) The key and what is signed.** The key takes each build secret's name and listed fingerprint,
+never a value (`builds.ts:250-257`), and the runner computes it again (`buildsAreConsistent`). A
+secret set again between zekno's listing and the build: the deploy names its record by hash, K13
+verifies that record, K16 opens exactly it, and K17 runs K4 to K16 again when the state changed, so
+the value built with is the one the key and the salt took. Rollback: zekno says G45 or G46 before
+signing when its history holds the deploy (`rollback-build.ts`); else the runner's key check makes
+the deploy `malformed`. A rollback never uploads, so a build whose image is gone cannot run again.
+
+**(6) The syntax line and other readers.** Each of the three forms is refused by zekno, H20 with
+secrets and B15 without (`deploy-build-read.ts:226-233`), and by the runner before the number in
+every build (`pack/open.ts:306`). `BUILDKIT_SYNTAX` is reserved, and no `--call`, `--build-context`
+or frontend option is passed. L13 showed the frontend a line names is fetched when nothing refuses
+it, so the refusal is what holds. A base image's `ONBUILD` lines run with the build's secrets: H3 and
+H4a warn for a base named by tag, and S2-1 names what they miss. The source policy is the runner's own
+file, handed to every build; it only denies.
+
+**(7) What a person is shown.** H2 to H13, H20, F4b, R12b, G45 and G46 hold names, images, versions
+and numbers (`shared/build-words.ts`); H7 compares fingerprints and shows none; the settings rows and
+`--json` hold names. A fingerprint is the hash of a sealed record and tells nothing of the value or
+its length. The stored screens `deploy-build-secret.json` and `build-secret-stops.json` hold no long
+token; walkthrough.md says its values are markers and that its driver refuses a drawing that holds
+one (read, not run).
+
+**(8) Older and newer programs.** Runner 0.1.1 reads a build as `malformed`. A runner with step 1's
+table (`16be148`) refuses a build with secrets as `unsupported_version` before the number (F7). This
+runner refuses a Railpack build, secrets or not, by its own row. zekno says F1 below protocol 6, so
+F3 is never reached while `BUILD_SECRETS_PROTOCOL` is 6. The choice is held in two constants,
+`BUILD_SECRETS_PROTOCOL` (`ops/deploy-format.ts:53`) and `CARRIED_OUT.build_secrets`
+(`carried-out.ts:45`), with the comment in `protocol/session.ts`, K27 or K28 in the runner README and
+`runner.mdx`, and the tests that pin each. Set apart, they fail safe: zekno signs what a runner refuses
+with no number, or stops with F3. A zekno of step 1 alone, never released, would read this runner's
+`builder` answer, which carries `covered`, as unexpected.
+
+**(9) Switches.** Step 1b adds no `process.env` read to core, the runner or the CLI. `ZEKNO_DOCKER`
+(part 1) names the program that receives the values; only the server's own environment sets it.
+
+## 4. Could not be decided from source
+
+1. That `--add-host` stays in the cache key under `--network none` (S2-3).
+2. Which names BuildKit sends as a credential for an `ADD https://`: L14 checked git only, and the
+   list's two prefixes rest on the research.
+3. Whether buildx writes anything of a value under `BUILDX_CONFIG` (remembered: its refs hold paths).
+   L12 searched the check's own folder; T205 searches the runner's `<home>` through the runner, not
+   run here.
+4. Whether the prune after each deploy removes the blob L10 found (S1-5, S2-2).
+5. That BuildKit mounts a secret on a memory-backed folder and writes no copy, on both stores; L12's
+   search after the build agrees.
+
+## 5. Carried over
+
+Part 1's S1-5 now holds a secret a step prints (S2-2). S1-12 does not reach a step built with a
+secret, which the salt keeps to its app; the layer cache still answers for every step before the
+first `RUN`. 015's S6 makes the cross-app rules defense in depth between members. 014's S9 is
+unchanged.
+
+## 6. Not reviewed
+
+The Ink screens and the full-screen app beyond the question's path; the settings writers beyond
+`build.secrets`' reading and refusals; `zekno settings compose` beyond its placeholder; the docs pages
+and the READMEs beyond K18's clause; the Linux check files beyond L15's network; `history-builds.ts`
+and `deploy-build-facts.ts` beyond H7's inputs; core's K13 and `openSecrets` beyond what they open
+(014's); the stand-in for Docker; and anything only Docker on Linux shows. The security-audit skill
+was not run (not asked).

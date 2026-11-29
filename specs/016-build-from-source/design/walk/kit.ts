@@ -1,5 +1,6 @@
 /**
- * What every scene of the walkthrough of step 1 is drawn with (T185, T186):
+ * What every scene of the walkthrough of steps 1 and 1b is drawn with (T185,
+ * T186, T211, T212):
  * the docs' example world of apps/cli/test/screens/scene (the stand-in
  * server prod-1 at deploy@203.0.113.7, reached over its stand-in ssh, with
  * this repository's runner and the runner's stand-in for Docker, which
@@ -59,6 +60,12 @@ export type Scene = {
   board: string
   /** The board's panel it is compared with, from 1; null for a state no board draws. */
   panel: number | null
+  /** In a panel that draws several commands, the one it is compared with, from 1; the best match when left out. */
+  block?: number
+  /** Other panels that draw the same state, the drawing compared with each too. */
+  also?: { board: string; panel: number; block?: number }[]
+  /** The part of walkthrough.md it is written in, by its name in header.ts' BOARDS; its board's when left out. */
+  part?: string
   how: string
   draw: () => Promise<Drawn>
 }

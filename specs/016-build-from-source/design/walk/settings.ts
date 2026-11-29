@@ -25,7 +25,7 @@ import {
 const BOARD = "BuildSettings"
 
 /** A build from the Dockerfile's `runner` stage, within an hour, from the folder of zekno.app.json. */
-const BUILD = {
+export const BUILD = {
   builder: "dockerfile",
   dockerfile: "Dockerfile",
   stage: "runner",
@@ -33,7 +33,7 @@ const BUILD = {
 }
 
 /** shop's settings as the board draws them. */
-const BUILT = `${JSON.stringify(
+export const BUILT = `${JSON.stringify(
   {
     zekno: 1,
     services: {
@@ -67,7 +67,7 @@ const WEB_BUILT = SHOP_ONE_SERVICE.replace(
 )
 
 /** shop's folder on a machine with prod-1, holding `file` as its zekno.app.json, linked. */
-async function folderWith(file: string): Promise<World> {
+export async function folderWith(file: string): Promise<World> {
   const world = await withServer(null, SHOP_FOLDER)
   writeFileSync(join(world.project, "zekno.app.json"), file)
   writeFileSync(join(world.project, "Dockerfile"), "FROM node:22-slim\n")

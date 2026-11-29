@@ -25,19 +25,19 @@ import {
   SHOP_FOLDER,
 } from "./kit"
 
-const SIZE = { columns: 100, rows: 30 } as const
+export const SIZE = { columns: 100, rows: 30 } as const
 const HOW =
   "the app's store, effects and `AppView` at 100 by 30 (scene/app.ts), in shop's folder (scene/build.ts), linked to shop on prod-1"
 
 /** The window for `state`, as a scene's rows. */
-const drawnOf = (state: State): Drawn => ({
+export const drawnOf = (state: State): Drawn => ({
   rows: window(state, SIZE.columns, SIZE.rows),
   command: "zekno",
   status: 0,
 })
 
 /** Web and the worker running, as Docker says. */
-function running(world: World): World {
+export function running(world: World): World {
   const ps = (service: string) =>
     `${JSON.stringify({ Service: service, State: "running", ExitCode: 0, Health: "" })}\n`
   world.m.docker.ps("shop", ps("web") + ps("worker"))
@@ -45,7 +45,7 @@ function running(world: World): World {
 }
 
 /** On Home with prod-1 read, `d` pressed on shop; the first-time yes typed when `yes`. */
-async function deployFromHome(app: OpenApp, yes = false): Promise<void> {
+export async function deployFromHome(app: OpenApp, yes = false): Promise<void> {
   await homeRead(app, "prod-1", "shop")
   app.press({ kind: "right" })
   app.type("d")
@@ -56,7 +56,7 @@ async function deployFromHome(app: OpenApp, yes = false): Promise<void> {
 }
 
 /** The state once the deploy ended. */
-async function ended(app: OpenApp): Promise<State> {
+export async function ended(app: OpenApp): Promise<State> {
   await app.until(
     () => app.state.deploy?.running === false,
     "the deploy to end"

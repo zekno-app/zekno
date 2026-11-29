@@ -21,13 +21,10 @@ import { KEYS } from "../../../../apps/cli/test/support/terminal"
 import {
   asking,
   editSettings,
-  midway,
   plain,
   shopAtSix,
-  showing,
   showsStart,
   terminal,
-  until,
   type Scene,
   type World,
   SHOP_FOLDER,

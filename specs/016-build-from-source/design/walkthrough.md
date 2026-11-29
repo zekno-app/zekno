@@ -1,4 +1,4 @@
-# Feature 016, step 1: the walkthrough (T185, T186), captured from the real program
+# Feature 016, steps 1 and 1b: the walkthrough (T185, T186, T211, T212), captured from the real program
 
 Drawn by `driver.ts` (one scene per process) and `walk.ts`, both in this folder, with the scenes in `walk/`, run with `bun --no-env-file walk.ts` from this folder. Each scene ran with `FORCE_COLOR=3`, `TZ=UTC`, `NO_COLOR` unset and a temporary folder of its own as `TMPDIR`, removed after it. The imports are relative paths into `apps/cli`, so nothing here names this machine.
 
@@ -16,7 +16,11 @@ No row of any capture holds a path, user name or host name of this machine: walk
 
 Not drawn, each for the reason given, and listed for the maintainer: B12 (a folder of 184 MB); C2 (61,240 files); C3 and C4 (with a `.dockerignore` of `*` zekno still sends the Dockerfile and the `.dockerignore` and deploys, so C4 could not be reached; C3 likewise); C6 (a file changed while it is read); C21b (it names the person's home folder, a path of this machine); D3 (a second round of pieces); D14 and D20 (the upload is over before a Ctrl-C can reach it; a rewritten `pack_missing` makes the runner start the deploy first); D16 (a connection dropped during the build); D19, E15 and E15a (another app's build that holds the server while shop waits); E7 (the stand-in for Docker has no failure for a file the Dockerfile copies and zekno left out); E13 (a team list taken during the build); F7 to F10 (zekno 0.1.1 itself); F11; G36 and the Runner line of F14 (`zekno doctor` against runner 0.1.1); G43 and G44 found by the runner; J8 past one minute; J12 for B26; J17 to J19 (changes made on the settings screen); BuildRunner's panels 13 to 15, 17, 19 and 21, the kept lines of 015 and zekno 0.1.1. "Today's" panels are compared only where a scene draws them anyway.
 
-Drawn against: ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet.
+Step 1b (T211, T212) is drawn in the same world, shop's web reading the build secret NPM_TOKEN as board BuildSecrets names it: the Dockerfile's `RUN npm ci`, still on line 9, reads it with `--mount=type=secret,id=NPM_TOKEN`, web's `build.secrets` names it, and it is set on prod-1 with `zekno secret set`, its value a marker made in the scene's own process (`walk/secrets-kit.ts`). `driver.ts` refuses a scene whose drawing holds one of those markers. The yes to H4 is the program's own, typed at a terminal, never written into `agreed.json` by the walk; where a scene needs it kept, shop's first deploy answered y at B24 and at H4, then the number was set to 5 and deploy 6 made with no terminal (`secretsAt`; for G45 and G46 deploys 4 and 6, as the boards roll back to deploy 4). The stand-in for Docker says Docker Engine 29.8.2, older than the newest the runner was checked with for build secrets (Docker Engine 29.10.1 with buildx 0.39.1, the runner's `COVERED`), so a build with secrets builds; F4b's scenes tell it to say 29.12.0. The rows of step 1b in lines.md's section "Written after the approval of 2026-11-27" (R12b, F4b, G22's note for a build with build secrets, H20) are skipped on the boards of T211 and drawn under BuildNewLinesLater (T212). Step 1b ships with step 1, in runner 0.1.2-dev.1 and protocol 6 (`BUILD_SECRETS_PROTOCOL`), so F3 (BuildSecrets' panels 16 and 17, BuildRunner's 26 and 27) is never said: a runner below protocol 6 gets F1 first. Not drawn for step 1b: F3, for that reason; B18's step 1 form (BuildSecrets' panel 13), since step 1b ships with step 1 and says B19 in its place; H6's second form, `✖ Nothing more was done. …`, which needs a run that made the key, a server or a value before H4; the docs rows (K29's step 1b form on BuildNewLinesLater, panel 13); the panels with no rows (BuildSecrets' 3, BuildSettings' 16, BuildRunner's 23); `zekno secret set` itself on BuildSecrets' panel 8, since the walk's value is a marker; and the panels of step 2. A scene compared with a panel that draws several commands names the one it is compared with ("its command 2"), whose empty rows at the end are left out; one that names none is compared with the command that matches best, as step 1's are. Where another board draws the same state, the scene is compared with it too ("Also compared with"). Since step 1b, walk.ts makes each scene's temporary folder by its real path, so the home under it is a real path, as a person's is: the program names a settings file by its real path, so with a home whose own path goes through a link, as the walk's had, the app's deploy panel showed that real path in its `from` row, not `~/…`.
+
+Step 1's scenes are kept as drawn, against the commit named below. Drawn again today, some would show step 1b's forms where step 1's boards draw step 1's: `summary-warnings` says B19 in place of B18, `settings-unknown` lists `build-secrets` in G18, and every summary lists `zekno.app.json` and `zekno.json` under zekno's own rule, as decided on 2026-11-29.
+
+Drawn against: ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet (152 scenes, step 1's); dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet (41 scenes, step 1b's).
 
 ## The scenes
 
@@ -6504,3 +6508,1908 @@ Rows compared: 1 the same, 3 differ. Not compared: 3 rows of the program above t
 Differences from the board:
 
 - (b) the walk rolls back to deploy 6; the board's example is deploy 4.
+
+## BuildSecrets
+
+Step 1b (T211): naming a build secret, the first deploy whose build reads it and its question, no, Esc and no terminal, H3 and H7, the stops, the refusals at `zekno settings set`, B19, and G45 and G46 with no terminal (H1 to H14, H17 to H19, B19, C31, G45, G46). Panel 3 is a note with no rows (H8); panel 15 is compared in `rollback-g45` and `rollback-g46`; panels 18 and 19 are BuildNewLinesLater's rows, drawn there.
+
+### `secrets-set`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; web and worker built with Dockerfile (BuildSettings' file); `zekno settings set web.build-secrets NPM_TOKEN`, y at the question.
+- Command: `zekno settings set web.build-secrets NPM_TOKEN`, exit status 0
+- Compared with: BuildSecrets, panel 1 (New · naming a build secret · STEP 1B)
+
+```text
+$ zekno settings set web.build-secrets NPM_TOKEN
+  web · build secrets  none → NPM_TOKEN
+? Write this to zekno.app.json? Nothing is deployed until you deploy. (y/N) yes
+✔ Written  Run zekno deploy to use it.
+```
+
+Rows compared: 4 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's.
+
+### `secrets-set-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder, linked to shop on prod-1; web and worker built with Dockerfile; `zekno settings set web.build-secrets NPM_TOKEN --yes`.
+- Command: `zekno settings set web.build-secrets NPM_TOKEN --yes 2>&1 | cat`, exit status 0
+- Compared with: BuildSecrets, panel 2 (New · with no terminal · STEP 1B)
+
+```text
+$ zekno settings set web.build-secrets NPM_TOKEN --yes 2>&1 | cat
+web · build secrets  none → NPM_TOKEN
+Written  Run zekno deploy to use it.
+```
+
+Rows compared: 2 the same, 1 differ. Not compared: 1 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
+- $ zekno settings set web.build-secrets NPM_TOKEN --yes | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+
+### `secrets-first-deploy`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; NPM_TOKEN then named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile's `RUN npm ci`; the code changed since; y at H4; the screen as deploy 7 ended.
+- Command: `zekno deploy`, exit status 0
+- Compared with: BuildSecrets, panel 4 (New · the first deploy after it is named · STEP 1B)
+- Also compared with: BuildSummary, panel 19 (New · B10's build secret · STEP 1B)
+
+```text
+$ zekno deploy
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     1,204 files, 18 MB
+  largest   src 9 MB, public 6 MB, prisma 1 MB
+  left out  .next, node_modules (.dockerignore)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
+            .env, .env.local (they look like they hold secrets)
+  builds    web with Dockerfile, worker with Dockerfile
+  reads     web: API_URL
+            web: NPM_TOKEN (a build secret)
+            worker: API_URL
+! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
+  NPM_TOKEN during the build.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
+  time.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+  .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+  import .env.
+  .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
+  secret import .env.local.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+? Give NPM_TOKEN to the build of web? A build that reads a secret and reaches the internet can send
+  it anywhere, and no signature prevents it. (y/N) yes
+  It starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN during the build.
+  zekno asks once on this machine for each secret, service, app and server.
+
+╭─ Deploy 7 ───────────────────────────────────────────────────╮
+│ app       shop                                               │
+│ server    prod-1                                             │
+│ from      zekno.app.json  2 services: web, worker            │
+│ builds    web with Dockerfile, worker with Dockerfile        │
+│ sends     1,204 files, 18 MB                                 │
+│ secrets   3                                                  │
+╰──────────────────────────────────────────────────────────────╯
+
+✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
+
+✔ shop is live on prod-1 in 1.5s
+  zekno logs to watch it, zekno rollback to undo
+```
+
+Rows compared: 22 the same, 25 differ. Not compared: 0 rows of the program above the board's frame and 2 below it; 0 rows of the board's other commands or frames.
+
+```diff
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
++   builds    web with Dockerfile, worker with Dockerfile
++   reads     web: API_URL
++             web: NPM_TOKEN (a build secret)
++             worker: API_URL
+-   builds    web and worker, one build with Dockerfile
+-   reads     API_URL (a plain variable)
+-             NPM_TOKEN (a build secret)
++ ! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
++   time.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+- 
++ │ builds    web with Dockerfile, worker with Dockerfile        │
+- │ builds    web and worker, one build with Dockerfile          │
++ ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
+- ✔ Checked  ✔ Signed  ✔ Sent  ⠹ Building  ○ Starting
+-   #9 [build 4/7] RUN --mount=type=secret,id=NPM_TOKEN npm ci
+```
+
+Rows compared with BuildSummary, panel 19: 5 the same, 7 differ. Not compared: 0 rows of the program above the board's frame and 33 below it; 0 rows of the board's other commands or frames.
+
+```diff
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
+-   builds    web and worker, one build with Dockerfile
+-   reads     API_URL (a plain variable)
+-             NPM_TOKEN (a build secret)
+```
+
+Differences from the board:
+
+- (b) `left out` lists `.next, node_modules`, as in step 1's scenes: the program sorts the names it lists, and no row of lines.md says the order.
+- (b) zekno's own rule lists `.git, zekno.app.json, zekno.json`, where the board draws `.git`: zekno's own files are never sent and are listed under that rule since 2026-11-29, after the board was drawn (tasks.md, Open notes, the proofs of step 1); no sentence is new.
+- (b) the board names NPM_TOKEN in web's build secrets only, as its `zekno settings set web.build-secrets NPM_TOKEN` does, yet draws one build for web and worker. A build holds its secrets, so web's build and the worker's differ: the program says B9's form for two builds (`web with Dockerfile, worker with Dockerfile`), B10's form for two builds, each row starting with its service, and B14 for the worker's build too.
+- (c) with two builds, H2's row reads `web: NPM_TOKEN (a build secret)`: the program keeps the kind in brackets for a build secret, where B10's form for two builds drops it for a plain variable (`web: API_URL`). No row gives that line; for the maintainer.
+- (b) the notes said at every deploy from this folder, B7 for `.env` and for `.env.local` and B11 for PORT, which the board leaves out; BuildSummary draws them.
+- (b) the board sets an empty row before H4; the program draws none before a question, as BuildSummary's panel 1 draws B24 right after the notes.
+- (b) the board draws a moment while it builds (`⠹ Building` and the builder's step); the scene's screen is the end of the run.
+- (b) BuildSummary's panel 19 draws the summary's first rows: its differences are those above.
+
+### `secrets-no`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; NPM_TOKEN then named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile's `RUN npm ci`; the code changed since; n at H4; the screen as the command ended.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildSecrets, panel 5 (Kept · no to the question, esc or ctrl-c · STEP 1B)
+
+```text
+$ zekno deploy
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     1,204 files, 18 MB
+  largest   src 9 MB, public 6 MB, prisma 1 MB
+  left out  .next, node_modules (.dockerignore)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
+            .env, .env.local (they look like they hold secrets)
+  builds    web with Dockerfile, worker with Dockerfile
+  reads     web: API_URL
+            web: NPM_TOKEN (a build secret)
+            worker: API_URL
+! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
+  NPM_TOKEN during the build.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
+  time.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+  .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+  import .env.
+  .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
+  secret import .env.local.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+? Give NPM_TOKEN to the build of web? A build that reads a secret and reaches the internet can send
+  it anywhere, and no signature prevents it. (y/N) no
+  It starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN during the build.
+  zekno asks once on this machine for each secret, service, app and server.
+✖ Nothing was done.
+```
+
+Rows compared: 13 the same, 26 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
++   builds    web with Dockerfile, worker with Dockerfile
++   reads     web: API_URL
++             web: NPM_TOKEN (a build secret)
++             worker: API_URL
+-   builds    web and worker, one build with Dockerfile
+-   reads     API_URL (a plain variable)
+-             NPM_TOKEN (a build secret)
++ ! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
++   time.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+- 
+- ? Give NPM_TOKEN to the build of web? A build that reads a secret and reaches the internet can send
+-   it anywhere, and no signature prevents it. (y/N) no
+-   It starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN during the build.
+-   zekno asks once on this machine for each secret, service, app and server.
+- ✖ Nothing more was done.
+-   What was set up so far is kept: run zekno deploy again to carry on.
+```
+
+Differences from the board:
+
+- (b) `left out` lists `.next, node_modules`, as in step 1's scenes: the program sorts the names it lists, and no row of lines.md says the order.
+- (b) zekno's own rule lists `.git, zekno.app.json, zekno.json`, where the board draws `.git`: zekno's own files are never sent and are listed under that rule since 2026-11-29, after the board was drawn (tasks.md, Open notes, the proofs of step 1); no sentence is new.
+- (b) the board names NPM_TOKEN in web's build secrets only, as its `zekno settings set web.build-secrets NPM_TOKEN` does, yet draws one build for web and worker. A build holds its secrets, so web's build and the worker's differ: the program says B9's form for two builds (`web with Dockerfile, worker with Dockerfile`), B10's form for two builds, each row starting with its service, and B14 for the worker's build too.
+- (b) the notes said at every deploy from this folder, B7 for `.env` and for `.env.local` and B11 for PORT, which the board leaves out; BuildSummary draws them.
+- (b) the board sets an empty row before H4; the program draws none before a question, as BuildSummary's panel 1 draws B24 right after the notes.
+- (b) the board draws both of H6's forms, one after the other; this run made nothing, so the scene says the first, `✖ Nothing was done.` The second is said once the run made the key, a server or a value (B25), as a first deploy on a machine with nothing set up would; it is not drawn.
+
+### `secrets-esc-first`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; nothing deployed yet; NPM_TOKEN named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile; the first deploy from the folder on this machine, y at B24, then Esc at H4; the screen as the command ended.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildSecrets, panel 5 (Kept · no to the question, esc or ctrl-c · STEP 1B)
+
+```text
+$ zekno deploy
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     1,204 files, 18 MB
+  largest   src 9 MB, public 6 MB, prisma 1 MB
+  left out  .next, node_modules (.dockerignore)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
+            .env, .env.local (they look like they hold secrets)
+  builds    web with Dockerfile, worker with Dockerfile
+  reads     web: API_URL
+            web: NPM_TOKEN (a build secret)
+            worker: API_URL
+! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
+  NPM_TOKEN during the build.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
+  time.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+  .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+  import .env.
+  .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
+  secret import .env.local.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+  NODE_ENV, PORT, DATABASE_URL and SESSION_KEY reach only the running app, not the build of web. A
+  build reads a plain variable only when the Dockerfile declares it with ARG.
+  NODE_ENV and DATABASE_URL reach only the running app, not the build of worker. A build reads a
+  plain variable only when the Dockerfile declares it with ARG.
+  This signature does not cover what the build downloads while it runs, such as base images named by
+  tag and packages.
+? Send this folder to prod-1 and build it there? zekno asks once for each folder on this machine.
+  (y/N) yes
+? Give NPM_TOKEN to the build of web? A build that reads a secret and reaches the internet can send
+  it anywhere, and no signature prevents it. (y/N)
+  It starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN during the build.
+  zekno asks once on this machine for each secret, service, app and server.
+✖ Nothing was done.
+```
+
+Rows compared: 12 the same, 36 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
++   builds    web with Dockerfile, worker with Dockerfile
++   reads     web: API_URL
++             web: NPM_TOKEN (a build secret)
++             worker: API_URL
+-   builds    web and worker, one build with Dockerfile
+-   reads     API_URL (a plain variable)
+-             NPM_TOKEN (a build secret)
++ ! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
++   time.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
++   NODE_ENV, PORT, DATABASE_URL and SESSION_KEY reach only the running app, not the build of web. A
++   build reads a plain variable only when the Dockerfile declares it with ARG.
++   NODE_ENV and DATABASE_URL reach only the running app, not the build of worker. A build reads a
++   plain variable only when the Dockerfile declares it with ARG.
++   This signature does not cover what the build downloads while it runs, such as base images named by
++   tag and packages.
++ ? Send this folder to prod-1 and build it there? zekno asks once for each folder on this machine.
++   (y/N) yes
+- 
++   it anywhere, and no signature prevents it. (y/N)
+-   it anywhere, and no signature prevents it. (y/N) no
+- ? Give NPM_TOKEN to the build of web? A build that reads a secret and reaches the internet can send
+-   it anywhere, and no signature prevents it. (y/N) no
+-   It starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN during the build.
+-   zekno asks once on this machine for each secret, service, app and server.
+- ✖ Nothing more was done.
+-   What was set up so far is kept: run zekno deploy again to carry on.
+```
+
+Differences from the board:
+
+- (b) `left out` lists `.next, node_modules`, as in step 1's scenes: the program sorts the names it lists, and no row of lines.md says the order.
+- (b) zekno's own rule lists `.git, zekno.app.json, zekno.json`, where the board draws `.git`: zekno's own files are never sent and are listed under that rule since 2026-11-29, after the board was drawn (tasks.md, Open notes, the proofs of step 1); no sentence is new.
+- (b) the board names NPM_TOKEN in web's build secrets only, as its `zekno settings set web.build-secrets NPM_TOKEN` does, yet draws one build for web and worker. A build holds its secrets, so web's build and the worker's differ: the program says B9's form for two builds (`web with Dockerfile, worker with Dockerfile`), B10's form for two builds, each row starting with its service, and B14 for the worker's build too.
+- (b) the first deploy from the folder on this machine also says B20 for each build, B21 and B24 before H4, which the board's later deploy does not.
+- (b) Esc leaves H4's line with no answer after `(y/N)`, as Esc leaves every question; the board draws `no`.
+- (b) Esc at H4 after the yes at B24 says `✖ Nothing was done.`: B25's second form is for a run that made the key, a server or a value, and a yes kept in agreed.json is none of them (lines.md B25 and H6).
+
+### `secrets-no-terminal`
+
+- How: `run` of the CLI with no terminal, in shop's folder; shop runs deploy 6; NPM_TOKEN then named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile's `RUN npm ci`; the code changed since; no yes to H4 on this machine.
+- Command: `zekno deploy 2>&1 | cat`, exit status 1
+- Compared with: BuildSecrets, panel 6 (New · no terminal, no yes on this machine · STEP 1B)
+
+```text
+$ zekno deploy 2>&1 | cat
+Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
+Left out by .dockerignore: .next, node_modules.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
+web is built once, with Dockerfile.
+worker is built once, with Dockerfile.
+The build of web reads API_URL.
+The build of worker reads API_URL.
+The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
+during the build.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time
+.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+.env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret
+import .env`.
+.env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
+ecret import .env.local`.
+web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+The build of web reads NPM_TOKEN, and no one said yes to that on this machine. Run `zekno deploy` on
+ce at a terminal to answer. Nothing was signed.
+```
+
+Rows compared: 2 the same, 1 differ. Not compared: 20 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+- (b) with no terminal the summary's sentences (B29) come first, counted above the board's frame; the stop's words are the board's.
+- (c) with no terminal the sentences of what each build reads (B29) leave the build secret out: `The build of web reads API_URL.` No row gives H2 as a sentence, so nothing is said for it; H3 names NPM_TOKEN. Also, with two builds, `web is built once, with Dockerfile.` and `worker is built once, with Dockerfile.`, as step 1's `summary-plain-monorepo` noted. For the maintainer.
+
+### `secrets-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; NPM_TOKEN then set again to another marker.
+- Command: `zekno deploy 2>&1 | cat`, exit status 0
+- Compared with: BuildSecrets, panel 7 (New · h3 and h7 as plain sentences · STEP 1B)
+
+```text
+$ zekno deploy 2>&1 | cat
+Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
+Left out by .dockerignore: .next, node_modules.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
+web is built once, with Dockerfile.
+worker is built once, with Dockerfile.
+The build of web reads API_URL.
+The build of worker reads API_URL.
+The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
+during the build.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time
+.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+.env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret
+import .env`.
+.env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
+ecret import .env.local`.
+web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+NPM_TOKEN was set again, and the build of web reads it, so web is sent and built again.
+Deploy 7 of shop is running on prod-1 with 3 secrets.
+```
+
+Rows compared: 4 the same, 9 differ. Not compared: 9 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
++ The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time
++ .
++ To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++ .env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret
++ import .env`.
++ .env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
++ ecret import .env.local`.
++ web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+- (b) between H3 and H7 the program says B14 for the worker's build and the notes B7 and B11, which the board leaves out (`secrets-first-deploy` says why); the rows above the board's frame are B29's sentences.
+- (c) with no terminal the sentences of what each build reads (B29) leave the build secret out: `The build of web reads API_URL.` No row gives H2 as a sentence, so nothing is said for it; H3 names NPM_TOKEN. Also, with two builds, `web is built once, with Dockerfile.` and `worker is built once, with Dockerfile.`, as step 1's `summary-plain-monorepo` noted. For the maintainer.
+
+### `secrets-set-again`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; NPM_TOKEN then set again to another marker (`zekno secret set` with no terminal, its rows not kept); the screen as deploy 7 ended.
+- Command: `zekno deploy`, exit status 0
+- Compared with: BuildSecrets, panel 8 (New · a later deploy after NPM_TOKEN was set again · STEP 1B), its command 2
+
+```text
+$ zekno deploy
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     1,204 files, 18 MB
+  largest   src 9 MB, public 6 MB, prisma 1 MB
+  left out  .next, node_modules (.dockerignore)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
+            .env, .env.local (they look like they hold secrets)
+  builds    web with Dockerfile, worker with Dockerfile
+  reads     web: API_URL
+            web: NPM_TOKEN (a build secret)
+            worker: API_URL
+! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
+  NPM_TOKEN during the build.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
+  time.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+  .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+  import .env.
+  .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
+  secret import .env.local.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+  NPM_TOKEN was set again, and the build of web reads it, so web is sent and built again.
+
+╭─ Deploy 7 ───────────────────────────────────────────────────╮
+│ app       shop                                               │
+│ server    prod-1                                             │
+│ from      zekno.app.json  2 services: web, worker            │
+│ builds    web with Dockerfile, worker with Dockerfile        │
+│ sends     1,204 files, 18 MB                                 │
+│ secrets   3                                                  │
+╰──────────────────────────────────────────────────────────────╯
+
+✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
+
+✔ shop is live on prod-1 in 1.6s
+  zekno logs to watch it, zekno rollback to undo
+```
+
+Rows compared: 19 the same, 24 differ. Not compared: 0 rows of the program above the board's frame and 2 below it; 3 rows of the board's other commands or frames.
+
+```diff
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
++   builds    web with Dockerfile, worker with Dockerfile
++   reads     web: API_URL
++             web: NPM_TOKEN (a build secret)
++             worker: API_URL
+-   builds    web and worker, one build with Dockerfile
+-   reads     API_URL (a plain variable)
+-             NPM_TOKEN (a build secret)
++ ! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
++   time.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
++ │ builds    web with Dockerfile, worker with Dockerfile        │
+- │ builds    web and worker, one build with Dockerfile          │
++ ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
+- ✔ Checked  ✔ Signed  ✔ Sent  ⠹ Building  ○ Starting
+-   #9 [build 4/7] RUN --mount=type=secret,id=NPM_TOKEN npm ci
+```
+
+Differences from the board:
+
+- (b) `left out` lists `.next, node_modules`, as in step 1's scenes: the program sorts the names it lists, and no row of lines.md says the order.
+- (b) zekno's own rule lists `.git, zekno.app.json, zekno.json`, where the board draws `.git`: zekno's own files are never sent and are listed under that rule since 2026-11-29, after the board was drawn (tasks.md, Open notes, the proofs of step 1); no sentence is new.
+- (b) the board names NPM_TOKEN in web's build secrets only, as its `zekno settings set web.build-secrets NPM_TOKEN` does, yet draws one build for web and worker. A build holds its secrets, so web's build and the worker's differ: the program says B9's form for two builds (`web with Dockerfile, worker with Dockerfile`), B10's form for two builds, each row starting with its service, and B14 for the worker's build too.
+- (b) the notes said at every deploy from this folder, B7 for `.env` and for `.env.local` and B11 for PORT, which the board leaves out; BuildSummary draws them.
+- (b) the board draws a moment while it builds (`⠹ Building` and the builder's step); the scene's screen is the end of the run.
+- (b) the board's first command, `zekno secret set NPM_TOKEN`, is not drawn: the walk sets a marker with no terminal and keeps no rows of it, and the version would be the walk's.
+
+### `secrets-credential`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; nothing deployed yet; web's build names GIT_AUTH_TOKEN.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildSecrets, panel 9 (New · stops at zekno deploy · STEP 1B), its command 1
+
+```text
+$ zekno deploy
+✖ GIT_AUTH_TOKEN cannot be given to a build: the builder would send it to the hosts it fetches from.
+  Set it under another name. Nothing was signed.
+```
+
+Rows compared: 3 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 13 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's. H10 is said before the summary, as the board draws it.
+
+### `secrets-credential-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder; nothing deployed yet; web's build names GIT_AUTH_TOKEN.
+- Command: `zekno deploy 2>&1 | cat`, exit status 1
+- Compared with: BuildSecrets, panel 10 (New · with no terminal · STEP 1B), its command 1
+
+```text
+$ zekno deploy 2>&1 | cat
+GIT_AUTH_TOKEN cannot be given to a build: the builder would send it to the hosts it fetches from. S
+et it under another name. Nothing was signed.
+```
+
+Rows compared: 2 the same, 1 differ. Not compared: 1 rows of the program above the board's frame and 0 below it; 11 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+
+### `secrets-not-set`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; NPM_TOKEN then named in web's build secrets and read by the Dockerfile, never set on prod-1; a deploy at a terminal, y at H4, stopped with H12; then `zekno deploy` again.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildSecrets, panel 9 (New · stops at zekno deploy · STEP 1B), its command 2
+
+```text
+$ zekno deploy
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     1,204 files, 18 MB
+  largest   src 9 MB, public 6 MB, prisma 1 MB
+  left out  .next, node_modules (.dockerignore)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
+            .env, .env.local (they look like they hold secrets)
+  builds    web with Dockerfile, worker with Dockerfile
+  reads     web: API_URL
+            web: NPM_TOKEN (a build secret)
+            worker: API_URL
+! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
+  NPM_TOKEN during the build.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
+  time.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+  .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+  import .env.
+  .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
+  secret import .env.local.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+✖ The build of web reads NPM_TOKEN, and shop has no secret of that name on prod-1.
+  Set it with zekno secret set NPM_TOKEN, or take it off web's build secrets. Nothing was signed.
+```
+
+Rows compared: 3 the same, 21 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 13 rows of the board's other commands or frames.
+
+```diff
++ Sends this folder to prod-1  sealed, so only prod-1 can open it
++   files     1,204 files, 18 MB
++   largest   src 9 MB, public 6 MB, prisma 1 MB
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
++             .env, .env.local (they look like they hold secrets)
++   builds    web with Dockerfile, worker with Dockerfile
++   reads     web: API_URL
++             web: NPM_TOKEN (a build secret)
++             worker: API_URL
++ ! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
++   NPM_TOKEN during the build.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++ ! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
++   time.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+```
+
+Differences from the board:
+
+- (b) at a terminal the summary comes first, then the stop, as every stop found after the summary does (step 1's `runner-old-version`); the board draws the stop alone. The summary's rows are those of `summary-secret-later`, and the stop's words are the board's.
+- (b) the first deploy after NPM_TOKEN was named asked H4 and kept the yes before it stopped with H12, so this second deploy asks nothing, as the board draws it.
+
+### `secrets-not-set-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder; as `secrets-not-set`, the second deploy with no terminal.
+- Command: `zekno deploy 2>&1 | cat`, exit status 1
+- Compared with: BuildSecrets, panel 10 (New · with no terminal · STEP 1B), its command 2
+
+```text
+$ zekno deploy 2>&1 | cat
+Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
+Left out by .dockerignore: .next, node_modules.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
+web is built once, with Dockerfile.
+worker is built once, with Dockerfile.
+The build of web reads API_URL.
+The build of worker reads API_URL.
+The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
+during the build.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time
+.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+.env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret
+import .env`.
+.env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
+ecret import .env.local`.
+web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+The build of web reads NPM_TOKEN, and shop has no secret of that name on prod-1. Set it with `zekno
+secret set NPM_TOKEN`, or take it off web's build secrets. Nothing was signed.
+```
+
+Rows compared: 2 the same, 1 differ. Not compared: 20 rows of the program above the board's frame and 0 below it; 11 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+- (b) with no terminal the summary's sentences (B29) come first, counted above the board's frame; the stop's words are the board's.
+
+### `secrets-removed`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; then `zekno secret rm NPM_TOKEN`.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildSecrets, panel 9 (New · stops at zekno deploy · STEP 1B), its command 3
+
+```text
+$ zekno deploy
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     1,204 files, 18 MB
+  largest   src 9 MB, public 6 MB, prisma 1 MB
+  left out  .next, node_modules (.dockerignore)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
+            .env, .env.local (they look like they hold secrets)
+  builds    web with Dockerfile, worker with Dockerfile
+  reads     web: API_URL
+            web: NPM_TOKEN (a build secret)
+            worker: API_URL
+! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
+  NPM_TOKEN during the build.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
+  time.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+  .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+  import .env.
+  .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
+  secret import .env.local.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+✖ The build of web reads NPM_TOKEN, which was removed from shop.
+  Set it again with zekno secret set NPM_TOKEN, or take it off web's build secrets. Nothing was
+  signed.
+```
+
+Rows compared: 4 the same, 21 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 12 rows of the board's other commands or frames.
+
+```diff
++ Sends this folder to prod-1  sealed, so only prod-1 can open it
++   files     1,204 files, 18 MB
++   largest   src 9 MB, public 6 MB, prisma 1 MB
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
++             .env, .env.local (they look like they hold secrets)
++   builds    web with Dockerfile, worker with Dockerfile
++   reads     web: API_URL
++             web: NPM_TOKEN (a build secret)
++             worker: API_URL
++ ! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
++   NPM_TOKEN during the build.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++ ! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
++   time.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+```
+
+Differences from the board:
+
+- (b) at a terminal the summary comes first, then the stop, as every stop found after the summary does (step 1's `runner-old-version`); the board draws the stop alone. The summary's rows are those of `summary-secret-later`, and the stop's words are the board's.
+
+### `secrets-removed-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder; as `secrets-removed`.
+- Command: `zekno deploy 2>&1 | cat`, exit status 1
+- Compared with: BuildSecrets, panel 10 (New · with no terminal · STEP 1B), its command 3
+
+```text
+$ zekno deploy 2>&1 | cat
+Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
+Left out by .dockerignore: .next, node_modules.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
+web is built once, with Dockerfile.
+worker is built once, with Dockerfile.
+The build of web reads API_URL.
+The build of worker reads API_URL.
+The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
+during the build.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time
+.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+.env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret
+import .env`.
+.env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
+ecret import .env.local`.
+web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+The build of web reads NPM_TOKEN, which was removed from shop. Set it again with `zekno secret set N
+PM_TOKEN`, or take it off web's build secrets. Nothing was signed.
+```
+
+Rows compared: 2 the same, 1 differ. Not compared: 20 rows of the program above the board's frame and 0 below it; 11 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+- (b) with no terminal the summary's sentences (B29) come first, counted above the board's frame; the stop's words are the board's.
+
+### `secrets-too-many`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; nothing deployed yet; web's build names 33 secrets, S1 to S33.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildSecrets, panel 9 (New · stops at zekno deploy · STEP 1B), its command 4
+
+```text
+$ zekno deploy
+✖ zekno.app.json could not be read as settings.
+  web, build.secrets: at most 32 names.
+```
+
+Rows compared: 3 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 13 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's.
+
+### `secrets-too-many-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder; as `secrets-too-many`.
+- Command: `zekno deploy 2>&1 | cat`, exit status 1
+- Compared with: BuildSecrets, panel 10 (New · with no terminal · STEP 1B), its command 4
+
+```text
+$ zekno deploy 2>&1 | cat
+zekno.app.json could not be read as settings. web, build.secrets: at most 32 names.
+```
+
+Rows compared: 1 the same, 1 differ. Not compared: 1 rows of the program above the board's frame and 0 below it; 12 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+
+### `secrets-set-credential`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; web and worker built with Dockerfile; `zekno settings set web.build-secrets GIT_AUTH_TOKEN`.
+- Command: `zekno settings set web.build-secrets GIT_AUTH_TOKEN`, exit status 2
+- Compared with: BuildSecrets, panel 11 (New · refused at zekno settings set · STEP 1B), its command 1
+
+```text
+$ zekno settings set web.build-secrets GIT_AUTH_TOKEN
+✖ GIT_AUTH_TOKEN cannot be given to a build: the builder would send it to the hosts it fetches from.
+  Set it under another name.
+```
+
+Rows compared: 3 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 4 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's.
+
+### `secrets-set-credential-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder, linked to shop on prod-1; web and worker built with Dockerfile; `zekno settings set web.build-secrets GIT_AUTH_TOKEN --yes`.
+- Command: `zekno settings set web.build-secrets GIT_AUTH_TOKEN --yes 2>&1 | cat`, exit status 2
+- Compared with: BuildSecrets, panel 12 (New · with no terminal · STEP 1B), its command 1
+
+```text
+$ zekno settings set web.build-secrets GIT_AUTH_TOKEN --yes 2>&1 | cat
+GIT_AUTH_TOKEN cannot be given to a build: the builder would send it to the hosts it fetches from. S
+et it under another name.
+```
+
+Rows compared: 2 the same, 1 differ. Not compared: 1 rows of the program above the board's frame and 0 below it; 3 rows of the board's other commands or frames.
+
+```diff
+- $ zekno settings set web.build-secrets GIT_AUTH_TOKEN --yes | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+
+### `secrets-set-too-many`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; web and worker built with Dockerfile; `zekno settings set web.build-secrets` with 33 names, S1 to S33.
+- Command: `zekno settings set web.build-secrets S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33`, exit status 2
+- Compared with: BuildSecrets, panel 11 (New · refused at zekno settings set · STEP 1B), its command 2
+
+```text
+$ zekno settings set web.build-secrets S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33
+✖ That change cannot be written.
+  web, build.secrets: at most 32 names.
+```
+
+Rows compared: 2 the same, 1 differ. Not compared: 1 rows of the program above the board's frame and 0 below it; 4 rows of the board's other commands or frames.
+
+```diff
+- $ zekno settings set web.build-secrets <33 names>
+```
+
+Differences from the board:
+
+- (b) the typed command names the 33 names, S1 to S33, where the board writes `<33 names>`.
+
+### `secrets-set-too-many-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder, linked to shop on prod-1; as `secrets-set-too-many`, with `--yes`.
+- Command: `zekno settings set web.build-secrets S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33 --yes 2>&1 | cat`, exit status 2
+- Compared with: BuildSecrets, panel 12 (New · with no terminal · STEP 1B), its command 2
+
+```text
+$ zekno settings set web.build-secrets S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33 --yes 2>&1 | cat
+That change cannot be written. web, build.secrets: at most 32 names.
+```
+
+Rows compared: 1 the same, 1 differ. Not compared: 1 rows of the program above the board's frame and 0 below it; 4 rows of the board's other commands or frames.
+
+```diff
+- $ zekno settings set web.build-secrets <33 names> --yes | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+- (b) the 33 names, as `secrets-set-too-many`.
+
+### `secrets-arg`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; the Dockerfile then declares ARG SESSION_KEY, a secret of shop; the screen as deploy 7 ended.
+- Command: `zekno deploy`, exit status 0
+- Compared with: BuildSecrets, panel 14 (Changed · the same from step 1b · STEP 1B), its command 1
+- Also compared with: BuildSummary, panel 20 (New · B18, with how a build reads a secret · STEP 1B)
+
+```text
+$ zekno deploy
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     1,204 files, 18 MB
+  largest   src 9 MB, public 6 MB, prisma 1 MB
+  left out  .next, node_modules (.dockerignore)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
+            .env, .env.local (they look like they hold secrets)
+  builds    web and worker, one build with Dockerfile
+  reads     API_URL (a plain variable)
+! The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+! The build of web is not given SESSION_KEY: it is a secret of shop, and a secret never reaches a
+  build through ARG. To give it to the build, run zekno settings set web.build-secrets SESSION_KEY,
+  and read it in the Dockerfile with RUN --mount=type=secret,id=SESSION_KEY.
+  .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+  import .env.
+  .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
+  secret import .env.local.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+
+╭─ Deploy 7 ───────────────────────────────────────────────────╮
+│ app       shop                                               │
+│ server    prod-1                                             │
+│ from      zekno.app.json  2 services: web, worker            │
+│ builds    web and worker, one build with Dockerfile          │
+│ sends     1,204 files, 18 MB                                 │
+│ secrets   2                                                  │
+╰──────────────────────────────────────────────────────────────╯
+
+✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
+
+✔ shop is live on prod-1 in 1.2s
+  zekno logs to watch it, zekno rollback to undo
+```
+
+Rows compared: 23 the same, 12 differ. Not compared: 0 rows of the program above the board's frame and 2 below it; 11 rows of the board's other commands or frames.
+
+```diff
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
++ ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
+- ✔ Checked  ✔ Signed  ✔ Sent  ⠹ Building  ○ Starting
+-   #9 [build 4/7] RUN npm ci
+```
+
+Rows compared with BuildSummary, panel 20: 3 the same, 0 differ. Not compared: 11 rows of the program above the board's frame and 19 below it; 0 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- (b) `left out` lists `.next, node_modules`, as in step 1's scenes: the program sorts the names it lists, and no row of lines.md says the order.
+- (b) zekno's own rule lists `.git, zekno.app.json, zekno.json`, where the board draws `.git`: zekno's own files are never sent and are listed under that rule since 2026-11-29, after the board was drawn (tasks.md, Open notes, the proofs of step 1); no sentence is new.
+- (b) the notes said at every deploy from this folder, B7 for `.env` and for `.env.local` and B11 for PORT, which the board leaves out; BuildSummary draws them.
+- (b) the board draws a moment while it builds (`⠹ Building` and the builder's step); the scene's screen is the end of the run.
+- None against BuildSummary's panel 20: B19's words are the board's.
+
+### `secrets-arg-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder; as `secrets-arg`.
+- Command: `zekno deploy 2>&1 | cat`, exit status 0
+- Compared with: BuildSecrets, panel 14 (Changed · the same from step 1b · STEP 1B), its command 2
+
+```text
+$ zekno deploy 2>&1 | cat
+Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
+Left out by .dockerignore: .next, node_modules.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
+web and worker are built once, with Dockerfile.
+The build of web reads API_URL.
+The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+The build of web is not given SESSION_KEY: it is a secret of shop, and a secret never reaches a buil
+d through ARG. To give it to the build, run `zekno settings set web.build-secrets SESSION_KEY`, and
+read it in the Dockerfile with RUN --mount=type=secret,id=SESSION_KEY.
+.env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret
+import .env`.
+.env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
+ecret import .env.local`.
+web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+Deploy 7 of shop is running on prod-1 with 2 secrets.
+```
+
+Rows compared: 8 the same, 6 differ. Not compared: 1 rows of the program above the board's frame and 6 below it; 27 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
++ Left out by .dockerignore: .next, node_modules.
++ Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
++ secrets.
+- Left out by .dockerignore: node_modules, .next.
+- Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+- (b) `left out` lists `.next, node_modules`, as in step 1's scenes: the program sorts the names it lists, and no row of lines.md says the order.
+- (b) zekno's own rule lists `.git, zekno.app.json, zekno.json`, where the board draws `.git`: zekno's own files are never sent and are listed under that rule since 2026-11-29, after the board was drawn (tasks.md, Open notes, the proofs of step 1); no sentence is new.
+
+### `secrets-g45-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; deploys 4 and 6 made with no terminal, each from changed code, so shop runs deploy 6; NPM_TOKEN then set again to another marker; `zekno rollback --to 4`.
+- Command: `zekno rollback --to 4 2>&1 | cat`, exit status 1
+- Compared with: BuildSecrets, panel 17 (New · with no terminal · STEP 1B), its command 1
+
+```text
+$ zekno rollback --to 4 2>&1 | cat
+NPM_TOKEN was set again after deploy 4 of shop was built, so prod-1 cannot reuse that build. To go b
+ack to it, deploy that code again from a checkout. Nothing was signed.
+Rolling back shop to what deploy 4 ran.
+```
+
+Rows compared: 2 the same, 1 differ. Not compared: 1 rows of the program above the board's frame and 1 below it; 8 rows of the board's other commands or frames.
+
+```diff
+- $ zekno rollback --to 4 | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+- (b) with no terminal the walk draws standard error first, so `Rolling back shop to what deploy 4 ran.`, on standard output, comes after G45 and below the board's frame; the board leaves that line out.
+
+### `secrets-g46-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; deploys 4 and 6 made with no terminal, each from changed code, so shop runs deploy 6; then `zekno secret rm NPM_TOKEN`; `zekno rollback --to 4`.
+- Command: `zekno rollback --to 4 2>&1 | cat`, exit status 1
+- Compared with: BuildSecrets, panel 17 (New · with no terminal · STEP 1B), its command 2
+
+```text
+$ zekno rollback --to 4 2>&1 | cat
+NPM_TOKEN was removed after deploy 4 of shop was built, so prod-1 cannot reuse that build. To go bac
+k to it, deploy that code again from a checkout. Nothing was signed.
+Rolling back shop to what deploy 4 ran.
+```
+
+Rows compared: 2 the same, 1 differ. Not compared: 1 rows of the program above the board's frame and 1 below it; 8 rows of the board's other commands or frames.
+
+```diff
+- $ zekno rollback --to 4 | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+- (b) as `secrets-g45-plain`, `Rolling back shop to what deploy 4 ran.` after G46.
+
+## BuildSummary, step 1b
+
+B10's build secret (H2) at a later deploy whose build reads one (panel 19). Panel 19 is also compared in `secrets-first-deploy`, and panel 20, B18 with how a build reads a secret, in `secrets-arg`. Panel 21 is step 2's.
+
+### `summary-secret-later`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; the screen as deploy 7 ended, H4 not asked again.
+- Command: `zekno deploy`, exit status 0
+- Compared with: BuildSummary, panel 19 (New · B10's build secret · STEP 1B)
+
+```text
+$ zekno deploy
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     1,204 files, 18 MB
+  largest   src 9 MB, public 6 MB, prisma 1 MB
+  left out  .next, node_modules (.dockerignore)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
+            .env, .env.local (they look like they hold secrets)
+  builds    web with Dockerfile, worker with Dockerfile
+  reads     web: API_URL
+            web: NPM_TOKEN (a build secret)
+            worker: API_URL
+! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
+  NPM_TOKEN during the build.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
+  time.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+  .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+  import .env.
+  .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
+  secret import .env.local.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+
+╭─ Deploy 7 ───────────────────────────────────────────────────╮
+│ app       shop                                               │
+│ server    prod-1                                             │
+│ from      zekno.app.json  2 services: web, worker            │
+│ builds    web with Dockerfile, worker with Dockerfile        │
+│ sends     1,204 files, 18 MB                                 │
+│ secrets   3                                                  │
+╰──────────────────────────────────────────────────────────────╯
+
+✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
+
+✔ shop is live on prod-1 in 1.6s
+  zekno logs to watch it, zekno rollback to undo
+```
+
+Rows compared: 5 the same, 7 differ. Not compared: 0 rows of the program above the board's frame and 29 below it; 0 rows of the board's other commands or frames.
+
+```diff
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
+-   builds    web and worker, one build with Dockerfile
+-   reads     API_URL (a plain variable)
+-             NPM_TOKEN (a build secret)
+```
+
+Differences from the board:
+
+- (b) `left out` lists `.next, node_modules`, as in step 1's scenes: the program sorts the names it lists, and no row of lines.md says the order.
+- (b) zekno's own rule lists `.git, zekno.app.json, zekno.json`, where the board draws `.git`: zekno's own files are never sent and are listed under that rule since 2026-11-29, after the board was drawn (tasks.md, Open notes, the proofs of step 1); no sentence is new.
+- (b) the board names NPM_TOKEN in web's build secrets only, as its `zekno settings set web.build-secrets NPM_TOKEN` does, yet draws one build for web and worker. A build holds its secrets, so web's build and the worker's differ: the program says B9's form for two builds (`web with Dockerfile, worker with Dockerfile`), B10's form for two builds, each row starting with its service, and B14 for the worker's build too.
+- (b) the rows below the board's frame (H3, the notes, the panel and the result) are those of `secrets-first-deploy` with no question: H4 is not asked again for the same secret, service, app and server.
+
+## BuildSettings, step 1b
+
+The secrets row (G9), piped (G11), and G18's list with `build-secrets`. Panel 16 is a table of words with no rows; panel 18, G22's note for a build with build secrets, is compared in `later-g22`. Panels 21 to 26 are step 2's.
+
+### `settings-secrets`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder, linked to shop on prod-1; web and worker built with Dockerfile, the `runner` stage, 3600 seconds, web's build naming NPM_TOKEN; `zekno settings`.
+- Command: `zekno settings`, exit status 0
+- Compared with: BuildSettings, panel 17 (New · The secrets row (G9) · STEP 1B)
+
+```text
+$ zekno settings
+  shop  from zekno.app.json
+
+  web
+  Source        root        .
+  Build         builder     Dockerfile
+                dockerfile  Dockerfile
+                stage       runner
+                time limit  60 minutes
+                secrets     NPM_TOKEN
+  Networking    port        3000, not published
+
+  worker
+  Source        root        .
+  Build         builder     Dockerfile
+                dockerfile  Dockerfile
+                stage       runner
+                time limit  60 minutes
+  Deploy        start       bun run worker
+```
+
+Rows compared: 10 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 9 below it; 0 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's. The board's frame ends at web's secrets row; web's port and the worker follow it.
+
+### `settings-secrets-piped`
+
+- How: `run` of the CLI with no terminal, in shop's folder, linked to shop on prod-1; as `settings-secrets`.
+- Command: `zekno settings 2>&1 | cat`, exit status 0
+- Compared with: BuildSettings, panel 19 (New · Piped (G11) · STEP 1B)
+
+```text
+$ zekno settings 2>&1 | cat
+web	source.root	.
+web	build.builder	dockerfile
+web	build.dockerfile	Dockerfile
+web	build.stage	runner
+web	build.timeout	3600
+web	build.secrets	NPM_TOKEN
+web	networking.port	3000
+worker	source.root	.
+worker	build.builder	dockerfile
+worker	build.dockerfile	Dockerfile
+worker	build.stage	runner
+worker	build.timeout	3600
+worker	deploy.start	bun run worker
+```
+
+Rows compared: 0 the same, 0 differ. Not compared: 14 rows of the program above the board's frame and 0 below it; 7 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- (b) the board draws each tab as spaces; the program writes tabs. The words are the board's, and web's port and the worker's lines follow the board's frame.
+
+### `settings-secrets-unknown`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder, linked to shop on prod-1; web runs an image; `zekno settings set web.context .`.
+- Command: `zekno settings set web.context .`, exit status 2
+- Compared with: BuildSettings, panel 20 (Changed · A setting not known (G18) · STEP 1B)
+
+```text
+$ zekno settings set web.context .
+✖ There is no such setting.
+  The settings are image, root, builder, dockerfile, stage, build-timeout, build-network,
+  build-secrets, include, start, restart, memory, cpus, health, health-timeout, port, publish,
+  domains, secrets, plain.<NAME> and volumes.<name>.
+```
+
+Rows compared: 5 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's.
+
+## BuildStatus, step 1b
+
+`zekno rollback` to a deploy whose build read a secret set again since (G45) or removed since (G46). Panels 16 to 18 are step 2's.
+
+### `rollback-g45`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; deploys 4 and 6 made with no terminal, each from changed code, so shop runs deploy 6; NPM_TOKEN then set again to another marker; `zekno rollback --to 4`.
+- Command: `zekno rollback --to 4`, exit status 1
+- Compared with: BuildStatus, panel 14 (New · Set again since (G45) · STEP 1B)
+- Also compared with: BuildSecrets, panel 15 (New · a rollback after the secret changed · STEP 1B), its command 1
+
+```text
+$ zekno rollback --to 4
+  Rolling back shop to what deploy 4 ran.
+✖ NPM_TOKEN was set again after deploy 4 of shop was built, so prod-1 cannot reuse that build.
+  To go back to it, deploy that code again from a checkout. Nothing was signed.
+```
+
+Rows compared: 4 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+Rows compared with BuildSecrets, panel 15: 3 the same, 1 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 4 rows of the board's other commands or frames.
+
+```diff
++   Rolling back shop to what deploy 4 ran.
+```
+
+Differences from the board:
+
+- None against BuildStatus: the words and the order are the board's.
+- (b) the board draws G45 and G46 without `Rolling back shop to what deploy 4 ran.`, which BuildStatus draws before them.
+
+### `rollback-g46`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; deploys 4 and 6 made with no terminal, each from changed code, so shop runs deploy 6; then `zekno secret rm NPM_TOKEN`; `zekno rollback --to 4`.
+- Command: `zekno rollback --to 4`, exit status 1
+- Compared with: BuildStatus, panel 15 (New · Removed since (G46) · STEP 1B)
+- Also compared with: BuildSecrets, panel 15 (New · a rollback after the secret changed · STEP 1B), its command 2
+
+```text
+$ zekno rollback --to 4
+  Rolling back shop to what deploy 4 ran.
+✖ NPM_TOKEN was removed after deploy 4 of shop was built, so prod-1 cannot reuse that build.
+  To go back to it, deploy that code again from a checkout. Nothing was signed.
+```
+
+Rows compared: 4 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+Rows compared with BuildSecrets, panel 15: 3 the same, 1 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 4 rows of the board's other commands or frames.
+
+```diff
++   Rolling back shop to what deploy 4 ran.
+```
+
+Differences from the board:
+
+- None against BuildStatus: the words and the order are the board's.
+- (b) the board draws G45 and G46 without `Rolling back shop to what deploy 4 ran.`, which BuildStatus draws before them.
+
+## BuildAppScreens, step 1b
+
+H4 in the panel of "Remember this folder?" (J12), and the Build section's secrets row and its question (J16, J18). Panels 17 and 18 are step 2's.
+
+### `app-h4`
+
+- How: the app's store, effects and `AppView` at 100 by 30 (scene/app.ts), in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; NPM_TOKEN then named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile; `d` on Home, the window while H4 is open in the panel of "Remember this folder?".
+- Command: `zekno`, exit status 0
+- Compared with: BuildAppScreens, panel 15 (New · J12 · H4 with choice J-a (a) · STEP 1B)
+
+```text
+ ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
+ ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy            pre-alpha, unaudited
+
+ ╭─ Give NPM_TOKEN to the build of web? ────────────────────────────────────╮
+ │ A build that reads a secret and reaches the internet can send it         │
+ │ anywhere, and no signature prevents it.                                  │
+ │                                                                          │
+ │ It starts from node:22-slim by tag: whoever controls that tag can read   │
+ │ NPM_TOKEN during the build.                                              │
+ │                                                                          │
+ │ zekno asks once on this machine for each secret, service, app and        │
+ │ server.                                                                  │
+ │                                                                          │
+ │ y deploy  n do not deploy                                                │
+ ╰──────────────────────────────────────────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+
+
+
+
+ y deploy  n do not deploy
+```
+
+Rows compared: 30 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's, row by row.
+
+### `app-secrets-row`
+
+- How: the app's store, effects and `AppView` at 100 by 30 (scene/app.ts), in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; shop's screen, `e` for its settings, down to web's `secrets` row, Enter, NPM_TOKEN typed. The field's cursor, drawn in reverse, is drawn plain: the stored screens know no reverse look.
+- Command: `zekno`, exit status 0
+- Compared with: BuildAppScreens, panel 16 (New · J16, J18 · secrets in the Build section · STEP 1B)
+
+```text
+ ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
+ ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › settings            ● running deploy 6
+
+ ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+ │ web                                                                             zekno.app.json │
+ │ Build                                                                                          │
+ │   builder     Dockerfile                                                                       │
+ │   dockerfile  Dockerfile                                                                       │
+ │   stage       the last stage                                                                   │
+ │   time limit  30 minutes                                                                       │
+ │   network     internet                                                                         │
+ │ ❯ secrets     none                                                                             │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │ ╭────────────────────────────────────────────────────────────────────────────────────────────╮ │
+ │ │ Change a setting  web · build secrets                                                      │ │
+ │ │ ? Build secrets › NPM_TOKEN                                                                │ │
+ │ ╰────────────────────────────────────────────────────────────────────────────────────────────╯ │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+ enter next  esc back
+```
+
+Rows compared: 30 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's, row by row. The field's cursor, which Ink draws in reverse after `NPM_TOKEN`, is drawn plain.
+
+## BuildNewLinesLater, step 1b
+
+The rows of step 1b written after the approval of 2026-11-27 and approved on 2026-11-28 (T212): R12b, F4b, G22's note for a build with build secrets, and H20; H21 is F4b and R12b. BuildRunner's panels 24, 25, 28 and 29, BuildSettings' panel 18 and BuildSecrets' panels 18 and 19 draw the same rows and are compared here. Panel 13, K29's step 1b form, is a docs row, and panels 1 to 8 are step 1's docs rows; the docs are not drawn here. Panels 14 to 21 are step 2's.
+
+### `later-r12b`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{"outcome":"refused","reason":"docker_unchecked","docker":{"engine":"29.12.0","buildx":"0.39.1"}}`.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildNewLinesLater, panel 9 (New · R12b · the runner refuses: docker_unchecked · STEP 1B)
+- Also compared with: BuildRunner, panel 24 (New · the runner refuses a Docker it was not checked with · STEP 1B)
+- Also compared with: BuildSecrets, panel 19 (New · a docker newer than the check covered · STEP 1B), its command 1
+
+```text
+$ zekno deploy
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     1,204 files, 18 MB
+  largest   src 9 MB, public 6 MB, prisma 1 MB
+  left out  .next, node_modules (.dockerignore)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
+            .env, .env.local (they look like they hold secrets)
+  builds    web with Dockerfile, worker with Dockerfile
+  reads     web: API_URL
+            web: NPM_TOKEN (a build secret)
+            worker: API_URL
+! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
+  NPM_TOKEN during the build.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
+  time.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+  .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+  import .env.
+  .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
+  secret import .env.local.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+
+╭─ Deploy 7 ───────────────────────────────────────────────────╮
+│ app       shop                                               │
+│ server    prod-1                                             │
+│ from      zekno.app.json  2 services: web, worker            │
+│ builds    web with Dockerfile, worker with Dockerfile        │
+│ sends     1,204 files, 18 MB                                 │
+│ secrets   3                                                  │
+╰──────────────────────────────────────────────────────────────╯
+
+✔ Checked  ✔ Signed  ✔ Sent  ✖ Building  ○ Starting
+
+✖ The server's Docker is newer than this runner was checked with for build secrets.
+  Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once a
+  newer one is out.
+```
+
+Rows compared: 12 the same, 4 differ. Not compared: 23 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ │ builds    web with Dockerfile, worker with Dockerfile        │
+- │ builds    web and worker, one build with Dockerfile          │
++ │ secrets   3                                                  │
+- │ secrets   2                                                  │
+```
+
+Rows compared with BuildRunner, panel 24: 12 the same, 4 differ. Not compared: 23 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ │ builds    web with Dockerfile, worker with Dockerfile        │
+- │ builds    web and worker, one build with Dockerfile          │
++ │ secrets   3                                                  │
+- │ secrets   2                                                  │
+```
+
+Rows compared with BuildSecrets, panel 19: 15 the same, 26 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 8 rows of the board's other commands or frames.
+
+```diff
++ Sends this folder to prod-1  sealed, so only prod-1 can open it
++   files     1,204 files, 18 MB
++   largest   src 9 MB, public 6 MB, prisma 1 MB
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
++             .env, .env.local (they look like they hold secrets)
++   builds    web with Dockerfile, worker with Dockerfile
++   reads     web: API_URL
++             web: NPM_TOKEN (a build secret)
++             worker: API_URL
++ ! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
++   NPM_TOKEN during the build.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++ ! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
++   time.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+- ✖ prod-1 runs Docker 29.12.0, newer than this runner was checked with for build secrets.
+-   A build that reads a secret waits for a runner checked with that version: run zekno server update
+-   prod-1 once one is out, or take NPM_TOKEN off web's build secrets. Nothing was signed.
++ │ builds    web with Dockerfile, worker with Dockerfile        │
+- │ builds    web and worker, one build with Dockerfile          │
+```
+
+Differences from the board:
+
+- (b) `builds` names two builds, as `secrets-first-deploy` says why.
+- (b) `secrets 3`: NPM_TOKEN is a secret of shop that the deploy lists, as BuildSecrets' panel 4 counts it; this board and BuildRunner's panel 24 draw `secrets 2`.
+- (b) the summary above the board's frame is that of `summary-secret-later`.
+- (b) BuildSecrets' panel 19 draws F4b and R12b after one prompt; R12b's rows are the board's, and F4b is drawn by `later-f4b`.
+
+### `later-r12b-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{"outcome":"refused","reason":"docker_unchecked","docker":{"engine":"29.12.0","buildx":"0.39.1"}}`.
+- Command: `zekno deploy 2>&1 | cat`, exit status 1
+- Compared with: BuildRunner, panel 25 (New · the same, with no terminal · STEP 1B)
+- Also compared with: BuildSecrets, panel 19 (New · a docker newer than the check covered · STEP 1B), its command 3
+
+```text
+$ zekno deploy 2>&1 | cat
+Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
+Left out by .dockerignore: .next, node_modules.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
+web is built once, with Dockerfile.
+worker is built once, with Dockerfile.
+The build of web reads API_URL.
+The build of worker reads API_URL.
+The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
+during the build.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time
+.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+.env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret
+import .env`.
+.env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
+ecret import .env.local`.
+web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+The server's Docker is newer than this runner was checked with for build secrets. Nothing of this de
+ploy ran. Run zekno doctor to see its version, and update the runner once a newer one is out.
+```
+
+Rows compared: 2 the same, 0 differ. Not compared: 20 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+Rows compared with BuildSecrets, panel 19: 2 the same, 1 differ. Not compared: 20 rows of the program above the board's frame and 0 below it; 24 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
+```
+
+Differences from the board:
+
+- (b) with no terminal the summary's sentences (B29) come first, counted above the board's frame; the stop's words are the board's.
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+
+### `later-r12b-app`
+
+- How: the app's store, effects and `AppView` at 100 by 30 (scene/app.ts), in shop's folder, linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; web and the worker running; the runner's answer to `deploy` given in its place: `{"outcome":"refused","reason":"docker_unchecked","docker":{"engine":"29.12.0","buildx":"0.39.1"}}`; `d` on Home, the window once the deploy ended.
+- Command: `zekno`, exit status 0
+- Compared with: no panel of BuildNewLinesLater draws this state
+
+```text
+ ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
+ ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.4s
+
+   Sends this folder to prod-1  sealed, so only prod-1 can open it
+     files     1,204 files, 18 MB
+   ! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
+     NPM_TOKEN during the build.
+     To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+   ! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at
+     any time.
+     To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+
+   ╭─ Deploy 7 ───────────────────────────────────────────────────╮
+   │ app       shop                                               │
+   │ server    prod-1                                             │
+   │ from      ~/code/shop/zekno.app.json                         │
+   │ builds    web with Dockerfile, worker with Dockerfile        │
+   │ sends     1,204 files, 18 MB                                 │
+   │ secrets   3 (DATABASE_URL, NPM_TOKEN, SESSION_KEY)           │
+   │ replaces  deploy 6                                           │
+   ╰──────────────────────────────────────────────────────────────╯
+
+   ✔ Checked   ✔ Signed   ✔ Sent   ✖ Building   ○ Starting
+
+   ✖ The server's Docker is newer than this runner was checked with for build secrets.
+     Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once
+     a newer one is out.
+
+ o show Docker's output  esc back
+```
+
+Differences from the board:
+
+- (c) no board draws R12b in the app: the deploy panel at `✖ Building`, with R12b's words under it, as the app draws a runner's refusal. For the maintainer.
+
+### `later-f4b`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; prod-1's Docker then says 29.12.0, as `builder` tells zekno before signing.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildNewLinesLater, panel 10 (New · F4b · a Docker newer than the check covered, known before signing · STEP 1B)
+- Also compared with: BuildRunner, panel 28 (New · a Docker newer than the check covered · STEP 1B)
+- Also compared with: BuildSecrets, panel 19 (New · a docker newer than the check covered · STEP 1B), its command 1
+
+```text
+$ zekno deploy
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     1,204 files, 18 MB
+  largest   src 9 MB, public 6 MB, prisma 1 MB
+  left out  .next, node_modules (.dockerignore)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
+            .env, .env.local (they look like they hold secrets)
+  builds    web with Dockerfile, worker with Dockerfile
+  reads     web: API_URL
+            web: NPM_TOKEN (a build secret)
+            worker: API_URL
+! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
+  NPM_TOKEN during the build.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
+  time.
+  To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+  .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+  import .env.
+  .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
+  secret import .env.local.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+✖ prod-1 runs Docker 29.12.0, newer than this runner was checked with for build secrets.
+  A build that reads a secret waits for a runner checked with that version: run zekno server update
+  prod-1 once one is out, or take NPM_TOKEN off web's build secrets. Nothing was signed.
+```
+
+Rows compared: 4 the same, 21 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ Sends this folder to prod-1  sealed, so only prod-1 can open it
++   files     1,204 files, 18 MB
++   largest   src 9 MB, public 6 MB, prisma 1 MB
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
++             .env, .env.local (they look like they hold secrets)
++   builds    web with Dockerfile, worker with Dockerfile
++   reads     web: API_URL
++             web: NPM_TOKEN (a build secret)
++             worker: API_URL
++ ! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
++   NPM_TOKEN during the build.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++ ! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
++   time.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+```
+
+Rows compared with BuildRunner, panel 28: 4 the same, 21 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ Sends this folder to prod-1  sealed, so only prod-1 can open it
++   files     1,204 files, 18 MB
++   largest   src 9 MB, public 6 MB, prisma 1 MB
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
++             .env, .env.local (they look like they hold secrets)
++   builds    web with Dockerfile, worker with Dockerfile
++   reads     web: API_URL
++             web: NPM_TOKEN (a build secret)
++             worker: API_URL
++ ! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
++   NPM_TOKEN during the build.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++ ! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
++   time.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+```
+
+Rows compared with BuildSecrets, panel 19: 4 the same, 36 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 8 rows of the board's other commands or frames.
+
+```diff
++ Sends this folder to prod-1  sealed, so only prod-1 can open it
++   files     1,204 files, 18 MB
++   largest   src 9 MB, public 6 MB, prisma 1 MB
++   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
++             .env, .env.local (they look like they hold secrets)
++   builds    web with Dockerfile, worker with Dockerfile
++   reads     web: API_URL
++             web: NPM_TOKEN (a build secret)
++             worker: API_URL
++ ! The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read
++   NPM_TOKEN during the build.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++ ! The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any
++   time.
++   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+- 
+- ╭─ Deploy 7 ───────────────────────────────────────────────────╮
+- │ app       shop                                               │
+- │ server    prod-1                                             │
+- │ from      zekno.app.json  2 services: web, worker            │
+- │ builds    web and worker, one build with Dockerfile          │
+- │ sends     1,204 files, 18 MB                                 │
+- │ secrets   3                                                  │
+- ╰──────────────────────────────────────────────────────────────╯
+- 
+- ✔ Checked  ✔ Signed  ✔ Sent  ✖ Building  ○ Starting
+- 
+- ✖ The server's Docker is newer than this runner was checked with for build secrets.
+-   Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once a
+-   newer one is out.
+```
+
+Differences from the board:
+
+- (b) at a terminal the summary comes first, then the stop, as every stop found after the summary does (step 1's `runner-old-version`); the board draws the stop alone. The summary's rows are those of `summary-secret-later`, and the stop's words are the board's.
+- (b) against BuildSecrets' panel 19: F4b stops before signing, so R12b's frame, which that panel draws after F4b, does not follow.
+
+### `later-f4b-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; prod-1's Docker then says 29.12.0.
+- Command: `zekno deploy 2>&1 | cat`, exit status 1
+- Compared with: BuildRunner, panel 29 (New · the same, with no terminal · STEP 1B)
+- Also compared with: BuildSecrets, panel 19 (New · a docker newer than the check covered · STEP 1B), its command 2
+
+```text
+$ zekno deploy 2>&1 | cat
+Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
+Left out by .dockerignore: .next, node_modules.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
+web is built once, with Dockerfile.
+worker is built once, with Dockerfile.
+The build of web reads API_URL.
+The build of worker reads API_URL.
+The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
+during the build.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time
+.
+To pin it, write node:22-slim@sha256:<digest> in its FROM line.
+.env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret
+import .env`.
+.env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
+ecret import .env.local`.
+web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+prod-1 runs Docker 29.12.0, newer than this runner was checked with for build secrets. A build that
+reads a secret waits for a runner checked with that version: run `zekno server update prod-1` once o
+ne is out, or take NPM_TOKEN off web's build secrets. Nothing was signed.
+```
+
+Rows compared: 4 the same, 19 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
++ Left out by .dockerignore: .next, node_modules.
++ Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
++ secrets.
++ web is built once, with Dockerfile.
++ worker is built once, with Dockerfile.
++ The build of web reads API_URL.
++ The build of worker reads API_URL.
++ The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
++ during the build.
++ To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++ The Dockerfile of worker starts from node:22-slim, a tag that can point to another image at any time
++ .
++ To pin it, write node:22-slim@sha256:<digest> in its FROM line.
++ .env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret
++ import .env`.
++ .env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
++ ecret import .env.local`.
++ web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+```
+
+Rows compared with BuildSecrets, panel 19: 3 the same, 1 differ. Not compared: 20 rows of the program above the board's frame and 0 below it; 23 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
+```
+
+Differences from the board:
+
+- (b) with no terminal the summary's sentences (B29) come first, counted above the board's frame; the stop's words are the board's.
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+
+### `later-g22`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1, nothing deployed; NPM_TOKEN named in web's build secrets, set on prod-1 to a marker, and read by the Dockerfile; `zekno settings compose`.
+- Command: `zekno settings compose`, exit status 0
+- Compared with: BuildNewLinesLater, panel 11 (New · G22 · settings compose, a build with build secrets · STEP 1B)
+- Also compared with: BuildSettings, panel 18 (New · zekno settings compose, a build with build secrets (G22) · STEP 1B)
+
+```text
+$ zekno settings compose
+services:
+  "web":
+    image: "zekno.invalid/shop:<made at deploy>"
+    pull_policy: "never"
+    expose: ["3000"]
+    environment:
+      "DATABASE_URL": "${DATABASE_URL}"
+      "SESSION_KEY": "${SESSION_KEY}"
+      "API_URL": "https://api.shop.example.com"
+      "NODE_ENV": "production"
+      "PORT": "3000"
+  "worker":
+    image: "zekno.invalid/shop:5b86247429807a4cb7fefe9bc468e061666aa610038c0e1cb2245369bd09777f"
+    pull_policy: "never"
+    command: ["bun", "run", "worker"]
+    environment:
+      "DATABASE_URL": "${DATABASE_URL}"
+      "API_URL": "https://api.shop.example.com"
+      "NODE_ENV": "production"
+
+  web's image name is made at deploy, from the versions of its build secrets on prod-1.
+  worker's image name comes from the code in this folder. A fresh build, made from any machine,
+  changes it.
+```
+
+Rows compared: 7 the same, 15 differ. Not compared: 0 rows of the program above the board's frame and 2 below it; 0 rows of the board's other commands or frames.
+
+```diff
++     expose: ["3000"]
++     environment:
++       "DATABASE_URL": "${DATABASE_URL}"
++       "SESSION_KEY": "${SESSION_KEY}"
++       "API_URL": "https://api.shop.example.com"
++       "NODE_ENV": "production"
++       "PORT": "3000"
++   "worker":
++     image: "zekno.invalid/shop:5b86247429807a4cb7fefe9bc468e061666aa610038c0e1cb2245369bd09777f"
++     pull_policy: "never"
++     command: ["bun", "run", "worker"]
++     environment:
++       "DATABASE_URL": "${DATABASE_URL}"
++       "API_URL": "https://api.shop.example.com"
++       "NODE_ENV": "production"
+```
+
+Rows compared with BuildSettings, panel 18: 7 the same, 15 differ. Not compared: 0 rows of the program above the board's frame and 2 below it; 0 rows of the board's other commands or frames.
+
+```diff
++     expose: ["3000"]
++     environment:
++       "DATABASE_URL": "${DATABASE_URL}"
++       "SESSION_KEY": "${SESSION_KEY}"
++       "API_URL": "https://api.shop.example.com"
++       "NODE_ENV": "production"
++       "PORT": "3000"
++   "worker":
++     image: "zekno.invalid/shop:5b86247429807a4cb7fefe9bc468e061666aa610038c0e1cb2245369bd09777f"
++     pull_policy: "never"
++     command: ["bun", "run", "worker"]
++     environment:
++       "DATABASE_URL": "${DATABASE_URL}"
++       "API_URL": "https://api.shop.example.com"
++       "NODE_ENV": "production"
+```
+
+Differences from the board:
+
+- (b) the board's frame draws web's `image` and `pull_policy` lines only; the program writes web's whole service, then the worker's, as step 1's `new-g22` does.
+- (c) the worker's build reads no build secret, so its image line has its key, the walk's, and step 1's note (`worker's image name comes from the code in this folder. …`) follows web's; the board draws web's only. For the maintainer.
+
+### `later-h20`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; the Dockerfile's first line then `# syntax=docker/dockerfile:1`.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildNewLinesLater, panel 12 (New · H20 · a # syntax= line in a build that reads a secret · STEP 1B)
+- Also compared with: BuildSecrets, panel 18 (New · a # syntax= line in a build that reads a secret · STEP 1B), its command 1
+
+```text
+$ zekno deploy
+✖ The build of web reads NPM_TOKEN, and its Dockerfile has a # syntax= line (line 1).
+  A build that reads a secret uses only the Dockerfile version built into prod-1's Docker. Remove
+  that line, then deploy again. Nothing was signed.
+```
+
+Rows compared: 4 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+Rows compared with BuildSecrets, panel 18: 4 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 4 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's. H20 is said before the summary, as the board draws it.
+
+### `later-h20-plain`
+
+- How: `run` of the CLI with no terminal, in shop's folder; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; the Dockerfile's first line then `# syntax=docker/dockerfile:1`.
+- Command: `zekno deploy 2>&1 | cat`, exit status 1
+- Compared with: BuildSecrets, panel 18 (New · a # syntax= line in a build that reads a secret · STEP 1B), its command 2
+
+```text
+$ zekno deploy 2>&1 | cat
+The build of web reads NPM_TOKEN, and its Dockerfile has a # syntax= line (line 1). A build that rea
+ds a secret uses only the Dockerfile version built into prod-1's Docker. Remove that line, then depl
+oy again. Nothing was signed.
+```
+
+Rows compared: 3 the same, 1 differ. Not compared: 1 rows of the program above the board's frame and 0 below it; 4 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
+
+### `later-h20-app`
+
+- How: the app's store, effects and `AppView` at 100 by 30 (scene/app.ts), in shop's folder, linked to shop on prod-1; shop's build reads NPM_TOKEN since its first deploy (y at B24 and H4), set on prod-1 to a marker; shop runs deploy 6; the code changed since; web and the worker running; the Dockerfile's first line then `# syntax=docker/dockerfile:1`; `d` on Home, the window once the deploy ended.
+- Command: `zekno`, exit status 0
+- Compared with: no panel of BuildNewLinesLater draws this state
+
+```text
+ ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
+ ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.0s
+
+   ╭─ Deploy ─────────────────────────────────────────────────────╮
+   │ app       shop                                               │
+   │ server    prod-1                                             │
+   │ from      ~/code/shop/zekno.app.json                         │
+   │ secrets   none                                               │
+   ╰──────────────────────────────────────────────────────────────╯
+
+   ✖ Checked   ○ Signed   ○ Sent   ○ Starting
+
+   ✖ The build of web reads NPM_TOKEN, and its Dockerfile has a # syntax= line (line 1).
+     A build that reads a secret uses only the Dockerfile version built into prod-1's Docker.
+     Remove that line, then deploy again. Nothing was signed.
+
+
+
+
+
+
+
+
+
+
+
+
+
+ o show Docker's output  esc back
+```
+
+Differences from the board:
+
+- (c) no board draws H20 in the app: the deploy panel at `✖ Checked`, with H20's words under it, as part C's stops are drawn there. Its panel reads `secrets none`, since nothing was listed before the stop, and its keys offer `o show Docker's output`, though nothing was built. For the maintainer.
