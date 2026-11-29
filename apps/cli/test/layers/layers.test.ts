@@ -7,11 +7,10 @@
  * "Which way imports point", the folder templates/ by
  * specs/012-templates/plan.md, "Which way imports point", the folder
  * domains/ by specs/015-domains-https/plan.md, "Structure Decision", and the
- * folders git/, pack/ and dockerfile/ by specs/016-build-from-source,
- * contracts/cli.md CL14. Rule 5,
+ * folders git/, pack/, dockerfile/ and railpack/ by
+ * specs/016-build-from-source, contracts/cli.md CL14. Rule 5,
  * nothing cli/cli.ts imports statically loads Ink or React, is the walk of
  * main.ts's static imports in test/asking/asking.test.ts.
- *
  * Imports are read with Bun's own parser (`Bun.Transpiler`, `scanImports`)
  * from every .ts and .tsx file of apps/cli/src. Nothing is run or imported.
  * What would let a breach pass unseen is refused too (review R1): a file of
@@ -69,6 +68,7 @@ const LAYOUT = [
   "pack",
   "profile",
   "project",
+  "railpack",
   "secrets",
   "server",
   "settings",
@@ -299,6 +299,7 @@ const BASE = [
   "git",
   "pack",
   "dockerfile",
+  "railpack",
 ]
 
 /**
@@ -348,7 +349,7 @@ const RULES: { rule: string; breaks(edge: Edge): boolean }[] = [
       ["ui", "app", "asking", "commands"].includes(folderOf(edge.to)),
   },
   {
-    rule: "3. shared/, server/, project/, profile/, secrets/, settings/, templates/, version/, domains/, git/, pack/ and dockerfile/ import nothing from app/, commands/, asking/ or ops/, and from ui/ only ui/types.ts.",
+    rule: "3. shared/, server/, project/, profile/, secrets/, settings/, templates/, version/, domains/, git/, pack/, dockerfile/ and railpack/ import nothing from app/, commands/, asking/ or ops/, and from ui/ only ui/types.ts.",
     breaks: (edge) =>
       BASE.includes(folderOf(edge.from)) &&
       (["app", "commands", "asking", "ops"].includes(folderOf(edge.to)) ||
@@ -408,7 +409,6 @@ const strayTargets = (edges: readonly Edge[]): string[] =>
  * through by loosening a rule.
  */
 const EXCEPTIONS: readonly { from: string; to: string; why: string }[] = []
-
 const excepted = (edge: Edge): boolean =>
   EXCEPTIONS.some(
     (exception) => exception.from === edge.from && exception.to === edge.to

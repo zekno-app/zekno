@@ -89,6 +89,16 @@ jobs:
           ZEKNO_MACOS_PLAN: ${{ needs.macos.outputs.plan }}
         run: bun --no-env-file apps/runner/test/support/linux-server/run-checks.ts --job checks --engine "$ENGINE" --store "$STORE"
 
+      # R6, once per run, whatever the checks above did: Railpack's newest release has a file for
+      # each of the four systems. pin.ts checks each against the release's checksums.txt and prints
+      # the record the maintainer compares with their own at M3 (apps/cli/test/support/railpack).
+      # A record, like the other R checks before the pin exists: the tool has not met the real
+      # release yet, so what it finds is read, and does not fail the leg, until T216 writes the pin.
+      - name: Railpack's release (R6)
+        if: ${{ !cancelled() && matrix.engine == 'floor' && matrix.store == 'containerd' }}
+        continue-on-error: true
+        run: bun --no-env-file apps/cli/test/support/railpack/pin.ts latest
+
       # Removes what the run made, by exact name, and says whether the machine is as before up.
       - name: Remove the stand-in
         if: always()
