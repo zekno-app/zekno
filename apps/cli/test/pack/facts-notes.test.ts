@@ -70,8 +70,15 @@ describe("which notes show again (choice B-a (b), D4)", () => {
         path: "certs/server.key",
         service: "web",
         kind: "private_key",
+        include: [],
       },
-      { id: "B8", path: "id_rsa", service: "web", kind: "private_key" },
+      {
+        id: "B8",
+        path: "id_rsa",
+        service: "web",
+        kind: "private_key",
+        include: [],
+      },
     ])
     expect(ids(flat(second).notes)).toEqual([
       ...["B7", "B7", "B8", "B8", "B11", "B20", "B20"],
@@ -221,6 +228,7 @@ describe("several folders sent (D5)", () => {
             path: "deploy.pem",
             service: "api",
             kind: "private_key",
+            include: [],
           },
         ],
       },

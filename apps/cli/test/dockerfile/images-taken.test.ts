@@ -3,8 +3,9 @@
  * (specs/016-build-from-source, security-review.md S2-1, decided on
  * 2026-11-30; design/lines.md, "Written on 2026-11-29", part C, H3 (a),
  * H4a (a) and B14 (a); FR-037f, FR-042a): each image named without a digest
- * in a `COPY --from` or a mount's `from` of the stages built, once, in the
- * order the Dockerfile names it, with how the build takes it in. A stage, a
+ * in a `COPY --from` or a mount's `from` of the stages built, once for each
+ * way it is taken in (2026-12-01), in the order the Dockerfile names it,
+ * with how the build takes it in. A stage, a
  * digest, `scratch` and a stage that is not built name none; an `ONBUILD`
  * line is not read (plan.md item 17). Only the lists are checked, never
  * words.
@@ -63,13 +64,14 @@ describe("S2-1: the images a step copies from or mounts by tag", () => {
     ).toEqual([])
   })
 
-  test("a repeat: once, as the Dockerfile first takes it in", () => {
+  test("a repeat: once for each way it is taken in, one line for each place to pin, in the order of the file (2026-12-01)", () => {
     expect(
       check(
         `FROM node@sha256:${HEX} AS deps\nRUN --mount=from=ghcr.io/acme/tools:1.0,target=/t true\nFROM node@sha256:${HEX}\nCOPY --from=deps /a /b\nCOPY --from=ghcr.io/acme/tools:1.0 /c /d\nRUN --mount=from=ghcr.io/acme/tools:1.0,target=/t true\nCOPY --from=ghcr.io/acme/helper:1 /e /f\nCOPY --from=ghcr.io/acme/helper:1 /g /h\n`
       ).taken
     ).toEqual([
       { image: "ghcr.io/acme/tools:1.0", use: "mount" },
+      { image: "ghcr.io/acme/tools:1.0", use: "copy" },
       { image: "ghcr.io/acme/helper:1", use: "copy" },
     ])
   })
@@ -97,6 +99,17 @@ describe("S2-1: the images a step copies from or mounts by tag", () => {
     )
     expect(read.unpinned.map(({ image }) => image)).toEqual(["node:22-slim"])
     expect(read.taken).toEqual([{ image: "node:22-slim", use: "copy" }])
+  })
+
+  test("an image both copied from and mounted, neither a base: one for each (2026-12-01)", () => {
+    expect(
+      check(
+        `FROM node@sha256:${HEX}\nCOPY --from=node:22-slim /usr/local/bin/node /n\nRUN --mount=from=node:22-slim,target=/m true\n`
+      ).taken
+    ).toEqual([
+      { image: "node:22-slim", use: "copy" },
+      { image: "node:22-slim", use: "mount" },
+    ])
   })
 
   test("two --from flags, or a mount's from after a space: the image listed, whichever BuildKit would take (review of 2026-11-30; how BuildKit reads them is not checked)", () => {

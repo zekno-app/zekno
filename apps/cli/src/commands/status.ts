@@ -5,7 +5,7 @@ import { locateServer, readStatus, stateOf } from "../ops/status"
 import { appBuildLines, type AppBuildLines } from "../ops/status-builds"
 import { sanitize } from "../server/sanitize"
 import { lineText, type BuildLine, type LineOf } from "../shared/build-lines"
-import { G30Parts } from "../shared/build-status-words"
+import { G30Parts, G48Parts } from "../shared/build-status-words"
 import { RUNNER_RELEASE } from "../version/runner-release"
 import { domainPlain, E2 } from "../domains/words"
 import {
@@ -44,12 +44,10 @@ const SET_IN = 2
 
 /**
  * G30 at a terminal: the deploy in the text colour, then how its build ended
- * after a red `✖`, never colour alone (board `BuildStatus`); its id alone
- * for a connection this machine lost, which its row has no words for yet.
+ * after a red `✖`, never colour alone (board `BuildStatus`).
  */
 function endedCells(ended: LineOf<"G30">): Cell[] {
   const parts = G30Parts(ended)
-  if (parts === undefined) return [plainCell(shown(ended))]
   return [
     plainCell(`${parts.deploy} `),
     { text: sanitize(parts.ended), mark: "✖", tone: "danger" },
@@ -57,10 +55,25 @@ function endedCells(ended: LineOf<"G30">): Cell[] {
 }
 
 /**
+ * G48 at a terminal: the deploy in the text colour, then its phase after a
+ * `●` in the colour of a state not settled yet, as 015's `● waiting` of a
+ * domain is drawn, then the time it has built.
+ */
+function buildingCells(building: LineOf<"G48">): Cell[] {
+  const { deploy, phase, time } = G48Parts(building)
+  return [
+    plainCell(`${deploy} `),
+    { text: phase, mark: "●", tone: "warning" },
+    ...(time === undefined ? [] : [plainCell(` ${time}`)]),
+  ]
+}
+
+/**
  * The lines under one built app (specs/016-build-from-source, contracts/cli.md
  * CL9; board `BuildStatus`; tasks T147): at a terminal, each build of the
  * deploy that runs, G28 for each service it serves and then G29 dim, the
- * server's word, then G30 when the latest build failed, each set in by two,
+ * server's word, then G30 when the latest build failed, then G48 while a
+ * deploy of the app still builds (2026-12-01), each set in by two,
  * G29 going on under its first word when it is wider than the window; with
  * no terminal, the G32 lines.
  */
@@ -72,6 +85,8 @@ function buildLines(deps: Deps, lines: AppBuildLines): void {
   }
   if (lines.ended !== null)
     deps.ui.line(undefined, endedCells(lines.ended), SET_IN)
+  if (lines.building !== null)
+    deps.ui.line(undefined, buildingCells(lines.building), SET_IN)
   for (const plain of lines.plain) deps.ui.line(plain)
 }
 

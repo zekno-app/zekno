@@ -8,22 +8,23 @@
  * keeps (G43) or whose kept image changed (G44), found by the runner or
  * before signing, and one whose build read a secret set again (G45) or
  * removed (G46) since, found before signing (step 1b; T203); and G47,
- * `pack_missing` to a rollback, or to a deploy, that sends no code. Split
- * from build-words.ts by subject. Each sentence is its row's, word for word;
+ * `pack_missing` to a rollback, or to a deploy, that sends no code; and G48,
+ * a build of the app still under way (approved on 2026-12-01). Split from
+ * build-words.ts by subject. Each sentence is its row's, word for word;
  * test/shared/build-status-words.test.ts and build-forms.test.ts pin each
  * one against lines.md. G30's words for each reason, G43's form for a
  * deploy whose build failed and G47 were approved on 2026-11-30.
  *
  * Forms lines.md has no words for are said as the code says them, each
- * named where it is written: G30 for a connection this machine lost, a
- * record whose cache was not used, a record with no base or with several. A record
+ * named where it is written: a record whose cache was not used, a record
+ * with no base or with several. A record
  * holds only fields core holds to a pattern (CO14); `zekno status` cleans
  * every line it shows all the same.
  */
 import type { BuildRecord, BuildReason } from "@workspace/core"
 
 import type { LineOf } from "./build-lines"
-import { andList, NOTHING_SIGNED, refusal } from "./build-words"
+import { andList, builtOf, NOTHING_SIGNED, refusal } from "./build-words"
 import { clockTime } from "./time"
 
 /** The builder as G28 names it, as the settings' rows say it (G10). */
@@ -102,10 +103,10 @@ export function G29({ server, record }: LineOf<"G29">): string {
 /**
  * How a build ended, as G30 says it after `build failed:`, for each reason
  * the runner gives (lines.md, "Written on 2026-11-28", approved on
- * 2026-11-30, beside the two approved before). A connection this machine
- * lost has no words yet, so its line is said by its id (FR-092).
+ * 2026-11-30, beside the two approved before). A dropped connection never
+ * ends a build, so it has no line (approved on 2026-12-01).
  */
-const ENDED_WORDS: Partial<Record<LineOf<"G30">["ended"], string>> = {
+const ENDED_WORDS: Record<LineOf<"G30">["ended"], string> = {
   step_failed: "a step failed",
   out_of_memory: "out of memory",
   out_of_disk: "out of disk",
@@ -119,27 +120,57 @@ const ENDED_WORDS: Partial<Record<LineOf<"G30">["ended"], string>> = {
 
 /**
  * G30's two parts, as a terminal draws them: the deploy in the text colour,
- * then how it ended after a red `✖`. Undefined for a reason G30 has no words
- * for yet.
+ * then how it ended after a red `✖`.
  */
-export function G30Parts({
+export const G30Parts = ({
   deploy,
   ended,
-}: LineOf<"G30">): { deploy: string; ended: string } | undefined {
-  const how = ENDED_WORDS[ended]
-  return how === undefined
-    ? undefined
-    : { deploy: `deploy ${deploy}`, ended: `build failed: ${how}` }
-}
+}: LineOf<"G30">): { deploy: string; ended: string } => ({
+  deploy: `deploy ${deploy}`,
+  ended: `build failed: ${ENDED_WORDS[ended]}`,
+})
 
 /**
  * G30: how the app's latest build ended, `deploy 8  ✖ build failed: out of
  * memory`, or `… the runner restarted` (written after the approval of
  * 2026-11-27), which `zekno status` sets in by two under the app.
  */
-export function G30(line: LineOf<"G30">): string | undefined {
+export function G30(line: LineOf<"G30">): string {
   const parts = G30Parts(line)
-  return parts === undefined ? undefined : `${parts.deploy}  ✖ ${parts.ended}`
+  return `${parts.deploy}  ✖ ${parts.ended}`
+}
+
+/** What G48 says of each phase after its `●` (approved on 2026-12-01). */
+const PHASE_WORDS: Record<LineOf<"G48">["phase"], string> = {
+  building: "building",
+  stopping: "stopping its build",
+  starting: "starting after its build",
+}
+
+/**
+ * G48's parts, as a terminal draws them: the deploy in the text colour, the
+ * phase after a `●`, then, while it builds, the time it has built of its
+ * limit as D19's live line words it (`builtOf`); none in the other phases.
+ */
+export function G48Parts({ deploy, seconds, limit, phase }: LineOf<"G48">): {
+  deploy: string
+  phase: string
+  time?: string
+} {
+  const said = { deploy: `deploy ${deploy}`, phase: PHASE_WORDS[phase] }
+  return phase === "building"
+    ? { ...said, time: builtOf(seconds, limit) }
+    : said
+}
+
+/**
+ * G48 (found beside the list, approved on 2026-12-01): a build of the app
+ * still under way, `deploy 7  ● building  4 of 30 minutes`, which `zekno
+ * status` sets in by two under the app, after G28 to G30.
+ */
+export function G48(line: LineOf<"G48">): string {
+  const { deploy, phase, time } = G48Parts(line)
+  return `${deploy}  ● ${phase}${time === undefined ? "" : `  ${time}`}`
 }
 
 /**
@@ -175,7 +206,7 @@ export const G32Failed = (input: {
   app: string
   service: string
   deploy: number
-  reason: BuildReason | "dropped"
+  reason: BuildReason
 }): string =>
   [
     "build",
@@ -184,6 +215,24 @@ export const G32Failed = (input: {
     String(input.deploy),
     "failed",
     input.reason,
+  ].join("\t")
+
+/**
+ * G32 with no terminal, a build still under way (G48, approved on
+ * 2026-12-01): `build`, the app, the service, the deploy, the phase, then
+ * the seconds and the limit as the runner gives them.
+ */
+export const G32Building = (
+  input: { app: string; service: string } & LineOf<"G48">
+): string =>
+  [
+    "build",
+    input.app,
+    input.service,
+    String(input.deploy),
+    input.phase,
+    String(input.seconds),
+    String(input.limit),
   ].join("\t")
 
 /** The way back, found before signing and by the runner, as G45 words it. */

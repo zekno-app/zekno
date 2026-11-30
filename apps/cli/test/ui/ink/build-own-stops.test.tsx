@@ -55,6 +55,18 @@ const STOPS: Error[] = [
   }),
   new ImageNameStop({ id: "dockerfile_no_stage", service: "web" }),
   new BuildStop({ id: "C1a", pieces: 76, bound: 64, folders: 3 }),
+  // lines.md's long build.dockerfile path: the first sentence shortened by C7's rule (2026-12-01).
+  new IgnoreStop({
+    id: "ignore_pattern",
+    why: "class",
+    file: "services/payments/api/docker/production.Dockerfile.dockerignore",
+    at: 4,
+  }),
+  new DockerfileStop({
+    id: "dockerfile_heredoc",
+    file: "services/payments/api/docker/production.Dockerfile",
+    at: 12,
+  }),
 ]
 
 describe("at a terminal: as part C's stops", () => {
@@ -92,6 +104,13 @@ describe("at a terminal: as part C's stops", () => {
       expect({ first, found: at >= 0 }).toEqual({ first, found: true })
       expect(lines[at + 1]).toStartWith("  ")
     }
+    // The long path's forms: their row's first sentence of 2026-12-01, alone on one line with its mark.
+    expect(lines).toContain(
+      "✖ zekno cannot read line 4 of services/…/production.Dockerfile.dockerignore exactly as Docker does."
+    )
+    expect(lines).toContain(
+      "✖ services/payments/…/production.Dockerfile has a line zekno cannot read as Docker does (line 12)."
+    )
     // Every line within the window; the rest's words in order, without backticks.
     for (const line of lines) expect([...line].length).toBeLessThanOrEqual(100)
     expect(lines.join(" ").replace(/\s+/g, " ")).toContain(

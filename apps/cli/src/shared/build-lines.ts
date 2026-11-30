@@ -21,7 +21,12 @@
  * (D1, D7, D8's time) and the settings' row labels (G1 to G11, G14, J13 to
  * J18) are drawn by the screens from the deploy's stage and the settings.
  */
-import type { Arch, BuildReason, BuildRecord } from "@workspace/core"
+import type {
+  AppBuildsAnswer,
+  Arch,
+  BuildReason,
+  BuildRecord,
+} from "@workspace/core"
 
 import { CliError, WrongInput } from "../cli/errors"
 import { sentenceOf } from "./build-text"
@@ -108,7 +113,8 @@ interface BuildLineValues {
   }
   B6: { file: string; paths: string[] }
   B7: { path: string }
-  B8: { path: string; service: string; kind: SecretKind }
+  /** `include`: the service's `source.include` as the file holds it, cleaned, which its advice keeps (approved on 2026-12-01). */
+  B8: { path: string; service: string; kind: SecretKind; include: string[] }
   B9: { builds: BuildGroup[] }
   /** The plain variables each build reads, names only (FR-072b). */
   B10: { reads: { service: string; names: string[] }[] }
@@ -226,8 +232,8 @@ interface BuildLineValues {
   E3: { step: string; error: string; lines: string[] }
   E4: { shown: number; total: number }
   E6: Fixed
-  /** A `COPY` or `ADD` of a file zekno's own rule left out. */
-  E7: Failed & { path: string; kind: SecretKind }
+  /** A `COPY` or `ADD` of a file zekno's own rule left out; `include` as B8's, as the deploy that failed read it. */
+  E7: Failed & { path: string; kind: SecretKind; include: string[] }
   E8: Failed
   /** The build's time limit, in seconds. */
   E9: Failed & { limit: number }
@@ -287,8 +293,8 @@ interface BuildLineValues {
   /** `built`: the record's time. */
   G28: { service: string; built: string; builder: "dockerfile" }
   G29: { server: string; record: BuildRecord }
-  /** How the latest build ended; `dropped`, a connection this machine lost. */
-  G30: { deploy: number; ended: BuildReason | "dropped" }
+  /** How the latest build ended, by the runner's reason: a dropped connection never ends a build (approved on 2026-12-01). */
+  G30: { deploy: number; ended: BuildReason }
   G33: { engine: string; arch: Arch }
   /** `none`: no Docker at all (`no_docker`), said in its form of 2026-11-28. */
   G34: { server: string; engine: string; none?: boolean }
@@ -317,6 +323,10 @@ interface BuildLineValues {
   G44: { server: string; deploy: number; found: "runner" | "before_signing" }
   /** `pack_missing` to a rollback that names no image of the builds it signed, or to a deploy that signed no build. */
   G47: { server: string; to: "rollback" | "deploy" }
+  /** A build of the app still under way, as `builds` says (`building`); `seconds` and `limit` as the runner gives them (2026-12-01). */
+  G48: Omit<NonNullable<AppBuildsAnswer["building"]>, "sequence"> & {
+    deploy: number
+  }
 
   // J. The full-screen app.
   J10: Fixed

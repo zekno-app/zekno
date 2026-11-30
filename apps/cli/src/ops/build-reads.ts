@@ -115,9 +115,11 @@ export function buildReads(input: BuildReadsInput): BuildReads {
   ])
   const chosen = new Map<string, string>()
   const notGiven: LineOf<"B16" | "B17" | "B19">[] = []
+  // B19's advice names the whole list, in the file's order (approved on 2026-12-01).
+  const listed = [...(settings.build?.secrets ?? [])]
   for (const name of declaredArgs(input.reading)) {
     if (secrets.has(name)) {
-      notGiven.push({ id: "B19", service, name, app, secrets: given })
+      notGiven.push({ id: "B19", service, name, app, secrets: listed })
       continue
     }
     const value = values.get(name)

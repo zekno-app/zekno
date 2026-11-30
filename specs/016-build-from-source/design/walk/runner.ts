@@ -73,8 +73,9 @@ export const RUNNER: Scene[] = [
     docker: { engine: "28.5.0", buildx: "0.34.1" },
   }),
   ...refusal("runner-no-plugin", 3, 4, "no_build_plugin"),
+  // The runner's floor: 3 GiB since 2026-11-30 (core's `LIMITS.diskFloorBytes`), which R14 says as 3 GB.
   ...refusal("runner-low-disk", 3, 5, "low_disk", {
-    disk: { free: 1_400_000_000, floor: 2_000_000_000 },
+    disk: { free: 1_400_000_000, floor: 3 * 1024 ** 3 },
   }),
   {
     name: "runner-old-version",

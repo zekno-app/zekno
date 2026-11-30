@@ -41,7 +41,7 @@ const FAILED = { service: "web", server: "prod-1", app: "shop", running: 6 }
 const LEADS: FailedLead[] = [
   { id: "E1", ...FAILED },
   { id: "E2", service: "web", server: "prod-1", app: "shop" },
-  { id: "E7", ...FAILED, path: ".env", kind: "secrets" },
+  { id: "E7", ...FAILED, path: ".env", kind: "secrets", include: [] },
   { id: "E8", ...FAILED },
   { id: "E9", ...FAILED, limit: 1800 },
   { id: "E10", ...FAILED },
@@ -105,8 +105,13 @@ describe("E1, E2, E7 to E13 and E20: each lead and its line of what to do (T145,
     expect(e8).not.toContain("zekno status")
     expect(e8).not.toContain("shop among them")
     expect(
-      failedWords({ id: "E7", ...FAILED, path: "id_rsa", kind: "private_key" })
-        .next
+      failedWords({
+        id: "E7",
+        ...FAILED,
+        path: "id_rsa",
+        kind: "private_key",
+        include: [],
+      }).next
     ).toContain(
       "it looks like a private key. To send it, run `zekno settings set web.include id_rsa`"
     )

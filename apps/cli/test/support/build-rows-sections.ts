@@ -23,9 +23,10 @@ const LINES = readFileSync(
   "utf8"
 ).split("\n")
 
-/** The headings of the two sections. */
+/** The headings of the two sections, and of the section written on 2026-12-01, approved as written ("Follow your picks"). */
 export const ON_28 = "## Written on 2026-11-28"
 export const ON_29 = "## Written on 2026-11-29"
+export const ON_1201 = "## Written on 2026-12-01"
 
 /** The cells of a table line, trimmed: lines.md escapes no `|`. */
 const cellsOf = (line: string): string[] =>

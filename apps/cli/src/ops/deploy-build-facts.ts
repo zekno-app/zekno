@@ -24,6 +24,7 @@ import {
 import { limitsOf } from "../pack/limits"
 import { notesKept } from "../profile/agreed"
 import type { Server } from "../profile/profile"
+import { sanitize } from "../server/sanitize"
 import { gitTop } from "../settings/build-reach"
 import type { Settings, SettingsRead } from "../settings/types"
 import {
@@ -40,15 +41,11 @@ function factsBuildOf(group: Group): Omit<FactsBuild, "folder" | "key"> {
     dockerfile: first.dockerfile,
     network: first.network === "none" ? "none" : "internet",
     args: first.reads.args,
-    notGiven: first.reads.notGiven.map((line) => ({
-      name: line.name,
-      why:
-        line.id === "B16"
-          ? "builder"
-          : line.id === "B17"
-            ? "reserved"
-            : "secret",
-    })),
+    notGiven: first.reads.notGiven.map((line) =>
+      line.id === "B19"
+        ? { name: line.name, why: "secret", listed: line.secrets }
+        : { name: line.name, why: line.id === "B16" ? "builder" : "reserved" }
+    ),
     onlyApp: group.members.flatMap(({ reads }) =>
       reads.onlyApp === null
         ? []
@@ -57,6 +54,8 @@ function factsBuildOf(group: Group): Omit<FactsBuild, "folder" | "key"> {
     unpinned: first.unpinned,
     taken: first.taken,
     secrets: first.reads.secrets,
+    // B8's advice keeps the paths already there (2026-12-01): read from the file, cleaned before a person is shown them.
+    include: (first.settings.include ?? []).map((path) => sanitize(path)),
   }
 }
 

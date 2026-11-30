@@ -10,9 +10,11 @@
  * Under each built app's line (G27, today's), the server's word, never
  * signed: for each build of the deploy that runs, G28 for each service this
  * machine's history says it serves, then G29, its record; then G30 when the
- * app's latest build failed, with its reason, `runner_restarted` among them.
- * After a dropped connection the runner's own record says how the build
- * ended, so G30 says that. A deploy that ended `build_failed` keeps its
+ * app's latest build failed, with its reason, `runner_restarted` among them;
+ * then G48 while a deploy of the app still builds (approved on 2026-12-01).
+ * After a dropped connection (D16) the runner's own record says how the
+ * build ends, so G30, G28 and G29, or G48 say that: a dropped connection
+ * never ends a build. A deploy that ended `build_failed` keeps its
  * number on the app's line, as one that did not start does (CL7, "The
  * answer"). With no terminal, one line a build (G32); `--json` carries the
  * runner's answers, merged.
@@ -33,7 +35,7 @@ import type { Server } from "../profile/profile"
 import { sanitize } from "../server/sanitize"
 import { type Session, UNEXPECTED } from "../server/session"
 import type { LineOf } from "../shared/build-lines"
-import { G32Built, G32Failed } from "../shared/build-status-words"
+import { G32Building, G32Built, G32Failed } from "../shared/build-status-words"
 import { verifiedDeploys } from "../shared/views"
 import { BUILD_PROTOCOL } from "./deploy-format"
 
@@ -106,12 +108,15 @@ export type AppBuildLines = {
   readonly builds: readonly BuiltLines[]
   /** G30: how the app's latest build ended, when it failed; null when it did not. */
   readonly ended: LineOf<"G30"> | null
+  /** G48: a deploy of the app that still builds, after the one that runs; null when none does. */
+  readonly building: LineOf<"G48"> | null
   /**
    * G32, with no terminal: a line for each service of each build of the
    * deploy that runs, then, when the latest build failed, a line for each
-   * service that deploy built, as this machine's history signed them. A
-   * build or a failed deploy this machine's history names no service of
-   * has one line with an empty service field. Every field is cleaned.
+   * service that deploy built, then, while a deploy builds, a line for each
+   * service that deploy builds, as this machine's history signed them. A
+   * build or a deploy this machine's history names no service of has one
+   * line with an empty service field. Every field is cleaned.
    */
   readonly plain: readonly string[]
 }
@@ -147,10 +152,11 @@ const eachService = (services: readonly string[]): readonly string[] =>
   services.length === 0 ? [""] : services
 
 /**
- * The lines under one built app (G28 to G30), from the runner's answer and
- * this machine's history. Only Dockerfile records are said in step 1 (G31,
- * Railpack's, is step 2's). G30 only when the latest build failed after the
- * deploy that runs: an older failure is not the latest.
+ * The lines under one built app (G28 to G30, G48), from the runner's answer
+ * and this machine's history. Only Dockerfile records are said in step 1
+ * (G31, Railpack's, is step 2's). G30 only when the latest build failed
+ * after the deploy that runs: an older failure is not the latest. G48 only
+ * for a deploy after the one that runs, or with none running.
  */
 export function appBuildLines(input: {
   team: Pick<Team, "store" | "trust">
@@ -184,6 +190,18 @@ export function appBuildLines(input: {
   const ended: LineOf<"G30"> | null = failed
     ? { id: "G30", deploy: last.sequence, ended: last.reason! }
     : null
+  const under = answer.building
+  const building: LineOf<"G48"> | null =
+    under !== null &&
+    (answer.running === null || under.sequence > answer.running)
+      ? {
+          id: "G48",
+          deploy: under.sequence,
+          seconds: under.seconds,
+          limit: under.limit,
+          phase: under.phase,
+        }
+      : null
   const clean = sanitize(app)
   const plain = [
     ...dockerfile.flatMap((record) =>
@@ -206,8 +224,13 @@ export function appBuildLines(input: {
             reason: ended.ended,
           })
         )),
+    ...(building === null
+      ? []
+      : eachService(served.byDeploy.get(building.deploy) ?? []).map((service) =>
+          G32Building({ app: clean, service: sanitize(service), ...building })
+        )),
   ]
-  return { builds, ended, plain }
+  return { builds, ended, building, plain }
 }
 
 /**

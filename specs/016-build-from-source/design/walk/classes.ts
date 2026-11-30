@@ -98,13 +98,16 @@ export const CLASSES: Record<string, string[]> = {
   ],
   "summary-no-at-b24": [SAME.none],
   "summary-no-at-b26": [SAME.none],
-  "summary-after-yes": [SAME.order],
+  "summary-after-yes": [
+    SAME.order,
+    "(b) read again on 2026-12-01: web's source.include names certs/server.key and the worker's does not, so they are two builds, each with its folder's block, in the order of their builds' least key (`pack/facts.ts`, `folderOrder`). The keys changed when zekno's own files left the folder sent (2026-11-29), so the worker's block, with certs/server.key left out, now comes first; the board draws web's alone.",
+  ],
   "summary-plain": [SAME.order, SAME.envLocal],
   "summary-plain-monorepo": [
     SAME.order,
     SAME.envLocal,
     "(b) the walk's repository has two recipes and no certs/server.key agreed; the board draws one build and B6.",
-    "(c) for two builds the program says `web is built once, with Dockerfile.` and `worker is built once, with docker/worker.Dockerfile.`; B29 gives only the form for services that share a build. For the maintainer.",
+    "(b) read again on 2026-12-01: for two builds the program says `web is built with Dockerfile.` and `worker is built with docker/worker.Dockerfile.`, B29's form of 2026-11-29 for a build of one service; the board draws one build.",
   ],
   "stop-too-large": [
     "(b) 728 MB and `src 9 MB` third: the walk's folder sends its code too; the board's sum is 734 MB of two folders.",
@@ -189,7 +192,8 @@ export const CLASSES: Record<string, string[]> = {
     '(c) with no terminal, D10 is not said after the first deploy of a settings file `zekno settings init` wrote at a terminal: no D9 line reaches standard error. Whether `settings init` counts as "a settings file zekno wrote" (FR-002c) is for the maintainer.',
   ],
   "deploy-domain": [
-    "(c) the deploy built web again, where the board says every build is reused once a domain is given: `zekno domain add` changes zekno.app.json, and the build's key depends on the folder sent, which holds zekno.app.json. For the maintainer: whether the settings file is meant to be in the folder sent.",
+    SAME.numbers,
+    "(b) read again on 2026-12-01: web's build is reused, as the board draws. zekno's own files are never sent since 2026-11-29, so the change `zekno domain add` makes to zekno.app.json leaves the folder sent as it was; drawn on 2026-11-29, the deploy built web again.",
   ],
   "deploy-ctrl-c-building": [
     "(b) the live line is a line of the stand-in's step. D15's words are the board's.",

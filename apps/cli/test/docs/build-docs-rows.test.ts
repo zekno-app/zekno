@@ -9,7 +9,8 @@
  * section only, so a row id used in several parts of lines.md gives the form
  * of the section named. A paragraph is compared as it shows, without code
  * marks, bold marks, link addresses and line breaks; a quote as the program
- * prints it. K18, K29, K38 and B19 are pinned in build-secrets-docs.test.ts.
+ * prints it. K18, K29, K38 and B19 are pinned in build-secrets-docs.test.ts,
+ * and the rows of "Written on 2026-12-01" in build-docs-rows-1201.test.ts.
  * Nothing here starts a process.
  */
 import { describe, expect, test } from "bun:test"

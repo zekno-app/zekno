@@ -1,10 +1,12 @@
 /**
  * A failed build's forms approved by the maintainer on 2026-11-30
  * (specs/016-build-from-source, design/lines.md, "Written on 2026-11-29"
- * part B: E7, E8, E11, E20), at a terminal 100 columns wide from the stage
- * row on, as the boards draw part E's leads; with no terminal the lead and
- * its line of what to do as one line on standard error (E18,
- * `failedPlain`); in the app the result line (J6, `failedBuild`). The words
+ * part B: E7, E8, E11, E20; and "Written on 2026-12-01": E7 with B8's
+ * whole list, and E11 kept as it wraps), at a terminal 100 columns wide
+ * from the stage row on, as the boards draw part E's leads; with no
+ * terminal the lead and its line of what to do as one line on standard
+ * error (E18, `failedPlain`); in the app the result line (J6,
+ * `failedBuild`). The words
  * are pinned in test/shared/build-forms.test.ts; a deploy's `--json` object
  * holds the reason only, never a lead, so it is unchanged.
  */
@@ -32,7 +34,13 @@ const FORMS: [FailedLead, string[], string][] = [
     "The build of web ran out of memory on prod-1 and was stopped. shop has no deploy running yet. A build shares prod-1's memory, processor and disk with the apps running there, and one that runs out of memory can make prod-1 stop other programs. Give prod-1 more memory or swap space, then run `zekno deploy` again.",
   ],
   [
-    { id: "E7", ...FAILED, path: "certs/server.key", kind: "private_key" },
+    {
+      id: "E7",
+      ...FAILED,
+      path: "certs/server.key",
+      kind: "private_key",
+      include: [],
+    },
     [
       "✖ The build of web failed on prod-1. shop still runs deploy 6.",
       "  Number 7 is used, so the next deploy will be 8.",
@@ -40,6 +48,24 @@ const FORMS: [FailedLead, string[], string][] = [
       "it, run zekno settings set web.include certs/server.key, then run zekno deploy again.",
     ],
     "The build of web failed on prod-1. shop still runs deploy 6. Its Dockerfile copies certs/server.key, which zekno left out: it looks like a private key. To send it, run `zekno settings set web.include certs/server.key`, then run `zekno deploy` again.",
+  ],
+  [
+    // With source.include already holding a path: B8's whole list, the paths there first (approved on 2026-12-01).
+    {
+      id: "E7",
+      ...FAILED,
+      path: "certs/server.key",
+      kind: "private_key",
+      include: ["certs/client.key"],
+    },
+    [
+      "✖ The build of web failed on prod-1. shop still runs deploy 6.",
+      "  Number 7 is used, so the next deploy will be 8.",
+      "Its Dockerfile copies certs/server.key, which zekno left out: it looks like a private key. To send",
+      "it, run zekno settings set web.include certs/client.key,certs/server.key, then run zekno deploy",
+      "again.",
+    ],
+    "The build of web failed on prod-1. shop still runs deploy 6. Its Dockerfile copies certs/server.key, which zekno left out: it looks like a private key. To send it, run `zekno settings set web.include certs/client.key,certs/server.key`, then run `zekno deploy` again.",
   ],
   [
     { id: "E11", ...FAILED, image: "other", host: "amd64" },
@@ -83,7 +109,7 @@ const FORMS: [FailedLead, string[], string][] = [
   ],
 ]
 
-describe("E7, E8, E11 and E20 in their forms of 2026-11-29", () => {
+describe("E7, E8, E11 and E20 in their forms of 2026-11-29 and 2026-12-01", () => {
   test.each(FORMS.map(([lead, lines]) => [lead.id, lead, lines] as const))(
     "%s at a terminal: the lead, the number, its line of what to do",
     (_id, lead, lines) => {

@@ -353,10 +353,13 @@ the file.
 />
 
 - The left pane lists the file's services. The right one shows one service in
-  five sections: Source, Deploy, Networking, Variables, Volumes. Every setting
-  has a row, set or not. One not set reads dim: `the image's own` for the
-  start command, `no` for restart, `no limit`, `not set` for the health
-  check, `none`, or `not published`. Secrets are shown by name only.
+  its sections: Source, Build, Deploy, Networking, Variables and Volumes. Only
+  a service built from source has Build. Every setting has a row, set or not.
+  One not set reads dim: `the image's own` for the start command, `no` for
+  restart, `no limit`, `not set` for the health check, `none`, or
+  `not published`. For a service built from source, a stage, time limit or
+  network not set reads `the last stage`, `30 minutes` or `internet`. Secrets
+  are shown by name only.
 - `health` is under Deploy, after `cpus`, and reads as `zekno settings` shows
   it: `GET /health, within 60s` or `stays up, within 60s`. `domains` is under
   Networking, after `published`, one domain a row, or `none`.

@@ -2,13 +2,17 @@
  * Every sentence about a template file (specs/012-templates,
  * contracts/template-file.md, "Sentences" and "The services, by the settings
  * rules"), each with its id there: TR1 to TR4, TF1 to TF34, TC1 and TC2.
- * Copied from the contract; a change here is a change to the contract.
+ * Copied from the contract; a change here is a change to the contract. And
+ * C46, a fault of a build's settings in a template, from
+ * specs/016-build-from-source, design/lines.md ("Written on 2026-12-01").
  *
  * A fault is said as `<name> <place>: <rule>`, `<name>` being the file's
  * name without `.json` once it passed TR1. A sentence is given only names
  * that passed their rule, line numbers and fixed words: never a value of
  * the file.
  */
+import type { BuildFault } from "../settings/build-faults"
+import { faultOf } from "../settings/build-words"
 import { CS6 } from "../settings/words"
 
 /** A place in a template file and the rule it breaks. */
@@ -300,4 +304,53 @@ export const notInTemplate = (
   const key = `${section}.${setting}`
   const rule = NOT_IN_TEMPLATE.get(key)
   return rule === undefined ? undefined : at(`${svc}, ${key}`, rule)
+}
+
+/**
+ * C46's one rule (decided on 2026-11-28, approved on 2026-12-01): a
+ * template's service runs an image and is never built, as SL5 says one rule
+ * for a setting a template may not carry.
+ */
+const NEVER_BUILT =
+  "a template's service runs an image and is never built from source. Leave it out."
+
+/** Where each fault of a build's settings whose row names a field of Source is, in the service (C46). */
+const SOURCE_PLACE: Partial<Record<BuildFault["id"], string>> = {
+  C22: "source.root",
+  C23: "source.root",
+  root_form: "source.root",
+  include_form: "source.include",
+  include_too_many: "source.include",
+  include_twice: "source.include",
+}
+
+/**
+ * C46: a fault of a build's settings found in a template file, at its place
+ * in the file and with the template's rule: one of `source.root` or
+ * `source.include` (C39 by the setting it names) at that place; C26, a
+ * service with neither an image nor a build, at its image, needing one;
+ * C29 at its image with its own row's rule; every other at the service's
+ * build section. A build section that passes the settings rules with no
+ * image is TF21's.
+ */
+export function buildInTemplate(fault: BuildFault): PlaceRule {
+  const service = `services.${fault.service}`
+  if (fault.id === "C26")
+    return at(
+      image(fault.service),
+      "a template's service needs an image, such as postgres:18.7@sha256:<digest>."
+    )
+  // C29's rule names no file.
+  if (fault.id === "C29")
+    return at(
+      image(fault.service),
+      faultOf({ id: "C29", file: "", service: fault.service }).rule
+    )
+  const source =
+    fault.id === "needs_build"
+      ? fault.setting === "include"
+        ? "source.include"
+        : "source.root"
+      : SOURCE_PLACE[fault.id]
+  return at(`${service}.${source ?? "build"}`, NEVER_BUILT)
 }

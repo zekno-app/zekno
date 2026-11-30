@@ -20,7 +20,8 @@ import {
   type BuildReadsInput,
 } from "../../src/ops/build-reads"
 import type { ServiceSettings } from "../../src/settings/types"
-import { BuildStop, exitStatusOf } from "../../src/shared/build-lines"
+import { BuildStop, exitStatusOf, lineText } from "../../src/shared/build-lines"
+import { ON_1201, pinsIn } from "../support/build-rows-sections"
 
 /** The service of lines.md's examples: `web` of `shop`, port 3000, two plain variables and two secrets. */
 const WEB: ServiceSettings = {
@@ -285,16 +286,30 @@ describe("step 1b: the build secrets a build reads (FR-037, FR-037b; T201)", () 
     )
     expect(read.secrets).toEqual(["NPM_TOKEN", "SENTRY_AUTH"])
     expect(read.args).toEqual([])
-    // The build's secrets ride with it, in the order signed, for B19's forms (approved on 2026-11-30).
+    // The build's secrets ride with it for B19's forms (approved on 2026-11-30), in the file's order, which its
+    // whole-list advice keeps (approved on 2026-12-01).
     expect(read.notGiven).toEqual([
       {
         id: "B19",
         service: "web",
         name: "NPM_TOKEN",
         app: "shop",
-        secrets: ["NPM_TOKEN", "SENTRY_AUTH"],
+        secrets: ["SENTRY_AUTH", "NPM_TOKEN"],
       },
     ])
+  })
+
+  test("B19's whole list keeps the file's order, the new name last (lines.md, \"Written on 2026-12-01\")", () => {
+    const read = reads(
+      "FROM node:22\nARG SESSION_KEY\n",
+      naming(["SENTRY_AUTH_TOKEN", "NPM_TOKEN"])
+    )
+    const line = read.notGiven[0]!
+    expect(line).toMatchObject({
+      id: "B19",
+      secrets: ["SENTRY_AUTH_TOKEN", "NPM_TOKEN"],
+    })
+    pinsIn(ON_1201, "B19", `! ${lineText(line)}`)
   })
 
   test("B20 leaves out a secret the build is given too: it reaches more than the running app (H8)", () => {

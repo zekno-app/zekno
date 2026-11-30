@@ -404,7 +404,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "first-build-port": {
   "name": "first-build-port",
@@ -774,7 +774,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "first-port-refused": {
   "name": "first-port-refused",
@@ -1105,7 +1105,7 @@
   ],
   "command": "zekno deploy",
   "status": -1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "first-port-8080": {
   "name": "first-port-8080",
@@ -1475,7 +1475,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "first-no-port": {
   "name": "first-no-port",
@@ -1845,7 +1845,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "first-dockerfile-no-port": {
   "name": "first-dockerfile-no-port",
@@ -2092,7 +2092,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "first-dockerfile-no-port-answered": {
   "name": "first-dockerfile-no-port-answered",
@@ -2320,7 +2320,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "first-several": {
   "name": "first-several",
@@ -2431,7 +2431,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "first-several-chosen": {
   "name": "first-several-chosen",
@@ -2666,7 +2666,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "first-esc": {
   "name": "first-esc",
@@ -2993,7 +2993,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "first-both-files": {
   "name": "first-both-files",
@@ -3086,7 +3086,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "init-asks": {
   "name": "init-asks",
@@ -3215,7 +3215,7 @@
   ],
   "command": "zekno settings init",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "init-built": {
   "name": "init-built",
@@ -3290,7 +3290,7 @@
   ],
   "command": "zekno settings init",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "init-image": {
   "name": "init-image",
@@ -3373,7 +3373,7 @@
   ],
   "command": "zekno settings init",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-first": {
   "name": "summary-first",
@@ -3422,7 +3422,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -3841,7 +3841,7 @@
     ],
     [
      "dim",
-     " in 1.4s"
+     " in 1.7s"
     ]
    ],
    [
@@ -3857,7 +3857,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-monorepo": {
   "name": "summary-monorepo",
@@ -3906,7 +3906,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, apps/shop/zekno.app.json, apps/shop/zekno.json"
     ],
     [
      "dim",
@@ -4371,7 +4371,7 @@
     ],
     [
      "dim",
-     " in 1.7s"
+     " in 1.9s"
     ]
    ],
    [
@@ -4387,7 +4387,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-later": {
   "name": "summary-later",
@@ -4436,7 +4436,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -4773,7 +4773,7 @@
     ],
     [
      "dim",
-     " in 1.0s"
+     " in 1.4s"
     ]
    ],
    [
@@ -4789,7 +4789,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-fresh": {
   "name": "summary-fresh",
@@ -4838,7 +4838,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -5175,7 +5175,7 @@
     ],
     [
      "dim",
-     " in 1.1s"
+     " in 1.5s"
     ]
    ],
    [
@@ -5191,7 +5191,7 @@
   ],
   "command": "zekno deploy --fresh",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-warnings": {
   "name": "summary-warnings",
@@ -5240,7 +5240,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -5332,7 +5332,13 @@
    [
     [
      "",
-     "  build through ARG."
+     "  build through ARG. To give it to the build, run zekno settings set web.build-secrets SESSION_KEY,"
+    ]
+   ],
+   [
+    [
+     "",
+     "  and read it in the Dockerfile with RUN --mount=type=secret,id=SESSION_KEY."
     ]
    ],
    [
@@ -5659,7 +5665,7 @@
     ],
     [
      "dim",
-     " in 1.1s"
+     " in 1.4s"
     ]
    ],
    [
@@ -5675,7 +5681,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-notes": {
   "name": "summary-notes",
@@ -5724,7 +5730,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -6211,7 +6217,7 @@
     ],
     [
      "dim",
-     " in 1.7s"
+     " in 2.0s"
     ]
    ],
    [
@@ -6227,7 +6233,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-no-at-b24": {
   "name": "summary-no-at-b24",
@@ -6276,7 +6282,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -6488,7 +6494,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-file-question": {
   "name": "summary-file-question",
@@ -6537,7 +6543,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -6665,7 +6671,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-no-at-b26": {
   "name": "summary-no-at-b26",
@@ -6714,7 +6720,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -6862,7 +6868,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-plain-monorepo": {
   "name": "summary-plain-monorepo",
@@ -6897,19 +6903,25 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, apps/shop/zekno.app.json, apps/shop/zekno.json; .env and .env.local, which "
     ]
    ],
    [
     [
      "",
-     "web is built once, with Dockerfile."
+     "look like they hold secrets."
     ]
    ],
    [
     [
      "",
-     "worker is built once, with docker/worker.Dockerfile."
+     "web is built with Dockerfile."
+    ]
+   ],
+   [
+    [
+     "",
+     "worker is built with docker/worker.Dockerfile."
     ]
    ],
    [
@@ -7029,7 +7041,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-plain": {
   "name": "summary-plain",
@@ -7058,7 +7070,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -7130,7 +7148,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-after-yes": {
   "name": "summary-after-yes",
@@ -7157,7 +7175,7 @@
    [
     [
      "",
-     "  files      1,204 files, 18 MB"
+     "  files      1,203 files, 18 MB"
     ]
    ],
    [
@@ -7179,7 +7197,7 @@
    [
     [
      "",
-     "             .git"
+     "             .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -7189,21 +7207,11 @@
    [
     [
      "",
-     "             .env, .env.local"
+     "             .env, .env.local, certs/server.key"
     ],
     [
      "dim",
      " (they look like they hold secrets)"
-    ]
-   ],
-   [
-    [
-     "",
-     "  also sent  certs/server.key"
-    ],
-    [
-     "dim",
-     " (zekno.app.json names it, and you agreed on this machine)"
     ]
    ],
    [
@@ -7259,7 +7267,7 @@
    [
     [
      "",
-     "  files      1,203 files, 18 MB"
+     "  files      1,204 files, 18 MB"
     ]
    ],
    [
@@ -7281,7 +7289,7 @@
    [
     [
      "",
-     "             .git"
+     "             .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -7291,11 +7299,21 @@
    [
     [
      "",
-     "             .env, .env.local, certs/server.key"
+     "             .env, .env.local"
     ],
     [
      "dim",
      " (they look like they hold secrets)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  also sent  certs/server.key"
+    ],
+    [
+     "dim",
+     " (zekno.app.json names it, and you agreed on this machine)"
     ]
    ],
    [
@@ -7636,7 +7654,7 @@
     ],
     [
      "dim",
-     " in 1.4s"
+     " in 1.8s"
     ]
    ],
    [
@@ -7652,7 +7670,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-too-large": {
   "name": "stop-too-large",
@@ -7703,7 +7721,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-too-large-plain": {
   "name": "stop-too-large-plain",
@@ -7732,7 +7750,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-unreadable": {
   "name": "stop-unreadable",
@@ -7773,7 +7791,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-compose-builds": {
   "name": "stop-compose-builds",
@@ -7814,7 +7832,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-compose-reserved": {
   "name": "stop-compose-reserved",
@@ -7855,7 +7873,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-control-character": {
   "name": "stop-control-character",
@@ -7896,7 +7914,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-reserved-base": {
   "name": "stop-reserved-base",
@@ -7937,7 +7955,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-reserved-base-plain": {
   "name": "stop-reserved-base-plain",
@@ -7966,7 +7984,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-unresolved-image": {
   "name": "stop-unresolved-image",
@@ -8017,7 +8035,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-add-no-checksum": {
   "name": "stop-add-no-checksum",
@@ -8058,7 +8076,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-add-private": {
   "name": "stop-add-private",
@@ -8099,7 +8117,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-too-many-variables": {
   "name": "stop-too-many-variables",
@@ -8140,7 +8158,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-too-many-variables-plain": {
   "name": "stop-too-many-variables-plain",
@@ -8169,7 +8187,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-value-too-long": {
   "name": "stop-value-too-long",
@@ -8210,7 +8228,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-variables-too-large": {
   "name": "stop-variables-too-large",
@@ -8241,7 +8259,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-nine-builds": {
   "name": "stop-nine-builds",
@@ -8292,7 +8310,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-no-stage": {
   "name": "stop-no-stage",
@@ -8343,7 +8361,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-fresh-nothing-built": {
   "name": "stop-fresh-nothing-built",
@@ -8384,7 +8402,7 @@
   ],
   "command": "zekno deploy --fresh",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-no-dockerfile": {
   "name": "stop-no-dockerfile",
@@ -8425,7 +8443,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "stop-named-key-plain": {
   "name": "stop-named-key-plain",
@@ -8454,7 +8472,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env, .env.local and certs/server.key, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env, .env.local and certs/server.key, which lo"
+    ]
+   ],
+   [
+    [
+     "",
+     "ok like they hold secrets."
     ]
    ],
    [
@@ -8526,7 +8550,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "fault-root-above": {
   "name": "fault-root-above",
@@ -8567,7 +8591,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "fault-root-link": {
   "name": "fault-root-link",
@@ -8608,7 +8632,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "fault-dockerfile-outside": {
   "name": "fault-dockerfile-outside",
@@ -8649,7 +8673,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "fault-image-and-build": {
   "name": "fault-image-and-build",
@@ -8690,7 +8714,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "fault-neither": {
   "name": "fault-neither",
@@ -8731,7 +8755,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "fault-neither-plain": {
   "name": "fault-neither-plain",
@@ -8760,7 +8784,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "fault-timeout": {
   "name": "fault-timeout",
@@ -8801,7 +8825,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "fault-network": {
   "name": "fault-network",
@@ -8842,7 +8866,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "fault-reserved-image": {
   "name": "fault-reserved-image",
@@ -8883,7 +8907,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "fault-railpack": {
   "name": "fault-railpack",
@@ -8924,7 +8948,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "fault-railpack-plain": {
   "name": "fault-railpack-plain",
@@ -8953,7 +8977,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-mismatch": {
   "name": "runner-mismatch",
@@ -9002,7 +9026,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -9337,7 +9361,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-mismatch-plain": {
   "name": "runner-mismatch-plain",
@@ -9366,7 +9390,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -9438,7 +9468,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-docker-old": {
   "name": "runner-docker-old",
@@ -9487,7 +9517,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -9822,7 +9852,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-docker-old-plain": {
   "name": "runner-docker-old-plain",
@@ -9851,7 +9881,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -9923,7 +9959,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-no-plugin": {
   "name": "runner-no-plugin",
@@ -9972,7 +10008,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -10307,7 +10343,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-no-plugin-plain": {
   "name": "runner-no-plugin-plain",
@@ -10336,7 +10372,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -10408,13 +10450,13 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-low-disk": {
   "name": "runner-low-disk",
   "board": "BuildRunner",
   "panel": 3,
-  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{\"outcome\":\"refused\",\"reason\":\"low_disk\",\"disk\":{\"free\":1400000000,\"floor\":2000000000}}`.",
+  "how": "`run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{\"outcome\":\"refused\",\"reason\":\"low_disk\",\"disk\":{\"free\":1400000000,\"floor\":3221225472}}`.",
   "rows": [
    [
     [
@@ -10457,7 +10499,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -10776,7 +10818,7 @@
     ],
     [
      "bold",
-     "prod-1 has 1.4 GB of free disk, below the 2 GB a build needs."
+     "prod-1 has 1.4 GB of free disk, below the 3 GB a build needs."
     ]
    ],
    [
@@ -10792,13 +10834,13 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-low-disk-plain": {
   "name": "runner-low-disk-plain",
   "board": "BuildRunner",
   "panel": 5,
-  "how": "`run` of the CLI with no terminal, in shop's folder; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{\"outcome\":\"refused\",\"reason\":\"low_disk\",\"disk\":{\"free\":1400000000,\"floor\":2000000000}}`.",
+  "how": "`run` of the CLI with no terminal, in shop's folder; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{\"outcome\":\"refused\",\"reason\":\"low_disk\",\"disk\":{\"free\":1400000000,\"floor\":3221225472}}`.",
   "rows": [
    [
     [
@@ -10821,7 +10863,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -10881,7 +10929,7 @@
    [
     [
      "",
-     "prod-1 has 1.4 GB of free disk, below the 2 GB a build needs. Nothing of this deploy ran. Free some "
+     "prod-1 has 1.4 GB of free disk, below the 3 GB a build needs. Nothing of this deploy ran. Free some "
     ]
    ],
    [
@@ -10893,7 +10941,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-old-version": {
   "name": "runner-old-version",
@@ -10942,7 +10990,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -11072,7 +11120,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-old-version-plain": {
   "name": "runner-old-version-plain",
@@ -11101,7 +11149,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -11173,7 +11227,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-docker-known-old": {
   "name": "runner-docker-known-old",
@@ -11222,7 +11276,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -11352,7 +11406,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-docker-known-old-plain": {
   "name": "runner-docker-known-old-plain",
@@ -11381,7 +11435,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -11453,7 +11513,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-status-old": {
   "name": "runner-status-old",
@@ -11544,7 +11604,7 @@
   ],
   "command": "zekno status",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-invalid-state": {
   "name": "runner-invalid-state",
@@ -11593,7 +11653,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -11918,7 +11978,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "runner-invalid-state-plain": {
   "name": "runner-invalid-state-plain",
@@ -11947,7 +12007,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -12013,7 +12079,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-sending": {
   "name": "deploy-sending",
@@ -12062,7 +12128,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -12387,7 +12453,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-reused": {
   "name": "deploy-reused",
@@ -12436,7 +12502,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -12774,7 +12840,7 @@
     ],
     [
      "dim",
-     " in 0.5s"
+     " in 0.7s"
     ]
    ],
    [
@@ -12790,7 +12856,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-building": {
   "name": "deploy-building",
@@ -12839,7 +12905,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -13135,7 +13201,7 @@
     ],
     [
      "bold,brand",
-     "\u2838"
+     "\u2839"
     ],
     [
      "bold",
@@ -13164,7 +13230,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-first-result": {
   "name": "deploy-first-result",
@@ -13201,7 +13267,7 @@
    [
     [
      "",
-     "  files     1,201 files, 18 MB"
+     "  files     1,203 files, 18 MB"
     ]
    ],
    [
@@ -13546,7 +13612,7 @@
     ],
     [
      "bold",
-     "0TWQ-1921-4WBW-E5T2-FVHA"
+     "5QW1-HDFZ-TSJD-HQEY-2R0D"
     ]
    ],
    [
@@ -13671,7 +13737,7 @@
     ],
     [
      "bold",
-     "YJHJ-P0WK-5Q7N-EADK-Q29K"
+     "WD0V-YB1G-E67S-ZHA1-K6X9"
     ]
    ],
    [
@@ -13782,7 +13848,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -14139,7 +14205,7 @@
     ],
     [
      "dim",
-     " in 1.3s"
+     " in 1.5s"
     ]
    ],
    [
@@ -14175,7 +14241,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-two-builds": {
   "name": "deploy-two-builds",
@@ -14224,7 +14290,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -14577,7 +14643,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-first-plain": {
   "name": "deploy-first-plain",
@@ -14594,7 +14660,7 @@
    [
     [
      "",
-     "Sends 1,203 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB."
+     "Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB."
     ]
    ],
    [
@@ -14606,13 +14672,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json; .env and .env.local, which look like they hold secrets."
     ]
    ],
    [
     [
      "",
-     "web is built once, with Dockerfile."
+     "web is built with Dockerfile."
     ]
    ],
    [
@@ -14690,7 +14756,7 @@
   ],
   "command": "zekno deploy --app shop --server prod-1 2>&1 | cat",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-domain": {
   "name": "deploy-domain",
@@ -14739,7 +14805,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -15075,7 +15141,7 @@
     ],
     [
      "",
-     " Built  "
+     " Reused  "
     ],
     [
      "green",
@@ -15084,6 +15150,17 @@
     [
      "",
      " Started"
+    ]
+   ],
+   [],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "web  reused the build of deploy 6, nothing sent"
     ]
    ],
    [],
@@ -15102,7 +15179,7 @@
     ],
     [
      "dim",
-     " in 1.6s"
+     " in 1.1s"
     ]
    ],
    [
@@ -15132,7 +15209,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-ctrl-c-building": {
   "name": "deploy-ctrl-c-building",
@@ -15181,7 +15258,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -15523,7 +15600,7 @@
   ],
   "command": "zekno deploy",
   "status": -1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-plain": {
   "name": "deploy-plain",
@@ -15552,7 +15629,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -15618,7 +15701,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "deploy-rollback": {
   "name": "deploy-rollback",
@@ -15799,7 +15882,7 @@
     ],
     [
      "dim",
-     " in 0.4s"
+     " in 0.5s"
     ]
    ],
    [
@@ -15815,7 +15898,7 @@
   ],
   "command": "zekno rollback --to 6",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "failed-step": {
   "name": "failed-step",
@@ -15864,7 +15947,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -16601,7 +16684,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "failed-plain": {
   "name": "failed-plain",
@@ -16630,7 +16713,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -16696,7 +16785,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "failed-nothing-runs": {
   "name": "failed-nothing-runs",
@@ -16745,7 +16834,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -17574,7 +17663,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "why-memory": {
   "name": "why-memory",
@@ -17623,7 +17712,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -18310,7 +18399,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "why-disk": {
   "name": "why-disk",
@@ -18359,7 +18448,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -18678,7 +18767,7 @@
     ],
     [
      "bold",
-     "The build of web was stopped on prod-1: free disk fell below 2 GB."
+     "The build of web was stopped on prod-1: free disk fell below 3 GB."
     ],
     [
      "",
@@ -19052,7 +19141,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "why-processor": {
   "name": "why-processor",
@@ -19101,7 +19190,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -19757,7 +19846,7 @@
     ],
     [
      "",
-     " #8 exporting manifest sha256:01bc3e4e9b8e2fc367e2cf92e1eb635 "
+     " #8 exporting manifest sha256:3029d4ccfc34ab270e1dac05985d833 "
     ],
     [
      "red",
@@ -19771,7 +19860,7 @@
     ],
     [
      "",
-     " e63c7b69f97fcbf2dee62e3c160b73093 done                       "
+     " 280a21b985bb944b98ee6b4ad610fa237 done                       "
     ],
     [
      "red",
@@ -19785,7 +19874,7 @@
     ],
     [
      "",
-     " #8 exporting config sha256:d87b3343e578a1685105474721fbd0989 "
+     " #8 exporting config sha256:dc3715794e5221a349f46d22a9a021898 "
     ],
     [
      "red",
@@ -19799,7 +19888,7 @@
     ],
     [
      "",
-     " e66628fd566c95b90b26413deea0a18 done                         "
+     " 7b8649ab41f7958ee99e2be563900cc done                         "
     ],
     [
      "red",
@@ -19813,7 +19902,7 @@
     ],
     [
      "",
-     " #8 naming to zekno.invalid/shop:eacd7b69472b93ee081bd919219a "
+     " #8 naming to zekno.invalid/shop:148a3f7949814e9696d4b09811bf "
     ],
     [
      "red",
@@ -19827,7 +19916,7 @@
     ],
     [
      "",
-     " 1f1d5ce897d4592b1638841ec52f52480347 done                    "
+     " 880e2d918faf80934473de5de2163ce36836 done                    "
     ],
     [
      "red",
@@ -19864,7 +19953,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "why-time-limit": {
   "name": "why-time-limit",
@@ -19913,7 +20002,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -20527,7 +20616,7 @@
     ],
     [
      "",
-     " #7 0.201 still building 1                                    "
+     " #7 0.000 still building 1                                    "
     ],
     [
      "red",
@@ -20541,7 +20630,7 @@
     ],
     [
      "",
-     " #7 0.403 still building 2                                    "
+     " #7 0.000 still building 2                                    "
     ],
     [
      "red",
@@ -20555,7 +20644,7 @@
     ],
     [
      "",
-     " #7 0.605 still building 3                                    "
+     " #7 0.000 still building 3                                    "
     ],
     [
      "red",
@@ -20569,7 +20658,7 @@
     ],
     [
      "",
-     " #7 0.807 still building 4                                    "
+     " #7 0.000 still building 4                                    "
     ],
     [
      "red",
@@ -20583,7 +20672,7 @@
     ],
     [
      "",
-     " #7 1.007 still building 5                                    "
+     " #7 0.000 still building 5                                    "
     ],
     [
      "red",
@@ -20597,7 +20686,7 @@
     ],
     [
      "",
-     " #7 1.210 still building 6                                    "
+     " #7 0.000 still building 6                                    "
     ],
     [
      "red",
@@ -20611,7 +20700,7 @@
     ],
     [
      "",
-     " #7 1.412 still building 7                                    "
+     " #7 0.000 still building 7                                    "
     ],
     [
      "red",
@@ -20625,7 +20714,7 @@
     ],
     [
      "",
-     " #7 1.614 still building 8                                    "
+     " #7 0.000 still building 8                                    "
     ],
     [
      "red",
@@ -20639,7 +20728,7 @@
     ],
     [
      "",
-     " #7 1.816 still building 9                                    "
+     " #7 0.000 still building 9                                    "
     ],
     [
      "red",
@@ -20653,7 +20742,7 @@
     ],
     [
      "",
-     " #7 2.018 still building 10                                   "
+     " #7 0.000 still building 10                                   "
     ],
     [
      "red",
@@ -20667,7 +20756,7 @@
     ],
     [
      "",
-     " #7 2.221 still building 11                                   "
+     " #7 0.000 still building 11                                   "
     ],
     [
      "red",
@@ -20681,7 +20770,7 @@
     ],
     [
      "",
-     " #7 2.423 still building 12                                   "
+     " #7 0.000 still building 12                                   "
     ],
     [
      "red",
@@ -20695,7 +20784,7 @@
     ],
     [
      "",
-     " #7 2.625 still building 13                                   "
+     " #7 0.000 still building 13                                   "
     ],
     [
      "red",
@@ -20709,7 +20798,7 @@
     ],
     [
      "",
-     " #7 2.827 still building 14                                   "
+     " #7 0.000 still building 14                                   "
     ],
     [
      "red",
@@ -20723,7 +20812,7 @@
     ],
     [
      "",
-     " #7 3.029 still building 15                                   "
+     " #7 0.000 still building 15                                   "
     ],
     [
      "red",
@@ -20737,7 +20826,7 @@
     ],
     [
      "",
-     " #7 3.231 still building 16                                   "
+     " #7 0.000 still building 16                                   "
     ],
     [
      "red",
@@ -20751,7 +20840,7 @@
     ],
     [
      "",
-     " #7 3.433 still building 17                                   "
+     " #7 0.000 still building 17                                   "
     ],
     [
      "red",
@@ -20765,7 +20854,7 @@
     ],
     [
      "",
-     " #7 3.635 still building 18                                   "
+     " #7 0.000 still building 18                                   "
     ],
     [
      "red",
@@ -20779,7 +20868,7 @@
     ],
     [
      "",
-     " #7 3.837 still building 19                                   "
+     " #7 0.000 still building 19                                   "
     ],
     [
      "red",
@@ -20793,7 +20882,7 @@
     ],
     [
      "",
-     " #7 4.037 still building 20                                   "
+     " #7 0.000 still building 20                                   "
     ],
     [
      "red",
@@ -20807,7 +20896,7 @@
     ],
     [
      "",
-     " #7 4.238 still building 21                                   "
+     " #7 0.000 still building 21                                   "
     ],
     [
      "red",
@@ -20821,7 +20910,7 @@
     ],
     [
      "",
-     " #7 4.440 still building 22                                   "
+     " #7 0.000 still building 22                                   "
     ],
     [
      "red",
@@ -20835,7 +20924,7 @@
     ],
     [
      "",
-     " #7 4.642 still building 23                                   "
+     " #7 0.000 still building 23                                   "
     ],
     [
      "red",
@@ -20878,7 +20967,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "why-cache-used": {
   "name": "why-cache-used",
@@ -20927,7 +21016,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -21579,7 +21668,7 @@
     ],
     [
      "",
-     " #8 exporting manifest sha256:c13b922be301316f74486f79a7f979c "
+     " #8 exporting manifest sha256:758a5de37d2b1a66f2499f7f8370723 "
     ],
     [
      "red",
@@ -21593,7 +21682,7 @@
     ],
     [
      "",
-     " 2c776600410b8302ac30474f7b5c7495f done                       "
+     " e5b93550f0c2725e9b448437f8b0653cb done                       "
     ],
     [
      "red",
@@ -21607,7 +21696,7 @@
     ],
     [
      "",
-     " #8 exporting config sha256:57c5e76cdee9bba666a9e79a8206dc570 "
+     " #8 exporting config sha256:1eaf052f55a5ad42ed035093905881314 "
     ],
     [
      "red",
@@ -21621,7 +21710,7 @@
     ],
     [
      "",
-     " 667c029a0f1f65cd7ebcadd875a91b2 done                         "
+     " fb7aa25ab8f92fff8cb98a53c540f86 done                         "
     ],
     [
      "red",
@@ -21635,7 +21724,7 @@
     ],
     [
      "",
-     " #8 naming to zekno.invalid/shop:14f41b741c7af01a2a59596bc47d "
+     " #8 naming to zekno.invalid/shop:66440987b1d2d78293e143740afb "
     ],
     [
      "red",
@@ -21649,7 +21738,7 @@
     ],
     [
      "",
-     " 2110df60485d69422e5e35f033d3001c75f7 done                    "
+     " d339e8517405eb3932f2d60f53b93ae556d0 done                    "
     ],
     [
      "red",
@@ -21686,7 +21775,7 @@
   ],
   "command": "zekno deploy --fresh",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "why-nothing-saved": {
   "name": "why-nothing-saved",
@@ -21727,7 +21816,7 @@
   ],
   "command": "zekno logs --build",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-built": {
   "name": "settings-built",
@@ -22038,7 +22127,7 @@
   ],
   "command": "zekno settings",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "why-logs-build": {
   "name": "why-logs-build",
@@ -22169,7 +22258,7 @@
   ],
   "command": "zekno logs --build",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-piped": {
   "name": "settings-piped",
@@ -22276,7 +22365,7 @@
   ],
   "command": "zekno settings 2>&1 | cat",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-to-build": {
   "name": "settings-to-build",
@@ -22359,7 +22448,7 @@
   ],
   "command": "zekno settings set web.builder dockerfile",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "why-json": {
   "name": "why-json",
@@ -22388,7 +22477,13 @@
    [
     [
      "",
-     "Left out by zekno: .git; .env and .env.local, which look like they hold secrets."
+     "Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -22448,19 +22543,19 @@
    [
     [
      "",
-     "{\"outcome\":\"build_failed\",\"app\":\"shop\",\"sequence\":7,\"build\":{\"key\":\"9027f834173f1d8d7e1fbf8a10fa59c6"
+     "{\"outcome\":\"build_failed\",\"app\":\"shop\",\"sequence\":7,\"build\":{\"key\":\"148a3f7949814e9696d4b09811bf880e"
     ]
    ],
    [
     [
      "",
-     "55d8e950b3cf27b90fa03a939fe43fbb\",\"reason\":\"step_failed\"},\"server\":\"prod-1\"}"
+     "2d918faf80934473de5de2163ce36836\",\"reason\":\"step_failed\"},\"server\":\"prod-1\"}"
     ]
    ]
   ],
   "command": "zekno deploy --json 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-to-image": {
   "name": "settings-to-image",
@@ -22543,7 +22638,7 @@
   ],
   "command": "zekno settings set web.image ghcr.io/example/shop-web:1.4.2",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-dockerfile": {
   "name": "settings-dockerfile",
@@ -22626,7 +22721,7 @@
   ],
   "command": "zekno settings set web.dockerfile docker/web.Dockerfile",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-timeout": {
   "name": "settings-timeout",
@@ -22709,7 +22804,7 @@
   ],
   "command": "zekno settings set web.build-timeout 3600",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-network": {
   "name": "settings-network",
@@ -22792,7 +22887,7 @@
   ],
   "command": "zekno settings set web.build-network none",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-unset-image": {
   "name": "settings-unset-image",
@@ -22833,7 +22928,7 @@
   ],
   "command": "zekno settings unset web.image",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-unknown": {
   "name": "settings-unknown",
@@ -22868,7 +22963,7 @@
     ],
     [
      "dim",
-     "The settings are image, root, builder, dockerfile, stage, build-timeout, build-network, include,"
+     "The settings are image, root, builder, dockerfile, stage, build-timeout, build-network,"
     ]
    ],
    [
@@ -22878,7 +22973,7 @@
     ],
     [
      "dim",
-     "start, restart, memory, cpus, health, health-timeout, port, publish, domains, secrets,"
+     "build-secrets, include, start, restart, memory, cpus, health, health-timeout, port, publish,"
     ]
    ],
    [
@@ -22888,13 +22983,13 @@
     ],
     [
      "dim",
-     "plain.<NAME> and volumes.<name>."
+     "domains, secrets, plain.<NAME> and volumes.<name>."
     ]
    ]
   ],
   "command": "zekno settings set web.context .",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-build-key": {
   "name": "settings-build-key",
@@ -22929,7 +23024,7 @@
     ],
     [
      "dim",
-     "The settings are image, root, builder, dockerfile, stage, build-timeout, build-network, include,"
+     "The settings are image, root, builder, dockerfile, stage, build-timeout, build-network,"
     ]
    ],
    [
@@ -22939,7 +23034,7 @@
     ],
     [
      "dim",
-     "start, restart, memory, cpus, health, health-timeout, port, publish, domains, secrets,"
+     "build-secrets, include, start, restart, memory, cpus, health, health-timeout, port, publish,"
     ]
    ],
    [
@@ -22949,13 +23044,13 @@
     ],
     [
      "dim",
-     "plain.<NAME> and volumes.<name>."
+     "domains, secrets, plain.<NAME> and volumes.<name>."
     ]
    ]
   ],
   "command": "zekno settings set web.build dockerfile",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-builder": {
   "name": "settings-not-builder",
@@ -22996,7 +23091,7 @@
   ],
   "command": "zekno settings set web.builder docker",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-railpack": {
   "name": "settings-railpack",
@@ -23037,7 +23132,7 @@
   ],
   "command": "zekno settings set web.builder railpack",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-dockerfile": {
   "name": "settings-not-dockerfile",
@@ -23078,7 +23173,7 @@
   ],
   "command": "zekno settings set web.dockerfile ../Dockerfile",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-stage": {
   "name": "settings-not-stage",
@@ -23119,7 +23214,7 @@
   ],
   "command": "zekno settings set web.stage the runner",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-timeout": {
   "name": "settings-not-timeout",
@@ -23160,7 +23255,7 @@
   ],
   "command": "zekno settings set web.build-timeout 9000",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-network": {
   "name": "settings-not-network",
@@ -23201,7 +23296,7 @@
   ],
   "command": "zekno settings set web.build-network host",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-help": {
   "name": "settings-help",
@@ -23454,7 +23549,7 @@
   ],
   "command": "zekno --help",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-not-root": {
   "name": "settings-not-root",
@@ -23495,7 +23590,7 @@
   ],
   "command": "zekno settings set web.root ../blog",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-unset-builder": {
   "name": "settings-unset-builder",
@@ -23536,7 +23631,7 @@
   ],
   "command": "zekno settings unset web.builder",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "status-built": {
   "name": "status-built",
@@ -23585,13 +23680,13 @@
    [
     [
      "",
-     "  web  built today 17:29 with Dockerfile"
+     "  web  built today 18:17 with Dockerfile"
     ]
    ],
    [
     [
      "",
-     "  worker  built today 17:29 with Dockerfile"
+     "  worker  built today 18:17 with Dockerfile"
     ]
    ],
    [
@@ -23601,7 +23696,7 @@
     ],
     [
      "dim",
-     "prod-1 says: image 167b172e400c, Docker 29.8.2 with BuildKit 0.31.1, base"
+     "prod-1 says: image 5e06043e4637, Docker 29.8.2 with BuildKit 0.31.1, base"
     ]
    ],
    [
@@ -23637,7 +23732,7 @@
   ],
   "command": "zekno status",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "status-failed": {
   "name": "status-failed",
@@ -23686,13 +23781,13 @@
    [
     [
      "",
-     "  web  built today 17:29 with Dockerfile"
+     "  web  built today 18:17 with Dockerfile"
     ]
    ],
    [
     [
      "",
-     "  worker  built today 17:29 with Dockerfile"
+     "  worker  built today 18:17 with Dockerfile"
     ]
    ],
    [
@@ -23702,7 +23797,7 @@
     ],
     [
      "dim",
-     "prod-1 says: image 1a5337b45296, Docker 29.8.2 with BuildKit 0.31.1, base"
+     "prod-1 says: image 0353c202fa46, Docker 29.8.2 with BuildKit 0.31.1, base"
     ]
    ],
    [
@@ -23748,7 +23843,7 @@
   ],
   "command": "zekno status",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "status-plain": {
   "name": "status-plain",
@@ -23777,13 +23872,13 @@
    [
     [
      "",
-     "build\tshop\tweb\t6\tbuilt\tdockerfile\t2026-11-28T17:29:22.580Z\t19c28860b393\t29.8.2\t"
+     "build\tshop\tweb\t6\tbuilt\tdockerfile\t2026-11-30T18:17:50.993Z\t5125f7baa524\t29.8.2\t"
     ]
    ],
    [
     [
      "",
-     "build\tshop\tworker\t6\tbuilt\tdockerfile\t2026-11-28T17:29:22.580Z\t19c28860b393\t29.8.2\t"
+     "build\tshop\tworker\t6\tbuilt\tdockerfile\t2026-11-30T18:17:50.993Z\t5125f7baa524\t29.8.2\t"
     ]
    ],
    [
@@ -23813,7 +23908,7 @@
   ],
   "command": "zekno status 2>&1 | cat",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "doctor-built": {
   "name": "doctor-built",
@@ -23980,7 +24075,7 @@
   ],
   "command": "zekno doctor",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "doctor-small": {
   "name": "doctor-small",
@@ -24167,7 +24262,7 @@
   ],
   "command": "zekno doctor",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "doctor-old-docker": {
   "name": "doctor-old-docker",
@@ -24344,7 +24439,7 @@
   ],
   "command": "zekno doctor",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "doctor-no-plugin": {
   "name": "doctor-no-plugin",
@@ -24525,7 +24620,7 @@
   ],
   "command": "zekno doctor",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "doctor-plain": {
   "name": "doctor-plain",
@@ -24614,7 +24709,7 @@
   ],
   "command": "zekno doctor 2>&1 | cat",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "app-deploy-built": {
   "name": "app-deploy-built",
@@ -24701,7 +24796,7 @@
     ],
     [
      "dim",
-     "1.0s"
+     "1.2s"
     ]
    ],
    [],
@@ -24744,7 +24839,7 @@
    [
     [
      "",
-     "               .git"
+     "               .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -25079,7 +25174,7 @@
     ],
     [
      "",
-     " shop is live on prod-1 in 1.0s"
+     " shop is live on prod-1 in 1.2s"
     ]
    ],
    [],
@@ -25104,7 +25199,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "app-deploy-reused": {
   "name": "app-deploy-reused",
@@ -25191,7 +25286,7 @@
     ],
     [
      "dim",
-     "0.5s"
+     "0.7s"
     ]
    ],
    [],
@@ -25544,7 +25639,7 @@
     ],
     [
      "",
-     " shop is live on prod-1 in 0.5s"
+     " shop is live on prod-1 in 0.7s"
     ]
    ],
    [],
@@ -25571,7 +25666,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "app-deploy-failed": {
   "name": "app-deploy-failed",
@@ -25658,7 +25753,7 @@
     ],
     [
      "dim",
-     "0.9s"
+     "1.1s"
     ]
    ],
    [],
@@ -26099,7 +26194,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "app-d-dockerfile": {
   "name": "app-d-dockerfile",
@@ -27347,7 +27442,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "app-deploy-building": {
   "name": "app-deploy-building",
@@ -27434,7 +27529,7 @@
     ],
     [
      "dim",
-     "10.0s"
+     "10.3s"
     ]
    ],
    [],
@@ -27810,7 +27905,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "app-deploy-output": {
   "name": "app-deploy-output",
@@ -27897,7 +27992,7 @@
     ],
     [
      "dim",
-     "1.0s"
+     "1.3s"
     ]
    ],
    [],
@@ -28338,7 +28433,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "app-b24": {
   "name": "app-b24",
@@ -28554,7 +28649,7 @@
     ],
     [
      "",
-     "             .git"
+     "             .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -28562,7 +28657,7 @@
     ],
     [
      "",
-     "                                      "
+     "          "
     ],
     [
      "brand",
@@ -28836,7 +28931,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-a5a": {
   "name": "new-a5a",
@@ -28873,7 +28968,7 @@
    [
     [
      "",
-     "  files     1,202 files, 18 MB"
+     "  files     1,204 files, 18 MB"
     ]
    ],
    [
@@ -29253,7 +29348,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-a14": {
   "name": "new-a14",
@@ -29342,7 +29437,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "app-settings-build": {
   "name": "app-settings-build",
@@ -30045,6 +30140,64 @@
      " "
     ],
     [
+     "brand",
+     " "
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "secrets"
+    ],
+    [
+     "",
+     "     "
+    ],
+    [
+     "dim",
+     "none"
+    ],
+    [
+     "",
+     "                                                      "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ]
+   ],
+   [
+    [
+     "",
+     " "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     "                    "
+    ],
+    [
+     "dim",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "brand",
+     "\u2502"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
      "bold",
      "Deploy"
     ],
@@ -30377,12 +30530,12 @@
      " "
     ],
     [
-     "bold",
-     "Networking"
+     "dim",
+     "  \u2193 10 more"
     ],
     [
      "",
-     "                                                              "
+     "                                                             "
     ],
     [
      "brand",
@@ -30416,65 +30569,7 @@
     ],
     [
      "",
-     " "
-    ],
-    [
-     "brand",
-     " "
-    ],
-    [
-     "",
-     " "
-    ],
-    [
-     "dim",
-     "port"
-    ],
-    [
-     "",
-     "        3000                                                      "
-    ],
-    [
-     "brand",
-     "\u2502"
-    ]
-   ],
-   [
-    [
-     "",
-     " "
-    ],
-    [
-     "dim",
-     "\u2502"
-    ],
-    [
-     "",
-     "                    "
-    ],
-    [
-     "dim",
-     "\u2502"
-    ],
-    [
-     "",
-     " "
-    ],
-    [
-     "brand",
-     "\u2502"
-    ],
-    [
-     "",
-     " "
-    ],
-    [
-     "dim",
-     "  \u2193 8 more"
-    ],
-    [
-     "",
-     "                                                              "
+     "                                                                         "
     ],
     [
      "brand",
@@ -30654,7 +30749,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "app-screen-failed": {
   "name": "app-screen-failed",
@@ -30960,7 +31055,7 @@
     ],
     [
      "dim",
-     "today 17:29"
+     "today 18:18"
     ],
     [
      "",
@@ -31026,7 +31121,7 @@
     ],
     [
      "dim",
-     "today 17:29"
+     "today 18:18"
     ],
     [
      "",
@@ -31092,7 +31187,7 @@
     ],
     [
      "dim",
-     "today 17:29"
+     "today 18:18"
     ],
     [
      "",
@@ -31734,7 +31829,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-b15": {
   "name": "new-b15",
@@ -31785,7 +31880,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-b26-git": {
   "name": "new-b26-git",
@@ -31829,6 +31924,16 @@
     [
      "dim",
      " (.dockerignore)"
+    ]
+   ],
+   [
+    [
+     "",
+     "            zekno.app.json, zekno.json"
+    ],
+    [
+     "dim",
+     " (zekno's own rule)"
     ]
    ],
    [
@@ -31958,7 +32063,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-c7": {
   "name": "new-c7",
@@ -31999,7 +32104,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-b30": {
   "name": "new-b30",
@@ -32048,7 +32153,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -32402,7 +32507,7 @@
     ],
     [
      "dim",
-     " in 0.5s"
+     " in 0.7s"
     ]
    ],
    [
@@ -32418,7 +32523,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-c19-git": {
   "name": "new-c19-git",
@@ -32447,7 +32552,13 @@
    [
     [
      "",
-     "Left out by zekno: .env, .env.local and .git, which look like they hold secrets."
+     "Left out by zekno: zekno.app.json, zekno.json; .env, .env.local and .git, which look like they hold "
+    ]
+   ],
+   [
+    [
+     "",
+     "secrets."
     ]
    ],
    [
@@ -32519,7 +32630,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-c21a": {
   "name": "new-c21a",
@@ -32570,7 +32681,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-r12a": {
   "name": "new-r12a",
@@ -32619,7 +32730,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -32954,7 +33065,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-e20": {
   "name": "new-e20",
@@ -33003,7 +33114,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -33744,7 +33855,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-f4a": {
   "name": "new-f4a",
@@ -33793,7 +33904,7 @@
    [
     [
      "",
-     "            .git"
+     "            .git, zekno.app.json, zekno.json"
     ],
     [
      "dim",
@@ -33923,7 +34034,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-g20": {
   "name": "new-g20",
@@ -33964,7 +34075,7 @@
   ],
   "command": "zekno settings set web.image zekno.invalid/shop:3f9a1c2b7d4e",
   "status": 2,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-g22": {
   "name": "new-g22",
@@ -33993,7 +34104,7 @@
    [
     [
      "dim",
-     "    image: \"zekno.invalid/shop:fecc6fea4837a1fdeb9ea1267e6c992c46234f85778fe6ad33b4c11304d629ea\""
+     "    image: \"zekno.invalid/shop:148a3f7949814e9696d4b09811bf880e2d918faf80934473de5de2163ce36836\""
     ]
    ],
    [
@@ -34053,7 +34164,7 @@
    [
     [
      "dim",
-     "    image: \"zekno.invalid/shop:fecc6fea4837a1fdeb9ea1267e6c992c46234f85778fe6ad33b4c11304d629ea\""
+     "    image: \"zekno.invalid/shop:148a3f7949814e9696d4b09811bf880e2d918faf80934473de5de2163ce36836\""
     ]
    ],
    [
@@ -34136,7 +34247,7 @@
   ],
   "command": "zekno settings compose",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-g22-fresh": {
   "name": "new-g22-fresh",
@@ -34288,7 +34399,7 @@
   ],
   "command": "zekno settings compose",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-g25": {
   "name": "new-g25",
@@ -34473,7 +34584,7 @@
   ],
   "command": "zekno settings init",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-g26": {
   "name": "new-g26",
@@ -34726,7 +34837,7 @@
   ],
   "command": "zekno --help",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-g30": {
   "name": "new-g30",
@@ -34775,13 +34886,13 @@
    [
     [
      "",
-     "  web  built today 17:30 with Dockerfile"
+     "  web  built today 18:19 with Dockerfile"
     ]
    ],
    [
     [
      "",
-     "  worker  built today 17:30 with Dockerfile"
+     "  worker  built today 18:19 with Dockerfile"
     ]
    ],
    [
@@ -34791,7 +34902,7 @@
     ],
     [
      "dim",
-     "prod-1 says: image e66c67494f51, Docker 29.8.2 with BuildKit 0.31.1, base"
+     "prod-1 says: image 35d5d42af782, Docker 29.8.2 with BuildKit 0.31.1, base"
     ]
    ],
    [
@@ -34837,7 +34948,7 @@
   ],
   "command": "zekno status",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-g34a": {
   "name": "new-g34a",
@@ -35014,7 +35125,7 @@
   ],
   "command": "zekno doctor",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-g39a": {
   "name": "new-g39a",
@@ -35201,7 +35312,7 @@
   ],
   "command": "zekno doctor",
   "status": 0,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-g43": {
   "name": "new-g43",
@@ -35248,7 +35359,7 @@
   ],
   "command": "zekno rollback --to 6",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-g44": {
   "name": "new-g44",
@@ -35295,7 +35406,7 @@
   ],
   "command": "zekno rollback --to 6",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "new-c21c": {
   "name": "new-c21c",
@@ -35392,7 +35503,7 @@
   ],
   "command": "zekno deploy --app shop-",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "first-plain": {
   "name": "first-plain",
@@ -35415,7 +35526,7 @@
   ],
   "command": "zekno deploy --app shop --server prod-1 2>&1 | cat",
   "status": 1,
-  "commit": "ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-set": {
   "name": "secrets-set",
@@ -35498,7 +35609,7 @@
   ],
   "command": "zekno settings set web.build-secrets NPM_TOKEN",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-too-many": {
   "name": "secrets-too-many",
@@ -35539,7 +35650,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-credential": {
   "name": "secrets-credential",
@@ -35580,7 +35691,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-set-plain": {
   "name": "secrets-set-plain",
@@ -35609,7 +35720,7 @@
   ],
   "command": "zekno settings set web.build-secrets NPM_TOKEN --yes 2>&1 | cat",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-esc-first": {
   "name": "secrets-esc-first",
@@ -35958,7 +36069,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-first-deploy": {
   "name": "secrets-first-deploy",
@@ -36442,7 +36553,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-no": {
   "name": "secrets-no",
@@ -36703,7 +36814,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-no-terminal": {
   "name": "secrets-no-terminal",
@@ -36744,19 +36855,19 @@
    [
     [
      "",
-     "web is built once, with Dockerfile."
+     "web is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "worker is built once, with Dockerfile."
+     "worker is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "The build of web reads API_URL."
+     "The build of web reads API_URL and the build secret NPM_TOKEN."
     ]
    ],
    [
@@ -36846,7 +36957,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-credential-plain": {
   "name": "secrets-credential-plain",
@@ -36875,7 +36986,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-plain": {
   "name": "secrets-plain",
@@ -36916,19 +37027,19 @@
    [
     [
      "",
-     "web is built once, with Dockerfile."
+     "web is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "worker is built once, with Dockerfile."
+     "worker is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "The build of web reads API_URL."
+     "The build of web reads API_URL and the build secret NPM_TOKEN."
     ]
    ],
    [
@@ -37018,7 +37129,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-set-again": {
   "name": "secrets-set-again",
@@ -37448,7 +37559,7 @@
     ],
     [
      "dim",
-     " in 1.6s"
+     " in 1.5s"
     ]
    ],
    [
@@ -37464,7 +37575,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-not-set": {
   "name": "secrets-not-set",
@@ -37687,7 +37798,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-not-set-plain": {
   "name": "secrets-not-set-plain",
@@ -37728,19 +37839,19 @@
    [
     [
      "",
-     "web is built once, with Dockerfile."
+     "web is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "worker is built once, with Dockerfile."
+     "worker is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "The build of web reads API_URL."
+     "The build of web reads API_URL and the build secret NPM_TOKEN."
     ]
    ],
    [
@@ -37830,7 +37941,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-removed": {
   "name": "secrets-removed",
@@ -38063,7 +38174,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-too-many-plain": {
   "name": "secrets-too-many-plain",
@@ -38086,7 +38197,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-set-credential": {
   "name": "secrets-set-credential",
@@ -38127,7 +38238,7 @@
   ],
   "command": "zekno settings set web.build-secrets GIT_AUTH_TOKEN",
   "status": 2,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-set-credential-plain": {
   "name": "secrets-set-credential-plain",
@@ -38156,7 +38267,7 @@
   ],
   "command": "zekno settings set web.build-secrets GIT_AUTH_TOKEN --yes 2>&1 | cat",
   "status": 2,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-removed-plain": {
   "name": "secrets-removed-plain",
@@ -38197,19 +38308,19 @@
    [
     [
      "",
-     "web is built once, with Dockerfile."
+     "web is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "worker is built once, with Dockerfile."
+     "worker is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "The build of web reads API_URL."
+     "The build of web reads API_URL and the build secret NPM_TOKEN."
     ]
    ],
    [
@@ -38299,7 +38410,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-set-too-many": {
   "name": "secrets-set-too-many",
@@ -38340,7 +38451,7 @@
   ],
   "command": "zekno settings set web.build-secrets S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33",
   "status": 2,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-set-too-many-plain": {
   "name": "secrets-set-too-many-plain",
@@ -38363,7 +38474,7 @@
   ],
   "command": "zekno settings set web.build-secrets S1,S2,S3,S4,S5,S6,S7,S8,S9,S10,S11,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27,S28,S29,S30,S31,S32,S33 --yes 2>&1 | cat",
   "status": 2,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-arg-plain": {
   "name": "secrets-arg-plain",
@@ -38482,7 +38593,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-arg": {
   "name": "secrets-arg",
@@ -38896,7 +39007,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-g45-plain": {
   "name": "secrets-g45-plain",
@@ -38931,7 +39042,7 @@
   ],
   "command": "zekno rollback --to 4 2>&1 | cat",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-secrets": {
   "name": "settings-secrets",
@@ -39214,7 +39325,7 @@
   ],
   "command": "zekno settings",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-secrets-piped": {
   "name": "settings-secrets-piped",
@@ -39309,7 +39420,7 @@
   ],
   "command": "zekno settings 2>&1 | cat",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "settings-secrets-unknown": {
   "name": "settings-secrets-unknown",
@@ -39370,7 +39481,7 @@
   ],
   "command": "zekno settings set web.context .",
   "status": 2,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "summary-secret-later": {
   "name": "summary-secret-later",
@@ -39790,7 +39901,7 @@
     ],
     [
      "dim",
-     " in 1.6s"
+     " in 1.7s"
     ]
    ],
    [
@@ -39806,7 +39917,7 @@
   ],
   "command": "zekno deploy",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "secrets-g46-plain": {
   "name": "secrets-g46-plain",
@@ -39841,7 +39952,7 @@
   ],
   "command": "zekno rollback --to 4 2>&1 | cat",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "app-h4": {
   "name": "app-h4",
@@ -40210,7 +40321,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "rollback-g45": {
   "name": "rollback-g45",
@@ -40257,7 +40368,7 @@
   ],
   "command": "zekno rollback --to 4",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "rollback-g46": {
   "name": "rollback-g46",
@@ -40304,7 +40415,7 @@
   ],
   "command": "zekno rollback --to 4",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "later-r12b": {
   "name": "later-r12b",
@@ -40742,7 +40853,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "later-r12b-plain": {
   "name": "later-r12b-plain",
@@ -40783,19 +40894,19 @@
    [
     [
      "",
-     "web is built once, with Dockerfile."
+     "web is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "worker is built once, with Dockerfile."
+     "worker is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "The build of web reads API_URL."
+     "The build of web reads API_URL and the build secret NPM_TOKEN."
     ]
    ],
    [
@@ -40885,7 +40996,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "later-f4b": {
   "name": "later-f4b",
@@ -41118,7 +41229,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "later-g22": {
   "name": "later-g22",
@@ -41280,7 +41391,7 @@
   ],
   "command": "zekno settings compose",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "later-f4b-plain": {
   "name": "later-f4b-plain",
@@ -41321,19 +41432,19 @@
    [
     [
      "",
-     "web is built once, with Dockerfile."
+     "web is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "worker is built once, with Dockerfile."
+     "worker is built with Dockerfile."
     ]
    ],
    [
     [
      "",
-     "The build of web reads API_URL."
+     "The build of web reads API_URL and the build secret NPM_TOKEN."
     ]
    ],
    [
@@ -41429,7 +41540,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "later-h20": {
   "name": "later-h20",
@@ -41480,7 +41591,7 @@
   ],
   "command": "zekno deploy",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "later-h20-plain": {
   "name": "later-h20-plain",
@@ -41515,7 +41626,7 @@
   ],
   "command": "zekno deploy 2>&1 | cat",
   "status": 1,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "app-secrets-row": {
   "name": "app-secrets-row",
@@ -42275,7 +42386,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "later-h20-app": {
   "name": "later-h20-app",
@@ -42610,7 +42721,7 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  },
  "later-r12b-app": {
   "name": "later-r12b-app",
@@ -42697,7 +42808,7 @@
     ],
     [
      "dim",
-     "0.4s"
+     "0.5s"
     ]
    ],
    [],
@@ -43108,6 +43219,6 @@
   ],
   "command": "zekno",
   "status": 0,
-  "commit": "dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet"
+  "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
  }
 }

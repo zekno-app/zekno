@@ -8,8 +8,8 @@
  * terminal; `--json` with the runner's answers, merged. A server with no
  * built app prints exactly today's lines. Each line says its row's words
  * (`lineText`, tasks T147), pinned against lines.md in
- * test/shared/build-status-words.test.ts; G30 for a reason its row has no
- * words for, such as `step_failed`, is said by its id.
+ * test/shared/build-status-words.test.ts. G48, a build of the app still
+ * under way (approved on 2026-12-01), after them.
  *
  * The server is this repository's runner on this machine with the stand-in
  * for Docker, which builds and keeps images (test/support/build-machine.ts),
@@ -188,6 +188,7 @@ describe("a built app (G28 to G30, G32)", () => {
         },
       ],
       ended: { id: "G30", deploy: 2, ended: "step_failed" },
+      building: null,
       plain,
     })
 
@@ -249,4 +250,94 @@ describe("a built app (G28 to G30, G32)", () => {
     expect(lines.ended).toBeNull()
     expect(lines.builds.map((build) => build.deploy)).toEqual([3])
   }, 120_000)
+})
+
+describe("a build of the app still under way (G48, found beside the list, approved on 2026-12-01)", () => {
+  /** `building` as the runner's `builds` answer gives it: 4 minutes of its 30, as lines.md's example. */
+  const under = (
+    sequence: number,
+    phase: "building" | "stopping" | "starting" = "building"
+  ) => ({ sequence, seconds: 240, limit: 1800, phase })
+
+  test("G48 for a deploy after the one that runs, or with none running, its services as this machine's history signed them; none for the deploy that runs", async () => {
+    const m = await buildingMachine()
+    await deployVersions(m, [1])
+    const located = await locateServer(m.deps, "dev")
+    const team = await openTeam(m.deps)
+    const linesOf = (answer: AppBuildsAnswer) =>
+      appBuildLines({ team, server: located.server, app: APP, answer })
+    // Deploy 1, signed here for web, still builds and none runs yet.
+    expect(linesOf({ ...NOTHING, building: under(1) })).toEqual({
+      builds: [],
+      ended: null,
+      building: {
+        id: "G48",
+        deploy: 1,
+        seconds: 240,
+        limit: 1800,
+        phase: "building",
+      },
+      plain: [["build", APP, "web", "1", "building", "240", "1800"].join("\t")],
+    })
+    // A deploy this machine never signed: one line with an empty service field, as G32's other lines.
+    expect(
+      linesOf({ ...NOTHING, running: 1, building: under(7, "stopping") }).plain
+    ).toEqual([["build", APP, "", "7", "stopping", "240", "1800"].join("\t")])
+    // The deploy that runs holds the lock no more once it runs: no G48.
+    expect(
+      linesOf({ ...NOTHING, running: 1, building: under(1, "starting") })
+    ).toMatchObject({ building: null, plain: [] })
+  }, 120_000)
+
+  test("zekno status: at a terminal set in by two after the app's line, each phase; with no terminal its G32 line", async () => {
+    const m = await ready()
+    m.typing("hello")
+    expect(await m.zekno("secret", "set", "GREETING", ...WHERE)).toBe(0)
+    expect(await m.zekno("deploy", ...WHERE)).toBe(0)
+    let phase: "building" | "stopping" | "starting" = "building"
+    standInSessions(m.deps, {
+      answer: {
+        builds: (input) =>
+          (input as { apps?: string[] }).apps === undefined
+            ? { built: [APP] }
+            : {
+                apps: {
+                  [APP]: { ...NOTHING, running: 1, building: under(2, phase) },
+                },
+              },
+      },
+    })
+    const from = m.out.length
+    expect(await m.zekno("status", "--server", "dev")).toBe(0)
+    expect(m.out.slice(from + 2, from + 3)).toEqual([
+      ["build", APP, "", "2", "building", "240", "1800"].join("\t"),
+    ])
+
+    // At a terminal: the cells under the app's line, set in by two.
+    const under2: Cell[][] = []
+    const plainLine = m.deps.ui.line
+    m.deps.ui.line = (plain, cells, setIn) => {
+      if (cells !== undefined && setIn === 2) under2.push([...cells])
+      plainLine(plain, cells, setIn)
+    }
+    /** A cell as a terminal draws it: its mark before its text. */
+    const drawnCell = (cell: Cell) =>
+      typeof cell !== "string" && "mark" in cell
+        ? `${cell.mark} ${cell.text}`
+        : textOf(cell)
+    for (const each of ["building", "stopping", "starting"] as const) {
+      phase = each
+      under2.length = 0
+      expect(await m.zekno("status", "--server", "dev")).toBe(0)
+      const line = { id: "G48", deploy: 2, ...under(2, each) } as const
+      expect(under2.map((cells) => cells.map(drawnCell).join(" "))).toEqual([
+        lineText(line),
+      ])
+      // The phase after a `●`, never colour alone.
+      expect(under2[0]![1]).toMatchObject({ mark: "●", tone: "warning" })
+    }
+    expect(lineText({ id: "G48", deploy: 2, ...under(2) })).toBe(
+      "deploy 2  ● building  4 of 30 minutes"
+    )
+  }, 60_000)
 })

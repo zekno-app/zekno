@@ -29,7 +29,7 @@ const SAME = {
   plainFirst:
     "(b) with no terminal the summary's sentences (B29) come first, counted above the board's frame; the stop's words are the board's.",
   plainReads:
-    "(c) with no terminal the sentences of what each build reads (B29) leave the build secret out: `The build of web reads API_URL.` No row gives H2 as a sentence, so nothing is said for it; H3 names NPM_TOKEN. Also, with two builds, `web is built once, with Dockerfile.` and `worker is built once, with Dockerfile.`, as step 1's `summary-plain-monorepo` noted. For the maintainer.",
+    "(b) read again on 2026-12-01: with no terminal, B29 says what each build reads with its build secret, `The build of web reads API_URL and the build secret NPM_TOKEN.`, and with two builds `web is built with Dockerfile.` and `worker is built with Dockerfile.`, B29's forms of 2026-11-29; the board draws neither.",
   rollingBack:
     "(b) the board draws G45 and G46 without `Rolling back shop to what deploy 4 ran.`, which BuildStatus draws before them.",
   none: "None: the words and the order are the board's.",

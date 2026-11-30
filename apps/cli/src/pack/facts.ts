@@ -52,10 +52,16 @@ import type { PackLimits } from "./limits"
 import { sizeWarning } from "./limits"
 import type { Walk } from "./walk"
 
-/** A name the Dockerfile declares with `ARG` that the build is not given, and why: the builder's own (B16), zekno's (B17), a secret of the app (B19). */
+/**
+ * A name the Dockerfile declares with `ARG` that the build is not given, and
+ * why: the builder's own (B16), zekno's (B17), a secret of the app (B19).
+ * `listed`, for B19: `build.secrets` in the file's order, which its advice
+ * keeps (approved on 2026-12-01); the build's own, sorted, when left out.
+ */
 export type NotGiven = {
   readonly name: string
   readonly why: "builder" | "reserved" | "secret"
+  readonly listed?: readonly string[]
 }
 
 /** One folder sent: one pack (FR-012). */
@@ -94,6 +100,8 @@ export type FactsBuild = {
   readonly unpinned: readonly string[]
   /** The images a stage built copies from or mounts without a digest, and how (S2-1: B14 (a), H3 (a)); none when left out. */
   readonly taken?: readonly TakenImage[]
+  /** Its first service's `source.include`, as the file holds it, cleaned, which B8's advice keeps (2026-12-01); none when left out. */
+  readonly include?: readonly string[]
   /** The build secrets it reads, in the order signed (step 1b; H2, H3, H7); none when left out. */
   readonly secrets?: readonly string[]
 }
@@ -233,7 +241,9 @@ function folderFacts(
       ? [{ path: entry.path, kind: entry.kind }]
       : []
   )
-  const service = input.builds.find((build) => build.folder === at)?.services[0]
+  const first = input.builds.find((build) => build.folder === at)
+  const service = first?.services[0]
+  const include = [...(first?.include ?? [])]
   return {
     rows,
     warnings: large === undefined ? [] : [large],
@@ -245,7 +255,13 @@ function folderFacts(
         ? []
         : unnamed
             .filter(({ path }) => !isEnvFile(path))
-            .map(({ path, kind }) => ({ id: "B8", path, service, kind })),
+            .map(({ path, kind }) => ({
+              id: "B8",
+              path,
+              service,
+              kind,
+              include,
+            })),
   }
 }
 
@@ -342,7 +358,7 @@ export function factsOf(input: FactsInput): Facts {
       )
     }
   for (const build of builds)
-    for (const { name, why } of build.notGiven)
+    for (const { name, why, listed } of build.notGiven)
       warnings.push(
         why === "builder"
           ? { id: "B16", service: leadOf(build), name }
@@ -353,7 +369,7 @@ export function factsOf(input: FactsInput): Facts {
                 service: leadOf(build),
                 name,
                 app: input.app,
-                secrets: [...secretsOf(build)],
+                secrets: [...(listed ?? secretsOf(build))],
               }
       )
   for (const older of input.older ?? [])

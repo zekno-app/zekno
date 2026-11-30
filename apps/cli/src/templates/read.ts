@@ -255,11 +255,8 @@ function servicesFault(fault: SettingsFault): Stop {
     case "read":
       throw new Error("The settings rules read no file here.")
     case "build":
-      // specs/016-build-from-source, CL1: a fault of a service's build settings, at the service's place, said by its line's id until the words tasks (FR-092).
-      return stop({
-        place: words.templatePlace(fault.fault.service),
-        rule: fault.fault.id,
-      })
+      // specs/016-build-from-source, C46: a fault of a service's build settings, at its place, with the template's rule.
+      return stop(words.buildInTemplate(fault.fault))
   }
 }
 

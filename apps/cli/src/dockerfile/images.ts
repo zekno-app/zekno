@@ -104,10 +104,11 @@ export type ImagesRead = {
   /** B14, once for each base image built from without a digest, in the order of the file. */
   unpinned: LineOf<"B14">[]
   /**
-   * Once each, in the order of the file, each image a stage built takes in
-   * by a `COPY --from` or a mount's `from` without a digest, and how it
-   * first takes it in (S2-1, decided on 2026-11-30: B14 (a), H3 (a), H4a
-   * (a)). An image that is also a base is here too: its line says how.
+   * Once for each way it is taken in, in the order of the file, each image
+   * a stage built takes in by a `COPY --from` or a mount's `from` without a
+   * digest, and how (S2-1, decided on 2026-11-30: B14 (a), H3 (a), H4a (a)):
+   * one line for each place to pin (2026-12-01). An image that is also a
+   * base is here too: its line says how.
    */
   taken: TakenImage[]
 }
@@ -216,20 +217,26 @@ function namedBy(
   return { kind: "image", name, digest: reference.digest !== null }
 }
 
-/** C11 for a word of an image place; the instruction, read from the file, cleaned before a person is shown it. */
+/**
+ * C11 for a word of an image place; the instruction, read from the file,
+ * cleaned before a person is shown it. `variable`, the one C11 asks to give
+ * a default, only for a `FROM` line, whose variables are the file's global
+ * `ARG`s: a `COPY --from` or a mount's `from` is read in its stage, where in
+ * a stage built from an image neither a default nor a plain variable makes
+ * it known (`envOf`), so it takes C11's form with none (2026-12-01).
+ */
 const unresolved = (
   check: ImageCheck,
   instruction: string,
-  word: string,
   line: number,
-  found: Resolved
+  variable: string | null
 ) =>
   new BuildStop({
     id: "C11",
     service: check.service,
     instruction: sanitize(instruction),
     line,
-    variable: variableOf(word, found),
+    variable,
   })
 
 /** Every stage as one platform reads it: each image place resolved and checked. */
@@ -241,9 +248,8 @@ function stagesFor(check: ImageCheck, platform: Platform): StageNode[] {
       throw unresolved(
         check,
         `FROM ${stage.base}`,
-        stage.base,
         stage.line,
-        from
+        variableOf(stage.base, from)
       )
     const base = namedBy(check, from.value, stage.line, index)
     const deps = new Set<number>()
@@ -270,8 +276,7 @@ function stagesFor(check: ImageCheck, platform: Platform): StageNode[] {
         const found = expandIn(word, reading, () =>
           stageScope(reading, index, at, platform, given)
         )
-        if (!found.ok)
-          throw unresolved(check, flag + word, word, command.line, found)
+        if (!found.ok) throw unresolved(check, flag + word, command.line, null)
         const named = namedBy(check, found.value, command.line, undefined)
         if (named.kind === "stage") deps.add(named.index)
         takes.push({ named, use })
@@ -298,8 +303,9 @@ function reachable(stages: StageNode[], target: number): number[] {
  * Every image place of a service's Dockerfile checked: C18, C10, C11 and
  * the own stops are thrown before anything is signed. What passes gives the
  * stage built, B14's lines, and the images its stages built take in by tag
- * (S2-1). Each list holds an image once, in the order of the file, the
- * first platform's first.
+ * (S2-1). `unpinned` holds a base image once, and `taken` an image once for
+ * each way it is taken in, in the order of the file, the first platform's
+ * first.
  */
 export function checkImages(check: ImageCheck): ImagesRead {
   const target = targetStage(check.reading, check.service, check.stage)
@@ -316,8 +322,10 @@ export function checkImages(check: ImageCheck): ImagesRead {
           image: base.name,
         })
       for (const { named, use } of takes)
-        if (named.kind === "image" && !named.digest && !taken.has(named.name))
-          taken.set(named.name, { image: named.name, use })
+        if (named.kind === "image" && !named.digest) {
+          const key = `${use} ${named.name}`
+          if (!taken.has(key)) taken.set(key, { image: named.name, use })
+        }
     }
   }
   return {

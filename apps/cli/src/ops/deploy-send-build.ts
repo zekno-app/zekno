@@ -34,6 +34,7 @@ import {
 
 import { RunnerRefused } from "../cli/errors"
 import { type BuildOutput, startBuildOutput } from "../profile/build-output"
+import { sanitize } from "../server/sanitize"
 import type { Session } from "../server/session"
 import {
   BuildStop,
@@ -287,6 +288,13 @@ async function runningOf(
   return started.at(-1)?.deploy.sequence ?? null
 }
 
+/** E7's list: the service's `source.include` as the failed deploy read it, cleaned (B8's, approved on 2026-12-01). */
+const includeOf = (plan: Watching["plan"], service: string): string[] =>
+  (
+    plan.build?.settings.services.find(([name]) => name === service)?.[1]
+      .include ?? []
+  ).map((path) => sanitize(path))
+
 /** The lead of a failed build, by its reason (CL7, "The answer"; lines.md part E). */
 function leadOf(
   watching: Watching,
@@ -335,7 +343,13 @@ function leadOf(
       const prepared = plan.build?.builds[at]
       const copied =
         prepared === undefined ? undefined : leftOutCopied(prepared, build.step)
-      if (copied !== undefined) return { id: "E7", ...lead, ...copied }
+      if (copied !== undefined)
+        return {
+          id: "E7",
+          ...lead,
+          ...copied,
+          include: includeOf(plan, service),
+        }
       return running === null
         ? { id: "E2", service, server: lead.server, app: lead.app }
         : { id: "E1", ...lead, running }
