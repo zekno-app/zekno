@@ -217,6 +217,26 @@ Mac network, 2026-11-27: ubuntu:24.04 ubuntu@sha256:562111b88caa79c71391c0c4d3c2
 Mac network, 2026-11-27: busybox:1.36.1 busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662 (as pins.json)
 ```
 
+### The release 0.1.2-dev.1 and its proof on the maintainer's server (2026-12-01)
+
+By the maintainer's word of 2026-12-01 ("Merge", "confirm", "Approve"). M5: `016-build-from-source` at `611a97a` merged into `dev` as `1938a77` and pushed; the Vercel preview of `dev` built. M6: `linux checks` on `1938a77`, run 46494366456, every job green (one rerun: GitHub gave the `macos` job no machine the first time). M7: the tag `runner-v0.1.2-dev.1` pushed from `dev`; the workflow published the pre-release; the second build on the Mac matched for both files (x86-64 `6d570ac9…e84174`, ARM64 `ed456f20…c849ca`), its checksums are on `dev` in `f2d9c70`, and the notes hold "What changed since 0.1.1" and "Tried on".
+
+The proof, from the Mac's zekno of `f2d9c70` over SSH, a throwaway profile with its key in a file (never the keychain), on Ubuntu 26.04, x86-64, 8 processors, 16 GB, Docker Engine 29.8.2, buildx 0.37.1, Compose 5.6.0, the containerd image store, as root. Its lines are in `results/server-proof-0.1.2-dev.1.txt`.
+
+1. `zekno server add`: `Installed the runner 0.1.2-dev.1 at /usr/local/bin/zekno-runner. It matched the checksum this zekno holds.`
+2. The fixture `dockerfile-web`, FROM the fixtures' base by digest: deploy 1 built and started in 9 seconds.
+3. `zekno domain add test.zekno.dev`, deploy 2: `reused the build of deploy 1, nothing sent`; `https test.zekno.dev live`; the page answered over HTTPS with a certificate from Let's Encrypt.
+4. Deploy 3 with nothing changed: reused, nothing sent. A changed page, deploy 4: built, the page changed.
+5. The Dockerfile of `fails-at-step`, deploy 5: exit status 1, `The build of web failed on prod. proof16 still runs deploy 4.`; the page kept answering.
+6. `zekno rollback --to 3`: deploy 6 reused deploy 1's build, nothing sent; the first page again.
+7. `zekno status`, `zekno doctor` and `zekno doctor --builds`: `No problems, no warnings.`; `builds good Docker 29.8.2 with its build plugin, x86-64`.
+8. The fixture `dockerfile-args`: built with `API_URL`; `NODE_ENV` changed: reused; `API_URL` changed: `API_URL changed, and the build of web reads it, so web is sent and built again.`, and the page held the new value.
+9. Step 1b: a build that reads `NPM_TOKEN`. With no terminal: H9, `Nothing was signed.`, exit status 1. At a terminal, the yes typed: deploy 1 started; the step's own hash of what it read equals the value's; the line where the step prints it reads `[hidden NPM_TOKEN]` in the saved build output; the value was in no image file, image history, image metadata or file of the container, and in nothing under the runner's folder.
+10. On the server after: no build record of zekno's left (three records from before the proof, not zekno's, untouched); only the tags the state names; the cache 7 MB. One file of Docker's build-history storage (`moby_history` in containerd's content store) still held what the step printed, the value in it, after the runner removed Docker's record: check L10's finding on a real server, as K18 says.
+11. Cleaned up: the proof's containers, volumes, networks, images, cache, the runner and its folders, and that one file through containerd's own tool. Nothing named zekno left, ports 80 and 443 free, the value in no file. The throwaway profile and key deleted.
+
+Not tried there: an update from 0.1.1 (job `released` stands in), out of memory, an older engine, ARM64, overlay2, rootless Docker. Seen beside: `Sends 2 files, 1 MB to prod.` for a pack of a few hundred bytes, since sizes below 1 MB are said as 1 MB.
+
 ### Counts
 
 - After the maintainer's answers of 2026-11-30 (the disk floor at 3 GiB, the runner hiding secret values, the images a build takes in named, the approved stops, forms and docs rows), each whole suite with a failing `docker` first on `PATH`: core 903 pass in 62 files; runner 1,741 pass, 46 skip, 0 fail in 199 files; CLI 4,245 pass, 53 skip, 0 fail in 313 files. In the Mac's stand-in: results/phase-0-mac.md, its section of 2026-11-30. On GitHub, the commit before these changes (`9ad0338`): results/phase-0-github.md, "The run of 2026-11-30".
