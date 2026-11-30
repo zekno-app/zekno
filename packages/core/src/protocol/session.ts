@@ -30,7 +30,13 @@ import { RUNNER_VERSION_PATTERN } from "./version"
 
 /**
  * The protocol this version of the messages belongs to. A runner reports it
- * with its version. 6 (specs/016-build-from-source, contracts/core.md CO17;
+ * with its version. 7 (specs/016-build-from-source, contracts/core.md CO7
+ * and CO17; FR-081, step 2): the runner also builds with Railpack, a build
+ * with no secrets, network `default` and `fresh` null or below the deploy's
+ * `sequence`; each later lift of a row CO7 still refuses takes a number of
+ * its own. The `version` answer stays `{ version, protocol }`; zekno's
+ * `RAILPACK_PROTOCOL = 7` is the CLI's.
+ * 6 (specs/016-build-from-source, contracts/core.md CO17;
  * FR-081, FR-084): the runner builds with a Dockerfile, answers `pack`,
  * `builds` and `builder`, and may answer `build_failed` and CO10's refusals
  * (`pack_missing`, `pack_mismatch`, `low_disk`, `docker_too_old`,
@@ -52,7 +58,7 @@ import { RUNNER_VERSION_PATTERN } from "./version"
  * `previous`, `expiresAt` and secrets by version, and answers `deploy` and
  * `records`. Runner 0.1.0 speaks 2.
  */
-export const RUNNER_PROTOCOL = 6
+export const RUNNER_PROTOCOL = 7
 
 /** Runner to CLI: which runner this is. */
 export const RunnerVersionSchema = z.strictObject({

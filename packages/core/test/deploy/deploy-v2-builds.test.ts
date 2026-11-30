@@ -202,9 +202,19 @@ describe("createDeployV2: builds are an input of their own (CO8)", () => {
     ).toBe("invalid_argument")
   })
 
-  test("a Railpack build is signed, and verifyDeployV2 answers it unsupported_version (CO7, step 1)", async () => {
+  test("a Railpack build is signed, and verifyDeployV2 accepts it from step 2 (CO7, T222)", async () => {
     const w = await world()
     const made = railpackBuild()
+    const { envelope } = await deployV2(w, { builds: [made] })
+    expect(payloadOf(envelope).builds).toEqual([made])
+    const result = verify(w, envelope)
+    expect(reason(result)).toBe("accepted")
+    if (result.ok) expect(result.value.deploy.builds).toEqual([made])
+  })
+
+  test("a Railpack build with no network is signed, and verifyDeployV2 answers it unsupported_version (CO7, point 18)", async () => {
+    const w = await world()
+    const made = railpackBuild({ network: "none" })
     const { envelope } = await deployV2(w, { builds: [made] })
     expect(payloadOf(envelope).builds).toEqual([made])
     expect(reason(verify(w, envelope))).toBe("unsupported_version")

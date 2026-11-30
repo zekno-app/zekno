@@ -5,7 +5,9 @@
  * the server's key. zstd is Bun's built-in `node:zlib`, imported here, so the
  * bound on what a piece may open to is written once, in `decompressPiece`
  * (FR-029a). No package is added. On the runner, `openPiece` opens a piece
- * only for a deploy a verifier registered.
+ * only for a deploy a verifier registered. A Railpack build's plan travels
+ * as one piece of its own, sealed the same way, and `openPlanPiece` opens it
+ * to its signed size and checks its fingerprint, `planHash` (step 2).
  */
 import { constants, zstdCompressSync, zstdDecompressSync } from "node:zlib"
 
@@ -188,4 +190,53 @@ export function openPiece(
   } finally {
     wipe(secretKey)
   }
+}
+
+/**
+ * A Railpack build's plan fingerprint, `builder.plan.hash` (CO5; FR-027,
+ * FR-049a, step 2): the hex of `hash("zekno/v1/plan", bytes)`. zekno signs
+ * it for the plan it seals as its own piece, of 1 to `LIMITS.planBytes`
+ * bytes, with `sealPiece` as a code piece is; the runner checks the opened
+ * plan against it. Throws `invalid_argument` for anything but bytes.
+ */
+export function planHash(planBytes: Uint8Array): string {
+  if (!(planBytes instanceof Uint8Array))
+    throw new CoreError("invalid_argument", "A plan is given as bytes.")
+  return toHex(hash("zekno/v1/plan", planBytes))
+}
+
+/**
+ * A Railpack build's plan piece, on the runner (CO5; FR-027, FR-049a, step
+ * 2): `openPiece` with `length = plan.size`, so only for a deploy
+ * `verifyDeployV2` registered (else `not_verified`) and only to exactly the
+ * signed size; then the opened bytes must hash to `plan.hash` under
+ * `zekno/v1/plan`. Anything else is `pack_mismatch`. `plan` is the build's
+ * signed `builder.plan`. Throws `CoreError`: `invalid_argument` for a size
+ * that is not a whole number from 1 to `LIMITS.planBytes` or a fingerprint
+ * that is not text, and `openPiece`'s `invalid_key`.
+ */
+export function openPlanPiece(
+  verified: VerifiedDeployV2,
+  sealed: Uint8Array,
+  plan: { readonly hash: string; readonly size: number },
+  serverSecretKey: ServerSecretKey
+): Result<Uint8Array, "not_verified" | "pack_mismatch"> {
+  if (
+    typeof plan?.hash !== "string" ||
+    !Number.isSafeInteger(plan.size) ||
+    plan.size < 1 ||
+    plan.size > LIMITS.planBytes
+  )
+    throw new CoreError(
+      "invalid_argument",
+      "A plan is opened to its signed size, 1 byte to 256 KiB, and fingerprint."
+    )
+  const opened = openPiece(verified, sealed, plan.size, serverSecretKey)
+  if (!opened.ok) return opened
+  if (planHash(opened.value) !== plan.hash)
+    return refuse(
+      "pack_mismatch",
+      "This plan does not match the fingerprint the deploy signed."
+    )
+  return opened
 }

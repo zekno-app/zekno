@@ -4,12 +4,15 @@
  * `verifyDeployV2` registered, as `openSecrets` opens secrets; a sealed
  * piece over its bound is refused before it is opened; it must open with
  * the deploy's server's key and decompress to exactly its signed length.
- * Anything else is `pack_mismatch`. Sealing is in pieces.test.ts.
+ * Anything else is `pack_mismatch`. Sealing is in pieces.test.ts. And a
+ * Railpack build's plan piece (step 2, T226; FR-027, FR-049a): opened to its
+ * signed size, then its bytes must hash to its signed fingerprint.
  */
 import { describe, expect, test } from "bun:test"
 
 import { verifyDeploy } from "../../src/index"
-import { utf8 } from "../../src/crypto/encoding"
+import { toHex, utf8 } from "../../src/crypto/encoding"
+import { hash } from "../../src/crypto/hash"
 import {
   decodeKey,
   generateServerKeyPair,
@@ -19,7 +22,13 @@ import { sodium } from "../../src/crypto/sodium"
 import type { VerifiedDeployV2 } from "../../src/deploy/deploy-v2"
 import { admitPiece } from "../../src/deploy/gate"
 import { isRegistered } from "../../src/deploy/open"
-import { compressPiece, openPiece, sealPiece } from "../../src/pack/pieces"
+import {
+  compressPiece,
+  openPiece,
+  openPlanPiece,
+  planHash,
+  sealPiece,
+} from "../../src/pack/pieces"
 import { LIMITS } from "../../src/protocol/limits"
 import { CoreError } from "../../src/protocol/result"
 import { publish } from "../support/helpers"
@@ -31,7 +40,7 @@ import {
   world,
   type World,
 } from "../support/deploy-v2"
-import { build, hex } from "../support/payload-v2"
+import { build, hex, railpackBuild } from "../support/payload-v2"
 
 const MiB = 1024 * 1024
 
@@ -264,5 +273,115 @@ describe("openPiece: the caller's mistakes throw", () => {
           openPiece(verified, sealed, 4, key as unknown as ServerSecretKey)
         )
       ).toBe("invalid_key")
+  })
+})
+
+/** A plan's bytes, JSON in one form as zekno writes one, of exactly `size` bytes (12 or more). */
+const planOf = (size: number) => utf8(`{"steps":"${"a".repeat(size - 12)}"}`)
+
+/**
+ * A Railpack deploy whose plan is `plan`, sealed for this world's server as
+ * the build's plan piece, and verified: carried out from step 2 (T222).
+ */
+async function planned(w: World, plan: Uint8Array) {
+  const { sealed, fingerprint } = sealPiece(plan, w.server.publicKey)
+  const signed = { hash: planHash(plan), size: plan.length, piece: fingerprint }
+  const made = railpackBuild()
+  const builder = { ...made.builder, plan: signed } as typeof made.builder
+  const { envelope } = await deployV2(w, {
+    builds: [railpackBuild({ builder })],
+  })
+  const result = verify(w, envelope)
+  if (!result.ok) throw new Error(result.error.code)
+  return { envelope, verified: result.value, sealed, plan: signed }
+}
+
+describe("planHash: a plan's fingerprint (CO5, T226)", () => {
+  test("the hex of hash(zekno/v1/plan, its bytes), and no other domain's", () => {
+    const plan = planOf(40)
+    expect(planHash(plan)).toBe(toHex(hash("zekno/v1/plan", plan)))
+    expect(planHash(plan)).toMatch(/^[0-9a-f]{64}$/)
+    for (const domain of ["zekno/v1/pack", "zekno/v1/pack-chunk"] as const)
+      expect(planHash(plan)).not.toBe(toHex(hash(domain, plan)))
+  })
+
+  test("anything but bytes is invalid_argument", () => {
+    for (const plan of ["{}", null, [1, 2]])
+      expect(codeOf(() => planHash(plan as never))).toBe("invalid_argument")
+  })
+})
+
+describe("openPlanPiece: a plan opens to its signed size and fingerprint (CO5, T226)", () => {
+  test("a plan opens, at 1 byte and at LIMITS.planBytes too", async () => {
+    const w = await world()
+    for (const bytes of [planOf(300), utf8("{"), planOf(LIMITS.planBytes)]) {
+      const { verified, sealed, plan } = await planned(w, bytes)
+      const opened = openPlanPiece(verified, sealed, plan, w.server.secretKey)
+      expect([plan.size, reason(opened)]).toEqual([plan.size, "accepted"])
+      if (opened.ok) expect(opened.value).toEqual(bytes)
+    }
+  })
+
+  test("a plan changed by one byte before sealing is pack_mismatch, by its hash", async () => {
+    const w = await world()
+    const { verified, plan } = await planned(w, planOf(300))
+    const changed = planOf(300)
+    changed[20] = changed[20]! ^ 1
+    const { sealed } = sealPiece(changed, w.server.publicKey)
+    // Its length is the signed size: openPiece opens it.
+    const key = w.server.secretKey
+    expect(reason(openPiece(verified, sealed, plan.size, key))).toBe("accepted")
+    expect(reason(openPlanPiece(verified, sealed, plan, key))).toBe(
+      "pack_mismatch"
+    )
+  })
+
+  test("a plan sealed one byte longer is pack_mismatch, by its length", async () => {
+    const w = await world()
+    const { verified, plan } = await planned(w, planOf(300))
+    const longer = planOf(301)
+    const { sealed } = sealPiece(longer, w.server.publicKey)
+    // Even signed with the longer plan's own fingerprint.
+    for (const signed of [plan, { ...plan, hash: planHash(longer) }])
+      expect(
+        reason(openPlanPiece(verified, sealed, signed, w.server.secretKey))
+      ).toBe("pack_mismatch")
+  })
+
+  test("an object not from verifyDeployV2 is not_verified", async () => {
+    const w = await world()
+    const { envelope, verified, sealed, plan } = await planned(w, planOf(300))
+    const admitted = admitPiece({
+      envelope,
+      state: w.state,
+      now: NOW,
+      piece: sealed,
+    })
+    if (!admitted.ok) throw new Error(admitted.error.code)
+    for (const made of [
+      { ...verified },
+      admitted.value as unknown as VerifiedDeployV2,
+      {} as VerifiedDeployV2,
+    ])
+      expect(
+        reason(openPlanPiece(made, sealed, plan, w.server.secretKey))
+      ).toBe("not_verified")
+  })
+
+  test("a signed size outside 1 to LIMITS.planBytes, or a fingerprint that is not text, is invalid_argument", async () => {
+    const w = await world()
+    const { verified, sealed, plan } = await planned(w, planOf(300))
+    for (const signed of [
+      { ...plan, size: 0 },
+      { ...plan, size: LIMITS.planBytes + 1 },
+      { ...plan, size: 1.5 },
+      { ...plan, hash: 7 },
+      null,
+    ])
+      expect(
+        codeOf(() =>
+          openPlanPiece(verified, sealed, signed as never, w.server.secretKey)
+        )
+      ).toBe("invalid_argument")
   })
 })

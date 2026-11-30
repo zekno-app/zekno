@@ -27,6 +27,13 @@ const runs = steps.flatMap((step) => (step.run ? [step.run] : []))
 
 const SERVER = "apps/runner/test/support/linux-server/server.ts"
 const RUN_CHECKS = "apps/runner/test/support/linux-server/run-checks.ts"
+/** Railpack's pin tool, run against the committed pin, keeping the archives (T216). */
+const PIN = "apps/cli/test/support/railpack/pin.ts"
+const PIN_ARGS =
+  '--against apps/cli/src/railpack/railpack-release.json --keep "$RUNNER_TEMP/railpack-archives"'
+const KEPT = "${{ runner.temp }}/railpack-archives"
+/** The check of node-railpack's plan, as run-checks.ts runs it in apps/cli (T217). */
+const RAILPACK_PLAN_CHECK = "./test/linux-checks/railpack-plan.test.ts"
 const UP_LOG = '"$RUNNER_TEMP/linux-server-up.log"'
 const FORK_ONLY =
   "github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository"
@@ -265,7 +272,71 @@ describe("linux checks: the jobs of jobs.ts", () => {
       })
     expect(planChecks("macos").files.get("apps/cli")).toEqual([
       "./test/linux-checks/fingerprint.test.ts",
+      RAILPACK_PLAN_CHECK,
+      "./test/linux-checks/railpack-prepare.test.ts",
     ])
+  })
+
+  test("Railpack's plan: B3's Railpack part writes the plan macos hands on, and R2 and R3 compare it and their own in checks (T217)", () => {
+    const [b3] = unitsOf("B3", ["Railpack"])
+    const [r2] = unitsOf("R2")
+    const [r3] = unitsOf("R3")
+    expect([r2!.place, r3!.place]).toEqual([b3!.place, b3!.place])
+    expect(`./${String(b3!.place).slice("apps/cli/".length)}`).toBe(
+      RAILPACK_PLAN_CHECK
+    )
+    const source = readFileSync(join(ROOT, String(b3!.place)), "utf8")
+    for (const word of [
+      "GITHUB_OUTPUT",
+      "plan=",
+      "ZEKNO_MACOS_PLAN",
+      "ZEKNO_RAILPACK_ARCHIVES",
+    ])
+      expect({ word, written: source.includes(word) }).toEqual({
+        word,
+        written: true,
+      })
+    for (const store of ["containerd", "overlay2"])
+      expect(
+        planChecks("checks", "floor", store).files.get("apps/cli")
+      ).toContain(RAILPACK_PLAN_CHECK)
+    for (const store of ["containerd", "overlay2"])
+      expect(
+        planChecks("checks", "newest", store).files.get("apps/cli") ?? []
+      ).not.toContain(RAILPACK_PLAN_CHECK)
+  })
+
+  test("R6 runs pin.ts against the committed pin on each floor leg before the checks, fails on a difference, and keeps the archives the Railpack checks take (T216)", () => {
+    const checks = workflow.jobs.checks!.steps
+    const r6 = checks.findIndex(
+      (step) => step.name === "Railpack's release (R6)"
+    )
+    const run = checks.findIndex((step) => step.run?.includes(RUN_CHECKS))
+    expect(r6).toBeGreaterThan(checks.findIndex((step) => step.id === "up"))
+    expect(r6).toBeLessThan(run)
+    expect(checks[r6]).toEqual({
+      name: "Railpack's release (R6)",
+      if: "${{ !cancelled() && matrix.engine == 'floor' }}",
+      run: `bun --no-env-file ${PIN} ${PIN_ARGS}`,
+    })
+    expect(checks[r6]!["continue-on-error"]).toBeUndefined()
+    expect(checks[run]!.if).toBe(
+      "${{ !cancelled() && steps.up.outcome == 'success' }}"
+    )
+    expect(checks[run]!.env).toMatchObject({ ZEKNO_RAILPACK_ARCHIVES: KEPT })
+    expect(runs.filter((one) => one.includes(PIN))).toHaveLength(2)
+    expect(text.includes("pin.ts latest")).toBe(false)
+
+    const macos = workflow.jobs.macos!.steps
+    const fetch = macos.findIndex((step) => step.name === "The pinned Railpack")
+    const own = macos.findIndex((step) => step.id === "checks")
+    expect(macos[fetch]).toEqual({
+      name: "The pinned Railpack",
+      run: `bun --no-env-file ${PIN} ${PIN_ARGS}`,
+    })
+    expect(fetch).toBe(own - 1)
+    expect(macos[own]!.if).toBe("${{ !cancelled() }}")
+    expect(macos[own]!.env).toEqual({ ZEKNO_RAILPACK_ARCHIVES: KEPT })
   })
 
   test("a skip line comes from run-checks.ts, never from the workflow; each B and R id or part names T010's task or its file", () => {
@@ -285,7 +356,7 @@ describe("linux checks: the jobs of jobs.ts", () => {
       "B1 (Railpack part)": "T247",
       B2: "T166",
       "B3 (fingerprint part)": "T166",
-      "B3 (Railpack part)": "T247",
+      "B3 (Railpack part)": "T217",
       "B4 (proof part)": "T168",
       "B4 (ARM64 part)": "T173",
       B5: "T171",

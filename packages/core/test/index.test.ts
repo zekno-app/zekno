@@ -1,7 +1,7 @@
 /**
  * The public names of building from source (specs/016-build-from-source,
- * tasks.md T056 and T193): every value and type of step 1 and step 1b is
- * exported from the library's one entry point, each from the file that
+ * tasks.md T056, T193 and T228): every value and type of steps 1, 1b and 2
+ * is exported from the library's one entry point, each from the file that
  * holds it, so zekno and the runner import nothing from inside the library.
  * And every module of the library loads when it is the first one imported:
  * no import cycle reads a value before the module that makes it has run.
@@ -45,7 +45,7 @@ import * as tarFile from "../src/pack/tar"
 import * as buildMessagesFile from "../src/protocol/build-messages"
 import * as sessionFile from "../src/protocol/session"
 
-/** Each file of step 1, and the values the entry point takes from it. */
+/** Each file of steps 1, 1b and 2, and the values the entry point takes from it. */
 const VALUES: readonly [string, Record<string, unknown>, readonly string[]][] =
   [
     [
@@ -55,6 +55,7 @@ const VALUES: readonly [string, Record<string, unknown>, readonly string[]][] =
         "buildKey",
         "baseKey",
         "buildSalt",
+        "secretsHash",
         "builtImageName",
         "isImageRef",
         "ImageRefSchema",
@@ -123,6 +124,8 @@ const VALUES: readonly [string, Record<string, unknown>, readonly string[]][] =
         "sealPiece",
         "pieceFingerprint",
         "openPiece",
+        "planHash",
+        "openPlanPiece",
       ],
     ],
     [
@@ -148,7 +151,7 @@ const exported = core as Record<string, unknown>
 /** True when A and B are the same type, each assignable to the other. */
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
 
-describe("the public names of feature 016, step 1 and step 1b", () => {
+describe("the public names of feature 016, steps 1, 1b and 2", () => {
   test("every value is exported from the library's one entry point", () => {
     for (const [, , names] of VALUES)
       for (const name of names)

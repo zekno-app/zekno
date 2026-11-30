@@ -124,6 +124,7 @@ export {
   ImageRefSchema,
   isImageRef,
   namesReservedRegistry,
+  secretsHash,
   type Build,
   type BuildRecipe,
   type ImageRef,
@@ -171,8 +172,10 @@ export { createPackChecker, type PackItem } from "./pack/check"
 export {
   cutPieces,
   openPiece,
+  openPlanPiece,
   pieceFingerprint,
   pieceLength,
+  planHash,
   sealPiece,
 } from "./pack/pieces"
 export {

@@ -18,6 +18,7 @@ export type Step = {
   if?: string
   with?: Record<string, unknown>
   env?: Record<string, string>
+  "continue-on-error"?: boolean
 }
 
 export type Job = {

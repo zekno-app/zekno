@@ -273,7 +273,7 @@ describe("pin.ts stops with one line (T214)", () => {
 
 describe("pin.ts is used as the maintainer runs it", () => {
   const usage =
-    "Use: bun --no-env-file apps/cli/test/support/railpack/pin.ts <version>|latest [--keep <folder>]\n"
+    "Use: bun --no-env-file apps/cli/test/support/railpack/pin.ts <version>|latest|--against <pin file> [--keep <folder>]\n"
   for (const argv of [
     [],
     ["v1.2.3"],
@@ -283,6 +283,11 @@ describe("pin.ts is used as the maintainer runs it", () => {
     ["1.2.3", "--other", "x"],
     ["1.2.3", "1.2.4"],
     ["--keep", "x"],
+    ["--against"],
+    ["--against", ""],
+    ["--against", "pin.json", "1.2.3"],
+    ["1.2.3", "--against", "pin.json"],
+    ["--against", "pin.json", "--keep"],
   ])
     test(`refuses ${JSON.stringify(argv)} with status 2 and asks nothing`, async () => {
       const ran = await run(argv)

@@ -30,8 +30,8 @@ concurrency:
 jobs:
   # The floor runs every check of the row and the newest its own list, on both stores. It waits
   # for macos and runs whatever macos did, but not once the run is cancelled (a newer push
-  # replaced it): the check files of B3 and R16 hand on SC-013's fingerprint and Railpack's plan
-  # through GITHUB_OUTPUT, and a missing one fails only the comparison that needs it.
+  # replaced it): the check files of B3 hand on SC-013's fingerprint and Railpack's plan through
+  # GITHUB_OUTPUT, and a missing one fails only the comparison that needs it.
   checks:
     needs: macos
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) }}
@@ -81,23 +81,26 @@ jobs:
           bun --no-env-file apps/runner/test/support/linux-server/server.ts up --engine "$ENGINE" --store "$STORE" 2>&1 | tee "$RUNNER_TEMP/linux-server-up.log"
           grep -E -m 1 -x 'ZEKNO_LINUX_SERVER=zekno-check-[a-z0-9]{8}-server' "$RUNNER_TEMP/linux-server-up.log" >> "$GITHUB_ENV"
 
+      # R6, on each floor leg, where the Railpack checks run: the release railpack-release.json pins
+      # has a file for each of the four systems. pin.ts fetches the release on GitHub's network,
+      # checks each archive against its checksums.txt, resolves the frontend and the plan's images,
+      # prints its record, and fails on the first field that differs from the committed pin
+      # (apps/cli/test/support/railpack, T216). It keeps the four archives for the checks below,
+      # which check them against the pin again before they run anything.
+      - name: Railpack's release (R6)
+        if: ${{ !cancelled() && matrix.engine == 'floor' }}
+        run: bun --no-env-file apps/cli/test/support/railpack/pin.ts --against apps/cli/src/railpack/railpack-release.json --keep "$RUNNER_TEMP/railpack-archives"
+
+      # Whatever R6 found: a Railpack check whose archives are missing fails on its own.
       - name: Run the checks
+        if: ${{ !cancelled() && steps.up.outcome == 'success' }}
         env:
           ENGINE: ${{ matrix.engine }}
           STORE: ${{ matrix.store }}
           ZEKNO_MACOS_FINGERPRINT: ${{ needs.macos.outputs.fingerprint }}
           ZEKNO_MACOS_PLAN: ${{ needs.macos.outputs.plan }}
+          ZEKNO_RAILPACK_ARCHIVES: ${{ runner.temp }}/railpack-archives
         run: bun --no-env-file apps/runner/test/support/linux-server/run-checks.ts --job checks --engine "$ENGINE" --store "$STORE"
-
-      # R6, once per run, whatever the checks above did: Railpack's newest release has a file for
-      # each of the four systems. pin.ts checks each against the release's checksums.txt and prints
-      # the record the maintainer compares with their own at M3 (apps/cli/test/support/railpack).
-      # A record, like the other R checks before the pin exists: the tool has not met the real
-      # release yet, so what it finds is read, and does not fail the leg, until T216 writes the pin.
-      - name: Railpack's release (R6)
-        if: ${{ !cancelled() && matrix.engine == 'floor' && matrix.store == 'containerd' }}
-        continue-on-error: true
-        run: bun --no-env-file apps/cli/test/support/railpack/pin.ts latest
 
       # Removes what the run made, by exact name, and says whether the machine is as before up.
       - name: Remove the stand-in
@@ -433,7 +436,8 @@ jobs:
           bun --no-env-file apps/runner/test/support/linux-server/server.ts down --id "$id"
 
   # The macOS side (plan item 5), on a pinned GitHub macOS machine with no Docker. Its checks
-  # write `fingerprint` and `plan` to GITHUB_OUTPUT, which run-checks.ts hands them unchanged.
+  # write `fingerprint` and `plan` (the base64 of the plan's bytes) to GITHUB_OUTPUT, which
+  # run-checks.ts hands them unchanged.
   macos:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: macos-15
@@ -466,6 +470,27 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile --ignore-scripts
 
+      # R16's macOS side watches railpack prepare with fs_usage and nettop, which macOS carries:
+      # nothing is installed. fs_usage needs root, which this machine gives through sudo with no
+      # password; the step checks both tools and sudo, then lets the checks use sudo for fs_usage.
+      - name: The tracing tools of R16
+        run: |
+          set -euo pipefail
+          test -x /usr/bin/fs_usage
+          test -x /usr/bin/nettop
+          sudo -n true
+          echo "ZEKNO_R16_SUDO=1" >> "$GITHUB_ENV"
+
+      # The pinned Railpack for B3's Railpack part, as R6 fetches it in checks, on this machine's
+      # network: the four archives checked and kept, the record printed, a difference from the
+      # committed pin failed.
+      - name: The pinned Railpack
+        run: bun --no-env-file apps/cli/test/support/railpack/pin.ts --against apps/cli/src/railpack/railpack-release.json --keep "$RUNNER_TEMP/railpack-archives"
+
+      # Whatever the step above found: the fingerprint is handed on all the same.
       - name: Run the checks
         id: checks
+        if: ${{ !cancelled() }}
+        env:
+          ZEKNO_RAILPACK_ARCHIVES: ${{ runner.temp }}/railpack-archives
         run: bun --no-env-file apps/runner/test/support/linux-server/run-checks.ts --job macos

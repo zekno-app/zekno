@@ -5,6 +5,7 @@
  * contracts/cli.md CL10, "The fetch"; check R6):
  *
  *   bun --no-env-file apps/cli/test/support/railpack/pin.ts <version>|latest [--keep <folder>]
+ *   bun --no-env-file apps/cli/test/support/railpack/pin.ts --against <pin file> [--keep <folder>]
  *
  * Run by the maintainer at M3 on the Mac's own network, and by a step of the
  * `checks` job of `linux checks` on GitHub's. It fetches the release's
@@ -24,7 +25,11 @@
  * is run, and nothing of an archive is written but the archive itself.
  *
  * The two records of the same version, the maintainer's and GitHub's, are
- * compared field for field before T216 writes the pin from them.
+ * compared field for field before T216 writes the pin from them. Once the
+ * pin is committed, R6 runs `--against` it (T216): the version is the pin's,
+ * the record is printed as ever, and the first field in which it differs
+ * from the committed pin stops it with one line, so a release or an image
+ * that changed on GitHub's network fails the step.
  *
  * Exit status: 0 the record printed, 1 a check stopped it (one line on
  * standard error), 2 wrong usage, 3 it could not finish (the network, a
@@ -32,9 +37,11 @@
  */
 import {
   mkdirSync,
+  readFileSync,
   realpathSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs"
 import { randomBytes } from "node:crypto"
@@ -45,12 +52,14 @@ import {
   RAILPACK_ARCHIVE_LIMIT,
   RAILPACK_SYSTEMS,
   RAILPACK_VERSION,
+  readRailpackRelease,
   type RailpackFile,
   type RailpackSystem,
 } from "../../../src/railpack/release"
 import { railpackProgram } from "./archive"
 import { chooseArchives, readChecksums } from "./checksums"
-import { cleaned, get, Stop, type Fetch } from "./fetching"
+import { differenceWords, firstDifference } from "./difference"
+import { cleaned, get, sizeWords, Stop, type Fetch } from "./fetching"
 import { fixturePlans, planImages, type PlanFile } from "./plans"
 import { indexDigest } from "./registry"
 
@@ -70,6 +79,7 @@ export const LIMITS = {
   manifest: 1024 * 1024,
   token: 64 * 1024,
   plan: 1024 * 1024,
+  pin: 64 * 1024,
 }
 
 export type PinDeps = {
@@ -85,22 +95,59 @@ export type PinDeps = {
 }
 
 const USAGE =
-  "Use: bun --no-env-file apps/cli/test/support/railpack/pin.ts <version>|latest [--keep <folder>]"
+  "Use: bun --no-env-file apps/cli/test/support/railpack/pin.ts <version>|latest|--against <pin file> [--keep <folder>]"
 
-/** `<version>|latest [--keep <folder>]`, or undefined. */
-function readArgs(
-  argv: readonly string[]
-): { version: string; keep?: string } | undefined {
-  const [version, ...rest] = argv
-  if (
-    version === undefined ||
-    (version !== "latest" && !RAILPACK_VERSION.test(version))
-  )
-    return undefined
-  if (rest.length === 0) return { version }
+type Args = ({ version: string } | { against: string }) & { keep?: string }
+
+/** `<version>|latest|--against <pin file> [--keep <folder>]`, or undefined. */
+function readArgs(argv: readonly string[]): Args | undefined {
+  let head: { version: string } | { against: string }
+  let rest: readonly string[]
+  if (argv[0] === "--against") {
+    if (argv[1] === undefined || argv[1] === "") return undefined
+    head = { against: argv[1] }
+    rest = argv.slice(2)
+  } else {
+    const version = argv[0]
+    if (
+      version === undefined ||
+      (version !== "latest" && !RAILPACK_VERSION.test(version))
+    )
+      return undefined
+    head = { version }
+    rest = argv.slice(1)
+  }
+  if (rest.length === 0) return head
   if (rest.length === 2 && rest[0] === "--keep" && rest[1] !== "")
-    return { version, keep: rest[1] }
+    return { ...head, keep: rest[1] }
   return undefined
+}
+
+/** The committed pin in `file`, as its JSON, once railpack/release.ts's strict reader reads it. */
+function readPinFile(file: string, limit: number): unknown {
+  let text: string
+  try {
+    if (statSync(file).size > limit)
+      throw new Stop(`${cleaned(file)}: larger than ${sizeWords(limit)}`)
+    text = readFileSync(file, "utf8")
+  } catch (error) {
+    if (error instanceof Stop) throw error
+    throw new Stop(
+      `${cleaned(file)}: ${cleaned(String((error as Error).message))}`,
+      3
+    )
+  }
+  let value: unknown
+  try {
+    value = JSON.parse(text)
+  } catch {
+    throw new Stop(`${cleaned(file)}: it is not JSON`)
+  }
+  if (readRailpackRelease(value) === undefined)
+    throw new Stop(
+      `${cleaned(file)}: the strict reader of railpack/release.ts refuses it`
+    )
+  return value
 }
 
 /** The version of the newest release, from the redirect GitHub answers for its `checksums.txt`. */
@@ -168,16 +215,21 @@ function keepArchives(
 const sha256 = (bytes: Uint8Array) =>
   new Bun.CryptoHasher("sha256").update(bytes).digest("hex")
 
-async function run(
-  version: string,
-  keep: string | undefined,
-  deps: PinDeps
-): Promise<string> {
+/** The record as printed and, with `--against`, the line of its first difference from the committed pin. */
+type Made = { text: string; differs?: string }
+
+async function run(args: Args, deps: PinDeps): Promise<Made> {
   const limits = { ...LIMITS, ...deps.limits }
   const fetcher = deps.fetch
-  // The plans first: a plan it cannot read stops it before anything is fetched.
+  // The pin and the plans first: one it cannot read stops it before anything is fetched.
+  const committed =
+    "against" in args ? readPinFile(args.against, limits.pin) : undefined
   const imageTags = planImages(deps.plans(), limits.plan)
   const seen = new Set<string>()
+  let version =
+    "against" in args
+      ? (committed as { version: string }).version
+      : args.version
   if (version === "latest") version = await latestVersion(fetcher, seen)
   const base = `${RELEASES}/download/v${version}/`
   const download = async (name: string, limit: number) => {
@@ -213,7 +265,7 @@ async function run(
     }
     archives.push({ name, bytes })
   }
-  if (keep !== undefined) keepArchives(keep, archives)
+  if (args.keep !== undefined) keepArchives(args.keep, archives)
 
   const byDigest = async (tag: string) => ({
     tag,
@@ -230,7 +282,15 @@ async function run(
     images,
     downloads: [],
   }
-  return `${JSON.stringify(record, null, 2)}\n`
+  const text = `${JSON.stringify(record, null, 2)}\n`
+  if (!("against" in args)) return { text }
+  const found = firstDifference(committed, record)
+  return {
+    text,
+    differs:
+      found &&
+      `${cleaned(args.against)}: ${differenceWords(found, "the committed pin", "this network's record")}`,
+  }
 }
 
 /** Runs the tool with `argv`, and gives its exit status. */
@@ -244,8 +304,11 @@ export async function pin(
     return 2
   }
   try {
-    deps.out(await run(args.version, args.keep, deps))
-    return 0
+    const made = await run(args, deps)
+    deps.out(made.text)
+    if (made.differs === undefined) return 0
+    deps.err(`${made.differs}\n`)
+    return 1
   } catch (error) {
     if (error instanceof Stop) {
       deps.err(`${error.message}\n`)

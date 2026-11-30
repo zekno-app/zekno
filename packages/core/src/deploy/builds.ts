@@ -3,9 +3,9 @@
  * the server, from source zekno packed (specs/016-build-from-source,
  * contracts/core.md CO1 to CO4; 014's contracts/message.md, F20 to F30). The
  * name of a built image, the entry's schema, its key, the salt of a build
- * with secrets (step 1b) and the rules that look across the deploy's builds
- * (F6) are here, and the image reference grammar
- * (CO3, from `image-ref.ts`) is given from here too;
+ * with secrets (step 1b), Railpack's `secrets-hash` (step 2) and the rules
+ * that look across the deploy's builds (F6) are here, and the image
+ * reference grammar (CO3, from `image-ref.ts`) is given from here too;
  * `message.ts` reads them as part of the payload, and `carried-out.ts` says
  * which builds this release carries out (CO7).
  */
@@ -310,6 +310,42 @@ export function buildSalt(
     ])
   )
   return toHex(hash("zekno/v1/build-salt", bytes)).slice(0, 32)
+}
+
+/**
+ * Railpack's build argument `secrets-hash` (CO4; FR-036d; runner.md RB8,
+ * step 2): the hex of `hash("zekno/v1/build-reads", …)` of the UTF-8 of
+ * `JSON.stringify([[[name, value]…], [[secret name, its listed hash]…]])`,
+ * the build's arguments and build secrets in the build's order. Made only
+ * from signed fields, each readable by a relay: so a changed argument name
+ * or value, or a secret set again, gives another value, and the same reads
+ * give the same value whatever else the build holds. It takes the listing's
+ * names and fingerprints only, never a value. A build with no argument and
+ * no secret has one too. A build secret the listing does not name, or
+ * anything but text where text goes, throws.
+ */
+export function secretsHash(
+  build: Pick<BuildRecipe, "args" | "secrets">,
+  listed: readonly ListedSecret[]
+): string {
+  const hashes = new Map(listed.map((secret) => [secret.name, secret.hash]))
+  if (
+    !Array.isArray(build?.args) ||
+    !build.args.every((arg) => isText(arg?.name) && isText(arg.value)) ||
+    !Array.isArray(build.secrets) ||
+    !build.secrets.every((name) => isText(name) && isText(hashes.get(name)))
+  )
+    throw new CoreError(
+      "invalid_argument",
+      "A build's secrets-hash is made of its arguments and the secrets the deploy lists."
+    )
+  const bytes = utf8(
+    JSON.stringify([
+      build.args.map((arg) => [arg.name, arg.value]),
+      build.secrets.map((name) => [name, hashes.get(name)!]),
+    ])
+  )
+  return toHex(hash("zekno/v1/build-reads", bytes))
 }
 
 /** A character that goes on a reference: after a built image's name, it would make the name another (CO2). */

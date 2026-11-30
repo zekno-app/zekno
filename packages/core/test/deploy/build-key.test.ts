@@ -1,9 +1,9 @@
 /**
  * The build key (specs/016-build-from-source, contracts/core.md CO4; FR-021a,
  * FR-022, FR-037e; SC-006): the text it hashes, written out here so zekno and
- * the runner make the same bytes, and what changes it. And the salt of a
- * build with secrets (step 1b; FR-037d, item 12 (a)), which names the
- * runner's host entry.
+ * the runner make the same bytes, and what changes it. The salt of a build
+ * with secrets (step 1b; FR-037d, item 12 (a)), which names the runner's
+ * host entry. And `secretsHash`, Railpack's `secrets-hash` (step 2; FR-036d).
  */
 import { describe, expect, test } from "bun:test"
 
@@ -13,6 +13,7 @@ import {
   baseKey,
   buildKey,
   buildSalt,
+  secretsHash,
   type Build,
 } from "../../src/deploy/builds"
 import { readDeployV2Payload } from "../../src/deploy/message"
@@ -436,5 +437,61 @@ describe("CO4: the build salt of a build with secrets (step 1b, item 12 (a))", (
         DEPLOY_LISTS.map(({ name, hash }) => ({ name, hash }))
       )
     )
+  })
+})
+
+/** `secrets-hash` as CO4 writes it: the hex of the hash of this text. */
+const readsOf = (written: string) =>
+  toHex(hash("zekno/v1/build-reads", utf8(written)))
+
+describe("CO4: secretsHash, Railpack's secrets-hash (step 2, FR-036d)", () => {
+  const reading = FULL.railpack
+  const [one, two] = [reading.args[0]!, reading.args[1]!]
+  const [token, other] = [DEPLOY_LISTS[1]!, DEPLOY_LISTS[2]!]
+  const value = secretsHash(reading, DEPLOY_LISTS)
+  const bad = (build: unknown, listed: { name: string; hash: string }[]) =>
+    expect(() => secretsHash(build as never, listed)).toThrow(
+      expect.objectContaining({ code: "invalid_argument" })
+    )
+
+  test("the text it hashes: each argument and its value, then each build secret and its listed hash, in the build's order", () => {
+    const written = `[[["A_ONE","one"],["B_TWO","two"]],[["NPM_TOKEN","${hex(8)}"],["OTHER","${hex(9)}"]]]`
+    expect(value).toBe(readsOf(written))
+    expect(secretsHash({ args: [], secrets: [] }, [])).toBe(readsOf("[[],[]]"))
+  })
+
+  test("a changed argument value, argument name or listed hash changes it", () => {
+    const withArgs = (...args: { name: string; value: string }[]) =>
+      secretsHash({ ...reading, args }, DEPLOY_LISTS)
+    const others = [
+      withArgs({ ...one, value: "onf" }, two),
+      withArgs({ ...one, name: "A_ONF" }, two),
+      withArgs(one),
+      secretsHash(reading, [token, { ...other, hash: hex(77) }]),
+      secretsHash({ ...reading, secrets: ["NPM_TOKEN"] }, DEPLOY_LISTS),
+    ]
+    expect(new Set([value, ...others]).size).toBe(others.length + 1)
+  })
+
+  test("the same reads give the same value whatever the build's other fields", () => {
+    for (const changed of [
+      FULL.dockerfile,
+      { ...reading, pack: { ...reading.pack, hash: hex(99) }, timeout: 1 },
+      { ...reading, network: "default" as const, fresh: null },
+    ])
+      expect(secretsHash(changed, DEPLOY_LISTS)).toBe(value)
+    expect(value).not.toBe(buildKey(reading, DEPLOY_LISTS))
+  })
+
+  test("it takes the listing only, never a secret value; a secret it does not list throws", () => {
+    expect(secretsHash.length).toBe(2)
+    const marker = `marker-${crypto.randomUUID()}`
+    const valued = DEPLOY_LISTS.map((secret) => ({ ...secret, value: marker }))
+    const pairs = DEPLOY_LISTS.map(({ name, hash }) => ({ name, hash }))
+    for (const listed of [valued, pairs])
+      expect(secretsHash(reading, listed)).toBe(value)
+    for (const lacking of [[], [token]]) bad(reading, lacking)
+    bad({ args: [{ name: "A" }], secrets: [] }, [])
+    bad({ args: [] }, [])
   })
 })

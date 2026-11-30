@@ -18,10 +18,12 @@ import {
   railpackBuild,
 } from "../support/payload-v2"
 
-/** What a deploy whose builds are all Dockerfile builds reads as: carried out at step 1, and with named secrets at step 1b (CO7). */
+/**
+ * What a deploy that keeps every rule reads as (CO7): Dockerfile builds are
+ * carried out from step 1, with named secrets from step 1b, and a Railpack
+ * build with no secret, network default and no fresh build from step 2.
+ */
 const GOOD = "read"
-/** What a deploy with a build this step does not carry out reads as, when it keeps every rule (CO7). */
-const LATER = "unsupported_version"
 
 const code = (json: unknown) => {
   const read = readDeployV2Payload(json)
@@ -129,7 +131,7 @@ describe("CO2: the pieces", () => {
           plan: { hash: hex(113), size: 1, piece },
         } as Build["builder"],
       })
-    expect(shop({ builds: sortedByKey([web, rail(hex(114))]) })).toBe(LATER)
+    expect(shop({ builds: sortedByKey([web, rail(hex(114))]) })).toBe(GOOD)
     // Another build's code piece, and its own.
     expect(shop({ builds: sortedByKey([web, rail(hex(101))]) })).toBe(
       "malformed"

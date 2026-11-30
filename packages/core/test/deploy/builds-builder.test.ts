@@ -25,8 +25,8 @@ import {
 
 /** What a Dockerfile build with no secret that keeps every rule reads as: carried out at step 1 (CO7). */
 const DOCKERFILE_PASSES = "read"
-/** What a Railpack build that keeps every rule reads as: refused until step 2 (CO7). */
-const RAILPACK_PASSES = "unsupported_version"
+/** What a Railpack build with no secret, network default and fresh null that keeps every rule reads as: carried out from step 2 (CO7). */
+const RAILPACK_PASSES = "read"
 
 const code = (json: unknown) => {
   const read = readDeployV2Payload(json)

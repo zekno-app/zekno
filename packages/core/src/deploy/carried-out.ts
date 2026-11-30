@@ -17,7 +17,7 @@ export const CARRIED_OUT_ROWS = [
   "build_secrets",
   /** A Railpack build whose `secrets` is not empty, until FR-089a lifts it. */
   "railpack_secrets",
-  /** A Railpack build whose `fresh` is the deploy's `sequence`, until check R4 shows it works. */
+  /** A Railpack build whose `fresh` is the deploy's `sequence`, until check R4 shows it works and a later protocol number lifts it. */
   "railpack_fresh",
   /** A Railpack build with `network: "none"` (point 18). */
   "railpack_no_network",
@@ -31,17 +31,18 @@ export type CarriedOutTable = Readonly<
 >
 
 /**
- * The table of this release, at step 1b's column of CO7: a Dockerfile build
- * that reads named secrets is carried out (FR-037), and every other row is
- * refused. Step 1b ships with step 1, in runner 0.1.2-dev.1, so protocol 6
- * holds the lift and step 1b adds no number of its own (CO17, FR-081). If
- * step 1b waits for 0.1.2-dev.2, `build_secrets` is refused here again until
- * step 2's table and protocol 7. A credential name is `malformed` by the
- * build entry's schema, and a Railpack build with secrets stays refused by
- * its own row (FR-037b, FR-037h).
+ * The table of this release, at step 2's column of CO7 (FR-008, FR-083),
+ * with protocol 7 (CO17): a Railpack build with no secrets, `network:
+ * "default"` and `fresh` null or below the deploy's `sequence` is carried
+ * out. A Railpack build with secrets stays refused until FR-089a's checks
+ * lift it (FR-037h), a fresh one whatever check R4 shows, and one with no
+ * network by point 18: each later lift is a protocol number of its own.
+ * `build_secrets` is as step 1b left it: a Dockerfile build that reads named
+ * secrets is carried out (FR-037), and a credential name is `malformed` by
+ * the build entry's schema (FR-037b).
  */
 export const CARRIED_OUT: CarriedOutTable = Object.freeze({
-  railpack: Object.freeze({ refused: true }),
+  railpack: Object.freeze({ refused: false }),
   build_secrets: Object.freeze({ refused: false }),
   railpack_secrets: Object.freeze({ refused: true }),
   railpack_fresh: Object.freeze({ refused: true }),
@@ -81,8 +82,9 @@ export function rowsAskedFor(deploy: DeployV2): CarriedOutRow[] {
  * table refuses, as one refusal however many rows it asks for. It reads only
  * what F4 to F6 read, so a deploy that breaks a rule is `malformed` first.
  * A Dockerfile build is carried out, with or without named secrets, with
- * any network and with `fresh` up to the deploy's own number. `table` is
- * this release's, unless a test gives another.
+ * any network and with `fresh` up to the deploy's own number; a Railpack
+ * build with none of its refused rows. `table` is this release's, unless a
+ * test gives another.
  */
 export function carriedOut(
   read: Result<DeployV2, "malformed">,

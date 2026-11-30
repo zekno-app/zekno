@@ -262,9 +262,10 @@ describe("F18, F19 and F6: secrets and removals", () => {
 
 describe("F7: what this step does not carry out", () => {
   const secrets = listed(1)
-  // Refused by the carried-out table at step 1 (specs/016-build-from-source, contracts/core.md CO7).
+  // Refused by the carried-out table at step 2 (specs/016-build-from-source,
+  // contracts/core.md CO7): a Railpack build with no network (point 18).
   const later = {
-    builds: [railpackBuild({}, secrets)],
+    builds: [railpackBuild({ network: "none" }, secrets)],
     predeploy: {
       service: "web",
       command: ["bun", "run", "migrate"],
@@ -272,9 +273,12 @@ describe("F7: what this step does not carry out", () => {
     },
   }
   // Carried out since feature 015 (specs/015-domains-https, contracts/core.md,
-  // "Carried out"), and a Dockerfile build with no secret since feature 016 (CO7).
+  // "Carried out"), and in feature 016 a Dockerfile build with no secret since
+  // step 1 and a Railpack build with no secret since step 2 (CO7).
   const carried = {
-    builds: [build({}, secrets)],
+    builds: [build({}, secrets), railpackBuild({}, secrets)].sort((a, b) =>
+      a.key < b.key ? -1 : 1
+    ),
     health: { timeout: 120, services: [{ service: "web", http: null }] },
     routes: [{ domain: "demo.example.com", service: "web", port: 3000 }],
   }
@@ -307,7 +311,7 @@ describe("F7: what this step does not carry out", () => {
     })
   }
 
-  test("a Dockerfile build, routes and a health check together read; with a later field they are unsupported_version", () => {
+  test("a build of each builder, routes and a health check together read; with a later field they are unsupported_version", () => {
     expect(code(payload({ secrets, ...carried }))).toBe("read")
     expect(
       code(payload({ secrets, ...carried, predeploy: later.predeploy }))

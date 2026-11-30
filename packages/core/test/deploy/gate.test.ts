@@ -39,6 +39,24 @@ const listing = (fingerprint: string, pack = 100) =>
     pack: { hash: hex(pack), size: 20, chunks: [fingerprint] },
   })
 
+/** A Railpack build whose one-piece pack lists `code` and whose plan travels as the piece `plan`. */
+const railpacked = (
+  code: string,
+  plan: string,
+  change: { network?: "none"; fresh?: number } = {}
+) =>
+  railpackBuild({
+    pack: { hash: hex(100), size: 20, chunks: [code] },
+    builder: {
+      name: "railpack",
+      version: "0.9.2",
+      frontend: `ghcr.io/railwayapp/railpack-frontend@sha256:${hex(110)}`,
+      images: [`ghcr.io/railwayapp/railpack-builder@sha256:${hex(111)}`],
+      plan: { hash: hex(113), size: 6, piece: plan },
+    },
+    ...change,
+  })
+
 function admit(
   w: World,
   envelope: unknown,
@@ -206,22 +224,48 @@ describe("admitPiece: pack_mismatch", () => {
     expect(reason(admit(w, plain, sealed))).toBe("pack_mismatch")
   })
 
-  test("a Railpack deploy's plan piece is unsupported_version in step 1: F7 comes first", async () => {
+  test("a plan piece no build lists is pack_mismatch; a Dockerfile deploy lists none", async () => {
     const w = await world()
     const plan = piece(w, "a plan")
     const code = piece(w, "code")
-    const made = railpackBuild({
-      pack: { hash: hex(100), size: 20, chunks: [code.fingerprint] },
-      builder: {
-        name: "railpack",
-        version: "0.9.2",
-        frontend: `ghcr.io/railwayapp/railpack-frontend@sha256:${hex(110)}`,
-        images: [`ghcr.io/railwayapp/railpack-builder@sha256:${hex(111)}`],
-        plan: { hash: hex(113), size: 6, piece: plan.fingerprint },
-      },
+    const { envelope } = await deployV2(w, {
+      builds: [railpacked(code.fingerprint, plan.fingerprint)],
     })
+    expect(reason(admit(w, envelope, plan.sealed))).toBe("accepted")
+    // Another plan, and the same plan sealed again: listed by no build.
+    for (const other of [piece(w, "another plan"), piece(w, "a plan")])
+      expect(reason(admit(w, envelope, other.sealed))).toBe("pack_mismatch")
+    const docker = await deployV2(w, { builds: [listing(code.fingerprint)] })
+    expect(reason(admit(w, docker.envelope, plan.sealed))).toBe("pack_mismatch")
+  })
+})
+
+describe("admitPiece: a Railpack build, carried out from step 2 (T222)", () => {
+  test("its plan piece and its code piece are admitted, each with its fingerprint", async () => {
+    const w = await world()
+    const plan = piece(w, "a plan")
+    const code = piece(w, "code")
+    const made = railpacked(code.fingerprint, plan.fingerprint)
     const { envelope } = await deployV2(w, { builds: [made] })
-    expect(reason(admit(w, envelope, plan.sealed))).toBe("unsupported_version")
-    expect(reason(admit(w, envelope, code.sealed))).toBe("unsupported_version")
+    for (const { sealed, fingerprint } of [plan, code]) {
+      const admitted = admit(w, envelope, sealed)
+      expect(reason(admitted)).toBe("accepted")
+      if (!admitted.ok) continue
+      expect(admitted.value.fingerprint).toBe(fingerprint)
+      expect(admitted.value.deploy.builds).toEqual([made])
+    }
+  })
+
+  test("a Railpack build a row of CO7 still refuses is unsupported_version before its pieces count: F7 comes first", async () => {
+    const w = await world()
+    const plan = piece(w, "a plan")
+    const code = piece(w, "code")
+    // fresh 1 is the deploy's own number: previous 0, sequence 1.
+    for (const change of [{ network: "none" as const }, { fresh: 1 }]) {
+      const made = railpacked(code.fingerprint, plan.fingerprint, change)
+      const { envelope } = await deployV2(w, { builds: [made] })
+      for (const sealed of [plan.sealed, code.sealed])
+        expect(reason(admit(w, envelope, sealed))).toBe("unsupported_version")
+    }
   })
 })

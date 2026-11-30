@@ -1,15 +1,16 @@
 /**
  * What this core carries out (specs/016-build-from-source, contracts/core.md
- * CO7 and CO8; FR-037, FR-037b, FR-037h, FR-081, FR-082, FR-083): the table
- * at step 1b's column, the rows a deploy asks for, and the order of the
+ * CO7 and CO8; FR-008, FR-037, FR-037b, FR-037h, FR-081 to FR-083): the
+ * table at step 2's column, the rows a deploy asks for, and the order of the
  * readers: a deploy that breaks a rule is `malformed` first, and only a
  * well-formed one that asks for a refused row is `unsupported_version`.
  *
- * Which release carries the lift (T193): step 1b ships with step 1, in runner
- * 0.1.2-dev.1, so protocol 6's table holds it, and step 1b adds no number of
- * its own (CO17). If step 1b waits for 0.1.2-dev.2, `build_secrets` is
- * refused again in this table, and the lift lands with step 2's table and
- * protocol 7.
+ * Step 2 (T222) lifts `railpack` alone, with protocol 7 (CO17, T227): a
+ * Railpack build with no secrets, `network: default` and `fresh` null or
+ * below the deploy's `sequence` is carried out. `railpack_secrets`,
+ * `railpack_fresh` and `railpack_no_network` stay refused, each later lift a
+ * protocol number of its own; R4's result changes nothing here (T221).
+ * `build_secrets` is as step 1b left it (T193).
  */
 import { describe, expect, test } from "bun:test"
 
@@ -88,8 +89,8 @@ const COLUMNS: Record<
   },
 }
 
-/** The column this release carries out: step 1b's, with step 1, in protocol 6 (T193). */
-const SHIPPED = COLUMNS["step 1b"]
+/** The column this release carries out: step 2's, in protocol 7 (T222, T227). */
+const SHIPPED = COLUMNS["step 2"]
 
 const code = (json: unknown) => {
   const read = readDeployV2Payload(json)
@@ -155,28 +156,40 @@ const CASES: [CarriedOutRow, Record<string, unknown>, CarriedOutRow[]][] = [
   ["predeploy", payload({ predeploy: PREDEPLOY }), ["predeploy"]],
 ]
 
-describe("CO7: the table at step 1b", () => {
-  test("one entry per row of CO7, in its order, each as step 1b's column says", () => {
+describe("CO7: the table at step 2", () => {
+  test("one entry per row of CO7, in its order, each as step 2's column says", () => {
     expect(Object.keys(CARRIED_OUT)).toEqual([...ROWS])
     for (const row of ROWS)
       expect([row, CARRIED_OUT[row].refused]).toEqual([row, SHIPPED[row]])
   })
 
-  test("step 1b lifts build_secrets alone; every other row stays as step 1 had it", () => {
-    for (const row of ROWS)
-      expect([row, COLUMNS["step 1"][row] !== SHIPPED[row]]).toEqual([
-        row,
-        row === "build_secrets",
-      ])
-    expect(SHIPPED.build_secrets).toBe(false)
-  })
+  test.each([
+    ["step 1b", "step 1", "build_secrets"],
+    ["step 2", "step 1b", "railpack"],
+  ] as const)(
+    "%s's column lifts one row of %s's, %s; every other row stays",
+    (step, before, lifted) => {
+      for (const row of ROWS)
+        expect([row, COLUMNS[before][row] !== COLUMNS[step][row]]).toEqual([
+          row,
+          row === lifted,
+        ])
+      expect(COLUMNS[step][lifted]).toBe(false)
+    }
+  )
 
-  test("the lift is in protocol 6's table, runner 0.1.2-dev.1: step 1b adds no number (CO17, T193)", () => {
-    // Shipped with step 1. Waiting for 0.1.2-dev.2 would refuse
-    // build_secrets here again, and lift it with step 2's table and 7.
-    expect(RUNNER_PROTOCOL).toBe(6)
+  test("step 2's lift ships with protocol 7; step 1b's stays, and the Railpack rows stay refused (CO17, T227)", () => {
+    expect(RUNNER_PROTOCOL).toBe(7)
+    expect(CARRIED_OUT.railpack.refused).toBe(false)
     expect(CARRIED_OUT.build_secrets.refused).toBe(false)
-    expect(CARRIED_OUT.railpack.refused).toBe(true)
+    // Secrets until FR-089a's checks, fresh whatever R4 shows, no network by point 18.
+    for (const row of [
+      "railpack_secrets",
+      "railpack_fresh",
+      "railpack_no_network",
+      "predeploy",
+    ] as const)
+      expect([row, CARRIED_OUT[row].refused]).toEqual([row, true])
   })
 
   test("is frozen, all the way down", () => {
@@ -189,7 +202,7 @@ describe("CO7: each row alone", () => {
   test.each(CASES)("%s", (row, json, asked) => {
     const read = formatOf(json)
     expect(rowsAskedFor(read.value)).toEqual(asked)
-    // As step 1b's column says.
+    // As step 2's column says.
     expect(code(json)).toBe(shippedAnswer(asked))
     // Refused by a table that refuses only this row; carried out once every row is lifted.
     expect(carriedOut(read, refusing(row))).toEqual({
@@ -207,6 +220,23 @@ describe("CO7: each row alone", () => {
       payload({ builds: [railpackBuild({ fresh: SEQUENCE - 1 })] })
     )
     expect(rowsAskedFor(read.value)).toEqual(["railpack"])
+  })
+})
+
+describe("step 2: a Railpack build with no secret, network default and fresh below the deploy's number (T222, T227)", () => {
+  test("reads through readDeployV2Payload in every such combination, alone and beside a Dockerfile build", () => {
+    const API_URL = { name: "API_URL", value: "https://api.example.com" }
+    for (const fresh of [null, 1, SEQUENCE - 1])
+      for (const args of [[], [API_URL]]) {
+        const made = railpackBuild({ fresh, args })
+        const json = payload({ builds: [made] })
+        expect(rowsAskedFor(formatOf(json).value)).toEqual(["railpack"])
+        expect([fresh, args, code(json)]).toEqual([fresh, args, "read"])
+        const beside = [made, build({ args })].sort((a, b) =>
+          a.key < b.key ? -1 : 1
+        )
+        expect(code(payload({ builds: beside }))).toBe("read")
+      }
   })
 })
 
@@ -438,7 +468,7 @@ describe("step 1b: a Dockerfile build that reads named secrets is carried out (F
 
 describe("CO8: the readers that do not judge what a runner carries out", () => {
   test.each(CASES)(
-    "readDeployV2Format and readDeployV2Bytes read %s; the payload readers answer as step 1b's column",
+    "readDeployV2Format and readDeployV2Bytes read %s; the payload readers answer as step 2's column",
     (_, json, asked) => {
       const read = formatOf(json)
       const bytes = utf8(JSON.stringify(read.value))

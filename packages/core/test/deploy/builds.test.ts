@@ -26,8 +26,8 @@ import {
 
 /** What a Dockerfile build with no secret that keeps every rule reads as: carried out at step 1 (CO7). */
 const DOCKERFILE_PASSES = "read"
-/** What a Railpack build that keeps every rule reads as: refused until step 2 (CO7). */
-const RAILPACK_PASSES = "unsupported_version"
+/** What a Railpack build with no secret, network default and fresh below the deploy's number that keeps every rule reads as: carried out from step 2 (CO7). */
+const RAILPACK_PASSES = "read"
 
 const code = (json: unknown) => {
   const read = readDeployV2Payload(json)
@@ -45,10 +45,14 @@ const arg = (n: number, value = "x") => ({
   value,
 })
 
-/** Both builders, each with what a build of it that keeps every rule reads as. */
+/**
+ * Both builders, each with what a build of it that keeps every rule reads
+ * as, and what one with network none reads as: a Railpack build with no
+ * network keeps every rule, and step 2 does not carry it out (CO7, point 18).
+ */
 const BUILDERS = [
-  ["a Dockerfile build", build, DOCKERFILE_PASSES],
-  ["a Railpack build", railpackBuild, RAILPACK_PASSES],
+  ["a Dockerfile build", build, DOCKERFILE_PASSES, DOCKERFILE_PASSES],
+  ["a Railpack build", railpackBuild, RAILPACK_PASSES, "unsupported_version"],
 ] as const
 
 /** Builds with distinct keys, sorted by key, as a deploy lists them. */
@@ -68,7 +72,7 @@ describe("CO1: the payload's builds", () => {
   })
 })
 
-describe.each(BUILDERS)("CO1: %s", (_, made, PASSES) => {
+describe.each(BUILDERS)("CO1: %s", (_, made, PASSES, NO_NETWORK) => {
   test("is a strict object", () => {
     const good = made()
     expect(withBuilds([good])).toBe(PASSES)
@@ -247,8 +251,8 @@ describe.each(BUILDERS)("CO1: %s", (_, made, PASSES) => {
   })
 
   test("network: default or none", () => {
-    for (const network of ["default", "none"] as const)
-      expect(withBuilds([made({ network })])).toBe(PASSES)
+    expect(withBuilds([made({ network: "default" })])).toBe(PASSES)
+    expect(withBuilds([made({ network: "none" })])).toBe(NO_NETWORK)
     for (const network of ["host", "", "bridge", null])
       expect(withBuilds([keyed({ ...made(), network })])).toBe("malformed")
   })

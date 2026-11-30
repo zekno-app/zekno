@@ -42,10 +42,9 @@ const DEPENDENCIES = Object.keys(
  * (specs/012-templates, research R1), so a new template needs no line here.
  */
 const DATA_FILES = [
-  // The runner release this zekno carries, imported by version/runner-release.ts.
-  "version/runner-release.json",
-  // apps/cli/package.json, whose version version/version.ts builds into zekno.
-  "../package.json",
+  "version/runner-release.json", // The runner release this zekno carries, imported by version/runner-release.ts.
+  "railpack/railpack-release.json", // Railpack's pin (T216), for the strict reader of railpack/release.ts.
+  "../package.json", // apps/cli/package.json, whose version version/version.ts builds into zekno.
 ]
 
 /** A template file: `templates/files/<name>.json`, `<name>` held to a template's name rule. */

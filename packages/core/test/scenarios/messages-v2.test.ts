@@ -236,14 +236,15 @@ describe("P2: the session's commands and the bound of each answer", () => {
       expect(limit).toBeLessThanOrEqual(LIMITS.messageBytes / 8)
   })
 
-  test("P1: this library speaks protocol 6 since building from source (5 since the start limit, 4 with feature 015, 3 before)", () => {
-    // CO17: the runner builds with a Dockerfile, answers `pack`, `builds`
-    // and `builder`, and may answer `build_failed` and CO10's refusals.
-    expect(core.RUNNER_PROTOCOL).toBe(6)
+  test("P1: this library speaks protocol 7 since step 2 (6 since building from source, 5 since the start limit, 4 with feature 015, 3 before)", () => {
+    // CO17: 6, the runner builds with a Dockerfile, answers `pack`, `builds`
+    // and `builder`, and may answer `build_failed` and CO10's refusals; 7,
+    // it also builds with Railpack (T227).
+    expect(core.RUNNER_PROTOCOL).toBe(7)
   })
 
   test("P1: the version answer stays the strict { version, protocol }, which every released zekno reads", () => {
-    const answer = { version: "0.1.2-dev.1", protocol: core.RUNNER_PROTOCOL }
+    const answer = { version: "0.1.2-dev.2", protocol: core.RUNNER_PROTOCOL }
     expect(parseMessage(core.RunnerVersionSchema, answer).ok).toBe(true)
     for (const message of [
       { ...answer, builders: [] },
