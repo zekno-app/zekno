@@ -1,0 +1,172 @@
+$ zekno domain add test.zekno.dev --service web --yes
+web · domains  none → test.zekno.dev
+Written  Run zekno deploy to use it.
+[exit 0]
+$ zekno deploy --app proof16 --server prod
+Sends 3 files, 1 MB to prod. Largest: www 1 MB.
+Left out by zekno: zekno.app.json.
+web is built with Dockerfile.
+web is given PORT=8080, to match its port. To change both, run `zekno settings set web.port <port>`.
+dns	test.zekno.dev	<the server's address>
+web  reused the build of deploy 1, nothing sent
+Deploy 2 of proof16 is running on prod with no secrets.
+https	test.zekno.dev	live	2027-02-28
+[exit 0]
+$ zekno deploy --app proof16 --server prod
+Sends 3 files, 1 MB to prod. Largest: www 1 MB.
+Left out by zekno: zekno.app.json.
+web is built with Dockerfile.
+web is given PORT=8080, to match its port. To change both, run `zekno settings set web.port <port>`.
+web  reused the build of deploy 1, nothing sent
+Deploy 3 of proof16 is running on prod with no secrets.
+[exit 0]
+$ zekno deploy --app proof16 --server prod
+Sends 3 files, 1 MB to prod. Largest: www 1 MB.
+Left out by zekno: zekno.app.json.
+web is built with Dockerfile.
+web is given PORT=8080, to match its port. To change both, run `zekno settings set web.port <port>`.
+remote: #1 [internal] load remote build context
+remote: #2 copy /context /
+remote: #3 [internal] load metadata for docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+remote: #5 [1/2] FROM docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+remote: #4 [2/2] COPY . /app
+remote: #6 exporting to image
+remote: #6 exporting layers done
+remote: #6 exporting manifest sha256:106457f1ecdaa56cf1a16d0ea45e720ec215078cbbfd492e5492763f69b9b627 done
+remote: #6 exporting config sha256:394e16bba7fd9ba3558983d34bdd56ae8b96c2ff4fe5ce863bd3ba20f0446d6f done
+remote: #6 naming to zekno.invalid/proof16:4a3ad7b5b16d66b2bb5e92b466503a03f91291db4b28d35288f3d669594bc13e done
+remote: #6 unpacking to zekno.invalid/proof16:4a3ad7b5b16d66b2bb5e92b466503a03f91291db4b28d35288f3d669594bc13e done
+remote: #7 resolving provenance for metadata file
+Deploy 4 of proof16 is running on prod with no secrets.
+[exit 0]
+$ zekno deploy --app proof16 --server prod
+Sends 3 files, 1 MB to prod. Largest: www 1 MB.
+Left out by zekno: zekno.app.json.
+web is built with Dockerfile.
+web is given PORT=8080, to match its port. To change both, run `zekno settings set web.port <port>`.
+remote: #1 [internal] load remote build context
+remote: #2 copy /context /
+remote: #3 [internal] load metadata for docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+remote: #5 [1/2] FROM docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+remote: #4 [2/2] RUN echo zekno-proof failing step && exit 3
+remote: #4 0.138 zekno-proof failing step
+remote: #4 ERROR: process "/bin/sh -c echo zekno-proof failing step && exit 3" did not complete successfully: exit code: 3
+remote: Dockerfile:4
+remote: --------------------
+remote:    2 |     # app's for the deploy that fails, and the app keeps running the one before.
+remote:    3 |     FROM busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+remote:    4 | >>> RUN echo zekno-proof failing step && exit 3
+remote:    5 |     
+remote: --------------------
+remote: ERROR: failed to build: failed to solve: process "/bin/sh -c echo zekno-proof failing step && exit 3" did not complete successfully: exit code: 3
+The build of web failed on prod. proof16 still runs deploy 4.
+remote: step   [2/2] RUN echo zekno-proof failing step && exit 3
+remote: error  process "/bin/sh -c echo zekno-proof failing step && exit 3" did not complete successfully: exit code: 3
+[exit 1]
+$ zekno rollback --to 3 --app proof16 --server prod
+Rolling back proof16 to what deploy 3 ran.
+web  reused the build of deploy 1, nothing sent
+Deploy 6 of proof16 is running on prod with no secrets.
+[exit 0]
+$ zekno status --server prod
+prod: team list version 2
+proof16	deploy 6	running
+build	proof16	web	6	built	dockerfile	2026-11-30T20:01:49.272Z	04013faa0144	29.8.2	
+domain	proof16	test.zekno.dev
+[exit 0]
+$ zekno doctor --server prod
+this machine	zekno	good	0.1.0, installs runner 0.1.2-dev.1
+this machine	key	good	in your system keychain
+this machine	profile	good	verified, team list v2
+prod	reachable	good	over SSH
+prod	docker	good	Compose 5.6.0
+prod	runner	good	0.1.2-dev.1
+prod	proxy	good	answers for 1 domain
+prod	builds	good	Docker 29.8.2 with its build plugin, x86-64
+prod	build_disk	good	20 MB in built images and build cache
+prod	memory	good	16 GB
+prod	disk	good	146 GB free
+No problems, no warnings.
+[exit 0]
+$ zekno doctor --builds --server prod
+this machine	zekno	good	0.1.0, installs runner 0.1.2-dev.1
+this machine	key	good	in your system keychain
+this machine	profile	good	verified, team list v2
+prod	reachable	good	over SSH
+prod	docker	good	Compose 5.6.0
+prod	runner	good	0.1.2-dev.1
+prod	proxy	good	answers for 1 domain
+prod	builds	good	Docker 29.8.2 with its build plugin, x86-64
+prod	build_disk	good	20 MB in built images and build cache
+prod	memory	good	16 GB
+prod	disk	good	146 GB free
+No problems, no warnings.
+[exit 0]
+$ zekno deploy --app proof16args --server prod
+Sends 2 files, 1 MB to prod.
+Left out by zekno: zekno.app.json.
+web is built with Dockerfile.
+The build of web reads API_URL.
+web is given PORT=8080, to match its port. To change both, run `zekno settings set web.port <port>`.
+NODE_ENV and PORT reach only the running app, not the build of web. A build reads a plain variable only when the Dockerfile declares it with ARG.
+This signature does not cover what the build downloads while it runs, such as base images named by tag and packages.
+remote: #1 [internal] load remote build context
+remote: #2 copy /context /
+remote: #3 [internal] load metadata for docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+remote: #5 [1/2] FROM docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+remote: #4 [2/2] RUN mkdir -p /app/www && echo "https://api.example.com/v1" > /app/www/index.html
+remote: #6 exporting to image
+remote: #6 exporting layers done
+remote: #6 exporting manifest sha256:6788430cc0416331671d4fe805473e93ec93051f8bae5d1d26a5a22828293913 done
+remote: #6 exporting config sha256:f433f5ae675681f5f34ee1077b279ce429bafccfe578f433816aa9322e2b0a18 done
+remote: #6 naming to zekno.invalid/proof16args:b4cad625058f01ee165548e629eb1db5b852daef1b96a8534aa53b4eebc942ca done
+remote: #6 unpacking to zekno.invalid/proof16args:b4cad625058f01ee165548e629eb1db5b852daef1b96a8534aa53b4eebc942ca done
+remote: #7 resolving provenance for metadata file
+Deploy 1 of proof16args is running on prod with no secrets.
+[exit 0]
+$ zekno deploy --app proof16args --server prod
+Sends 2 files, 1 MB to prod.
+Left out by zekno: zekno.app.json.
+web is built with Dockerfile.
+The build of web reads API_URL.
+web is given PORT=8080, to match its port. To change both, run `zekno settings set web.port <port>`.
+web  reused the build of deploy 1, nothing sent
+Deploy 2 of proof16args is running on prod with no secrets.
+[exit 0]
+$ zekno deploy --app proof16args --server prod
+Sends 2 files, 1 MB to prod.
+Left out by zekno: zekno.app.json.
+web is built with Dockerfile.
+The build of web reads API_URL.
+web is given PORT=8080, to match its port. To change both, run `zekno settings set web.port <port>`.
+API_URL changed, and the build of web reads it, so web is sent and built again.
+remote: #1 [internal] load remote build context
+remote: #2 copy /context /
+remote: #3 [internal] load metadata for docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+remote: #5 [1/2] FROM docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+remote: #4 [2/2] RUN mkdir -p /app/www && echo "https://api.example.com/v2" > /app/www/index.html
+remote: #6 exporting to image
+remote: #6 exporting layers done
+remote: #6 exporting manifest sha256:b871513a023801a91d71fa314f4d008eaaa9f32eec27f29dab88390665da0bf3 done
+remote: #6 exporting config sha256:9114562d96e3ec2cba6f0f13c6776968db0a2f73b1cdc3fde51d4eb51a0a2c01 done
+remote: #6 naming to zekno.invalid/proof16args:ec1ac4d1ffe692e61fcd1686d1885e71d9b638e6a5b35f80682cdb48b57d8afd done
+remote: #6 unpacking to zekno.invalid/proof16args:ec1ac4d1ffe692e61fcd1686d1885e71d9b638e6a5b35f80682cdb48b57d8afd done
+remote: #7 resolving provenance for metadata file
+Deploy 3 of proof16args is running on prod with no secrets.
+[exit 0]
+$ zekno secret set NPM_TOKEN --app proof16sec --server prod --stdin
+Set NPM_TOKEN (version 1) for proof16sec on prod. It takes effect on the next deploy.
+$ zekno deploy --app proof16sec --server prod
+Sends 3 files, 1 MB to prod. Largest: www 1 MB.
+Left out by zekno: zekno.app.json.
+web is built with Dockerfile.
+The build of web reads the build secret NPM_TOKEN.
+web is given PORT=8080, to match its port. To change both, run `zekno settings set web.port <port>`.
+PORT reaches only the running app, not the build of web. A build reads a plain variable only when the Dockerfile declares it with ARG.
+This signature does not cover what the build downloads while it runs, such as base images named by tag and packages.
+The build of web reads NPM_TOKEN, and no one said yes to that on this machine. Run `zekno deploy` once at a terminal to answer. Nothing was signed.
+[exit 1]
+$ zekno deploy --app proof16sec --server prod   (at a terminal, the yes typed; then zekno logs --build)
+#5 [stage-0 2/3] RUN --mount=type=secret,id=NPM_TOKEN sh -c 'echo "sha256 of what the step read: $(sha256sum < /run/secrets/NPM_TOKEN | cut -c1-64)"; echo "the step prints it: $(cat /run/secrets/NPM_TOKEN)"'
+#5 0.152 sha256 of what the step read: dbcc5e185c05326071f4589bcb234f54c28086e4bb3e2618084a2b536d33119a
+#5 0.153 the step prints it: [hidden NPM_TOKEN]
