@@ -18,7 +18,10 @@
  *   `/run/secrets/<name>` (R7, R8, R10);
  * - `cache`: the names in `node_modules/.cache/zekno-check`, a folder of
  *   the plan's cache `node-modules`, before the step leaves a file of that
- *   name there (R9);
+ *   name there (R9), and `mount`: whether `node_modules/.cache` is a mount
+ *   point in the step, from `/proc/self/mountinfo` (T246: T221's R9 saw no
+ *   build find even its own earlier mark, so the record says whether the
+ *   cache was mounted at all);
  * - `probe`: whether a TCP connection to the host and port opened (R4).
  *
  * `token` and `salt` make two apps' code differ, so a step whose input is
@@ -58,6 +61,8 @@ export type Seen = {
   readonly token: string
   readonly reads: Readonly<Record<string, SeenRead>>
   readonly cache?: readonly string[]
+  /** `mounted at <path> (<type>)`, `not a mount point: <path>`, or `mounts not readable`. */
+  readonly mount?: string
   readonly network?: string
 }
 
@@ -105,6 +110,22 @@ function fromFile(name) {
   }
 }
 
+function mountOf(folder) {
+  const here = require("node:path").resolve(folder)
+  try {
+    const found = fs
+      .readFileSync("/proc/self/mountinfo", "utf8")
+      .split("\\n")
+      .map((line) => line.split(" "))
+      .filter((fields) => fields[4] === here)
+    if (found.length === 0) return "not a mount point: " + here
+    const fields = found[found.length - 1]
+    return "mounted at " + here + " (" + (fields[fields.indexOf("-") + 1] || "?") + ")"
+  } catch {
+    return "mounts not readable"
+  }
+}
+
 function probe(target) {
   return new Promise((resolve) => {
     const socket = connect({ host: target.host, port: target.port })
@@ -131,6 +152,7 @@ async function main() {
   if (config.cache !== undefined) {
     const folder = "node_modules/.cache/zekno-check"
     seen.cache = fs.existsSync(folder) ? fs.readdirSync(folder).sort() : []
+    seen.mount = mountOf("node_modules/.cache")
     fs.mkdirSync(folder, { recursive: true })
     fs.writeFileSync(folder + "/" + config.cache, config.token)
   }
@@ -236,10 +258,12 @@ export function seenOf(text: string | undefined): Seen | undefined {
   )
     return undefined
   if (seen.network !== undefined && !isText(seen.network)) return undefined
+  if (seen.mount !== undefined && !isText(seen.mount)) return undefined
   return {
     token: seen.token,
     reads,
     ...(seen.cache === undefined ? {} : { cache: seen.cache as string[] }),
+    ...(seen.mount === undefined ? {} : { mount: seen.mount }),
     ...(seen.network === undefined ? {} : { network: seen.network }),
   }
 }

@@ -154,6 +154,10 @@ describe("the build step, run here", () => {
     const first = await runBuildStep({ token: TOKEN, salt: SALT, cache: "a1" })
     const folder = folders.at(-1)!
     expect(seenOf(first.written)!.cache).toEqual([])
+    // T246: whether the cache folder is a mount point, read from /proc where there is one.
+    expect(seenOf(first.written)!.mount).toMatch(
+      /^(?:mounted at |not a mount point: |mounts not readable$)/
+    )
     expect(
       readFileSync(join(folder, "node_modules/.cache/zekno-check/a1"), "utf8")
     ).toBe(TOKEN)
@@ -191,6 +195,7 @@ describe("seenOf", () => {
           token: TOKEN,
           reads: { A: { env: hash, file: null } },
           cache: ["a1"],
+          mount: "not a mount point: /app/node_modules/.cache",
           network: "reached",
         })
       )
@@ -198,6 +203,7 @@ describe("seenOf", () => {
       token: TOKEN,
       reads: { A: { env: hash, file: null } },
       cache: ["a1"],
+      mount: "not a mount point: /app/node_modules/.cache",
       network: "reached",
     })
     for (const bad of [
@@ -211,6 +217,7 @@ describe("seenOf", () => {
       }),
       JSON.stringify({ token: TOKEN, reads: {}, cache: [1] }),
       JSON.stringify({ token: TOKEN, reads: {}, network: 1 }),
+      JSON.stringify({ token: TOKEN, reads: {}, mount: 1 }),
     ])
       expect(seenOf(bad)).toBeUndefined()
   })

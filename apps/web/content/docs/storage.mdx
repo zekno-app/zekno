@@ -25,6 +25,9 @@ On your machine:
 | Answers you gave once | `~/.zekno/agreed.json`: the folders you agreed to build from, the files that look like secrets you agreed to send, and the build secrets you agreed to give a build, never written by `--yes`. It also keeps a fingerprint of what the notes before a deploy last said, for each folder, server and app, so zekno says them again only when they change. |
 | The output of a build | `~/.zekno/builds/<server id>/<app>.log`: what the builder printed during each app's last build, when you deployed at a terminal or in the app, at most 32 MiB. `zekno logs --build` prints it. |
 | A deploy that builds, while it runs | `~/.zekno/tmp/`: a folder for each run, holding the code sealed for the server, deleted when the run ends. A folder older than 24 hours is deleted when a later run starts. |
+| Railpack and mise | `~/.zekno/tools/`: the one version of Railpack zekno pins and the one version of mise it runs, each checked against its checksum before each use. |
+| mise while Railpack runs | `/tmp/railpack/mise`: the folder Railpack always runs mise from. zekno makes sure that it and `/tmp/railpack` are yours alone, places its checked mise there before each run, and removes everything else in it after. |
+| Railpack's last plans | `~/.zekno/plans/<server id>/<app>.json`: the last plan of each service, to say why a plan changed. |
 
 The profile folder has mode 700 and its files mode 600. App state and logs are
 never stored, except what the builder printed during each app's last build.
@@ -46,7 +49,9 @@ The files in `~/.zekno` are safe to read but are not believed as they stand.
 Every command rebuilds the team from the signed team lists, starting from the
 team code in the keychain, and checks each secret and each history entry
 against it. A file changed by something other than `zekno` is refused or
-ignored, never signed. The folder holds no command to run.
+ignored, never signed. The folder holds no command to run, except Railpack and
+mise in `tools/`, which zekno checks against the checksums it carries before
+each use.
 
 What the server holds is written by a deploy in the new deploy format, right
 after it reads the server, and is replaced whole each time; nothing else

@@ -34,6 +34,7 @@ import {
   type Signer,
   type TeamTrust,
 } from "@workspace/core"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 import {
@@ -166,11 +167,22 @@ describe("the runner of step 1 handed a build that reads a secret (RB18, CO18)",
       expect(CARRIED_OUT.build_secrets).toEqual({ refused: false })
 
       const w = await serverBy(STEP_ONE_RUNNER)
-      // Step 1b added no number (CO17): the runner of step 1 speaks 6; this one, of step 2, 7.
-      const version = (await ask(THIS_RUNNER, w, { command: "version" })).result
+      // Step 1b added no number (CO17): the runner of step 1 speaks 6, with that commit's version; this one, of step 2, 7.
+      const versionOf = (tree: string) =>
+        (
+          JSON.parse(
+            readFileSync(join(tree, "apps/runner/package.json"), "utf8")
+          ) as { version: string }
+        ).version
+      expect(
+        (await ask(THIS_RUNNER, w, { command: "version" })).result
+      ).toEqual({
+        version: versionOf(join(RUNNER_MAIN, "../../../..")),
+        protocol: 7,
+      })
       expect(
         (await ask(STEP_ONE_RUNNER, w, { command: "version" })).result
-      ).toEqual({ ...version, protocol: 6 })
+      ).toEqual({ version: versionOf(stepOne!), protocol: 6 })
       expect(RUNNER_PROTOCOL).toBe(7)
 
       const { built, pieces } = await readingGreeting(w)

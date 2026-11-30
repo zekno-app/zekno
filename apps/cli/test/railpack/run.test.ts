@@ -271,13 +271,48 @@ describe("runRailpack (T237)", () => {
     })
   })
 
-  test("a kept program that cannot be started is I24 with no reason of Railpack's, which says its id", async () => {
-    const { input } = world(OK)
+  test("a kept program that cannot be started is I24's form for it, with the pin's version (2026-12-01)", async () => {
+    const { input } = world(OK, { version: "0.43.1" })
     chmodSync(input.tools.railpack, 0o600)
     const line = await stopOf(runRailpack(input))
-    expect(line).toEqual({ id: "I24", service: "web", reason: "" })
-    expect(railpackLineText(line)).toBe("I24")
+    expect(line).toEqual({
+      id: "I24",
+      service: "web",
+      reason: "",
+      unstarted: "0.43.1",
+    })
+    expect(railpackLineText(line)).toStartWith(
+      "zekno could not start Railpack 0.43.1 on this machine."
+    )
     expect(existsSync(join(input.home, RAILPACK_LOCK))).toBe(false)
+    // With no version given, the form has no words to say, and says its id.
+    const bare = world(OK)
+    chmodSync(bare.input.tools.railpack, 0o600)
+    expect(railpackLineText(await stopOf(runRailpack(bare.input)))).toBe("I24")
+  })
+
+  test("no reason at all: I24's form with no reason (2026-12-01)", async () => {
+    const line = await stopOf(runRailpack(world("exit 3").input))
+    expect(line).toEqual({ id: "I24", service: "web", reason: "" })
+    expect(railpackLineText(line)).toStartWith(
+      "Railpack made no plan for this folder, and gave no reason."
+    )
+  })
+
+  test("an entry of mise's folder that cannot be removed before the run: I40, nothing run, the lock released", async () => {
+    const { input, record, mise } = world(OK)
+    const stuck = join(mise, "state")
+    mkdirSync(stuck, { recursive: true, mode: 0o700 })
+    chmodSync(input.folder!, 0o700)
+    writeFileSync(join(stuck, "left"), "an earlier run's")
+    chmodSync(stuck, 0o500)
+    try {
+      expect(await stopOf(runRailpack(input))).toEqual({ id: "I40" })
+      expect(existsSync(`${record}.args`)).toBe(false)
+      expect(existsSync(join(input.home, RAILPACK_LOCK))).toBe(false)
+    } finally {
+      chmodSync(stuck, 0o700)
+    }
   })
 
   test("a run past its time limit is cut: I35, and mise's folder and the lock are cleared after it", async () => {

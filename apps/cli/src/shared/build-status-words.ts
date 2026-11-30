@@ -9,7 +9,8 @@
  * before signing, and one whose build read a secret set again (G45) or
  * removed (G46) since, found before signing (step 1b; T203); and G47,
  * `pack_missing` to a rollback, or to a deploy, that sends no code; and G48,
- * a build of the app still under way (approved on 2026-12-01). Split from
+ * a build of the app still under way (approved on 2026-12-01); and (step 2,
+ * T243) G31, G28 and G29 for a Railpack build's record. Split from
  * build-words.ts by subject. Each sentence is its row's, word for word;
  * test/shared/build-status-words.test.ts and build-forms.test.ts pin each
  * one against lines.md. G30's words for each reason, G43's form for a
@@ -27,20 +28,18 @@ import type { LineOf } from "./build-lines"
 import { andList, builtOf, NOTHING_SIGNED, refusal } from "./build-words"
 import { clockTime } from "./time"
 
-/** The builder as G28 names it, as the settings' rows say it (G10). */
-const BUILDER_WORDS = { dockerfile: "Dockerfile" } as const
-
 /**
  * G28: a built service and how it was built, `web  built today 10:28 with
  * Dockerfile`, its time as an app's deploy history says one (`clockTime`),
- * in this machine's time zone. `zekno status` sets it in by two under the
+ * in this machine's time zone; (step 2) G31's form, `with Railpack 0.43.1`,
+ * the version the record holds. `zekno status` sets it in by two under the
  * app's line.
  */
 export const G28 = (
-  { service, built, builder }: LineOf<"G28">,
+  { service, built, builder, railpack }: LineOf<"G28">,
   now: Date = new Date()
 ): string =>
-  `${service}  built ${clockTime(built, now)} with ${BUILDER_WORDS[builder]}`
+  `${service}  built ${clockTime(built, now)} with ${builder === "railpack" ? `Railpack ${railpack ?? ""}`.trimEnd() : "Dockerfile"}`
 
 /**
  * An image's id as G29 and G32 say it: the first 12 hex digits of its config
@@ -96,9 +95,20 @@ export function G29({ server, record }: LineOf<"G29">): string {
     `Docker ${record.docker.engine} with BuildKit ${record.docker.buildkit}`,
     ...(record.cache ? ["cache used"] : []),
     ...basesWords(record.bases),
+    ...(record.reader.kind === "railpack"
+      ? [`built by Railpack's image ${frontendShown(record.reader.frontend)}`]
+      : []),
   ]
   return `${server} says: ${said.join(", ")}`
 }
+
+/**
+ * G31 (step 2): the digest of the Railpack image a build was made with, as
+ * the row writes it, its first four hex digits: `sha256:1f0b…`. Said after
+ * G29's other parts, which the row's `…` stands for.
+ */
+const frontendShown = (digest: string): string =>
+  `sha256:${digest.replace(/^sha256:/, "").slice(0, 4)}…`
 
 /**
  * How a build ended, as G30 says it after `build failed:`, for each reason

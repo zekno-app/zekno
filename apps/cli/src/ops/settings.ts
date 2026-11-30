@@ -80,7 +80,7 @@ import { createSettings, writeSettings } from "../settings/write"
 import type { LineOf } from "../shared/build-lines"
 import { lastDeployedSettings } from "../shared/views"
 import type { PlanSay } from "../railpack/prepare"
-import { railpackPlans } from "./settings-plan"
+import { type FolderPlan, railpackPlans } from "./settings-plan"
 import { builtCompose } from "./settings-build"
 
 /**
@@ -441,7 +441,7 @@ export async function planForFolder(
     "cwd" | "home" | "keyStore" | "team" | "fetch" | "railpack"
   >,
   say?: PlanSay
-): Promise<Uint8Array[]> {
+): Promise<FolderPlan[]> {
   const { place, read } = readPlaced(deps)
   const link = place.source.kind === "project" ? place.source.link : undefined
   return railpackPlans(deps, read, link, say)

@@ -40,6 +40,23 @@ export function latestAcceptedBuilds(
 }
 
 /**
+ * The number and the builds of the deploy `latestAcceptedBuilds` reads, for
+ * I13, which names that deploy (step 2); undefined with none.
+ */
+export function latestAcceptedDeploy(
+  team: Reader,
+  server: Server,
+  app: string
+): { deploy: number; builds: readonly HistoryBuild[] } | undefined {
+  const latest = verifiedDeploys(team, server, app)
+    .filter((entry) => entry.outcome !== "sent")
+    .at(-1)
+  return latest === undefined
+    ? undefined
+    : { deploy: latest.deploy.sequence, builds: latest.deploy.builds ?? [] }
+}
+
+/**
  * What the latest deploy `latestAcceptedBuilds` reads listed of each secret,
  * by name and fingerprint, never a value (step 1b; H7, "builds again
  * because"); undefined with none.

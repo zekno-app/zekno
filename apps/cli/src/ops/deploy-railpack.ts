@@ -23,16 +23,26 @@
  * images, plan }`. Before that, a system the pin has no file for is I23, and
  * `--fresh` with a Railpack build I26 (R4 changes nothing at protocol 7,
  * pick 8). `.git` named in `source.include` is not refused (R5, pick 5).
- * Every line is said by its row's id until its words are written (T243 to
- * T245).
+ * Every line says its row's words (T243 to T245). Each plan is kept for its
+ * services once the deploy is signed and sent, for I12 at the next one
+ * (`keepRailpackPlans`, T238).
  */
-import { type Build, isNeverGivenArg, LIMITS } from "@workspace/core"
+import {
+  type Build,
+  isCredentialName,
+  isNeverGivenArg,
+  LIMITS,
+} from "@workspace/core"
 
 import type { OpDeps } from "../cli/context"
+import { neverGiven } from "../dockerfile/args"
 import type { SealedPiece, Sealing } from "../pack/chunks"
+import type { Server } from "../profile/profile"
+import type { RailpackInfo } from "../railpack/info"
+import { keepPlans } from "../railpack/kept-plans"
 import { RAILPACK_PIN } from "../railpack/pin"
 import { planBuild, type PlanSay } from "../railpack/prepare"
-import { sealPlan } from "../railpack/plan"
+import { type RailpackPlan, sealPlan } from "../railpack/plan"
 import {
   railpackFileFor,
   type RailpackRelease,
@@ -99,8 +109,11 @@ function plainOf(settings: ServiceSettings): [string, string][] {
  * the service with its value, sorted by name, but a secret of the app, which
  * never reaches a build as a plain variable, and core's never-given names:
  * I37 for the first starting `RAILPACK_` or `MISE_`, in the sorted order, a
- * stop; I16 for each other, a warning. More than 32 is I27, a value past
- * 4 KiB C15. B20's Railpack form names the service's secrets only.
+ * stop; each other a warning, by its reason as K17 tells them apart
+ * (security review S3-14): I16 for a credential name (FR-037b), B16 for a
+ * name the builder reads as its own, B17 for one zekno reserves. More than
+ * 32 is I27, a value past 4 KiB C15. B20's Railpack form names the service's
+ * secrets only.
  */
 export function railpackReads(input: {
   readonly service: string
@@ -115,12 +128,12 @@ export function railpackReads(input: {
   const own = plain.find(([name]) => isRailpackOwn(name))
   if (own !== undefined)
     throw new BuildStop({ id: "I37", service, name: own[0] })
-  const notGiven: LineOf<"I16">[] = []
+  const notGiven: LineOf<"B16" | "B17" | "I16">[] = []
   const args: BuildArg[] = []
   for (const [name, value] of plain)
-    if (isNeverGivenArg(name, "railpack"))
-      notGiven.push({ id: "I16", service, name })
-    else args.push({ name, value })
+    if (!isNeverGivenArg(name, "railpack")) args.push({ name, value })
+    else if (isCredentialName(name)) notGiven.push({ id: "I16", service, name })
+    else notGiven.push({ id: neverGiven(name) ?? "B17", service, name })
   if (args.length > LIMITS.argsPerBuild)
     throw new BuildStop({ id: "I27", service, count: args.length })
   for (const { name, value } of args) {
@@ -165,6 +178,14 @@ export type RailpackGroup = {
   readonly args: readonly BuildArg[]
 }
 
+/** One Railpack build planned: its builder entry, its sealed plan, and the plan and info file the summary reads (T238). */
+export type PlannedRailpack = {
+  readonly builder: RailpackBuilder
+  readonly piece: SealedPiece
+  readonly plan: RailpackPlan
+  readonly info: RailpackInfo
+}
+
 /**
  * The plan of one Railpack build, made on this machine from the files packed
  * (CL10), sealed as its own piece in this run's folder for the server's key;
@@ -178,7 +199,7 @@ export async function planRailpack(
     readonly seal: Sealing
     readonly say?: PlanSay
   }
-): Promise<{ builder: RailpackBuilder; piece: SealedPiece }> {
+): Promise<PlannedRailpack> {
   const { pin, folder } = railpackOf(deps)
   const { group } = input
   const planned = await planBuild(deps, {
@@ -192,7 +213,7 @@ export async function planRailpack(
     ...(input.say === undefined ? {} : { say: input.say }),
     ...(folder === undefined ? {} : { folder }),
   })
-  const { plan } = planned
+  const { plan, info } = planned
   const piece = sealPlan(plan, input.seal)
   return {
     builder: {
@@ -203,5 +224,49 @@ export async function planRailpack(
       plan: { hash: plan.hash, size: plan.size, piece: piece.fingerprint },
     },
     piece,
+    plan,
+    info,
+  }
+}
+
+/**
+ * Keeps each Railpack build's plan for its services once the deploy is
+ * signed and sent (T238; railpack/kept-plans.ts), with the Node version its
+ * info file named, which I12 reads at the next deploy. A file that cannot be
+ * written is left as it was, and I13 stands for I12: the deploy was sent,
+ * so nothing here may stop it.
+ */
+export function keepRailpackPlans(
+  home: string,
+  server: Pick<Server, "serverId">,
+  app: string,
+  planned: readonly {
+    readonly services: readonly string[]
+    readonly made: PlannedRailpack | undefined
+  }[]
+): void {
+  try {
+    keepPlans(
+      home,
+      server.serverId,
+      app,
+      planned.flatMap(({ services, made }) =>
+        made === undefined
+          ? []
+          : [
+              {
+                services,
+                hash: made.plan.hash,
+                bytes: made.plan.bytes,
+                ...(made.info.language === "node" &&
+                made.info.version !== undefined
+                  ? { node: made.info.version }
+                  : {}),
+              },
+            ]
+      )
+    )
+  } catch {
+    // The deploy was sent: nothing here may stop it.
   }
 }

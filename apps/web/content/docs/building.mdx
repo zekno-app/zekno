@@ -15,11 +15,12 @@ The signature covers the code, the recipe, the builder and its version, the
 plain variables the build reads with their values, the names of the secrets it
 may read, its network and its time limit. It does not cover what the build
 downloads while it runs: for a Dockerfile, base images named by tag and what
-its steps fetch. Nor does it cover the server's Docker and builder versions,
-base images already on the server, or steps reused from the server's build
-cache, which every app on the server shares. Network `none` applies to the
-build's own `RUN` steps only: the builder still fetches base images, and files
-that `ADD` names by URL.
+its steps fetch; for Railpack, the packages and language tools its steps
+fetch. Nor does it cover the server's Docker and builder versions, base images
+already on the server, or steps reused from the server's build cache, which
+every app on the server shares. Network `none` applies to the build's own
+`RUN` steps only: the builder still fetches base images, and files that `ADD`
+names by URL.
 
 ## What is sent
 
@@ -94,13 +95,44 @@ holds while the runner runs: if the runner stops during the build, the next
 `zekno deploy` or `zekno status` that reaches that server stops it. On every
 server, the free-disk floor is watched only while the runner runs.
 
+A Railpack build also needs the server's Docker to keep its images in the
+containerd image store; a Dockerfile build works with either store. On
+Docker's older store, `overlay2`, every Railpack build failed in zekno's checks
+on Linux, so zekno stops a Railpack build before signing when the server's
+Docker uses any other store, and the runner refuses one before its number is
+used. `zekno doctor --builds` says whether a server's Docker uses it. Docker's
+documentation says that Docker Engine 29 uses it on a new installation, and
+that a server whose Docker was upgraded from an older version keeps its older
+store until it is switched. zekno changes nothing on the server to meet this.
+
+Docker's documentation describes the switch: set
+`"features": {"containerd-snapshotter": true}` in `/etc/docker/daemon.json`,
+then restart Docker. It also says that the images kept in the older store are
+not shown after the switch, the images zekno kept on that server for rollbacks
+among them. Read it before you switch a server whose apps you rely on.
+
+When zekno knows before signing that the server's Docker does not use the
+containerd image store, a deploy with Railpack stops there, and the runner
+refuses one that zekno could not check:
+
+```text
+prod-1's Docker does not use the containerd image store, and a Railpack build needs it. Build web with a Dockerfile, which works as prod-1 is, or read how to turn that store on at https://www.zekno.dev/docs/building#docker-on-the-server. Nothing was signed.
+The server's Docker does not use the containerd image store, so it cannot build with Railpack. Nothing of this deploy ran. A Dockerfile build still works there; zekno doctor --builds says what to change.
+```
+
 ## Variables in a build
 
 A Dockerfile build reads the plain variables of its service that it declares
-with `ARG`, and no other. A plain variable given to a build is signed, readable
-by whoever relays the deploy, as it is in the settings, and stays readable in
-the image's history of a Dockerfile build. A secret never reaches a build
-through `ARG`.
+with `ARG`, and no other. A Railpack build reads each plain variable of its
+service, at most 32: zekno gives them to Railpack on your machine as it plans,
+and the runner gives them to the build's steps. It is not given a name the
+builder would read as its own setting or send to the hosts it fetches from,
+such as `HTTP_PROXY` or `GIT_AUTH_TOKEN`, nor one zekno reserves, such as
+`DOCKER_HOST`. zekno refuses a name starting `RAILPACK_` or `MISE_` for it,
+since Railpack or mise may read that name as a setting. A plain variable given
+to a build is signed, readable by whoever relays the deploy, as it is in the
+settings, and stays readable in the image's history of a Dockerfile build. A
+secret never reaches a build through `ARG`.
 
 ## Secrets in a build
 
@@ -134,6 +166,37 @@ with the cache folder empty, as check L16 found.
 RUN --mount=type=secret,id=NPM_TOKEN npm ci
 ```
 
+## Railpack
+
+Railpack is a program made by Railway, a third party. To plan a build it runs
+mise, a program of another third party that looks up language versions. zekno
+fetches the one version of Railpack it pins from Railpack's own release on
+GitHub, and the one version of mise that Railpack asks for from mise's own
+release on GitHub, and checks each against a checksum zekno carries. It runs
+Railpack on your machine, with your rights, on the files it would send.
+Railpack and mise reach the network to find language versions, so each deploy
+with Railpack needs the network: for a Node app, check R16 saw them reach
+`github.com`, `release-assets.githubusercontent.com`, `mise.jdx.dev` and
+`mise-versions.jdx.dev`, and another language may reach other hosts.
+Railpack's plan decides what the server runs. The checksums make every machine
+run the copies the maintainer approved. They do not make those copies safe.
+The image Railpack builds runs as root inside its container, and starts
+through a shell.
+
+Railpack always runs mise from `/tmp/railpack/mise`, a folder it fixes itself
+whatever zekno gives it, and mise leaves there what it looked up, for the next
+run to read. So before each run zekno makes sure that `/tmp/railpack` and
+`/tmp/railpack/mise` are folders of yours that no one else can open, and stops
+if either belongs to another user, is a link or is not a folder. It places its
+checked mise there, and after the run checks that mise did not change, using
+nothing from a run in which it did, and removes everything else mise left. One
+zekno at a time runs Railpack on a machine; another waits for it.
+
+```text
+Railpack cannot tell how to build this folder: no start command was found. Add a Dockerfile, or read what Railpack needs at https://www.zekno.dev/docs/building#railpack. Nothing was signed.
+Railpack's plan for web has a part this zekno cannot read. zekno signs only a plan it can check whole. Build web with a Dockerfile, or remove what railpack.json adds. Nothing was signed.
+```
+
 ## Files a build fetches
 
 zekno refuses an `ADD` line that fetches from the server itself or from a
@@ -164,3 +227,13 @@ machines, a throwaway Linux container, or the maintainer's own server.
 | L18 | Passed: host network and insecure steps were refused; a build signed `none` had no address and reached nothing | GitHub's Linux machines (x86-64, 2026-11-28) and a throwaway Linux container (ARM64, 2026-11-27) |
 | L19 | The builder takes the JSON form only when the whole rest of the line is the array; with anything after it the line is read in the shell form, and `<<#x` then starts a heredoc whose body holds the next lines, as zekno's reader reads it | A throwaway Linux container (ARM64, 2026-11-28) |
 | L20 | The JSON of `docker buildx history inspect` has no key that names the Dockerfile reader or its version, so the build record takes BuildKit's version | A throwaway Linux container (ARM64, 2026-11-28) |
+| R1 | The plan with its images by digest, as zekno signs it, built and answered; a `.dockerignore` naming `server.js` and deny-all `Dockerfile.rego` and `plan.json.rego` in the code folder changed nothing | A throwaway Linux container (ARM64, 2026-12-01) |
+| R2 | The macOS plan (4,081 bytes) built on Linux ARM64 with the pinned frontend in 46 s, 0 of 26 steps cached; `/app/server.js` in the image; the app answered on 8080; the work folder gone | A throwaway Linux container (ARM64, 2026-12-01) |
+| R3 | Railpack 0.44.0 on Linux made the committed macOS plan byte for byte (`2b8fbe2a…`) | A throwaway Linux container (ARM64, 2026-12-01) |
+| R4 | A fresh build (`--no-cache --pull`) built and its step ran; with `--network none` the step was cached, so not shown | A throwaway Linux container (ARM64, 2026-12-01) |
+| R5 | The frontend asked for an image from each of four fields (a step's input, a copy command, the deploy's base, a deploy input), none from an unknown key. With RB8's environment `git` never ran and no program of a `.git` ran; with buildx's defaults `git` ran 7 times, still no program of a `.git` | A throwaway Linux container (ARM64, 2026-12-01) |
+| R7 | `railpack prepare` names a variable in the plan's `secrets` only when given it with `--env`, its value nowhere in the plan; the step read it from its environment only as a build secret from a plan that names it, not from `/run/secrets/`, and not when given as `--build-arg` | A throwaway Linux container (ARM64, 2026-12-01) |
+| R8 | With the value and `secrets-hash` changed the step ran again; with the value changed and `secrets-hash` left it did not. What the image held read as none of the three values given: the check's reading, to look at in T246 | A throwaway Linux container (ARM64, 2026-12-01) |
+| R9 | Not shown: no build found even its own earlier cache folder | A throwaway Linux container (ARM64, 2026-12-01) |
+| R10 | A secret given as a build secret reached the step's environment; the value, its SHA-256, the stand-in and its SHA-256 were in none of the image's files, its history, `docker image inspect`, `meta.json` or the output; the `secrets-hash` given was in `meta.json` | A throwaway Linux container (ARM64, 2026-12-01) |
+| R16 | `railpack prepare` started itself and mise only (`--version`, `list --current --json`, `latest node@…`); the hostile app's `mise.toml` `exec` and `_.source`, `.tool-versions` and `railpack.json` ran nothing; `railpack.json`'s commands and `.tool-versions`' version reached the plan; it downloaded mise 2026.11.12 into `/tmp/railpack/mise` and wrote only there outside its own folders; it asked for `github.com`, `release-assets.githubusercontent.com`, `mise.jdx.dev`, `mise-versions.jdx.dev` | A throwaway Linux container (ARM64, 2026-12-01) |

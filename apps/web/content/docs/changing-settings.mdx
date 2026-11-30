@@ -100,7 +100,7 @@ one, named as `<service>.<setting>`:
 | --- | --- | --- |
 | `image` | `source.image` | An image reference |
 | `root` | `source.root` | A folder inside this git repository, such as `.` or `apps/web` |
-| `builder` | `build.builder` | `dockerfile` |
+| `builder` | `build.builder` | `dockerfile` or `railpack` |
 | `dockerfile` | `build.dockerfile` | A path inside the folder sent, such as `Dockerfile` or `docker/web.Dockerfile` |
 | `stage` | `build.stage` | The name after `AS` in a `FROM` line of the Dockerfile |
 | `build-timeout` | `build.timeout` | A number of seconds from `1` to `7200` |
@@ -266,6 +266,10 @@ services:
 
 ```text
   web's image name is made at deploy, since web had a fresh build that prod-1 reports.
+```
+
+```text
+  web's image name is made at deploy, from Railpack's plan.
 ```
 
 ## Starting a file: zekno settings init

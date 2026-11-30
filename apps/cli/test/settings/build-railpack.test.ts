@@ -7,7 +7,7 @@
  * for a plain variable named `RAILPACK_…` or `MISE_…` in any case (pick 3).
  * What the file sets that a Railpack build cannot take is read, and stops
  * the deploy (I36, H15, I37: test/ops/deploy-railpack.test.ts). Each line by
- * its id; its words are T243's and T245's.
+ * its id, and says its row's words (T243, T245).
  */
 import { describe, expect, test } from "bun:test"
 
@@ -20,7 +20,7 @@ import type {
   SettingPath,
   Settings,
 } from "../../src/settings/types"
-import { exitStatusOf } from "../../src/shared/build-lines"
+import { exitStatusOf, lineText } from "../../src/shared/build-lines"
 
 const IMAGE = "ghcr.io/acme/web:1.4.2"
 
@@ -173,8 +173,9 @@ describe("zekno settings set on a Railpack service: refused, exit status 2", () 
     expect(got.status).toBe(2)
     expect(got.line).toEqual(line)
     expect(exitStatusOf(line.id)).toBe(2)
-    // Its words are T243's and T245's: until then its id.
-    expect(got.refused).toBe(line.id)
+    // Its row's words (T243, T245; test/shared/build-words-step2.test.ts pins them against lines.md).
+    expect(got.refused).toBe(lineText(line))
+    expect(got.refused).not.toBe(line.id)
   })
 
   test("what a Railpack build may take is set as for any build", () => {

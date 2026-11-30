@@ -139,6 +139,23 @@ describe("reportOf: what `zekno settings` prints for a built service", () => {
 })
 
 describe("screenRows: every row of the settings screen, those not set by their row's words (J15, J16)", () => {
+  test("step 2: a Railpack build's Build rows leave out the Dockerfile and its stage unless its file sets them", () => {
+    const rows = lines(screenRows(["web", { build: { builder: "railpack" } }]))
+    expect(rows.slice(0, 6)).toEqual([
+      "Source root . (the folder of zekno.app.json) (not set)",
+      "Source include none (not set)",
+      'Build builder Railpack {"builder":"railpack"}',
+      "Build time limit 30 minutes (not set)",
+      "Build network internet (not set)",
+      "Build secrets none (not set)",
+    ])
+    const set = lines(
+      screenRows(["web", { build: { builder: "railpack", stage: "runner" } }])
+    )
+    expect(set).toContain("Build stage runner")
+    expect(set.some((row) => row.startsWith("Build dockerfile"))).toBe(false)
+  })
+
   test("a built service with only its builder: Source and Build in place of the image row, the rest as today", () => {
     const service = ["web", { build: { builder: "dockerfile" } }] as const
     const rows = lines(screenRows(service))

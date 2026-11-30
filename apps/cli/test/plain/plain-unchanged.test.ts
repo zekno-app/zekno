@@ -42,6 +42,7 @@ const ADDED_TO_HELP = [
   "  zekno deploy --fresh",
   "  zekno logs --build [--app <app>] [--server <name>]",
   "  zekno doctor --builds",
+  "  zekno settings plan",
 ]
 
 describe("with no terminal, every command does what it did before feature 006 (FR-028)", () => {

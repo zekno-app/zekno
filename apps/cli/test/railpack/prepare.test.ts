@@ -39,14 +39,15 @@ const COMMITTED = join(
 const temporary = (label: string) =>
   mkdtempSync(join(tmpdir(), `zekno-prepare-${label}-`))
 
-/** A stand-in Railpack that writes `plan` where it is told, once it finds the checked mise placed and runnable. */
-const railpackWriting = (plan: string, mise: string) =>
+/** A stand-in Railpack that writes `plan` where it is told, once it finds the checked mise placed and runnable; and `info`, when given, as its info file. */
+const railpackWriting = (plan: string, mise: string, info?: string) =>
   [
     "#!/bin/sh",
-    'out=""; prev=""',
-    'for a in "$@"; do [ "$prev" = "--plan-out" ] && out="$a"; prev="$a"; done',
+    'out=""; infoOut=""; prev=""',
+    'for a in "$@"; do [ "$prev" = "--plan-out" ] && out="$a"; [ "$prev" = "--info-out" ] && infoOut="$a"; prev="$a"; done',
     `[ -x '${mise}/mise-2026.11.12' ] || exit 9`,
     `cp '${plan}' "$out"`,
+    ...(info === undefined ? [] : [`cp '${info}' "$infoOut"`]),
     "",
   ].join("\n")
 
@@ -80,6 +81,7 @@ function recorder(): { say: PlanSay; said: string[] } {
         return await work()
       },
       waiting: () => said.push("I34"),
+      found: (info) => said.push(`found ${JSON.stringify(info)}`),
     },
   }
 }
@@ -118,6 +120,7 @@ describe("planBuild (T236 to T238)", () => {
       "I5 mise",
       "I6 mise",
       "I7",
+      'found {"language":null}',
     ])
     const digest = (tag: string) =>
       `${tag}@${release.pin.images.find((image) => image.tag === tag)!.digest}`
@@ -126,7 +129,8 @@ describe("planBuild (T236 to T238)", () => {
       digest("ghcr.io/railwayapp/railpack-runtime:mise-2026.11.12"),
     ])
     expect(planned.plan.hash).toBe(planHash(planned.plan.bytes))
-    expect(planned.info).toBeUndefined()
+    // No info file written: a build whose language zekno does not name (I7's last form).
+    expect(planned.info).toEqual({ language: null })
 
     const second = releaseFetch(release.files)
     const again = recorder()
@@ -135,8 +139,47 @@ describe("planBuild (T236 to T238)", () => {
       { ...input, say: again.say }
     )
     expect(second.asked).toEqual([])
-    expect(again.said).toEqual(["I7"])
+    expect(again.said).toEqual(["I7", 'found {"language":null}'])
     expect(replanned.plan.bytes).toEqual(planned.plan.bytes)
+  })
+
+  test("the info file Railpack writes beside its plan: what it found, said once the plan is read (I7)", async () => {
+    const at = temporary("info")
+    const folder = join(at, "railpack")
+    const info = join(at, "info.json")
+    writeFileSync(
+      info,
+      JSON.stringify({
+        detectedProviders: ["node"],
+        resolvedPackages: { node: { resolvedVersion: "22.23.5" } },
+        metadata: { nodePackageManager: "npm" },
+      })
+    )
+    const release = await standInRelease(
+      railpackWriting(COMMITTED, join(folder, "mise"), info)
+    )
+    const run = join(at, "run")
+    mkdirSync(run, { mode: 0o700 })
+    const { say, said } = recorder()
+    const planned = await planBuild(
+      { home: join(at, "home"), fetch: releaseFetch(release.files).fetch },
+      {
+        pin: release.pin,
+        system: "linux-x64",
+        run,
+        entries: app(),
+        variables: [],
+        service: "web",
+        folder,
+        say,
+      }
+    )
+    expect(planned.info).toEqual({
+      language: "node",
+      version: "22.23.5",
+      tool: "npm",
+    })
+    expect(said.at(-1)).toBe(`found ${JSON.stringify(planned.info)}`)
   })
 
   test("a plan that names an image the pin does not hold stops with I25 for its service", async () => {

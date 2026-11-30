@@ -3,8 +3,9 @@
  * User Story 7, FR-051 and FR-052; design/lines.md M1 and M2 in the form the
  * board `Deploy2Refusals` draws, research R25), with what building from
  * source changes (specs/016-build-from-source, design/lines.md K8 in its step
- * 1b form, as the boards `BuildReadme` and `BuildDocsLater` draw it: step 1's,
- * with the names of the secrets a build reads; T179, T208). The
+ * 2 form, as the boards `BuildReadme` and `BuildDocsLater` draw it: step 1's,
+ * with the names of the secrets a build reads (step 1b) and Railpack's
+ * version and the digests it pins (step 2); T179, T208, T252). The
  * README's note under "What Zekno does not protect against" and the callout
  * "Metadata" of the docs' security page hold the maintainer's approved words:
  * three leads and eight items, in order. The words are compared without their
@@ -45,7 +46,7 @@ const APPROVED: Part[] = [
   ),
   item("Domains"),
   item(
-    "For each build: the Dockerfile's path and stage; the plain variables the build reads, with their values; the names of the secrets it reads; its network and time limit; and whether a fresh build was asked for"
+    "For each build: the Dockerfile's path and stage, or Railpack's version and the digests it pins; the plain variables the build reads, with their values; the names of the secrets it reads; its network and time limit; and whether a fresh build was asked for"
   ),
   item("Pre-deploy commands and health-check paths"),
   item(

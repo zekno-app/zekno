@@ -548,9 +548,9 @@ describe("when a step fails, or there is nothing to deploy", () => {
     const s = fromNothing({ compose: null })
     const run = await s.deploy([{ yes: false }])
     expect(run.code).toBe(1)
-    expect(run.asked).toEqual([
-      { kind: "confirm", question: "I1", under: ["(dim) I3"] },
-    ])
+    expect(JSON.stringify(run.asked)).toMatch(
+      /^\[\{"kind":"confirm","question":"Fetch Railpack and mise \(\d+ MB\) to find out how to build this folder\? There is no Dockerfile here\.","under":\["\(dim\) Railpack is a program made by Railway\. zekno runs it on this machine, on the files it would send, and Railpack runs mise, a program that looks up language versions online\."\]\}\]$/
+    )
     expect(run.errors).toEqual(["Nothing was done."])
     expect(s.profile()).toBeUndefined()
     expect(s.m.keyStore.size()).toBe(0)

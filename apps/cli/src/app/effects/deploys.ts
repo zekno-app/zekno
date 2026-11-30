@@ -24,13 +24,14 @@ import { chooseSource, present } from "../../settings/source"
 import type { DeploySource } from "../../settings/types"
 import { DP5, DP6 } from "../../settings/words"
 import { appNames, secretNamesOf } from "../../shared/views"
-import { J10 } from "../build-words"
+import { J10, J10_RAILPACK } from "../build-words"
 import type { Effect } from "../state/events"
 import type { Context } from "./context"
 import {
   agreeTo,
   type BuildQuestion,
   buildFolderHere,
+  railpackNotices,
   nextBuildQuestion,
   readForApp,
   stoppedBeforeSigning,
@@ -213,9 +214,11 @@ export function createDeploys(context: Context) {
       notice("error", DP5)
       return undefined
     }
-    // specs/016-build-from-source, J10: a folder with a Dockerfile and no settings file is set up by `zekno deploy` (choice J-a (a)).
-    if (buildFolderHere(ops.cwd) !== undefined) {
-      notice("error", J10)
+    // specs/016-build-from-source, J10: a folder with a Dockerfile and no settings file is set up by `zekno deploy` (choice J-a (a));
+    // step 2, one with no Dockerfile either, J10's form for it.
+    const setUp = buildFolderHere(ops.cwd)
+    if (setUp !== undefined) {
+      notice("error", setUp.dockerfile ? J10 : J10_RAILPACK)
       return undefined
     }
     if (chosen.kind === "compose" && !present(ops.cwd, COMPOSE_FILE)) {
@@ -326,6 +329,8 @@ export function createDeploys(context: Context) {
       app,
       server: effect.server,
       read: source.read,
+      // Step 2: Railpack's steps on this machine, as notices (T243).
+      railpack: railpackNotices(notice),
     }).catch((error: unknown) => {
       const stopped = stoppedBeforeSigning(where, error)
       if (stopped === undefined) throw error

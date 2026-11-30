@@ -34,9 +34,9 @@
 | See what is running, read logs, roll back | `zekno`, `zekno logs`, `zekno rollback` | [The terminal app](https://www.zekno.dev/docs/app), [Deploying](https://www.zekno.dev/docs/deploying#zekno-logs) |
 | Give an app a domain, served over HTTPS with a certificate the server obtains itself | `zekno domain add`, `zekno domain` | [Domains and HTTPS](https://www.zekno.dev/docs/domains) |
 | Make a deploy wait until the app answers | `zekno settings set web.health /health` | [Health checks](https://www.zekno.dev/docs/health-checks) |
-| Build an app on your server from a folder of code with its Dockerfile | `zekno deploy` in that folder | [Building from source](https://www.zekno.dev/docs/building) |
+| Build an app on your server from a folder of code with its Dockerfile, or with Railpack | `zekno deploy` in that folder | [Building from source](https://www.zekno.dev/docs/building) |
 
-Domains and health checks need runner 0.1.1 or later on the server. Building needs runner 0.1.2-dev.1 or later, a development release, and Docker Engine 29.5 or later with its build plugin 0.34.1 or later. Not built yet: teammates, the hosted service. See the [roadmap](#roadmap).
+Domains and health checks need runner 0.1.1 or later on the server. Building needs runner 0.1.2-dev.1 or later, a development release, and Docker Engine 29.5 or later with its build plugin 0.34.1 or later. Railpack needs runner 0.1.2-dev.2 or later, and Docker's containerd image store on the server. Not built yet: teammates, the hosted service. See the [roadmap](#roadmap).
 
 ## Try it
 
@@ -170,9 +170,10 @@ The mechanism is end-to-end encryption plus digital signatures. Zekno does not u
 | A team member's machine is compromised | That machine holds a signing key |
 | One of your servers is compromised | Secrets are plaintext in memory where the app runs, and the server holds the TLS keys of its domains and, for an app built there, its code, in Docker's storage and in the image |
 | A Zekno release (the CLI or the runner) is tampered with | The client is the trust anchor. A server installs a runner only when it matches the checksum the CLI holds, recorded after a second build of the same source gave the same file. Runner releases are not signed |
-| What a build downloads while it runs | Base images named by tag, packages are fetched on the server during the build. No signature covers them. |
+| What a build downloads while it runs | Base images named by tag, packages and language tools are fetched on the server during the build. No signature covers them. |
 | A build that runs out of memory | A build shares the server's memory, processor and disk with the apps already running there. One that runs out of memory can make the server stop other programs, the running app among them. |
 | A secret named for a build | It stays on your server, so Zekno cannot read it. But the build's steps run other people's code, and a build that reads a secret and has the network can send it anywhere. No signature prevents it. |
+| Railpack and mise, which zekno fetches and runs on your machine | Railpack, at the version zekno pins, the version of mise it runs, and the image it builds with on the server, are trusted as zekno is. Both programs run with your rights on the machine that signs, and Railpack's plan decides what the server runs. The checksums make every machine run the copies the maintainer approved. They do not make those copies safe. |
 
 > [!NOTE]
 > **The control plane, when it exists, will never see a secret's value.** It will see:
@@ -185,7 +186,7 @@ The mechanism is end-to-end encryption plus digital signatures. Zekno does not u
 > With domains, building from source and health checks, it will also see:
 >
 > - Domains
-> - For each build: the Dockerfile's path and stage; the plain variables the build reads, with their values; the names of the secrets it reads; its network and time limit; and whether a fresh build was asked for
+> - For each build: the Dockerfile's path and stage, or Railpack's version and the digests it pins; the plain variables the build reads, with their values; the names of the secrets it reads; its network and time limit; and whether a fresh build was asked for
 > - Pre-deploy commands and health-check paths
 > - The size, the number of pieces and the fingerprint of each build's code: enough to confirm a guess of the exact code (a public repository at a known commit), not to read it
 >
@@ -199,7 +200,7 @@ The server holds the TLS certificate and private key of each domain it serves, i
 
 ### Building from source
 
-What is built is signed: the code, the recipe (the Dockerfile's path and stage), the builder and its version, the plain variables the build reads and the names of the secrets it may read. The code travels sealed for the server, so no other machine can open it. The server holds the code in plain text, in Docker's storage and in the image. What the builder prints can quote the code; it goes only to the zekno that deployed, and the runner keeps none of it. See [what the signature covers](https://www.zekno.dev/docs/building#what-is-signed).
+What is built is signed: the code, the recipe (the Dockerfile's path and stage, or Railpack's plan), the builder and its version, the plain variables the build reads and the names of the secrets it may read. The code travels sealed for the server, so no other machine can open it. The server holds the code in plain text, in Docker's storage and in the image. What the builder prints can quote the code; it goes only to the zekno that deployed, and the runner keeps none of it. See [what the signature covers](https://www.zekno.dev/docs/building#what-is-signed).
 
 ### Open-source boundary
 
@@ -337,10 +338,10 @@ The apps will talk to the control plane over HTTPS. A local mock for development
 - [x] Website: the landing page and the docs
 - [x] Domains with HTTPS and health checks: a proxy the runner manages, certificates from Let's Encrypt, the DNS check before a deploy, `zekno domain` (CLI and runner)
 - [x] Publish runner 0.1.1, which carries domains and health checks: confirmed by a second build and proven on a real server
+- [x] Building an app from source on your own server: with its Dockerfile, or with Railpack (CLI and runner)
 
 **Next**
 
-- [ ] Building an app from source
 - [ ] Creating a server
 - [ ] Installing zekno with one command
 - [ ] Deploys from CI with the CLI

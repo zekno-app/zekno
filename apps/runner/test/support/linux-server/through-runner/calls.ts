@@ -51,14 +51,20 @@ export async function runnerJson(
   }
 }
 
-/** A session given `text`, read to its end: its frames, its exit status, and its whole output, as a relay reads it. */
+/**
+ * A session given `text`, read to its end: its frames, its exit status, and
+ * its whole output, as a relay reads it. `prefix`, when given, is a command
+ * the runner's own is started under (strace with its record in a file, so
+ * standard output stays the runner's).
+ */
 export async function sessionOf(
   run: InStandIn,
   places: Places,
   text: string,
-  timeoutMs = 15 * MINUTE
+  timeoutMs = 15 * MINUTE,
+  prefix: readonly string[] = []
 ): Promise<Frames & { readonly code: number; readonly output: string }> {
-  const answer = await run(runnerCommand(places, "session"), {
+  const answer = await run([...prefix, ...runnerCommand(places, "session")], {
     stdin: { text },
     timeoutMs,
   })

@@ -242,17 +242,35 @@ describe("linux checks: the jobs of jobs.ts", () => {
     })
   })
 
-  test("arm64 runs the Dockerfile proofs on GitHub's ARM64 machine, where up compiles the runner for the stand-in's processor (T173)", () => {
+  test("arm64 runs the Dockerfile proofs and step 2's on GitHub's ARM64 machine, where up compiles the runner for the stand-in's processor (T173, T247)", () => {
     expect(workflow.jobs.arm64!["runs-on"]).toBe("ubuntu-24.04-arm")
     const plan = planChecks("arm64", "floor", "containerd")
     expect(plan.files.get("apps/cli")).toEqual([
       "./test/scenarios/linux-proof-dockerfile.test.ts",
       "./test/scenarios/linux-proof-failed.test.ts",
+      "./test/scenarios/linux-proof-railpack.test.ts",
     ])
     expect(plan.files.has("apps/runner")).toBe(false)
-    expect(plan.skips).toEqual(["B1 (Railpack part) skipped: not written yet"])
+    expect(plan.skips).toEqual([])
     // up reads `uname -m` in the stand-in and compiles for it: the file names no target.
     expect(text.includes("compile:linux-")).toBe(false)
+  })
+
+  test("released runs L1 in apps/runner and B6, the update from runner 0.1.1, in apps/cli, with no skip line, after a checkout of the whole history (T174)", () => {
+    const plan = planChecks("released", "floor", "containerd")
+    expect(plan.files.get("apps/runner")).toEqual([
+      "./test/linux-checks/released-runner.test.ts",
+    ])
+    expect(plan.files.get("apps/cli")).toEqual([
+      "./test/scenarios/linux-proof-update.test.ts",
+    ])
+    expect(plan.skips).toEqual([])
+    const steps = workflow.jobs.released!.steps
+    // Both fetch runner 0.1.1 by the checksums an earlier commit recorded, read with `git show`.
+    expect(steps[0]!.with).toMatchObject({ "fetch-depth": 0 })
+    expect(steps.find((step) => step.run?.includes(RUN_CHECKS))!.run).toBe(
+      `bun --no-env-file ${RUN_CHECKS} --job released --engine floor --store containerd`
+    )
   })
 
   test("SC-013's one check writes the fingerprint macos hands on and compares the one checks is handed (T166)", () => {
@@ -324,7 +342,8 @@ describe("linux checks: the jobs of jobs.ts", () => {
       "${{ !cancelled() && steps.up.outcome == 'success' }}"
     )
     expect(checks[run]!.env).toMatchObject({ ZEKNO_RAILPACK_ARCHIVES: KEPT })
-    expect(runs.filter((one) => one.includes(PIN))).toHaveLength(2)
+    // checks, macos, and the proof of step 2 in proof and arm64 (T247, workflow-railpack.test.ts).
+    expect(runs.filter((one) => one.includes(PIN))).toHaveLength(4)
     expect(text.includes("pin.ts latest")).toBe(false)
 
     // mise is in the record R6 compares, and its archives in the folder it keeps (pick 1): the

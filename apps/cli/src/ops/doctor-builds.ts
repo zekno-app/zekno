@@ -22,7 +22,8 @@
  * - step 2, this machine (`railpackRows`): G40 for Railpack, then for mise
  *   (pick 1), each from its kept copy (verified, changed since it was
  *   fetched, not fetched), once this machine fetched Railpack, or with
- *   `--builds`. Their words are T243's: until then each row says its id.
+ *   `--builds`; not fetched, drawn dim as a row not checked is, with its
+ *   detail and next step (T243).
  *
  * A server with no built app and no `--builds` is asked nothing more than
  * `builds` with no input, and shows exactly today's lines; a runner below
@@ -54,20 +55,28 @@ import {
   canBuild,
   diskBelowFloor,
   dockerOld,
+  FETCHED_AGAIN,
+  FETCHED_FIRST,
   freeSpaceToBuild,
   good,
   installBuildPlugin,
   installDockerEngine,
+  keptChanged,
+  keptVerified,
   memoryLow,
   memoryShown,
   moreMemory,
   NO_BUILD_PLUGIN,
   NO_DOCKER,
   notChecked,
+  NOT_FETCHED,
   problem,
   runnerDoesNotBuild,
   STALE_RECORDS_NEXT,
   staleRecords,
+  STORE_CONTAINERD,
+  STORE_OTHER,
+  turnOnContainerd,
   updateBuildPlugin,
   updateDocker,
   updateRunner,
@@ -129,6 +138,17 @@ function wordsOf(line: BuildLine): { detail: string; next: string } {
         : { detail: memoryShown(line.memory), next: "" }
     case "G39a":
       return { detail: staleRecords(line.count), next: STALE_RECORDS_NEXT }
+    // Step 2 (T243): this machine's Railpack and mise, and a server's image store.
+    case "G40":
+      return line.state === "verified"
+        ? { detail: keptVerified(line.version), next: "" }
+        : line.state === "changed"
+          ? { detail: keptChanged(line.version), next: FETCHED_AGAIN }
+          : { detail: NOT_FETCHED, next: FETCHED_FIRST }
+    case "G50":
+      return line.store === "containerd"
+        ? { detail: STORE_CONTAINERD, next: "" }
+        : { detail: STORE_OTHER, next: turnOnContainerd(line.server) }
     default:
       return { detail: lineText(line), next: line.id }
   }
@@ -229,7 +249,8 @@ export function railpackRows(
     } as const
     if (state[program] === "verified") return row(program, "good", line)
     if (state[program] === "changed") return row(program, "warning", line)
-    return { ...notChecked(program), detail: lineText(line), line }
+    const { detail, next } = wordsOf(line)
+    return { ...notChecked(program), detail, next, line }
   })
 }
 

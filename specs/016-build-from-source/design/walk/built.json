@@ -43220,5 +43220,1125 @@
   "command": "zekno",
   "status": 0,
   "commit": "d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-first-no": {
+  "name": "railpack-first-no",
+  "board": "BuildRailpack",
+  "panel": 3,
+  "how": "The same, answered no at the first question.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "brand",
+     "?"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Fetch Railpack and mise (1 MB) to find out how to build this folder?"
+    ],
+    [
+     "",
+     " There is no Dockerfile here."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "(y/N)"
+    ],
+    [
+     "",
+     " no"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "and Railpack runs mise, a program that looks up language versions online."
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Nothing was done."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-first-question": {
+  "name": "railpack-first-question",
+  "board": "BuildRailpack",
+  "panel": 1,
+  "how": "`zekno deploy` at a terminal in `~/code/shop` with no Dockerfile, no settings file and no Compose file, prod-1 added, neither Railpack nor mise on this machine; drawn while the first question shows, then left with Esc.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "brand",
+     "?"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Fetch Railpack and mise (1 MB) to find out how to build this folder?"
+    ],
+    [
+     "",
+     " There is no Dockerfile here."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "(y/N)"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "and Railpack runs mise, a program that looks up language versions online."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-plan-dockerfile": {
+  "name": "railpack-plan-dockerfile",
+  "board": "BuildRailpack",
+  "panel": 14,
+  "how": "`zekno settings plan` at a terminal, `web` built with a Dockerfile by its settings (G24).",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings plan"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "web is built from a Dockerfile, so it has no Railpack plan."
+    ]
+   ]
+  ],
+  "command": "zekno settings plan",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-settings-plan-piped": {
+  "name": "railpack-settings-plan-piped",
+  "board": "BuildRailpack",
+  "panel": 13,
+  "how": "`zekno settings plan` with no terminal, the same settings.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings plan 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "",
+     "mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "",
+     "Railpack found a Node app  Node 22.12.0, npm"
+    ]
+   ],
+   [
+    [
+     "",
+     "{\"$schema\":\"https://schema.railpack.com\",\"caches\":{\"apt\":{\"directory\":\"/var/cache/apt\",\"type\":\"locke"
+    ]
+   ],
+   [
+    [
+     "",
+     "d\"},\"apt-lists\":{\"directory\":\"/var/lib/apt/lists\",\"type\":\"locked\"},\"node-modules\":{\"directory\":\"/app"
+    ]
+   ],
+   [
+    [
+     "",
+     "/node_modules/.cache\",\"type\":\"shared\"},\"npm-install\":{\"directory\":\"/root/.npm\",\"type\":\"shared\"}},\"de"
+    ]
+   ],
+   [
+    [
+     "",
+     "ploy\":{\"base\":{\"step\":\"packages:apt:runtime\"},\"inputs\":[{\"include\":[\"/mise/shims\",\"/mise/installs\",\""
+    ]
+   ],
+   [
+    [
+     "",
+     "/usr/local/bin/mise\",\"/etc/mise/config.toml\",\"/root/.local/state/mise\"],\"step\":\"packages:mise\"},{\"in"
+    ]
+   ],
+   [
+    [
+     "",
+     "clude\":[\"/app/node_modules\"],\"step\":\"build\"},{\"exclude\":[\"node_modules\",\".yarn\"],\"include\":[\"/root/."
+    ]
+   ],
+   [
+    [
+     "",
+     "cache\",\".\"],\"step\":\"build\"}],\"startCommand\":\"npm run start\",\"variables\":{\"CI\":\"true\",\"NODE_ENV\":\"pro"
+    ]
+   ],
+   [
+    [
+     "",
+     "duction\",\"NPM_CONFIG_FETCH_RETRIES\":\"5\",\"NPM_CONFIG_FUND\":\"false\",\"NPM_CONFIG_PRODUCTION\":\"false\",\"N"
+    ]
+   ],
+   [
+    [
+     "",
+     "PM_CONFIG_UPDATE_NOTIFIER\":\"false\",\"RAILPACK_VERSION\":\"0.44.0\"}},\"exclude\":[\"node_modules\"],\"steps\":"
+    ]
+   ],
+   [
+    [
+     "",
+     "[{\"assets\":{\"generated-mise-toml\":\"[tools]\\n  node = \\\"22.12.0\\\"\\n\\n[settings]\\n  idiomatic_version_"
+    ]
+   ],
+   [
+    [
+     "",
+     "file_enable_tools = [\\\"python\\\", \\\"node\\\", \\\"ruby\\\", \\\"elixir\\\", \\\"go\\\", \\\"java\\\", \\\"yarn\\\", \\\"pnpm\\"
+    ]
+   ],
+   [
+    [
+     "",
+     "\", \\\"bun\\\", \\\"deno\\\", \\\"dotnet\\\", \\\"rust\\\"]\\n  minimum_release_age = \\\"14d\\\"\\n  paranoid = true\\n  t"
+    ]
+   ],
+   [
+    [
+     "",
+     "rusted_config_paths = [\\\"/app\\\"]\\n  [settings.node]\\n    verify = false\\n\"},\"commands\":[{\"path\":\"/mi"
+    ]
+   ],
+   [
+    [
+     "",
+     "se/shims\"},{\"customName\":\"create mise config\",\"name\":\"generated-mise-toml\",\"path\":\"/etc/mise/config."
+    ]
+   ],
+   [
+    [
+     "",
+     "toml\"},{\"cmd\":\"mise install\",\"customName\":\"install mise packages: node\"}],\"inputs\":[{\"image\":\"ghcr.i"
+    ]
+   ],
+   [
+    [
+     "",
+     "o/railwayapp/railpack-builder:mise-2026.11.12@sha256:44444444444444444444444444444444444444444444444"
+    ]
+   ],
+   [
+    [
+     "",
+     "44444444444444444\"}],\"name\":\"packages:mise\",\"variables\":{\"MISE_CACHE_DIR\":\"/mise/cache\",\"MISE_CONFIG"
+    ]
+   ],
+   [
+    [
+     "",
+     "_DIR\":\"/mise\",\"MISE_DATA_DIR\":\"/mise\",\"MISE_INSTALLS_DIR\":\"/mise/installs\",\"MISE_SHIMS_DIR\":\"/mise/s"
+    ]
+   ],
+   [
+    [
+     "",
+     "hims\"}},{\"caches\":[\"npm-install\"],\"commands\":[{\"path\":\"/app/node_modules/.bin\"},{\"cmd\":\"mkdir -p /ap"
+    ]
+   ],
+   [
+    [
+     "",
+     "p/node_modules/.cache\"},{\"dest\":\"package-lock.json\",\"src\":\"package-lock.json\"},{\"dest\":\"package.json"
+    ]
+   ],
+   [
+    [
+     "",
+     "\",\"src\":\"package.json\"},{\"cmd\":\"npm install\"}],\"inputs\":[{\"step\":\"packages:mise\"}],\"name\":\"install\","
+    ]
+   ],
+   [
+    [
+     "",
+     "\"variables\":{\"CI\":\"true\",\"NODE_ENV\":\"production\",\"NPM_CONFIG_FETCH_RETRIES\":\"5\",\"NPM_CONFIG_FUND\":\"f"
+    ]
+   ],
+   [
+    [
+     "",
+     "alse\",\"NPM_CONFIG_PRODUCTION\":\"false\",\"NPM_CONFIG_UPDATE_NOTIFIER\":\"false\"}},{\"caches\":[\"node-module"
+    ]
+   ],
+   [
+    [
+     "",
+     "s\"],\"inputs\":[{\"step\":\"install\"},{\"include\":[\".\"],\"local\":true}],\"name\":\"build\",\"secrets\":[\"*\"]},{\"c"
+    ]
+   ],
+   [
+    [
+     "",
+     "aches\":[\"apt\",\"apt-lists\"],\"commands\":[{\"cmd\":\"sh -c 'apt-get update && apt-get install -y libatomic"
+    ]
+   ],
+   [
+    [
+     "",
+     "1'\",\"customName\":\"install apt packages: libatomic1\"}],\"inputs\":[{\"image\":\"ghcr.io/railwayapp/railpac"
+    ]
+   ],
+   [
+    [
+     "",
+     "k-runtime:mise-2026.11.12@sha256:5555555555555555555555555555555555555555555555555555555555555555\"}]"
+    ]
+   ],
+   [
+    [
+     "",
+     ",\"name\":\"packages:apt:runtime\"}]}"
+    ]
+   ]
+  ],
+  "command": "zekno settings plan 2>&1 | cat",
+  "status": 0,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-settings-plan": {
+  "name": "railpack-settings-plan",
+  "board": "BuildRailpack",
+  "panel": 12,
+  "how": "`zekno settings plan` at a terminal, `web` built with Railpack by its settings, neither program on this machine yet: both are fetched, Railpack runs, and the plan is printed.",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno settings plan"
+    ]
+   ],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Railpack 1.2.3 fetched  "
+    ],
+    [
+     "dim",
+     "1 MB from Railpack's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " mise 2026.11.12 fetched  "
+    ],
+    [
+     "dim",
+     "1 MB from mise's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Railpack found a Node app  "
+    ],
+    [
+     "dim",
+     "Node 22.12.0, npm"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "{\"$schema\":\"https://schema.railpack.com\",\"caches\":{\"apt\":{\"directory\":\"/var/cache/apt\",\"type\":\"locke"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "d\"},\"apt-lists\":{\"directory\":\"/var/lib/apt/lists\",\"type\":\"locked\"},\"node-modules\":{\"directory\":\"/app"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "/node_modules/.cache\",\"type\":\"shared\"},\"npm-install\":{\"directory\":\"/root/.npm\",\"type\":\"shared\"}},\"de"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "ploy\":{\"base\":{\"step\":\"packages:apt:runtime\"},\"inputs\":[{\"include\":[\"/mise/shims\",\"/mise/installs\",\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "/usr/local/bin/mise\",\"/etc/mise/config.toml\",\"/root/.local/state/mise\"],\"step\":\"packages:mise\"},{\"in"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "clude\":[\"/app/node_modules\"],\"step\":\"build\"},{\"exclude\":[\"node_modules\",\".yarn\"],\"include\":[\"/root/."
+    ]
+   ],
+   [
+    [
+     "dim",
+     "cache\",\".\"],\"step\":\"build\"}],\"startCommand\":\"npm run"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "start\",\"variables\":{\"CI\":\"true\",\"NODE_ENV\":\"production\",\"NPM_CONFIG_FETCH_RETRIES\":\"5\",\"NPM_CONFIG_F"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "UND\":\"false\",\"NPM_CONFIG_PRODUCTION\":\"false\",\"NPM_CONFIG_UPDATE_NOTIFIER\":\"false\",\"RAILPACK_VERSION\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     ":\"0.44.0\"}},\"exclude\":[\"node_modules\"],\"steps\":[{\"assets\":{\"generated-mise-toml\":\"[tools]\\n  node ="
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\\\"22.12.0\\\"\\n\\n[settings]\\n  idiomatic_version_file_enable_tools = [\\\"python\\\", \\\"node\\\", \\\"ruby\\\","
+    ]
+   ],
+   [
+    [
+     "dim",
+     "\\\"elixir\\\", \\\"go\\\", \\\"java\\\", \\\"yarn\\\", \\\"pnpm\\\", \\\"bun\\\", \\\"deno\\\", \\\"dotnet\\\", \\\"rust\\\"]\\n"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "minimum_release_age = \\\"14d\\\"\\n  paranoid = true\\n  trusted_config_paths = [\\\"/app\\\"]\\n"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "[settings.node]\\n    verify = false\\n\"},\"commands\":[{\"path\":\"/mise/shims\"},{\"customName\":\"create"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "mise config\",\"name\":\"generated-mise-toml\",\"path\":\"/etc/mise/config.toml\"},{\"cmd\":\"mise"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "install\",\"customName\":\"install mise packages: node\"}],\"inputs\":[{\"image\":\"ghcr.io/railwayapp/railpac"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "k-builder:mise-2026.11.12@sha256:4444444444444444444444444444444444444444444444444444444444444444\"}]"
+    ]
+   ],
+   [
+    [
+     "dim",
+     ",\"name\":\"packages:mise\",\"variables\":{\"MISE_CACHE_DIR\":\"/mise/cache\",\"MISE_CONFIG_DIR\":\"/mise\",\"MISE_"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "DATA_DIR\":\"/mise\",\"MISE_INSTALLS_DIR\":\"/mise/installs\",\"MISE_SHIMS_DIR\":\"/mise/shims\"}},{\"caches\":[\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     "npm-install\"],\"commands\":[{\"path\":\"/app/node_modules/.bin\"},{\"cmd\":\"mkdir -p"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "/app/node_modules/.cache\"},{\"dest\":\"package-lock.json\",\"src\":\"package-lock.json\"},{\"dest\":\"package.j"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "son\",\"src\":\"package.json\"},{\"cmd\":\"npm install\"}],\"inputs\":[{\"step\":\"packages:mise\"}],\"name\":\"instal"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "l\",\"variables\":{\"CI\":\"true\",\"NODE_ENV\":\"production\",\"NPM_CONFIG_FETCH_RETRIES\":\"5\",\"NPM_CONFIG_FUND\""
+    ]
+   ],
+   [
+    [
+     "dim",
+     ":\"false\",\"NPM_CONFIG_PRODUCTION\":\"false\",\"NPM_CONFIG_UPDATE_NOTIFIER\":\"false\"}},{\"caches\":[\"node-mod"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "ules\"],\"inputs\":[{\"step\":\"install\"},{\"include\":[\".\"],\"local\":true}],\"name\":\"build\",\"secrets\":[\"*\"]},"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "{\"caches\":[\"apt\",\"apt-lists\"],\"commands\":[{\"cmd\":\"sh -c 'apt-get update && apt-get install -y"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "libatomic1'\",\"customName\":\"install apt packages:"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "libatomic1\"}],\"inputs\":[{\"image\":\"ghcr.io/railwayapp/railpack-runtime:mise-2026.11.12@sha256:5555555"
+    ]
+   ],
+   [
+    [
+     "dim",
+     "555555555555555555555555555555555555555555555555555555555\"}],\"name\":\"packages:apt:runtime\"}]}"
+    ]
+   ]
+  ],
+  "command": "zekno settings plan",
+  "status": 0,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-stop-checksum": {
+  "name": "railpack-stop-checksum",
+  "board": "BuildRailpackStops",
+  "panel": 1,
+  "how": "`zekno deploy` at a terminal, `web` built with Railpack by its settings; the Railpack file fetched has one byte more than the pin's (I20).",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "The Railpack 1.2.3 file on Railpack's release does not match the checksum this zekno carries."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "zekno deleted it and ran nothing. A folder with a Dockerfile still deploys. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-stop-fetch": {
+  "name": "railpack-stop-fetch",
+  "board": "BuildRailpackStops",
+  "panel": 2,
+  "how": "The same, with a fetch that reaches nothing (I21).",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "zekno could not fetch Railpack 1.2.3 from Railpack's release."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Check this machine's connection, then deploy again. A folder with a Dockerfile still deploys."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-stop-no-plan-first": {
+  "name": "railpack-stop-no-plan-first",
+  "board": "BuildRailpackStops",
+  "panel": 3,
+  "how": "`zekno deploy` at a terminal in the folder with no settings file, yes to the first question; the stand-in `railpack` makes no plan and says why (I24, its form at a first deploy).",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "brand",
+     "?"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Fetch Railpack and mise (1 MB) to find out how to build this folder?"
+    ],
+    [
+     "",
+     " There is no Dockerfile here."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "(y/N)"
+    ],
+    [
+     "",
+     " yes"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "and Railpack runs mise, a program that looks up language versions online."
+    ]
+   ],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Railpack 1.2.3 fetched  "
+    ],
+    [
+     "dim",
+     "1 MB from Railpack's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " mise 2026.11.12 fetched  "
+    ],
+    [
+     "dim",
+     "1 MB from mise's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Railpack cannot tell how to build this folder: no start command was found."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Add a Dockerfile, or read what Railpack needs at https://www.zekno.dev/docs/building#railpack."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-stop-image": {
+  "name": "railpack-stop-image",
+  "board": "BuildRailpackStops",
+  "panel": 6,
+  "how": "`zekno deploy` at a terminal, `web` built with Railpack; the plan's deploy base names `ghcr.io/acme/base:1`, an image the pin lacks (I25).",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Railpack 1.2.3 fetched  "
+    ],
+    [
+     "dim",
+     "1 MB from Railpack's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " mise 2026.11.12 fetched  "
+    ],
+    [
+     "dim",
+     "1 MB from mise's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Railpack's plan for web names ghcr.io/acme/base:1, an image this zekno does not pin."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Remove it from railpack.json, or build web with a Dockerfile. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-stop-fresh": {
+  "name": "railpack-stop-fresh",
+  "board": "BuildRailpackStops",
+  "panel": 7,
+  "how": "`zekno deploy --fresh` at a terminal, `web` built with Railpack (I26).",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy --fresh"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "web is built with Railpack, and this version of zekno cannot make a fresh Railpack build yet."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "Deploy without --fresh, or build web with a Dockerfile. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy --fresh",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-stop-unreadable": {
+  "name": "railpack-stop-unreadable",
+  "board": "BuildRailpackStops",
+  "panel": 8,
+  "how": "`zekno deploy` at a terminal, `web` built with Railpack; the plan has a key core's strict schema does not know (I25, its form for a plan zekno cannot read whole).",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy"
+    ]
+   ],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " Railpack 1.2.3 fetched  "
+    ],
+    [
+     "dim",
+     "1 MB from Railpack's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "green",
+     "\u2714"
+    ],
+    [
+     "",
+     " mise 2026.11.12 fetched  "
+    ],
+    [
+     "dim",
+     "1 MB from mise's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "red",
+     "\u2716"
+    ],
+    [
+     "",
+     " "
+    ],
+    [
+     "bold",
+     "Railpack's plan for web has a part this zekno cannot read."
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "zekno signs only a plan it can check whole. Build web with a Dockerfile, or remove what"
+    ]
+   ],
+   [
+    [
+     "",
+     "  "
+    ],
+    [
+     "dim",
+     "railpack.json adds. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-stop-plain": {
+  "name": "railpack-stop-plain",
+  "board": "BuildRailpackStops",
+  "panel": 9,
+  "how": "`zekno deploy` with no terminal, `web` built with Railpack, the Railpack file fetched changed (I20 on standard error).",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "The Railpack 1.2.3 file on Railpack's release does not match the checksum this zekno carries. zekno "
+    ]
+   ],
+   [
+    [
+     "",
+     "deleted it and ran nothing. A folder with a Dockerfile still deploys. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-later-i25": {
+  "name": "railpack-later-i25",
+  "board": "BuildNewLinesLater",
+  "panel": 16,
+  "how": "`zekno deploy` with no terminal, `web` built with Railpack, a plan with a key core does not know (I25 for a plan zekno cannot read whole, on standard error).",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "",
+     "mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified"
+    ]
+   ],
+   [
+    [
+     "",
+     "Railpack's plan for web has a part this zekno cannot read. zekno signs only a plan it can check whol"
+    ]
+   ],
+   [
+    [
+     "",
+     "e. Build web with a Dockerfile, or remove what railpack.json adds. Nothing was signed."
+    ]
+   ]
+  ],
+  "command": "zekno deploy 2>&1 | cat",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
+ },
+ "railpack-no-terminal": {
+  "name": "railpack-no-terminal",
+  "board": "BuildRailpack",
+  "panel": 19,
+  "how": "`zekno deploy --app shop --server prod-1` with no terminal in the same folder (`zekno link` needs a Compose file, so the app and the server are named): nothing is fetched or run (A16).",
+  "rows": [
+   [
+    [
+     "dim",
+     "$ zekno deploy --app shop --server prod-1 2>&1 | cat"
+    ]
+   ],
+   [
+    [
+     "",
+     "No Compose file at /Users/ada/code/shop/compose.yaml. Point to one with `-f <file>`."
+    ]
+   ]
+  ],
+  "command": "zekno deploy --app shop --server prod-1 2>&1 | cat",
+  "status": 1,
+  "commit": "3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet"
  }
 }

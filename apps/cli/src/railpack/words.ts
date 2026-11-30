@@ -8,17 +8,20 @@
  * A refusal is its two parts as one text: a terminal draws the first
  * sentence bold and the rest dim, plain output prints it on one line. A
  * warning and a fetch line are given without their mark (`!`, `✔`), which
- * the interface draws. The paths in I32 and I33 are the ones zekno fixes,
- * never one read from the folder sent, so they are never shortened; the
- * reason in I24 and the image in I25 were cleaned by the logic that read
- * them. A form no row gives (I24 with no reason; I25 at a first deploy, or
- * for a plan that names no image) has no sentence here: its line says its id.
+ * the interface draws. The paths in I32, I33 and I40 are the ones zekno
+ * fixes, never one read from the folder sent, so they are never shortened;
+ * the reason in I24 and the image in I25 were cleaned by the logic that read
+ * them. The forms group C of that section wrote that night (T243 to T245):
+ * I24 with no reason and for a Railpack that could not be started; I25 at a
+ * first deploy and for a plan that names no image; I40; and I7 from the
+ * info file Railpack writes (info.ts).
  */
 import { LIMITS } from "@workspace/core"
 
 import { count, NOTHING_SIGNED, refusal } from "../shared/build-words"
 import { megabytes } from "../shared/sizes"
 import { limitWords } from "../shared/start-limit"
+import type { RailpackInfo } from "./info"
 import type { Program, RailpackLine, RailpackLineOf } from "./lines"
 import { MISE_FOLDER } from "./release"
 
@@ -54,6 +57,21 @@ export const I6 = ({
 /** I7's form while Railpack runs: the step's spinner. */
 export const I7_RUNNING = "Running Railpack"
 
+/**
+ * I7, what Railpack found, after its `✔`: from its info file (info.ts), `a
+ * Node app` with the detail `Node 22.23.5, npm` drawn dim, the tool left out
+ * when the file gives none, and the detail when it gives no version; any
+ * other build, `how to build this folder` with no detail.
+ */
+export function I7Found(info: RailpackInfo): { text: string; detail?: string } {
+  if (info.language !== "node")
+    return { text: "Railpack found how to build this folder" }
+  const text = "Railpack found a Node app"
+  if (info.version === undefined) return { text }
+  const tool = info.tool === undefined ? "" : `, ${info.tool}`
+  return { text, detail: `Node ${info.version}${tool}` }
+}
+
 /** I17, a warning after its `!`. */
 export const I17 = ({ program }: RailpackLineOf<"I17">): string =>
   `The copy of ${NAMES[program].name} on this machine changed since zekno checked it, so zekno fetches it again.`
@@ -72,46 +90,81 @@ export const I21 = ({ program, version }: RailpackLineOf<"I21">): string =>
     `Check this machine's connection, then deploy again. ${DOCKERFILE_DEPLOYS} ${NOTHING_SIGNED}`
   )
 
-/** I24: Railpack made no plan, with its reason; at a first deploy its second way points to the docs. */
+/**
+ * I24: Railpack made no plan, with its reason; with none, its form of
+ * 2026-12-01; at a first deploy its second way points to the docs. With
+ * `unstarted`, the pin's version: the kept Railpack could not be started at
+ * all, the same with a service and at a first deploy.
+ */
 export function I24({
   service,
   reason,
+  unstarted,
 }: RailpackLineOf<"I24">): string | undefined {
-  if (reason === "") return undefined
-  return refusal(
-    `Railpack cannot tell how to build this folder: ${reason}.`,
+  if (unstarted !== undefined)
+    return unstarted === ""
+      ? undefined
+      : refusal(
+          `zekno could not start Railpack ${unstarted} on this machine.`,
+          `Check that programs can run from zekno's own folder, then deploy again. ${DOCKERFILE_DEPLOYS} ${NOTHING_SIGNED}`
+        )
+  const then =
     service === null
       ? `Add a Dockerfile, or read what Railpack needs at https://www.zekno.dev/docs/building#railpack. ${NOTHING_SIGNED}`
       : `Add a Dockerfile, or set a start command with \`zekno settings set ${service}.start <command>\`. ${NOTHING_SIGNED}`
+  return refusal(
+    reason === ""
+      ? "Railpack made no plan for this folder, and gave no reason."
+      : `Railpack cannot tell how to build this folder: ${reason}.`,
+    then
   )
 }
 
-/** I25's second part for a plan zekno cannot check whole, its size form's too. */
-const notWhole = (service: string) =>
-  `zekno signs only a plan it can check whole. Build ${service} with a Dockerfile, or remove what railpack.json adds. ${NOTHING_SIGNED}`
+/** What I25 names: the service's plan, or at a first deploy, where no service is named yet, the folder's. */
+const planOf = (service: string | null) =>
+  `Railpack's plan for ${service ?? "this folder"}`
 
-/** I25, in its form for an image not pinned, a plan it cannot read whole, and one larger than zekno signs. */
-export function I25(line: RailpackLineOf<"I25">): string | undefined {
+/** I25's other way: build the service with a Dockerfile, or at a first deploy add one. */
+const withDockerfile = (service: string | null) =>
+  service === null ? "add a Dockerfile" : `build ${service} with a Dockerfile`
+
+/** The second part of I25 for a plan zekno cannot check whole, and of its size form; `why`, what zekno signs only. */
+const notWhole = (
+  service: string | null,
+  why = "a plan it can check whole"
+) => {
+  const way = withDockerfile(service)
+  return `zekno signs only ${why}. ${way[0]!.toUpperCase()}${way.slice(1)}, or remove what railpack.json adds. ${NOTHING_SIGNED}`
+}
+
+/**
+ * I25, in its form for an image not pinned, a plan it cannot read whole, one
+ * larger than zekno signs, and one that names no image; each with a service,
+ * and at a first deploy with `this folder` (2026-12-01).
+ */
+export function I25(line: RailpackLineOf<"I25">): string {
   const { service } = line
-  if (service === null) return undefined
   switch (line.form) {
     case "image":
       return refusal(
-        `Railpack's plan for ${service} names ${line.image}, an image this zekno does not pin.`,
-        `Remove it from railpack.json, or build ${service} with a Dockerfile. ${NOTHING_SIGNED}`
+        `${planOf(service)} names ${line.image}, an image this zekno does not pin.`,
+        `Remove it from railpack.json, or ${withDockerfile(service)}. ${NOTHING_SIGNED}`
       )
     case "unreadable":
       return refusal(
-        `Railpack's plan for ${service} has a part this zekno cannot read.`,
+        `${planOf(service)} has a part this zekno cannot read.`,
         notWhole(service)
       )
     case "size":
       return refusal(
-        `Railpack's plan for ${service} is larger than the ${count(LIMITS.planBytes)} bytes zekno signs for a plan.`,
+        `${planOf(service)} is larger than the ${count(LIMITS.planBytes)} bytes zekno signs for a plan.`,
         notWhole(service)
       )
     case "none":
-      return undefined
+      return refusal(
+        `${planOf(service)} names no image to build from.`,
+        notWhole(service, "a plan that builds from images it pins")
+      )
   }
 }
 
@@ -162,6 +215,12 @@ export const I35 = ({ service, seconds }: RailpackLineOf<"I35">): string =>
         `Check this machine's connection, then deploy again, or build ${service} with a Dockerfile. ${NOTHING_SIGNED}`
       )
 
+/** I40: an entry of mise's folder zekno cannot remove before Railpack runs (2026-12-01). */
+export const I40 = refusal(
+  `zekno could not clear ${MISE_FOLDER}, so it will not run Railpack.`,
+  `Railpack always runs mise from inside it, and mise would read what an earlier run left there. Remove what is in that folder, then deploy again. ${DOCKERFILE_DEPLOYS} ${NOTHING_SIGNED}`
+)
+
 /** The one text a line says, a refusal's two parts as one; undefined for a form no row gives words for. */
 export function sentenceOf(line: RailpackLine): string | undefined {
   switch (line.id) {
@@ -191,5 +250,7 @@ export function sentenceOf(line: RailpackLine): string | undefined {
       return I34(line)
     case "I35":
       return I35(line)
+    case "I40":
+      return I40
   }
 }

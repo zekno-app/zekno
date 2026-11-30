@@ -190,6 +190,22 @@ describe("readPlan (T238)", () => {
     }
   })
 
+  test("a character a terminal would not draw, kept in the one form, is I25 for a plan it cannot read whole: signed and shown must be one text (security review S3-7)", () => {
+    for (const hidden of ["​", "‮", " ", "\u0085", "­"]) {
+      const plan = committed()
+      plan.deploy.startCommand = `npm run start${hidden}`
+      expect(stopOf(bytesOf(plan))).toEqual({
+        id: "I25",
+        service: "web",
+        form: "unreadable",
+      })
+    }
+    // A control character the one form writes escaped is drawn as written: it reads.
+    const escaped = committed()
+    escaped.deploy.startCommand = "npm run start\n\tnode server.js"
+    expect(readPlan(bytesOf(escaped), PIN, "web").images).toHaveLength(2)
+  })
+
   test("not UTF-8, not JSON, or nested past what a reader holds, is I25 for a plan it cannot read whole", () => {
     for (const written of [
       new Uint8Array([0x7b, 0xff, 0x7d]),
@@ -218,19 +234,23 @@ describe("readPlan (T238)", () => {
     })
   })
 
-  test("a plan that names no image cannot be signed, and no row says it: its line says its id", () => {
+  test("a plan that names no image cannot be signed: I25's form for it (2026-12-01)", () => {
     const plan = committed()
     for (const step of plan.steps)
       step.inputs = (step.inputs ?? []).filter((input) => !("image" in input))
     const line = stopOf(bytesOf(plan))
     expect(line).toEqual({ id: "I25", service: "web", form: "none" })
-    expect(railpackLineText(line)).toBe("I25")
+    expect(railpackLineText(line)).toStartWith(
+      "Railpack's plan for web names no image to build from."
+    )
   })
 
-  test("at a first deploy, with no service yet, I25 says its id", () => {
+  test("at a first deploy, with no service yet, I25 says `this folder` (2026-12-01)", () => {
     const plan = committed()
     plan.deploy.base = { image: "ghcr.io/acme/base:1" }
-    expect(railpackLineText(stopOf(bytesOf(plan), null))).toBe("I25")
+    expect(railpackLineText(stopOf(bytesOf(plan), null))).toStartWith(
+      "Railpack's plan for this folder names ghcr.io/acme/base:1, an image this zekno does not pin."
+    )
   })
 })
 

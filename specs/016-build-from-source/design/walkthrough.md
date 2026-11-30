@@ -1,4 +1,4 @@
-# Feature 016, steps 1 and 1b: the walkthrough (T185, T186, T211, T212), captured from the real program
+# Feature 016, steps 1, 1b and 2: the walkthrough (T185, T186, T211, T212, T254, T255), captured from the real program
 
 Drawn by `driver.ts` (one scene per process) and `walk.ts`, both in this folder, with the scenes in `walk/`, run with `bun --no-env-file walk.ts` from this folder. Each scene ran with `FORCE_COLOR=3`, `TZ=UTC`, `NO_COLOR` unset and a temporary folder of its own as `TMPDIR`, removed after it. The imports are relative paths into `apps/cli`, so nothing here names this machine.
 
@@ -20,7 +20,9 @@ Step 1b (T211, T212) is drawn in the same world, shop's web reading the build se
 
 Every scene was drawn again on 2026-12-01, against the commit named below, so step 1's scenes show the forms decided after their boards were drawn. Each is a (b), said here once and not repeated in a scene's classes: every summary lists `zekno.app.json` and `zekno.json` (in a monorepo, with their path) under zekno's own rule, since zekno's own files are never sent (decided on 2026-11-29); with no terminal, a build of one service is `web is built with Dockerfile.` (B29, 2026-11-29); `summary-warnings` says B19 in place of B18, and `settings-unknown` and `settings-build-key` list `build-secrets` in G18 (step 1b); the app's Build section has its `secrets` row (J16, step 1b), so `app-settings-build` shows less of Networking. R14, E10 and G38 say the floor of 3 GB decided on 2026-11-30, as the boards now draw it, and `runner-low-disk`'s answer names the runner's floor, 3 GiB. The stand-in's builder stamps each of its lines with its step's start, so they read `#7 0.000`. The walk's `folder` (walk/first-deploy.ts) writes no file in place of the settings files a first deploy lacks: since zekno's own files are left out, scene/build.ts's own files keep 1,204.
 
-Drawn against: d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet (193 scenes).
+Step 2 (T254, T255) is drawn in the same world with shop's folder holding no Dockerfile, no Compose file and, for a first deploy, no settings file: a Node app's `package.json`, its lockfile and `server.js`. The CLI's stand-ins for Railpack's release and mise's (`apps/cli/test/railpack/stand-ins.ts`) serve both from a table, as GitHub redirects, and the stand-in `railpack` writes the plan Railpack 0.44.0 made for `node-railpack` and the info file a check kept (`results/railpack-info.macos.json`), once the checked mise is placed; a temporary folder stands in for `/tmp/railpack`. Nothing reaches the network and no real Railpack, mise or Docker runs. So the versions shown are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, where the boards say Railpack 0.43.1, and the sizes are the stand-in files', 1 MB each, where the boards say 24 MB and 38 MB: each is a (b). Drawn for step 2: what zekno says on this machine before anything is signed. Not drawn for step 2, each listed for the maintainer: the scenes whose deploy builds on the server (the summary's short plan I9 and I10, I12, I13, I14, I16, I30, the deploy's lines, `zekno status`, the app's screens, R12c and the runner's other step 2 refusals), since the runner's stand-in for Docker builds no Railpack plan; I2 and I17, which need a kept copy made in a scene first; I23, which needs a pin without this machine's system; I32 to I35 and I40, whose folder is the machine's own `/tmp/railpack` in the program and a temporary one in the walk; `zekno settings init` with Railpack; and the docs rows of BuildNewLinesLater's panels 17 to 21.
+
+Drawn against: d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet (193 scenes); 3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet (14 scenes, step 2's).
 
 ## The scenes
 
@@ -8475,3 +8477,490 @@ Differences from the board:
 Differences from the board:
 
 - (c) no board draws H20 in the app: the deploy panel at `✖ Checked`, with H20's words under it, as part C's stops are drawn there. Its panel reads `secrets none`, since nothing was listed before the stop, and its keys offer `o show Docker's output`, though nothing was built. For the maintainer.
+
+## BuildRailpack
+
+Step 2 (T254): the first question in a folder with no Dockerfile, its no, the same with no terminal, and `zekno settings plan` at a terminal, piped and for a service built with a Dockerfile (I1, I3, I5 to I7 of 2026-12-01, A13, A16, G23, G24).
+
+### `railpack-first-question`
+
+- How: `zekno deploy` at a terminal in `~/code/shop` with no Dockerfile, no settings file and no Compose file, prod-1 added, neither Railpack nor mise on this machine; drawn while the first question shows, then left with Esc.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpack, panel 1 (New · the first question · STEP 2)
+
+```text
+$ zekno deploy
+? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
+  (y/N)
+  Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+  and Railpack runs mise, a program that looks up language versions online.
+```
+
+Rows compared: 2 the same, 4 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
++   (y/N)
+- ? Fetch Railpack (24 MB) to find out how to build this folder? There is no Dockerfile here. (y/N)
+-   and Railpack looks up language versions online.
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the board draws the approved I1 and I3, which name Railpack alone; the program says their forms of 2026-12-01, which name mise too (lines.md, "Written on 2026-12-01, step 2", I1 and I3, pick 1). The question then wraps at 100 columns, its `(y/N)` on the next row.
+
+### `railpack-first-no`
+
+- How: The same, answered no at the first question.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpack, panel 3 (Kept · no to the first question at a terminal · STEP 2)
+
+```text
+$ zekno deploy
+? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
+  (y/N) no
+  Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+  and Railpack runs mise, a program that looks up language versions online.
+✖ Nothing was done.
+```
+
+Rows compared: 3 the same, 5 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
++   (y/N) no
+- ? Fetch Railpack (24 MB) to find out how to build this folder? There is no Dockerfile here. (y/N) no
++   and Railpack runs mise, a program that looks up language versions online.
+-   and Railpack looks up language versions online.
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the board draws the approved I1 and I3, which name Railpack alone; the program says their forms of 2026-12-01, which name mise too (lines.md, "Written on 2026-12-01, step 2", I1 and I3, pick 1). The question then wraps at 100 columns, its `(y/N)` on the next row.
+
+### `railpack-no-terminal`
+
+- How: `zekno deploy --app shop --server prod-1` with no terminal in the same folder (`zekno link` needs a Compose file, so the app and the server are named): nothing is fetched or run (A16).
+- Command: `zekno deploy --app shop --server prod-1 2>&1 | cat`, exit status 1
+- Compared with: BuildRailpack, panel 19 (Kept · no terminal, or --json, no dockerfile · STEP 2)
+
+```text
+$ zekno deploy --app shop --server prod-1 2>&1 | cat
+No Compose file at /Users/ada/code/shop/compose.yaml. Point to one with `-f <file>`.
+```
+
+Rows compared: 1 the same, 1 differ. Not compared: 1 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
+```
+
+Differences from the board:
+
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), and names the app and the server, since `zekno link` needs a Compose file.
+
+### `railpack-settings-plan`
+
+- How: `zekno settings plan` at a terminal, `web` built with Railpack by its settings, neither program on this machine yet: both are fetched, Railpack runs, and the plan is printed.
+- Command: `zekno settings plan`, exit status 0
+- Compared with: BuildRailpack, panel 12 (New · zekno settings plan · STEP 2)
+
+```text
+$ zekno settings plan
+✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+✔ Railpack found a Node app  Node 22.12.0, npm
+{"$schema":"https://schema.railpack.com","caches":{"apt":{"directory":"/var/cache/apt","type":"locke
+d"},"apt-lists":{"directory":"/var/lib/apt/lists","type":"locked"},"node-modules":{"directory":"/app
+/node_modules/.cache","type":"shared"},"npm-install":{"directory":"/root/.npm","type":"shared"}},"de
+ploy":{"base":{"step":"packages:apt:runtime"},"inputs":[{"include":["/mise/shims","/mise/installs","
+/usr/local/bin/mise","/etc/mise/config.toml","/root/.local/state/mise"],"step":"packages:mise"},{"in
+clude":["/app/node_modules"],"step":"build"},{"exclude":["node_modules",".yarn"],"include":["/root/.
+cache","."],"step":"build"}],"startCommand":"npm run
+start","variables":{"CI":"true","NODE_ENV":"production","NPM_CONFIG_FETCH_RETRIES":"5","NPM_CONFIG_F
+UND":"false","NPM_CONFIG_PRODUCTION":"false","NPM_CONFIG_UPDATE_NOTIFIER":"false","RAILPACK_VERSION"
+:"0.44.0"}},"exclude":["node_modules"],"steps":[{"assets":{"generated-mise-toml":"[tools]\n  node =
+\"22.12.0\"\n\n[settings]\n  idiomatic_version_file_enable_tools = [\"python\", \"node\", \"ruby\",
+\"elixir\", \"go\", \"java\", \"yarn\", \"pnpm\", \"bun\", \"deno\", \"dotnet\", \"rust\"]\n
+minimum_release_age = \"14d\"\n  paranoid = true\n  trusted_config_paths = [\"/app\"]\n
+[settings.node]\n    verify = false\n"},"commands":[{"path":"/mise/shims"},{"customName":"create
+mise config","name":"generated-mise-toml","path":"/etc/mise/config.toml"},{"cmd":"mise
+install","customName":"install mise packages: node"}],"inputs":[{"image":"ghcr.io/railwayapp/railpac
+k-builder:mise-2026.11.12@sha256:4444444444444444444444444444444444444444444444444444444444444444"}]
+,"name":"packages:mise","variables":{"MISE_CACHE_DIR":"/mise/cache","MISE_CONFIG_DIR":"/mise","MISE_
+DATA_DIR":"/mise","MISE_INSTALLS_DIR":"/mise/installs","MISE_SHIMS_DIR":"/mise/shims"}},{"caches":["
+npm-install"],"commands":[{"path":"/app/node_modules/.bin"},{"cmd":"mkdir -p
+/app/node_modules/.cache"},{"dest":"package-lock.json","src":"package-lock.json"},{"dest":"package.j
+son","src":"package.json"},{"cmd":"npm install"}],"inputs":[{"step":"packages:mise"}],"name":"instal
+l","variables":{"CI":"true","NODE_ENV":"production","NPM_CONFIG_FETCH_RETRIES":"5","NPM_CONFIG_FUND"
+:"false","NPM_CONFIG_PRODUCTION":"false","NPM_CONFIG_UPDATE_NOTIFIER":"false"}},{"caches":["node-mod
+ules"],"inputs":[{"step":"install"},{"include":["."],"local":true}],"name":"build","secrets":["*"]},
+{"caches":["apt","apt-lists"],"commands":[{"cmd":"sh -c 'apt-get update && apt-get install -y
+libatomic1'","customName":"install apt packages:
+libatomic1"}],"inputs":[{"image":"ghcr.io/railwayapp/railpack-runtime:mise-2026.11.12@sha256:5555555
+555555555555555555555555555555555555555555555555555555555"}],"name":"packages:apt:runtime"}]}
+```
+
+Rows compared: 1 the same, 52 differ. Not compared: 0 rows of the program above the board's frame and 32 below it; 0 rows of the board's other commands or frames.
+
+```diff
+- {
+-   "steps": [
+-     {
+-       "name": "packages:mise",
+-       "inputs": [
+-         {
+-           "image": "ghcr.io/railwayapp/railpack-builder@sha256:1f0b…"
+-         }
+-       ],
+-       "assets": {
+-         "mise.toml": "[tools]\nnode = \"22.23.5\"\n"
+-       },
+-       "commands": [
+-         {
+-           "cmd": "mise install"
+-         }
+-       ]
+-     },
+-     {
+-       "name": "install",
+-       "inputs": [
+-         {
+-           "step": "packages:mise"
+-         }
+-       ],
+-       "commands": [
+-         {
+-           "cmd": "npm ci"
+-         }
+-       ]
+-     },
+-     {
+-       "name": "build",
+-       "inputs": [
+-         {
+-           "step": "install"
+-         }
+-       ],
+-       "commands": [
+-         {
+-           "cmd": "npm run build"
+-         }
+-       ]
+-     }
+-   ],
+-   "deploy": {
+-     "base": {
+-       "image": "ghcr.io/railwayapp/railpack-runtime@sha256:9d47…"
+-     },
+-     "startCommand": "npm run start"
+-   }
+- }
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the board draws an example plan, pretty-printed, with stand-in digests; the program prints the committed plan of `node-railpack` with the stand-in pin's digests, in the one form zekno signs, one line, as G23 of 2026-12-01 says with no terminal. At a terminal no row says how the plan is laid out; for the maintainer.
+- (c) I7's line, `✔ Railpack found a Node app  Node 22.12.0, npm`, from the info file a check kept, after the fetch lines; the board's panel draws the plan alone.
+
+### `railpack-settings-plan-piped`
+
+- How: `zekno settings plan` with no terminal, the same settings.
+- Command: `zekno settings plan 2>&1 | cat`, exit status 0
+- Compared with: BuildRailpack, panel 13 (New · piped · STEP 2)
+
+```text
+$ zekno settings plan 2>&1 | cat
+Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+Railpack found a Node app  Node 22.12.0, npm
+{"$schema":"https://schema.railpack.com","caches":{"apt":{"directory":"/var/cache/apt","type":"locke
+d"},"apt-lists":{"directory":"/var/lib/apt/lists","type":"locked"},"node-modules":{"directory":"/app
+/node_modules/.cache","type":"shared"},"npm-install":{"directory":"/root/.npm","type":"shared"}},"de
+ploy":{"base":{"step":"packages:apt:runtime"},"inputs":[{"include":["/mise/shims","/mise/installs","
+/usr/local/bin/mise","/etc/mise/config.toml","/root/.local/state/mise"],"step":"packages:mise"},{"in
+clude":["/app/node_modules"],"step":"build"},{"exclude":["node_modules",".yarn"],"include":["/root/.
+cache","."],"step":"build"}],"startCommand":"npm run start","variables":{"CI":"true","NODE_ENV":"pro
+duction","NPM_CONFIG_FETCH_RETRIES":"5","NPM_CONFIG_FUND":"false","NPM_CONFIG_PRODUCTION":"false","N
+PM_CONFIG_UPDATE_NOTIFIER":"false","RAILPACK_VERSION":"0.44.0"}},"exclude":["node_modules"],"steps":
+[{"assets":{"generated-mise-toml":"[tools]\n  node = \"22.12.0\"\n\n[settings]\n  idiomatic_version_
+file_enable_tools = [\"python\", \"node\", \"ruby\", \"elixir\", \"go\", \"java\", \"yarn\", \"pnpm\
+", \"bun\", \"deno\", \"dotnet\", \"rust\"]\n  minimum_release_age = \"14d\"\n  paranoid = true\n  t
+rusted_config_paths = [\"/app\"]\n  [settings.node]\n    verify = false\n"},"commands":[{"path":"/mi
+se/shims"},{"customName":"create mise config","name":"generated-mise-toml","path":"/etc/mise/config.
+toml"},{"cmd":"mise install","customName":"install mise packages: node"}],"inputs":[{"image":"ghcr.i
+o/railwayapp/railpack-builder:mise-2026.11.12@sha256:44444444444444444444444444444444444444444444444
+44444444444444444"}],"name":"packages:mise","variables":{"MISE_CACHE_DIR":"/mise/cache","MISE_CONFIG
+_DIR":"/mise","MISE_DATA_DIR":"/mise","MISE_INSTALLS_DIR":"/mise/installs","MISE_SHIMS_DIR":"/mise/s
+hims"}},{"caches":["npm-install"],"commands":[{"path":"/app/node_modules/.bin"},{"cmd":"mkdir -p /ap
+p/node_modules/.cache"},{"dest":"package-lock.json","src":"package-lock.json"},{"dest":"package.json
+","src":"package.json"},{"cmd":"npm install"}],"inputs":[{"step":"packages:mise"}],"name":"install",
+"variables":{"CI":"true","NODE_ENV":"production","NPM_CONFIG_FETCH_RETRIES":"5","NPM_CONFIG_FUND":"f
+alse","NPM_CONFIG_PRODUCTION":"false","NPM_CONFIG_UPDATE_NOTIFIER":"false"}},{"caches":["node-module
+s"],"inputs":[{"step":"install"},{"include":["."],"local":true}],"name":"build","secrets":["*"]},{"c
+aches":["apt","apt-lists"],"commands":[{"cmd":"sh -c 'apt-get update && apt-get install -y libatomic
+1'","customName":"install apt packages: libatomic1"}],"inputs":[{"image":"ghcr.io/railwayapp/railpac
+k-runtime:mise-2026.11.12@sha256:5555555555555555555555555555555555555555555555555555555555555555"}]
+,"name":"packages:apt:runtime"}]}
+```
+
+Rows compared: 0 the same, 0 differ. Not compared: 32 rows of the program above the board's frame and 0 below it; 13 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) with no terminal the fetch lines and I7 come first on standard error, counted above the board's frame; the plan is one line, as G23 of 2026-12-01 says.
+
+### `railpack-plan-dockerfile`
+
+- How: `zekno settings plan` at a terminal, `web` built with a Dockerfile by its settings (G24).
+- Command: `zekno settings plan`, exit status 1
+- Compared with: BuildRailpack, panel 14 (New · a service built with a dockerfile · STEP 2)
+
+```text
+$ zekno settings plan
+✖ web is built from a Dockerfile, so it has no Railpack plan.
+```
+
+Rows compared: 2 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 2 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's.
+
+## BuildRailpackStops
+
+Step 2's stops before signing (T254, T255): the file fetched does not match, the fetch failed, no plan at a first deploy, an image the pin lacks, a fresh build, and a plan zekno cannot read whole, at a terminal and with no terminal (I20, I21, I24, I25, I26). BuildNewLinesLater's panels 15 and 16 draw I24's and I25's forms and are compared here.
+
+### `railpack-stop-checksum`
+
+- How: `zekno deploy` at a terminal, `web` built with Railpack by its settings; the Railpack file fetched has one byte more than the pin's (I20).
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpackStops, panel 1 (New · the file fetched does not match · STEP 2)
+
+```text
+$ zekno deploy
+✖ The Railpack 1.2.3 file on Railpack's release does not match the checksum this zekno carries.
+  zekno deleted it and ran nothing. A folder with a Dockerfile still deploys. Nothing was signed.
+```
+
+Rows compared: 2 the same, 6 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ✖ The Railpack 1.2.3 file on Railpack's release does not match the checksum this zekno carries.
+- ? Fetch Railpack (24 MB) to find out how to build this folder? There is no Dockerfile here. (y/N)
+-   yes
+-   Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+-   and Railpack looks up language versions online.
+- ✖ The Railpack 0.43.1 file on Railpack's release does not match the checksum this zekno carries.
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the scene's settings already choose Railpack, so no question is asked and the fetch lines come first (I18, with I5 and I6 of 2026-12-01); the board draws the same stop after a first question, a state the walk did not set.
+
+### `railpack-stop-fetch`
+
+- How: The same, with a fetch that reaches nothing (I21).
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpackStops, panel 2 (New · the fetch failed · STEP 2)
+
+```text
+$ zekno deploy
+✖ zekno could not fetch Railpack 1.2.3 from Railpack's release.
+  Check this machine's connection, then deploy again. A folder with a Dockerfile still deploys.
+  Nothing was signed.
+```
+
+Rows compared: 3 the same, 6 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ✖ zekno could not fetch Railpack 1.2.3 from Railpack's release.
+- ? Fetch Railpack (24 MB) to find out how to build this folder? There is no Dockerfile here. (y/N)
+-   yes
+-   Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+-   and Railpack looks up language versions online.
+- ✖ zekno could not fetch Railpack 0.43.1 from Railpack's release.
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the scene's settings already choose Railpack, so no question is asked and the fetch lines come first (I18, with I5 and I6 of 2026-12-01); the board draws the same stop after a first question, a state the walk did not set.
+
+### `railpack-stop-no-plan-first`
+
+- How: `zekno deploy` at a terminal in the folder with no settings file, yes to the first question; the stand-in `railpack` makes no plan and says why (I24, its form at a first deploy).
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpackStops, panel 3 (New · railpack cannot make a plan, at a first deploy · STEP 2)
+- Also compared with: BuildNewLinesLater, panel 15 (New · I24 · Railpack makes no plan at a first deploy · STEP 2)
+
+```text
+$ zekno deploy
+? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
+  (y/N) yes
+  Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+  and Railpack runs mise, a program that looks up language versions online.
+✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+✖ Railpack cannot tell how to build this folder: no start command was found.
+  Add a Dockerfile, or read what Railpack needs at https://www.zekno.dev/docs/building#railpack.
+  Nothing was signed.
+```
+
+Rows compared: 5 the same, 9 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
++   (y/N) yes
+- ? Fetch Railpack (24 MB) to find out how to build this folder? There is no Dockerfile here. (y/N)
+-   yes
++   and Railpack runs mise, a program that looks up language versions online.
++ ✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
++ ✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+-   and Railpack looks up language versions online.
+- ✔ Railpack 0.43.1 fetched  24 MB from Railpack's release on GitHub, checksum verified
+```
+
+Rows compared with BuildNewLinesLater, panel 15: 4 the same, 6 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
++   (y/N) yes
++   Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
++   and Railpack runs mise, a program that looks up language versions online.
++ ✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
++ ✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the board draws the approved I1 and I3, which name Railpack alone; the program says their forms of 2026-12-01, which name mise too (lines.md, "Written on 2026-12-01, step 2", I1 and I3, pick 1). The question then wraps at 100 columns, its `(y/N)` on the next row.
+- (b) the fetch lines for Railpack and mise come first, counted as rows the board leaves out: the scene fetches both, since neither is on the walk's machine.
+
+### `railpack-stop-image`
+
+- How: `zekno deploy` at a terminal, `web` built with Railpack; the plan's deploy base names `ghcr.io/acme/base:1`, an image the pin lacks (I25).
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpackStops, panel 6 (New · the plan, at a later deploy · STEP 2)
+
+```text
+$ zekno deploy
+✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+✖ Railpack's plan for web names ghcr.io/acme/base:1, an image this zekno does not pin.
+  Remove it from railpack.json, or build web with a Dockerfile. Nothing was signed.
+```
+
+Rows compared: 3 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 9 rows of the board's other commands or frames.
+
+```diff
++ ✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
++ ✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the fetch lines for Railpack and mise come first, counted as rows the board leaves out: the scene fetches both, since neither is on the walk's machine.
+
+### `railpack-stop-fresh`
+
+- How: `zekno deploy --fresh` at a terminal, `web` built with Railpack (I26).
+- Command: `zekno deploy --fresh`, exit status 1
+- Compared with: BuildRailpackStops, panel 7 (New · what a railpack build cannot do yet · STEP 2)
+
+```text
+$ zekno deploy --fresh
+✖ web is built with Railpack, and this version of zekno cannot make a fresh Railpack build yet.
+  Deploy without --fresh, or build web with a Dockerfile. Nothing was signed.
+```
+
+Rows compared: 3 the same, 1 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 4 rows of the board's other commands or frames.
+
+```diff
+- 
+```
+
+Differences from the board:
+
+- (b) the board ends its frame with an empty row; the program draws none after the stop.
+
+### `railpack-stop-unreadable`
+
+- How: `zekno deploy` at a terminal, `web` built with Railpack; the plan has a key core's strict schema does not know (I25, its form for a plan zekno cannot read whole).
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpackStops, panel 8 (New · a plan zekno cannot read whole · STEP 2)
+- Also compared with: BuildNewLinesLater, panel 16 (New · I25 · a plan zekno cannot read whole · STEP 2)
+
+```text
+$ zekno deploy
+✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+✖ Railpack's plan for web has a part this zekno cannot read.
+  zekno signs only a plan it can check whole. Build web with a Dockerfile, or remove what
+  railpack.json adds. Nothing was signed.
+```
+
+Rows compared: 4 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
++ ✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+```
+
+Rows compared with BuildNewLinesLater, panel 16: 4 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
++ ✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the fetch lines for Railpack and mise come first, counted as rows the board leaves out: the scene fetches both, since neither is on the walk's machine.
+
+### `railpack-stop-plain`
+
+- How: `zekno deploy` with no terminal, `web` built with Railpack, the Railpack file fetched changed (I20 on standard error).
+- Command: `zekno deploy 2>&1 | cat`, exit status 1
+- Compared with: BuildRailpackStops, panel 9 (New · with no terminal · STEP 2)
+
+```text
+$ zekno deploy 2>&1 | cat
+The Railpack 1.2.3 file on Railpack's release does not match the checksum this zekno carries. zekno
+deleted it and ran nothing. A folder with a Dockerfile still deploys. Nothing was signed.
+```
+
+Rows compared: 0 the same, 0 differ. Not compared: 3 rows of the program above the board's frame and 0 below it; 19 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- (b) the board's panel draws other commands with no terminal; the stop's sentences are I20's, on standard error, cut every 100 columns as the boards draw them.
+
+### `railpack-later-i25`
+
+- How: `zekno deploy` with no terminal, `web` built with Railpack, a plan with a key core does not know (I25 for a plan zekno cannot read whole, on standard error).
+- Command: `zekno deploy 2>&1 | cat`, exit status 1
+- Compared with: BuildNewLinesLater, panel 16 (New · I25 · a plan zekno cannot read whole · STEP 2)
+
+```text
+$ zekno deploy 2>&1 | cat
+Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+Railpack's plan for web has a part this zekno cannot read. zekno signs only a plan it can check whol
+e. Build web with a Dockerfile, or remove what railpack.json adds. Nothing was signed.
+```
+
+Rows compared: 0 the same, 0 differ. Not compared: 5 rows of the program above the board's frame and 0 below it; 4 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) with no terminal the fetch lines come first on standard error, counted above the board's frame; the stop's words are the board's.

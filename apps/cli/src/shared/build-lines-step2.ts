@@ -7,9 +7,10 @@
  * its 500 lines. The rows of Railpack's own run on this machine (fetching,
  * mise's folder, the run and the plan) are railpack/lines.ts's.
  *
- * No sentence is written here, nor in the logic: a row whose words are a
- * later task's (T243 to T245) says its id (FR-092), as the rest of
- * build-lines.ts's do.
+ * No sentence is written here, nor in the logic: each says its row's words
+ * (build-words-step2.ts, railpack-summary-words.ts and settings/build-words.ts,
+ * T243 to T245; shared/build-text-step2.ts), and a form with no row says its
+ * id (FR-092), as the rest of build-lines.ts's do.
  */
 
 /** A line with no value: its sentence is fixed. */
@@ -26,8 +27,8 @@ export interface StepTwoLineValues {
   I2: Fixed
   /** Under I1 and I2, dim. */
   I3: Fixed
-  /** The second question: A7 with Railpack's words; `ignore`, it writes a `.dockerignore` too; `answer`, its first row's detail. */
-  I8: { ignore: boolean; answer?: true }
+  /** The second question: A7 with Railpack's words; `ignore`, it writes a `.dockerignore` too. */
+  I8: { ignore: boolean }
   /** A Railpack build to a runner below `RAILPACK_PROTOCOL` (ops/deploy-format.ts); `version`: the runner's. */
   F2: { server: string; version: string }
   /** `set <service>.build-network none` on a Railpack build (exit status 2). */
@@ -68,4 +69,27 @@ export interface StepTwoLineValues {
   }
   /** `zekno doctor --builds`, a server whose runner reports its image store (pick 7). */
   G50: { server: string; store: "containerd" | "other" }
+  /**
+   * The short form of a Railpack build's plan, a block of the summary (T238;
+   * lines.md, "Written on 2026-12-01, step 2", I9): the services it serves;
+   * `node`, I7's version and tool from the info file, null when I7 has no
+   * detail; `start`, the settings' start command, else the plan's, cleaned,
+   * null with neither; `images`, the build's images by digest.
+   */
+  I9: {
+    services: string[]
+    node: { version: string; tool?: string } | null
+    start: string | null
+    images: string[]
+  }
+  /** Under I9, dim: where the whole plan is. */
+  I10: Fixed
+  /** A note: the Node version Railpack picks now, and the one kept with the service's last plan from this machine. */
+  I12: { service: string; now: string; was: string }
+  /** A note: the plan's fingerprint differs from the one this machine's history signed at `deploy`, the reason not known. */
+  I13: { service: string; deploy: number }
+  /** A warning: npm, and no lockfile of a Node tool at the top of the folder sent. */
+  I14: { server: string }
+  /** A note: the pin's Railpack now, and the one the history's build entry signed. */
+  I30: { service: string; now: string; was: string }
 }

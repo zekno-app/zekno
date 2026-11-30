@@ -33,6 +33,7 @@
     [["","    zekno settings unset <service>.<setting> [--yes]"]],
     [["","    zekno settings compose"]],
     [["","    zekno settings init"]],
+    [["","    zekno settings plan"]],
     [["","    zekno domain [--json]"]],
     [["","    zekno domain add <domain> [--service <name>] [--yes]"]],
     [["","    zekno domain rm <domain> [--yes]"]],

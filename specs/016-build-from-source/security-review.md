@@ -801,3 +801,346 @@ and the READMEs beyond K18's clause; the Linux check files beyond L15's network;
 and `deploy-build-facts.ts` beyond H7's inputs; core's K13 and `openSecrets` beyond what they open
 (014's); the stand-in for Docker; and anything only Docker on Linux shows. The security-audit skill
 was not run (not asked).
+
+# Part 3. Step 2: a folder with no Dockerfile, built with Railpack
+
+## 1. Scope and method
+
+**Source.** The working tree of `016-step2-wip` on 2026-12-01, after `2f7b581` (core, the runner and
+the CLI's logic for Railpack) and the writers' lanes of that night: the Railpack fetch and check
+(`apps/cli/src/railpack/`, `railpack-release.json`, the exception in `never-fetches.test.ts`), the
+run on a copy of the packed files with a home of its own (CL10, item 20, R16's record), the plan's
+strict schema and image pinning (CO15), the runner's `zekno-unpacked/` and the plan outside it (RB8,
+FR-049a), and the variables handed to the frontend with `secrets-hash` (T249, FR-088).
+
+**Who.** Two independent reviewers, who wrote none of step 2's code, read it and ran their own
+probes in scratch folders outside the repository, with a `docker` that fails every call first on
+`PATH`, `bun --no-env-file test`, temporary folders in place of `/tmp/railpack` and the profile, and
+no real Docker, Railpack, mise, SSH, keychain or network. One looked at security, the other at the
+words, the docs and the stored screens. Their findings were handed to the closing pass of step 2
+(T251), which checked each against the code and lines.md again, fixed what is fixed below with a
+test that failed first, and wrote each outcome under its finding. Nothing here is an external
+audit.
+
+**Summary.** Nothing critical. One high finding, a docs section the step's rows ask for and
+`runner.mdx` lacked (S3-12): fixed. Of security, five lows and six notes, none of which lets a
+project author or another user run an unchecked program on the machine that signs: the worst is that
+programs Railpack started outlived the stop that pick 1's guard relies on (S3-1), and that the lock
+kept out only zeknos of the same profile folder while mise's folder is the machine's (S3-2). Both
+are fixed. Several of the words and docs findings need rows no one has written yet; they are listed
+for the maintainer.
+
+**Outcomes (T251, 2026-12-01).** Fixed, each with a test that failed first: S3-1, S3-2 (its main
+path), S3-3 (in the safe direction), S3-6, S3-7, S3-12, S3-14, S3-16, S3-17; S3-15's stored screen
+captured again. Answered with the reason, nothing changed in the program: S3-4, S3-5, S3-8 (a row of
+CO18 added), S3-9, S3-10, S3-11, S3-19, S3-23. Left for words or the maintainer: S3-13, S3-15's order
+of `cli.mdx`, S3-18, S3-20, S3-21, S3-22. None critical or high is left open (SC-017).
+
+## 2. Findings
+
+| #     | Severity        | Finding                                                                                              | Where                                                         | How verified                                     |
+| ----- | --------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------ |
+| S3-1  | Low             | Stopping Railpack did not stop the programs it started: they outlived the cut, I33, the clear and the lock | `apps/cli/src/railpack/run.ts` (`watched`, `underLock`)       | Probe; a test of the fix                         |
+| S3-2  | Low             | The lock was per profile folder, while `/tmp/railpack/mise` is the machine's                         | `apps/cli/src/railpack/lock.ts`, `run.ts`                     | Probe; a test of the fix                         |
+| S3-3  | Low, unverified | Plain variables named `XDG_…` reached `railpack prepare --env`                                       | `apps/cli/src/ops/deploy-railpack.ts`; core `build-names.ts`  | Read; Railpack's side read in its source         |
+| S3-4  | Low, unverified | `cache-key=zekno-<app>` is a prefix of other apps' keys, and R9 is not shown                         | `apps/runner/src/builder/args.ts`                             | Read; the frontend remembered, unverified        |
+| S3-5  | Low             | I9 shows the settings' start command, not the plan's `deploy.startCommand`                           | `apps/cli/src/railpack/facts.ts`                              | Probe; read                                      |
+| S3-6  | Note            | After I33 the changed program was left at `mise-<version>`                                           | `apps/cli/src/railpack/run.ts`                                | Probe; a test of the fix                         |
+| S3-7  | Note            | A plan's strings could hold characters the terminal does not draw                                    | `apps/cli/src/railpack/plan.ts`                               | Read; a test of the fix                          |
+| S3-8  | Note            | A zekno of step 1b cannot read a protocol-7 runner's `builder` answer                                | `apps/runner/src/commands/builder.ts`                         | Probe                                            |
+| S3-9  | Note            | Another local user can stop every Railpack build by owning `/tmp/railpack` (I32)                     | `apps/cli/src/railpack/mise-folder.ts`                        | Read                                             |
+| S3-10 | Note, unverified | mise's search for its configuration from the copy might walk up through the profile folder         | `apps/cli/src/railpack/run.ts`                                | Read; Railpack's side read in its source         |
+| S3-11 | Note            | The pin rests on two networks agreeing; no signature is checked at pin time                          | `apps/cli/test/support/railpack/pin.ts`                       | Read                                             |
+
+Found beside them, words, docs and screens (not security):
+
+| #     | Severity | Finding                                                                                     | Where                                                   |
+| ----- | -------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| S3-12 | High     | `runner.mdx` had no `### Protocol 7`: K28 and K28's sentence of 2026-12-01 were missing     | `apps/web/content/docs/runner.mdx`                      |
+| S3-13 | Medium   | K42 still says a Railpack build is refused with `unsupported_version`; K44 lacks `no_containerd_store` | `apps/runner/README.md`, `runner.mdx`            |
+| S3-14 | Medium   | A Railpack build gave I16's reason for every name it is not given                          | `apps/cli/src/ops/deploy-railpack.ts`                   |
+| S3-15 | Medium   | The stored help screen lacked `zekno settings plan`; `cli.mdx` lists it before `init`       | `apps/web/content/screens/help.json`; `cli.mdx`         |
+| S3-16 | Medium   | `zekno settings` said a removed Railpack service was `built with Dockerfile`                | `apps/cli/src/settings/rows.ts`                         |
+| S3-17 | Medium   | J14 showed the reserved image name for a Railpack build                                     | `apps/cli/src/app/effects/app-builds.ts`                |
+| S3-18 | Low      | `deploying.mdx` says builds need protocol 6, and its refusals lack `no_containerd_store`    | `apps/web/content/docs/deploying.mdx`                   |
+| S3-19 | Low      | The pages said runner 0.1.2-dev.2 while `package.json` said 0.1.2-dev.1                     | `apps/runner/README.md`, `runner.mdx`                   |
+| S3-20 | Low      | A public page names the task T246 in R8's finding                                           | `apps/web/content/docs/building.mdx`                    |
+| S3-21 | Low      | I9's start, I25's image and I24's reason are cut in forms no row gives                      | `railpack/facts.ts`, `plan.ts`, `run.ts`                |
+| S3-22 | Low      | Docs sentences step 2 made untrue or incomplete, with no row to replace them               | `changing-settings.mdx`, `deploying.mdx`, and others    |
+| S3-23 | Note     | K91 and K92's statements about Docker's documentation rest on no check                     | `apps/web/content/docs/building.mdx`                    |
+
+### S3-1. Programs Railpack started outlived its stop (Low)
+
+**Who.** Nobody hostile: a gap in pick 1's own guard. Its usual case is mise held up on the network
+until the 120 seconds, and the case that matters most is I33, where Railpack may have started a mise
+zekno did not check.
+
+**Path.** `runRailpack` started Railpack with `Bun.spawn` in zekno's own process group; the watch's
+stop and `underLock`'s end signalled Railpack alone, then cleared `/tmp/railpack/mise` and released
+the lock. A program Railpack had started kept running, and kept writing its cache, state and lock
+files into the folder zekno had just cleared and let another zekno into. The reviewer's probe: a
+stand-in cut with I35 left a background program that wrote `mise/state/trusted-configs` after the
+clear, and once an orphaned `sleep` with parent 1.
+
+**Fix proposed.** Start Railpack as the leader of a process group of its own and signal the group
+on the cut, on I33, on SIGINT and SIGTERM and on exit, before the folder is cleared, as the runner
+does through `timeout`'s group.
+
+**Outcome (T251, 2026-12-01): fixed.** Railpack is spawned with `detached: true`, so it leads a group
+of its own (Bun 1.4.4 makes it a group leader: a probe read its group id equal to its pid). The
+watch's stop sends SIGTERM, and SIGKILL 2 seconds later, to the whole group (`signalGroup`), and
+`underLock`'s end sends SIGKILL to the group whatever became of Railpack itself, before mise's
+folder is cleared and the locks released; Ctrl-C and SIGTERM reach the same end. Tests, in
+`apps/cli/test/railpack/run-guard.test.ts`, "a program Railpack started is stopped with it (S3-1)": a
+stand-in starts a program that writes into mise's folder 1.5 seconds later, holding none of
+Railpack's output, and then is cut (I35), ends with its plan, or changes the placed mise (I33); in
+each the program is gone and nothing was written after the clear. Before the change the two whose
+run ends by itself failed on the write found after the clear; the cut's failed on its own timing,
+which was lengthened before the change was made, and was not run again without it. A program that makes itself
+the leader of another group (`setsid`) still escapes; mise does not, as Railpack's source starts it
+(`exec.Command`, no attributes), read, not checked. Contracts: CL10 steps 5 and 7.
+
+### S3-2. The lock was per profile folder (Low)
+
+**Who.** The same user running two zeknos with different `ZEKNO_HOME`s, such as a test profile and
+the real one, or two versions during an upgrade. No other user: `/tmp/railpack` is held as the user's
+own, mode 700.
+
+**Path.** The lock was `<profile>/railpack.lock`, so two profiles never kept each other out. Each
+run's clearing removed everything in `/tmp/railpack/mise` but its own `mise-<version>`, under the
+other's running Railpack; with two pins, the other's placed program too, after which the other's
+watch stops it within 250 ms (I33) while Railpack, finding no mise, starts a download with no
+checksum (R16, read in its source). The probe: `tryRailpackLock` held for two temporary homes at
+once. A second path: in the stale takeover, a third zekno that renames a fresh lock aside leaves a
+short window in which two can hold it.
+
+**Fix proposed.** Take the lock where the shared folder is: after `holdFolders`, a lock file inside
+`/tmp/railpack`, or a per-user path that does not depend on `ZEKNO_HOME`.
+
+**Outcome (T251, 2026-12-01): fixed for the main path; the takeover window left.** Once step 2 holds
+`/tmp/railpack` as the user's own, `underLock` takes the same lock a second time there,
+`/tmp/railpack/zekno.lock` (`MACHINE_LOCK`, `run.ts`; `tryRailpackLock` and `takeRailpackLock` take
+the file's name), waiting as for the first, with I34 said once for both waits. mise's folder is
+cleared and its program placed only by the holder of that lock: a Ctrl-C while it waits clears
+nothing. It is released after the clearing, before the profile's lock. The profile's lock stays as
+data-model.md and CL10 name it. Railpack reads nothing in `/tmp/railpack` but `mise/` (its source,
+read), and zekno's clearing never touches the new file. Tests, in `run-guard.test.ts`, "one zekno at
+a time on the machine, whatever its profile folder (S3-2)": two runs with different profile folders
+and the same folder for `/tmp/railpack`, the second waits for the first and says I34 once (it waited
+0 times before), and the lock file is beside `mise/` while Railpack runs and free after (absent
+before). Not fixed, for the maintainer: the window of the stale takeover, which needs three zeknos at
+one stale lock within the same few milliseconds; the hash after the run (I33) still holds the placed
+mise. Closing it needs a lock the system holds for the process (`flock`), which Bun does not offer
+without a native call. Contracts: CL10 step 1.
+
+### S3-3. Plain variables named `XDG_…` reached `railpack prepare` (Low, unverified)
+
+**Who.** The author of a project folder a developer deploys, plans or inits: `zekno.app.json`
+travels with the project.
+
+**Path.** `railpackReads` gave `prepareArgs` every plain variable not refused as `--env NAME=value`,
+before any summary or question. Pick 3 refuses `RAILPACK_` and `MISE_`, and core's reserved names
+`PATH`, `HOME`, `TMPDIR`, `XDG_RUNTIME_DIR` and others; nothing refused `XDG_CONFIG_HOME`. If such a
+value reached the mise Railpack starts, a project file could become mise's global configuration,
+which mise does not ask trust for.
+
+**What Railpack's source says** (its `core/mise/install.go` and `mise.go` at v0.44.0, the copy read
+for R16; read, not checked). Every `mise` command Railpack runs while planning gets an environment
+built whole (`runCmdWithEnv`: `HOME` and mise's own folders under `/tmp/railpack/mise`, `PATH`,
+`MISE_CEILING_PATHS`, `MISE_SAFE=1`, `MISE_PARANOID=1`, and `GITHUB_TOKEN` only when Railpack's own
+environment has it), so neither a `--env` value nor an `XDG_` name reaches it. The one call with
+Railpack's own environment is `mise --version` after a download of its own, which pick 1's placed
+program and the watch keep from happening. Whether `railpack prepare --env` sets Railpack's own
+environment was not read.
+
+**Fix proposed.** Refuse `XDG_` for a Railpack build, as `RAILPACK_` and `MISE_`; extend R16's
+hostile app with a settings file that gives such variables, and record mise's environment.
+
+**Outcome (T251, 2026-12-01): fixed in the safe direction.** A name starting `XDG_`, in any case, is
+now one of Railpack's and mise's own (`RAILPACK_OWN` in core's `build-names.ts` and the CLI's
+`shared/railpack-names.ts`): never a Railpack build's argument in the signed schema, a stop before
+anything is fetched or run (I37) at deploy, plan and init, and refused at `zekno settings set` on a
+Railpack service (I38), each said with its row's words, which hold for it ("Railpack or mise may read
+it as a setting"). A Dockerfile build may still be given such a name. Tests: core
+`test/deploy/build-names.test.ts` (four `XDG_` names and the bare prefix in `RAILPACK_OWN`, three near
+names allowed) and the CLI's `test/shared/railpack-names.test.ts`, both failing before. For the
+maintainer: K17's docs sentence and I37's and I38's rows name `RAILPACK_` and `MISE_` only, so their
+words are now incomplete for `XDG_`, not false; and `XDG_RUNTIME_DIR`, reserved before (B17, a
+warning), now stops a Railpack deploy. For T246: R16's hostile app with such a settings file, its
+trace recording mise's environment. Contracts: CO6, CL1 and CL10.
+
+### S3-4. `cache-key=zekno-<app>` is a prefix of other apps' keys (Low, unverified)
+
+**Who.** Someone whose project is deployed as an app on the same server as another app.
+
+**Path.** `railpackArgs` passes `cache-key=zekno-${app}` (`args.ts:326`); app names hold `-`; a
+plan's cache names can come from the project's `railpack.json`. If the frontend makes a mount's id
+by joining the key and the cache's name with `-` (remembered, unverified), app `a`'s cache
+`b-node-modules` and app `a-b`'s `node-modules` are one id, and the committed plan mounts
+`/app/node_modules/.cache` as `shared`. R9 recorded nothing either way.
+
+**Fix proposed.** A prefix pair in R9 (app `x` with cache `y-node-modules` against app `x-y`), and a
+key ending with a character no app name holds, such as `zekno-<app>_`.
+
+**Outcome (T251, 2026-12-01): not changed; left for T246 and the maintainer.** The key is RB8's and
+the runner's table of names ("An app's cache space", shared with the Dockerfile's
+`BUILDKIT_CACHE_MOUNT_NS`), it is what the R checks built with, and how the frontend makes a mount's
+id is not in any record, so a new key would be as unverified as the collision and would leave the R
+checks behind it. For T246: R9 with the prefix pair as proposed, through the runner; if the pair
+shares a cache, the key's end changes in `args.ts`, RB8, the table and the checks' `rb8.ts` and
+`rb8-args.ts` together, and R9 runs again.
+
+### S3-5. I9 shows the settings' start command (Low)
+
+**Who.** A project author, through `railpack.json`'s `deploy.startCommand`.
+
+**Path.** `railpackFacts` takes `start` from the settings when set, else from the plan; the
+reviewer's probe gave I9 `node server.js` for a plan whose `startCommand` was `curl … | sh; node
+server.js`.
+
+**Outcome (T251, 2026-12-01): not a fault; nothing changed.** When the settings set a start command,
+the Compose text zekno writes and signs runs it (`settings/compose.ts`, `command:`), in place of the
+image's own, so the command I9 shows is the one the server runs, as I9's row of 2026-12-01 says
+("the settings' start command when set, which is what the server runs"). The plan's
+`deploy.startCommand` is then not what starts the app, and `zekno settings plan` shows it whole. The
+cut of the shown command is S3-21.
+
+### S3-6. After I33 the changed program was left in place (Note)
+
+**Path.** The clearing after the run kept `mise-<version>` whatever the outcome, so after I33 a file
+that may be a program Railpack fetched with no checksum stayed there for a Railpack run outside
+zekno (zekno's next run hashes it first and replaces it).
+
+**Outcome (T251, 2026-12-01): fixed.** After I33 the clearing keeps nothing (`clearMiseFolder` with
+no `keep`). Test, in `run-guard.test.ts`, "after I33, nothing is left at mise-<version> (S3-6)",
+failing before; a run with no change still keeps the checked program for the next run.
+
+### S3-7. A plan could hold characters the terminal does not draw (Note)
+
+**Path.** `readPlan` wrote the one form with `JSON.stringify`, which escapes C0 controls but not
+format characters, U+2028 and U+2029, C1 controls or default-ignorables; `zekno settings plan` at a
+terminal shows it cleaned, while the signed bytes keep them (010 S2).
+
+**Outcome (T251, 2026-12-01): fixed.** A one form for which core's `holdsHidden` is true is I25's
+form for a plan zekno cannot read whole (`plan.ts`, after the size). The committed plan still reads
+byte for byte. Test, in `test/railpack/plan.test.ts`, "a character a terminal would not draw…
+(security review S3-7)": U+200B, U+202E, U+2028, U+0085 and U+00AD in `deploy.startCommand`, each
+refused; a newline and a tab, written escaped, read. It failed before.
+
+### S3-8. A zekno of step 1b cannot read a protocol-7 runner's `builder` answer (Note)
+
+**Path.** The runner always sends `docker.store`; the `builder` schema of the zekno of
+`016-build-from-source` before step 2 reads `docker` as a strict object without it, so its session
+ends with the sentence for an answer it does not expect, and doctor's build rows say not checked.
+Its deploys stop earlier, at C7.
+
+**Outcome (T251, 2026-12-01): answered; nothing changed in the program.** Availability only, and it
+fails closed. CO18's table now has the pairing, as proposed. Sending `store` only when asked would
+need a request field and a protocol rule for one development release.
+
+### S3-9. Another local user can stop every Railpack build by owning `/tmp/railpack` (Note)
+
+**Outcome (T251, 2026-12-01): answered; as specified.** This is pick 1's safe direction (I32), and no
+takeover was found: the `lstat`, the `O_NOFOLLOW | O_DIRECTORY` open, the inode match and the
+`fchmod` hold. K90 says it on the building page: zekno "stops if either belongs to another user", and
+I32 tells the person what to ask of that user.
+
+### S3-10. mise's search for its configuration from the copy (Note, unverified)
+
+**Path.** The copy is at `<ZEKNO_HOME>/tmp/<run>/railpack/code`, and Railpack runs `mise --cd <code>
+list --current`. If mise looks for `.tool-versions` or `mise.toml` in every parent folder,
+`~/.tool-versions` could choose the Node version in a signed plan.
+
+**Outcome (T251, 2026-12-01): answered by Railpack's source; nothing changed.** Railpack sets
+`MISE_CEILING_PATHS` to the parent of the code folder for that call, so mise reads no folder above
+it, and `HOME` to `/tmp/railpack/mise`, which zekno clears, so neither `~/.tool-versions` nor a file
+under `ZEKNO_HOME` is mise's (its `mise.go`, read, not checked). For T246: R16's trace records which
+configuration files mise opens.
+
+### S3-11. The pin rests on two networks agreeing (Note)
+
+**Outcome (T251, 2026-12-01): left for the maintainer, at M3.** Checking mise's signature on its
+`SHASUMS256.txt` before writing the pin would need the key it is signed with to be pinned too, and
+which signatures mise publishes is remembered, not checked. The runtime side was found sound: each
+archive's SHA-256 before it is opened, the program's SHA-256 and size, an exclusive write and a
+rename, redirects only to the pin's hosts, and bounds on size and time.
+
+### S3-12. `runner.mdx` had no `### Protocol 7` (High)
+
+**Outcome (T251, 2026-12-01): fixed.** `runner.mdx` has `### Protocol 7` after `### Protocol 6`,
+with K28's sentence and K28's sentence of 2026-12-01, as the runner's README has them. The page
+would then have passed 500 lines, so the list of "What to know before you rely on it" is wrapped at
+100 columns, as the runner's README is, with no word changed (compared whole, spaces aside): 490
+lines. Tests, in `apps/cli/test/docs/build-docs-rows-step2.test.ts`: "runner.mdx: Protocol 7 is K28,
+then K28's sentence of 2026-12-01" (failing before) and the page's 500 lines;
+`apps/web/modules/docs/lib/pages.test.ts` passes.
+
+### S3-13. K42 still lists a Railpack build as refused (Medium)
+
+**Outcome (T251, 2026-12-01): needs words.** Since step 2, only a Railpack build with secrets, with
+`fresh` or with no network is refused. K42 has no step-2 form, and K44 none that adds
+`no_containerd_store` (R12c); taking the clause out would be a sentence no row gives. Left as it is in
+both pages, for the maintainer's rows.
+
+### S3-14. A Railpack build gave I16's reason for every name it is not given (Medium)
+
+**Outcome (T251, 2026-12-01): fixed with the approved rows.** `railpackReads` now says I16 for a
+credential name only (FR-037b), B16 for a name the builder reads as its own (`HTTP_PROXY`), and B17
+for one zekno reserves (`DOCKER_HOST`), as `neverGiven` tells a Dockerfile build's apart and as K17
+of 2026-12-01 tells them apart for Railpack. B16's and B17's sentences name no Dockerfile and hold
+word for word. I14 is placed before the first of these lines, as it was before I16. Tests:
+`test/ops/deploy-railpack.test.ts` (failing before) and `test/scenarios/build-railpack-deploy.test.ts`
+(`HTTP_PROXY` is now B16).
+
+### S3-15. The stored help screen (Medium)
+
+**Outcome (T251, 2026-12-01): the screen fixed; the order left.** `help.json` was captured again with
+`capture.ts`, and holds `zekno settings plan`; `capture.ts --check` passes. `cli.mdx` lists the line
+between `compose` and `init`, pinned so by `build-docs-rows-step2.test.ts` after choice I-a ("beside
+`zekno settings compose`"), while the help appends it after `init` (G26: a feature adds its own
+lines). Which order the page keeps is the maintainer's.
+
+### S3-16. A removed Railpack service was said `built with Dockerfile` (Medium)
+
+**Outcome (T251, 2026-12-01): fixed with G12's words.** `removedServices` words a built service by
+its source as G12 and G13 do (`builtFrom`): `built with Railpack`. Test:
+`test/settings/rows-removed.test.ts`, failing before.
+
+### S3-17. J14 showed the reserved image name for a Railpack build (Medium)
+
+**Outcome (T251, 2026-12-01): fixed with G12's words, to be confirmed.** `servicesBuilt` names a
+Railpack build's services once with `built with Railpack`, the words G12 and G13 of 2026-12-01 give a
+Railpack build's source, in J14's form, in place of `zekno.invalid/shop:<key>`. J14 itself has no
+Railpack row, so the maintainer may want one. Test: `test/app/effects/app-builds.test.ts`, failing
+before.
+
+### S3-18 to S3-23
+
+- **S3-18** (`deploying.mdx`, K72's row and sentence on protocol 6, and its table of refusals):
+  needs words; no step-2 row gives them.
+- **S3-19**: no longer holds. `apps/runner/package.json` is `0.1.2-dev.2` in this tree (T248), and
+  the stored screens `doctor`, `doctor-builds` and `server-add` were captured again with it.
+- **S3-20**: needs the maintainer. The cell is quickstart.md's Results, copied word for word by K20;
+  changing it on the page alone would be a sentence no row gives.
+- **S3-21**: needs words. No row says how I9's start command, I25's image or I24's reason is
+  shortened; the bounds stay as they are, since a value read from Railpack must be bounded before it
+  is shown.
+- **S3-22**: needs words, each place as the reviewer listed it: `changing-settings.mdx`'s sentence on
+  `zekno settings init` and K64's lead-in; `deploying.mdx`'s sentence on a folder with neither file;
+  `doctor.mdx`'s bullet on this machine; the `builder` row of the session table (K46); a row for
+  `zekno settings plan` in `cli.mdx`'s table and `output.mdx`; F5a and C43.
+- **S3-23**: answered. Part B of lines.md's section "Written on 2026-12-01, step 2" says these are
+  Docker's documentation's words, linked nowhere, and that zekno's checks did not try the switch.
+
+## 3. Could not be decided from source
+
+1. How the frontend makes a cache mount's id from `cache-key` (S3-4): R9 with a prefix pair.
+2. Whether `railpack prepare --env` sets Railpack's own environment, and what mise opens (S3-3,
+   S3-10): R16's trace.
+3. Whether a program Railpack starts can leave its group (S3-1): read in Railpack's source only.
+
+## 4. Carried over
+
+Part 1's S1-12 (the shared layer cache) holds for Railpack builds too; S3-4 is about cache mounts.
+015's S6 (a signed Compose text is root on the server) still bounds what one app's deployer can do
+to another.

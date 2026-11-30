@@ -10,7 +10,8 @@
  *   the same stops, packs and facts.
  * - `d` in a folder with a Dockerfile and no settings file says J10: its
  *   first deploy is the single command's, which asks the first-time
- *   questions and writes the files (choice J-a (a)).
+ *   questions and writes the files (choice J-a (a)); in a folder with no
+ *   Dockerfile, no settings file and no Compose file, J10's step-2 form.
  * - A deploy that needs B24 or B26 asks it in the panel of "Remember this
  *   folder?" (J12), one at a time in the single command's order; a yes adds
  *   its entry to `agreed.json` as at a terminal, and the deploy is prepared
@@ -18,6 +19,11 @@
  * - Its summary is drawn above the deploy panel (J4), its panel's `builds`
  *   and `sends` rows after `from` (J1), and the same blocks and warnings are
  *   the body of the question (J12).
+ * - Step 2: Railpack's fetch and run on this machine, before signing, are
+ *   said as notices, each line as plain output words it (I5, I6, I7's
+ *   spinner, I7, I17 as a warning, I34), the latest in place of the one
+ *   before, as the app says a line (lines.md, "Where a line shows"); a stop
+ *   of Railpack's is drawn in the panel as part C's stops are (T245).
  * - While it runs, the lines of tasks T130 to T132 become the screen's
  *   state: the code sent (D2, D3), the wait for another app's build (D19),
  *   the builder's line (D4, D5, D17), a build reused (D6), and B30, a
@@ -28,7 +34,7 @@
  * No sentence is written here: a line is said by its row (FR-092).
  */
 import { secretQuestion } from "../../asking/build-yes"
-import { firstBuildHere } from "../../asking/first-build"
+import { firstAskHere, firstBuildHere } from "../../asking/first-build"
 import { ImageNameStop } from "../../dockerfile/images"
 import { DockerfileStop } from "../../dockerfile/lex"
 import type {
@@ -43,6 +49,9 @@ import {
 } from "../../ops/deploy-build"
 import type { BuildCallbacks } from "../../ops/deploy-send-build"
 import { IgnoreStop } from "../../pack/ignore"
+import { RailpackStop } from "../../railpack/lines"
+import type { PlanSay } from "../../railpack/prepare"
+import { I17, I34, I5, I6, I7_RUNNING, I7Found } from "../../railpack/words"
 import { agree, type AgreedEntry } from "../../profile/agreed"
 import type { DeploySource } from "../../settings/types"
 import {
@@ -60,9 +69,39 @@ import type { DeployBlock } from "../state/types"
  * J10, when `d` is pressed in a folder that is not linked and has a
  * Dockerfile at its top and neither `zekno.app.json` nor `compose.yaml`
  * (CL6, "When"; `asking/first-build.ts`): the single command sets it up.
+ * Step 2: its form for a folder with no Dockerfile either, which the single
+ * command sets up with Railpack's first questions (CL10).
  */
 export const buildFolderHere = (cwd: string): LineOf<"J10"> | undefined =>
-  firstBuildHere(cwd) ? { id: "J10" } : undefined
+  firstBuildHere(cwd)
+    ? { id: "J10", dockerfile: true }
+    : firstAskHere(cwd)
+      ? { id: "J10", dockerfile: false }
+      : undefined
+
+/** A result line as plain output prints it: its words, then its detail two spaces after them. */
+const resultText = ({ text, detail }: { text: string; detail?: string }) =>
+  detail === undefined ? text : `${text}  ${detail}`
+
+/** How the app says Railpack's steps before signing (step 2): each as a notice, I17 a warning, the rest information. */
+export const railpackNotices = (
+  notice: (tone: "info" | "warning", text: string) => void
+): PlanSay => ({
+  step: async (line, work) => {
+    notice("info", I5(line))
+    return await work()
+  },
+  line: (line) =>
+    line.id === "I17"
+      ? notice("warning", I17(line))
+      : notice("info", resultText(I6(line))),
+  running: async (work) => {
+    notice("info", I7_RUNNING)
+    return await work()
+  },
+  waiting: () => notice("info", I34({ id: "I34", terminal: false })),
+  found: (info) => notice("info", resultText(I7Found(info))),
+})
 
 /**
  * Reads the file `d` deploys, once, as `zekno deploy` reads it: a settings
@@ -239,7 +278,9 @@ const inPanel = (error: unknown): error is Error =>
     ? !SETTINGS_FAULTS.has(error.line.id)
     : error instanceof IgnoreStop ||
       error instanceof DockerfileStop ||
-      error instanceof ImageNameStop
+      error instanceof ImageNameStop ||
+      // Step 2: a stop of Railpack's fetch, run or plan on this machine (T245: "in the app's checked panel").
+      error instanceof RailpackStop
 
 /**
  * A stop before signing a deploy that builds, found while the app prepared

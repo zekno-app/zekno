@@ -3,7 +3,8 @@
  * 2; contracts/cli.md CL10, "Refused before signing"; FR-036d, FR-037h;
  * picks 3 and 8; tasks T239): I36 for what its file sets that a Railpack
  * build reads not, H15 for a build secret, I37 for a plain variable named
- * `RAILPACK_…` or `MISE_…`, I16 for core's other never-given names, I27 past
+ * `RAILPACK_…` or `MISE_…`, I16 for a credential name and B16 or B17 for core's
+ * other never-given names, I27 past
  * 32, C15 past 4 KiB; the plain variables given with their values, sorted,
  * `PORT` among them, an app's secret never; B20's Railpack form; I23 for a
  * system the pin has no file for. Each line by its id.
@@ -145,7 +146,7 @@ describe("the plain variables a Railpack build reads (FR-036d; R7; pick 3)", () 
     expect(exitStatusOf("I37")).toBe(1)
   })
 
-  test("core's other never-given names: left out, each with I16, in the sorted order; the deploy goes on", () => {
+  test("core's other never-given names: left out, in the sorted order, each with its reason's line (security review S3-14): I16 for a credential name (FR-037b), B16 for a name the builder reads as its own, B17 for one zekno reserves; the deploy goes on", () => {
     const reads = railpackReads({
       service: "web",
       settings: railpack({
@@ -160,9 +161,9 @@ describe("the plain variables a Railpack build reads (FR-036d; R7; pick 3)", () 
     })
     expect(reads.args).toEqual([{ name: "API_URL", value: "x" }])
     expect(reads.notGiven).toEqual([
-      { id: "I16", service: "web", name: "DOCKER_HOST" },
+      { id: "B17", service: "web", name: "DOCKER_HOST" },
       { id: "I16", service: "web", name: "GIT_AUTH_TOKEN" },
-      { id: "I16", service: "web", name: "HTTP_PROXY" },
+      { id: "B16", service: "web", name: "HTTP_PROXY" },
     ])
   })
 

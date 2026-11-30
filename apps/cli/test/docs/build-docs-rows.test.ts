@@ -5,7 +5,10 @@
  * `BuildNewLines1128`, `BuildNewLines1129Docs` and `BuildNewLines1129DocsMore`):
  * each K row of part D, the new forms of K13, K16, K2, K27 and K30, K36 and
  * K37, and the program's lines the pages quote in their approved forms (G30,
- * G34, G43, G22, F1, F4, F4a and R11 to R14). A row is read from its own
+ * G34, G43, G22, F1, F4, F4a and R11 to R14). Where step 2 changes one of
+ * these places (K2, K41, K48, K59, and "Docker on the server", which goes on
+ * with K91 to K93), the form of lines.md's section "Written on 2026-12-01,
+ * step 2" is read here or in build-docs-rows-step2.test.ts. A row is read from its own
  * section only, so a row id used in several parts of lines.md gives the form
  * of the section named. A paragraph is compared as it shows, without code
  * marks, bold marks, link addresses and line breaks; a quote as the program
@@ -17,6 +20,7 @@ import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
+import { RAILPACK_PROTOCOL } from "../../src/ops/deploy-format"
 import { pinsRefusal, spansIn, spansOf, spanWith } from "../support/build-rows"
 
 const ROOT = join(import.meta.dir, "../../../..")
@@ -32,6 +36,7 @@ const LINES = read("specs/016-build-from-source/design/lines.md").split("\n")
 const PART_K = "## K. The README and the docs"
 const ON_28 = "## Written on 2026-11-28"
 const ON_29 = "## Written on 2026-11-29"
+const STEP_2 = "## Written on 2026-12-01, step 2"
 
 /** A text as it shows: without code marks, bold marks, link addresses and line breaks. */
 const shown = (text: string): string =>
@@ -145,19 +150,19 @@ describe("building.mdx", () => {
     )
   })
 
-  test('"Docker on the server" is K16 with the buildx floor, K73 and its quotes of F4 and F4a, then K36', () => {
+  test('"Docker on the server" opens with K16 with the buildx floor, K73 and its quotes of F4 and F4a, then K36', () => {
     const k16 = row(PART_K, "K16", "Building needs Docker Engine")
     const floor = row(ON_28, "K16", "Building needs Docker Engine")
     const k73 = row(ON_29, "K73", "When zekno knows before signing")
     const k36 = row(ON_28, "K36", "The runner stops a build")
     const part = section(building, "## Docker on the server")
-    expect(shown(prose(part))).toBe(
+    // Step 2's K91 to K93, and their quotes, follow: build-docs-rows-step2.test.ts.
+    expect(shown(prose(part))).toStartWith(
       shown(`${swap(k16, firstOf(k16), floor)} ${k73} ${k36}`)
     )
-    const [f4, f4a, ...rest] = quoted(part)
+    const [f4, f4a] = quoted(part)
     pinsRefusal("F4", f4!)
     pinsRefusal("F4a", f4a!)
-    expect(rest).toEqual([])
   })
 })
 
@@ -180,11 +185,21 @@ describe("runner.mdx and the runner's README (K41 to K47)", () => {
     [RUNNER_README, read(RUNNER_README)],
   ]
 
-  test("K41: what a runner built from the repository speaks", () => {
+  test("K41: what a runner built from the repository speaks, with step 2's values", () => {
+    // lines.md's example values: the runner is 0.1.2-dev.2 after step 2, which
+    // raises the protocol by one, to RAILPACK_PROTOCOL.
+    const after = (sentence: string): string =>
+      swap(
+        swap(sentence, "0.1.2-dev.1", "0.1.2-dev.2"),
+        "speaks protocol 6.",
+        `speaks protocol ${RAILPACK_PROTOCOL}.`
+      )
     const mdx = row(ON_29, "K41", "A runner built from the repository is")
     const readme = row(ON_29, "K41", "Runner 0.1.0 speaks protocol 2.")
-    shows(section(page("runner"), "### Protocol 3"), mdx)
-    shows(section(read(RUNNER_README), "### Protocol 3"), readme)
+    shows(section(page("runner"), "### Protocol 3"), after(mdx))
+    shows(section(read(RUNNER_README), "### Protocol 3"), after(readme))
+    expect(shown(page("runner"))).not.toContain(shown(mdx))
+    expect(shown(read(RUNNER_README))).not.toContain(shown(readme))
     expect(shown(page("runner"))).not.toContain(
       "A runner built from the repository does the same."
     )
@@ -261,8 +276,11 @@ describe("runner.mdx and the runner's README (K41 to K47)", () => {
 })
 
 describe("the CLI's README and the root README (K48, K2)", () => {
-  test("K48: four rows after settings/, railpack/ in its form before step 2", () => {
-    const cells = rowSpans(ON_29, "K48").slice(0, 8)
+  test("K48: four rows after settings/, railpack/ in its form after step 2", () => {
+    const cells = [
+      ...rowSpans(ON_29, "K48").slice(0, 7),
+      row(STEP_2, "K48", "Railpack and mise"),
+    ]
     const lines = read(CLI_README).split("\n")
     const at = lines.findIndex((line) => line.startsWith("| `settings/` |"))
     expect(at).toBeGreaterThan(-1)
@@ -271,16 +289,18 @@ describe("the CLI's README and the root README (K48, K2)", () => {
     for (let index = 0; index < cells.length; index += 2)
       wanted.push(shown(`| ${cells[index]} | ${cells[index + 1]} |`))
     expect(added).toEqual(wanted)
+    expect(shown(read(CLI_README))).not.toContain(rowSpans(ON_29, "K48")[7]!)
   })
 
-  test("K2 names the build plugin's floor in its second sentence", () => {
+  test("K2 names the build plugin's floor in its second sentence, then Railpack's step 2 sentence", () => {
     const k2 = row(PART_K, "K2", "Domains and health checks need")
     const second = k2.slice(
       k2.indexOf("Building needs"),
       k2.indexOf("Not built yet") - 1
     )
     const floor = row(ON_28, "K2", "Building needs")
-    shows(read(README), swap(k2, second, floor))
+    const railpack = row(STEP_2, "K2", "Railpack needs")
+    shows(read(README), swap(k2, second, `${floor} ${railpack}`))
   })
 })
 
@@ -349,7 +369,8 @@ describe("doctor.mdx, output.mdx, changing-settings.mdx, app.mdx and secrets.mdx
   test("doctor.mdx: K58, K59, and G34's form of 2026-11-28 for a server with no Docker", () => {
     const doctor = page("doctor")
     shows(doctor, row(ON_29, "K58", "For a server whose runner builds"))
-    shows(doctor, row(ON_29, "K59", "Piped, each of these rows"))
+    // K59's lead-in in its step 2 form, which names image_store.
+    shows(doctor, row(STEP_2, "K59", "Piped, each of these rows"))
     for (const span of rowSpans(ON_28, "G34"))
       expect(quoted(doctor)).toContain(span)
   })

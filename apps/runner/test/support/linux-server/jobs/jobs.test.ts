@@ -266,12 +266,14 @@ describe("modes.ts", () => {
 
   test("L18 asserts from its first run (quickstart.md, phase 0, item 3), and each check its task turned to assert; the rest record", () => {
     // T158: L2. T159: L3, L4 and L4b. T160: L5. T161: L6 and L7. T162: L8, L9 and L10. T163: L17. T164: L1. T165: L11.
-    // T168 to T170: B4's proof part. T173: B1's Dockerfile part and B4's ARM64 part. T171: B5. T166: B2 and B3.
+    // T168 to T170: B4's proof part. T173: B1's Dockerfile part and B4's ARM64 part. T171: B5. T166: B2 and B3. T174: B6.
     const asserting = ["L1", "L2", "L3", "L4", "L4b", "L5", "L6", "L7", "L8"]
     asserting.push("L9", "L10", "L11", "L17", "L18", "B1", "B2", "B3", "B4")
-    asserting.push("B5")
+    asserting.push("B5", "B6")
     // Step 1b (T205): L12 to L15 through the runner; L16 stays a record.
     asserting.push("L12", "L13", "L14", "L15")
+    // Step 2 (T246): R1 to R9 and R16; R10 stays a record, and R6 is the pin tool's step (T214).
+    asserting.push("R1", "R2", "R3", "R4", "R5", "R7", "R8", "R9", "R16")
     for (const id of CHECK_IDS)
       expect({ id, mode: MODES[id].mode }).toEqual({
         id,

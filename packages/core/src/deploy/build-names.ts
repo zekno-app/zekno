@@ -24,9 +24,13 @@ const BUILDER_OWN =
 /**
  * Names Railpack and mise read as instructions to themselves, in any case
  * (CO6; pick 3 of 2026-12-01, the safe direction: remembered, not shown by a
- * check, since R7 did not look). Never a Railpack build's argument.
+ * check, since R7 did not look), and names starting `XDG_`, which tell mise
+ * where its own configuration is: Railpack runs `mise --version` with its
+ * own environment (its `core/mise/install.go` at v0.44.0), and no check
+ * shows whether `railpack prepare --env` reaches it (security review part
+ * 3, S3-3, the same safe direction). Never a Railpack build's argument.
  */
-const RAILPACK_OWN = /^(?:RAILPACK_|MISE_)/i
+const RAILPACK_OWN = /^(?:RAILPACK_|MISE_|XDG_)/i
 
 /** The credentials the builder hands to a fetch of git or HTTP sources (CO6, FR-037b). */
 const CREDENTIAL =
@@ -46,7 +50,8 @@ export function isCredentialName(name: string): boolean {
  * today's reserved names (`isReservedSecretName`), the names the builder
  * reads as its own, in any case, and for a Railpack build also every
  * credential name, since its variables reach the build as build secrets,
- * and every name starting `RAILPACK_` or `MISE_`, in any case (pick 3). A
+ * and every name starting `RAILPACK_`, `MISE_` or `XDG_`, in any case (pick
+ * 3; security review part 3, S3-3). A
  * Dockerfile build may still be given those. zekno stops a Railpack build
  * whose service has such a variable before signing (I37), and the signed
  * schema refuses one in a Railpack build's `args`.

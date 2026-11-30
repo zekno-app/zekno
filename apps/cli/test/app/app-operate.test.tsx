@@ -5,6 +5,7 @@ import { join } from "node:path"
 
 import { waitFor } from "../../../runner/test/support/helpers"
 import { AppView, createStore } from "../../src/app/app"
+import { J10_RAILPACK } from "../../src/app/build-words"
 import { COMPOSE_FILE } from "../../src/app/effects/deploys"
 import { createEffects, type Effects } from "../../src/app/effects/effects"
 import { loadStart } from "../../src/app/effects/profile"
@@ -1537,17 +1538,13 @@ describe("operating against a real runner", () => {
     ).toBe(COMPOSE_V2)
   })
 
-  test("with no compose.yaml in a folder that is not linked, d says so and names zekno link; nothing is signed", async () => {
+  test("with no compose.yaml and no Dockerfile in a folder that is not linked, d says J10's step-2 form: zekno deploy sets it up; nothing is signed", async () => {
     const { m, app } = await onHome(undefined, { linked: false })
     writeFileSync(join(m.project, "other.yaml"), COMPOSE_V1)
     rmSync(join(m.project, "compose.yaml"))
     app.type("d")
     await app.until(() => app.state.notice !== undefined, "a line")
-    expect(app.state.notice?.tone).toBe("error")
-    expect(app.state.notice?.text).toContain("There is no compose.yaml in ")
-    expect(app.state.notice?.text).toContain(
-      "and no zekno.json names another. Run zekno link -f <file> here to name one."
-    )
+    expect(app.state.notice).toEqual({ tone: "error", text: J10_RAILPACK })
     expect(app.state.deploy).toBeUndefined()
     expect(m.docker.calls()).toHaveLength(1)
   })

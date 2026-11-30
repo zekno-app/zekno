@@ -5,8 +5,10 @@
  * lines.md's example values (Railpack 0.43.1, a file of 24 MB; mise
  * 2026.11.12, 38 MB; the service web) and pinned word for word against its
  * row, read from lines.md itself; a refusal's first sentence fits one line
- * of 100 columns beside its mark; every stop is exit status 1, and a form
- * no row gives says its id.
+ * of 100 columns beside its mark; every stop is exit status 1. The forms
+ * group C of that section wrote (T243 to T245): I24 with no reason and for
+ * a Railpack that could not be started, I25 at a first deploy and for a
+ * plan that names no image, I40, and I7 from Railpack's info file.
  */
 import { describe, expect, test } from "bun:test"
 
@@ -26,9 +28,11 @@ import {
   I33,
   I34,
   I35,
+  I40,
   I5,
   I6,
   I7_RUNNING,
+  I7Found,
 } from "../../src/railpack/words"
 import { pins, pinsRefusal } from "../support/build-rows"
 import { pinsIn, pinsRefusalIn } from "../support/build-rows-sections"
@@ -75,10 +79,47 @@ describe("the run and mise's folder (T237)", () => {
     pinsIn(STEP_2, "I7", I7_RUNNING)
   })
 
+  test("I7, what Railpack found, in each form of the info file's fields (2026-12-01)", () => {
+    const said = (found: ReturnType<typeof I7Found>) =>
+      `✔ ${found.text}${found.detail === undefined ? "" : `  ${found.detail}`}`
+    const node = { language: "node" } as const
+    for (const info of [
+      { ...node, version: "22.23.5", tool: "npm" },
+      { ...node, version: "22.23.5" },
+      node,
+      { ...node, tool: "npm" },
+      { language: null },
+    ] as const)
+      pinsIn(STEP_2, "I7", said(I7Found(info)))
+    // The first form is the approved row's, at a terminal and with no terminal alike.
+    pins("I7", said(I7Found({ ...node, version: "22.23.5", tool: "npm" })))
+    expect(I7Found({ ...node, tool: "npm" })).toEqual({
+      text: "Railpack found a Node app",
+    })
+  })
+
   test("I24 with Railpack's reason, with a service and at a first deploy", () => {
     const reason = "no start command was found"
     pinsRefusal("I24", I24({ id: "I24", service: "web", reason })!)
     pinsRefusal("I24", I24({ id: "I24", service: null, reason })!)
+  })
+
+  test("I24 with no reason, with a service and at a first deploy, and for a Railpack that could not be started (2026-12-01)", () => {
+    for (const service of ["web", null])
+      pinsRefusalIn(STEP_2, "I24", I24({ id: "I24", service, reason: "" })!)
+    for (const service of ["web", null])
+      pinsRefusalIn(
+        STEP_2,
+        "I24",
+        I24({ id: "I24", service, reason: "", unstarted: "0.43.1" })!
+      )
+    expect(
+      I24({ id: "I24", service: "web", reason: "", unstarted: "" })
+    ).toBeUndefined()
+  })
+
+  test("I40, an entry of mise's folder zekno cannot clear", () => {
+    pinsRefusalIn(STEP_2, "I40", I40)
   })
 
   test("I32 in its three forms, each path as zekno fixes it", () => {
@@ -141,6 +182,34 @@ describe("the plan (T238)", () => {
       I25({ id: "I25", service: "web", form: "size" })!
     )
   })
+
+  test("I25 at a first deploy, where no service is named yet, in its three forms (2026-12-01)", () => {
+    pinsRefusalIn(
+      STEP_2,
+      "I25",
+      I25({
+        id: "I25",
+        service: null,
+        form: "image",
+        image: "ghcr.io/acme/base:1",
+      })
+    )
+    pinsRefusalIn(
+      STEP_2,
+      "I25",
+      I25({ id: "I25", service: null, form: "unreadable" })
+    )
+    pinsRefusalIn(
+      STEP_2,
+      "I25",
+      I25({ id: "I25", service: null, form: "size" })
+    )
+  })
+
+  test("I25 for a plan that names no image, with a service and at a first deploy (2026-12-01)", () => {
+    for (const service of ["web", null])
+      pinsRefusalIn(STEP_2, "I25", I25({ id: "I25", service, form: "none" }))
+  })
 })
 
 describe("every line", () => {
@@ -157,6 +226,11 @@ describe("every line", () => {
     { id: "I33", gone: true },
     { id: "I34", terminal: false },
     { id: "I35", service: null, seconds: 120 },
+    { id: "I24", service: null, reason: "" },
+    { id: "I24", service: "web", reason: "", unstarted: "0.43.1" },
+    { id: "I25", service: null, form: "unreadable" },
+    { id: "I25", service: "web", form: "none" },
+    { id: "I40" },
   ]
 
   test("keeps the habits, and a stop's first sentence fits one line of 100 columns", () => {
@@ -171,29 +245,22 @@ describe("every line", () => {
     }
   })
 
-  test("the stops are exactly I20, I21, I24, I25, I32, I33 and I35", () => {
-    expect(lines.map((line) => line.id).filter(isRailpackStop)).toEqual([
-      "I20",
-      "I21",
-      "I24",
-      "I25",
-      "I32",
-      "I33",
-      "I35",
-    ])
+  test("the stops are exactly I20, I21, I24, I25, I32, I33, I35 and I40", () => {
+    expect([
+      ...new Set(lines.map((line) => line.id).filter(isRailpackStop)),
+    ]).toEqual(["I20", "I21", "I24", "I25", "I32", "I33", "I35", "I40"])
     const stop = new RailpackStop({ id: "I33", gone: false })
     expect(stop.message).toBe(I33({ id: "I33", gone: false }))
   })
 
-  test("a form no row gives says its id: I24 with no reason, I25 at a first deploy or naming no image", () => {
-    expect(railpackLineText({ id: "I24", service: "web", reason: "" })).toBe(
-      "I24"
-    )
+  test("a form no row gives says its id: I24 for a Railpack that could not be started, with no version given", () => {
     expect(
-      railpackLineText({ id: "I25", service: null, form: "unreadable" })
-    ).toBe("I25")
-    expect(railpackLineText({ id: "I25", service: "web", form: "none" })).toBe(
-      "I25"
-    )
+      railpackLineText({
+        id: "I24",
+        service: "web",
+        reason: "",
+        unstarted: "",
+      })
+    ).toBe("I24")
   })
 })

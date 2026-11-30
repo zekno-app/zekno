@@ -4,10 +4,10 @@
  * I and its section "Written on 2026-12-01, step 2"; tasks T236 to T238),
  * each by its row with the values its sentence needs: fetching and keeping
  * Railpack and mise (I5, I6, I17, I20, I21), the run (I7's spinner, I24,
- * I35), mise's folder around it (I32 to I34) and the plan (I25). What each
- * says is words.ts's; a form no row gives says its id (FR-092), as
- * shared/build-lines.ts does for its rows, so a logic test still finds
- * which line is said.
+ * I35), mise's folder around it (I32 to I34, I40) and the plan (I25). What
+ * each says is words.ts's (T243 to T245); a form no row gives says its id
+ * (FR-092), as shared/build-lines.ts does for its rows, so a logic test
+ * still finds which line is said.
  *
  * A stop is a `RailpackStop`: exit status 1, nothing signed (CL11). The
  * rest are said while the run goes on. These rows are not in
@@ -46,14 +46,18 @@ interface RailpackLineValues {
   I20: { program: Program; version: string }
   /** The fetch failed: no answer, another status, a redirect not allowed, or its time limit. */
   I21: { program: Program; version: string }
-  /** Railpack made no plan: its reason, cleaned, after the colon. */
-  I24: Of & { reason: string }
+  /**
+   * Railpack made no plan: its reason, cleaned, after the colon, empty when
+   * it gave none; `unstarted`, the pin's version, when the kept Railpack
+   * could not be started at all.
+   */
+  I24: Of & { reason: string; unstarted?: string }
   /**
    * The plan cannot be signed: `image`, an image of its four image fields
    * the pin has no digest for (cleaned); `unreadable`, core reads it as
    * `"unreadable"` or it is no JSON; `size`, in one form it is over
    * `LIMITS.planBytes`, or it was over 1 MiB as written; `none`, it names no
-   * image, which a build entry needs (no row gives words for it).
+   * image, which a build entry needs.
    */
   I25: Of &
     (
@@ -70,6 +74,8 @@ interface RailpackLineValues {
   I34: { terminal: boolean }
   /** Railpack cut at its time limit, in whole seconds. */
   I35: Of & { seconds: number }
+  /** An entry of mise's folder zekno cannot remove before the run. */
+  I40: Fixed
 }
 
 /** The id of a row of design/lines.md that Railpack's logic says. */
@@ -95,6 +101,7 @@ const STOPS = [
   "I32",
   "I33",
   "I35",
+  "I40",
 ] as const satisfies readonly RailpackLineId[]
 
 /** The ids a `RailpackStop` holds. */

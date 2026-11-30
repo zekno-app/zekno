@@ -26,11 +26,14 @@ const CHECK_MARK = {
  * "zekno doctor"): the mark in its colour, a space, the label, and the detail
  * from column 17, which goes on in its own column when it is wider than the
  * window; the next step dim under it, from column 17. A check not checked is
- * `–`, two spaces, its label, and `not checked`, the mark and the words dim.
+ * `–`, two spaces, its label, and `not checked`, the mark and the words dim;
+ * one with words of its own says them in place of `not checked`, with its
+ * next step dim under it (specs/016-build-from-source, G40: `– Railpack
+ * not fetched on this machine`).
  */
 function CheckRow({ check, columns }: { check: CheckLine; columns: number }) {
   if (check.result === "not checked") {
-    return (
+    const row = (
       <Box width={columns}>
         <Box width={CHECK_DETAIL} flexShrink={0}>
           <Text>
@@ -39,7 +42,21 @@ function CheckRow({ check, columns }: { check: CheckLine; columns: number }) {
             {check.label}
           </Text>
         </Box>
-        <Text dimColor>not checked</Text>
+        <Text dimColor>
+          {check.detail === "" ? "not checked" : check.detail}
+        </Text>
+      </Box>
+    )
+    if (check.next === undefined) return row
+    return (
+      <Box flexDirection="column" width={columns}>
+        {row}
+        <Box paddingLeft={CHECK_DETAIL}>
+          <Wrapped
+            pieces={[{ text: withoutBackticks(check.next), dim: true }]}
+            columns={columns - CHECK_DETAIL}
+          />
+        </Box>
       </Box>
     )
   }

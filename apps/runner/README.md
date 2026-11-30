@@ -38,7 +38,7 @@ requests of a session only: given as a command, each prints the usage, with exit
 
 Runner 0.1.0 speaks protocol 2. Runner 0.1.1, the first release that speaks protocol 3 or later,
 speaks protocol 5 and answers `version` with `{"version":"0.1.1","protocol":5}`. A runner built
-from this repository is version 0.1.2-dev.1 and speaks protocol 6. Protocol 5 adds a limit of 30
+from this repository is version 0.1.2-dev.2 and speaks protocol 7. Protocol 5 adds a limit of 30
 minutes on `docker compose up` ([RN3](../../specs/015-domains-https/contracts/runner.md)).
 
 Protocol 3 means the runner carries out deploy format 2, `zekno.deploy.v2`: each deploy names the
@@ -48,10 +48,10 @@ records it lacks. It answers two more requests in a session, `deploy` and `recor
 no network port and makes no connection of its own.
 
 Deploy format 2 also has fields for a command to run before a deploy. The runner does not carry it
-out, and refuses a deploy that uses it. It builds from source from protocol 6 (with a Dockerfile).
-It takes a deploy in deploy format 1, through `apply`, only for the apps it held before it was
-updated that have had no deploy in format 2 since (see [What it refuses](#what-it-refuses)). The
-checks of format 2, in their order, are [`specs/014-deploy-v2/contracts/runner-checks.md`](../../specs/014-deploy-v2/contracts/runner-checks.md).
+out, and refuses a deploy that uses it. It builds from source from protocol 6 (with a Dockerfile)
+and protocol 7 (with Railpack). It takes a deploy in deploy format 1, through `apply`, only for
+the apps it held before it was updated that have had no deploy in format 2 since (see
+[What it refuses](#what-it-refuses)). The checks of format 2, in their order, are [`specs/014-deploy-v2/contracts/runner-checks.md`](../../specs/014-deploy-v2/contracts/runner-checks.md).
 
 ### Protocol 4
 
@@ -87,6 +87,12 @@ code against the signature, then builds the image with the server's own Docker (
 [Building from source](https://www.zekno.dev/docs/building)). A deploy can end with one more
 outcome, after its number is used: `build_failed`, with its reason. It also gives a build the
 secrets its settings name.
+
+### Protocol 7
+
+Protocol 7 means the runner also builds with Railpack, from the plan signed with the deploy, with
+the Railpack image whose digest is signed. It refuses a Railpack build before its number is used
+when the server's Docker does not use the containerd image store.
 
 ### `session`
 

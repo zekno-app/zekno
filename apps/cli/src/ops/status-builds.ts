@@ -153,8 +153,9 @@ const eachService = (services: readonly string[]): readonly string[] =>
 
 /**
  * The lines under one built app (G28 to G30, G48), from the runner's answer
- * and this machine's history. Only Dockerfile records are said in step 1
- * (G31, Railpack's, is step 2's). G30 only when the latest build failed
+ * and this machine's history; a Railpack build's record in G31's form (step
+ * 2, T243): G28 with its Railpack version, G29 with Railpack's image. G30
+ * only when the latest build failed
  * after the deploy that runs: an older failure is not the latest. G48 only
  * for a deploy after the one that runs, or with none running.
  */
@@ -166,18 +167,16 @@ export function appBuildLines(input: {
 }): AppBuildLines {
   const { server, app, answer } = input
   const served = servicesOf(input.team, server, app)
-  const dockerfile = answer.records.filter(
-    (record): record is BuildRecord & { builder: "dockerfile" } =>
-      record.builder === "dockerfile"
-  )
+  const records = answer.records
   const deploy = answer.running ?? 0
-  const builds = dockerfile.map((record): BuiltLines => ({
+  const builds = records.map((record): BuiltLines => ({
     deploy,
     services: (served.byKey.get(record.key) ?? []).map((service) => ({
       id: "G28",
       service,
       built: record.built,
       builder: record.builder,
+      ...(record.railpack === null ? {} : { railpack: record.railpack }),
     })),
     record: { id: "G29", server: server.name, record },
   }))
@@ -204,7 +203,7 @@ export function appBuildLines(input: {
       : null
   const clean = sanitize(app)
   const plain = [
-    ...dockerfile.flatMap((record) =>
+    ...records.flatMap((record) =>
       eachService(served.byKey.get(record.key) ?? []).map((service) =>
         G32Built({
           app: clean,

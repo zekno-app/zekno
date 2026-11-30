@@ -5,8 +5,9 @@
  * that built adds. A deploy whose build failed says so in the list (J13),
  * where `appDetails` shows it as one that did not start (CL7, "The answer");
  * and the services of a deploy that built are named with the Dockerfile each
- * build was made with (J14), in place of the reserved image names its
- * Compose text holds. A deploy that built nothing reads as before.
+ * build was made with (J14), or with `Railpack`, as G12 words a Railpack
+ * build's source (security review S3-17), in place of the reserved image
+ * names its Compose text holds. A deploy that built nothing reads as before.
  *
  * Everything is read from under each deploy's signature, as `appDetails`
  * reads it; only the outcome is the history file's word. Only the profile's
@@ -15,6 +16,7 @@
 import type { Team } from "../../cli/context"
 import type { Server } from "../../profile/profile"
 import { sanitize } from "../../server/sanitize"
+import { builderShown } from "../../settings/build-words"
 import type { HistoryBuild, HistoryDeploy } from "../../shared/history"
 import {
   appDetails,
@@ -30,8 +32,8 @@ const nameIn = (shown: string): string => shown.split(" (")[0]!
 
 /**
  * J14: each service of a deploy that built, in its Compose text's order: a
- * service built with a Dockerfile named once with the other services of its
- * build, `web, worker (built with Dockerfile)`; any other as
+ * built service named once with the other services of its build, `web,
+ * worker (built with Dockerfile)`, or `(built with Railpack)`; any other as
  * `composeServices` names it. Undefined for a deploy that built nothing.
  */
 export function servicesBuilt(
@@ -47,14 +49,22 @@ export function servicesBuilt(
   for (const each of composeServices(deploy.compose)) {
     const build = by.get(nameIn(each))
     const { builder } = build?.build ?? {}
-    if (build === undefined || builder?.name !== "dockerfile") {
+    if (
+      build === undefined ||
+      (builder?.name !== "dockerfile" && builder?.name !== "railpack")
+    ) {
       shown.push(each)
       continue
     }
     if (named.has(build)) continue
     named.add(build)
     shown.push(
-      builtWith(build.services.map(sanitize), sanitize(builder.dockerfile))
+      builtWith(
+        build.services.map(sanitize),
+        builder.name === "railpack"
+          ? builderShown("railpack")
+          : sanitize(builder.dockerfile)
+      )
     )
   }
   return shown

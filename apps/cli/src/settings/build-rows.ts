@@ -12,6 +12,9 @@
  * row's label, and a setting not set, are its row's words (G1 to G8;
  * settings/build-words.ts; tasks T146). Only the settings
  * that are set, or marked, for `zekno settings`; every row for the screen.
+ * Step 2: a Railpack build reads no Dockerfile, so its `dockerfile` and
+ * `stage` rows are drawn only when its file sets them (which stops its
+ * deploy, I36): lines.md draws no row for them of a Railpack build.
  *
  * "Changed, not deployed" compares each build setting, as it takes effect
  * (a setting left out as its default), with the build the latest accepted
@@ -57,6 +60,12 @@ const text = (value: string | undefined): Shown | undefined =>
 /** The build secrets as compared with the build signed, which holds them sorted (core.md CO1): their order is not signed. */
 const secretsCompared = (secrets: readonly string[] | undefined): string =>
   [...(secrets ?? [])].sort().join(",")
+
+/** The rows a Railpack build has no use for, drawn only when its file sets them (step 2). */
+const DOCKERFILE_ONLY: ReadonlySet<BuildSettingName> = new Set([
+  "dockerfile",
+  "stage",
+])
 
 /** The rows in their order: G1 and G8 under Source, G2 to G7 under Build. */
 const PARTS: readonly Part[] = [
@@ -152,6 +161,12 @@ export function buildRows(
   const [name, settings] = service
   return PARTS.flatMap((part) => {
     const now = part.shown(settings)
+    if (
+      settings.build?.builder === "railpack" &&
+      DOCKERFILE_ONLY.has(part.key) &&
+      now === undefined
+    )
+      return []
     const mark = markOf(part, deployed, name, settings)
     if (!every && now === undefined && mark.changed === undefined) return []
     const words = BUILD_SETTING_WORDS[part.key]

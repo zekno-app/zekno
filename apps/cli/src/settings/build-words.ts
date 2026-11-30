@@ -10,7 +10,9 @@
  * section's rows, change lines and refusals (G1 to G8, G10, G12, G13,
  * G16 to G20; G7 and G18's step-1b form, T200), and the notes of `zekno
  * settings compose` (G22, T153; its step-1b note, T204). Step 1b's faults
- * of the build secrets: C31 read from the file, H14 at `set` (T203). Each
+ * of the build secrets: C31 read from the file, H14 at `set` (T203). Step
+ * 2's refusals of `set` for a Railpack build: G21, G49, H16 and I38 (T243,
+ * T245), and G20's step-2 builder rule. Each
  * sentence is its row's, word for word, filled in with real values;
  * test/settings/build-words.test.ts, build-setting-words.test.ts,
  * build-compose-words.test.ts and test/shared/build-secrets-words.test.ts
@@ -22,6 +24,7 @@
  */
 import type { LineOf } from "../shared/build-lines"
 import { andList, NOTHING_SIGNED, refusal } from "../shared/build-words"
+import { railpackOwnName } from "../shared/build-words-step2"
 import { limitWords } from "../shared/start-limit"
 import type { BuildSettingName } from "./build-faults"
 import { DEFAULT_DOCKERFILE, DEFAULT_TIMEOUT } from "./build-shape"
@@ -358,14 +361,15 @@ export const G18 =
 
 /**
  * G20 in CS7's form, `That is not …` then the rule, for each value `set`
- * refuses in step 1; `railpack` in F5's words; an image under
+ * refuses; the builder in its step-2 rule, since `railpack` is one (T243);
+ * `railpack` in F5's words, which a zekno of step 1 said; an image under
  * `zekno.invalid`, its rule in C29's words (written after the approval of
  * 2026-11-27, T153).
  */
 export function G20({ refused }: LineOf<"G20">): string | undefined {
   switch (refused) {
     case "builder":
-      return "That is not a builder. Use dockerfile."
+      return "That is not a builder. Use dockerfile or railpack."
     case "railpack":
       return "This version of zekno does not know the builder railpack. Update zekno to use it."
     case "dockerfile":
@@ -408,3 +412,30 @@ export function G22({ service, server, made }: LineOf<"G22">): string {
       return `${service}'s image name is made at deploy, from Railpack's plan.`
   }
 }
+
+// Step 2: what `zekno settings set` refuses of a Railpack build, in CS17's form (T243, T245), exit status 2.
+
+/** G21: `set <svc>.build-network none` on a Railpack build. */
+export const G21 = ({ service }: LineOf<"G21">): string =>
+  CS17(
+    `${service}, build.network`,
+    "a Railpack build downloads its tools, so it needs the internet."
+  )
+
+/** G49: `set <svc>.dockerfile` or `.stage` on a Railpack build, in G16's and G17's pattern (2026-12-01). */
+export const G49 = ({ service, setting }: LineOf<"G49">): string =>
+  CS17(
+    `${service}, build.${setting}`,
+    `a Railpack build reads no Dockerfile. To build ${service} with one, run \`zekno settings set ${service}.builder dockerfile\` first.`
+  )
+
+/** H16: `set <svc>.build-secrets` on a Railpack build. */
+export const H16 = ({ service }: LineOf<"H16">): string =>
+  CS17(
+    `${service}, build.secrets`,
+    "a Railpack build cannot read a secret in this version of zekno."
+  )
+
+/** I38: a plain variable named `RAILPACK_…` or `MISE_…` set on a Railpack service, in H11's pattern (pick 3). */
+export const I38 = ({ name }: LineOf<"I38">): string =>
+  refusal(railpackOwnName(name), "Set it under another name.")

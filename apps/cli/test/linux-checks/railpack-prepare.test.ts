@@ -1,10 +1,14 @@
 /**
- * Check R16 in record mode (specs/016-build-from-source, T218; plan item 26;
- * contracts/cli.md CL10, "What the run starts, writes and reaches";
- * quickstart.md, step 2, "GitHub and Mac (R16, item 26)"): what `railpack
- * prepare` at the pinned version starts, writes and reaches. It runs as
- * CL10 writes the run until `src/railpack/run.ts` exists
- * (`support/railpack/prepare-run.ts`), on the fixture `node-railpack` and on
+ * Check R16 (specs/016-build-from-source, T218, and T246 on its Linux side;
+ * plan item 26; contracts/cli.md CL10, "What the run starts, writes and
+ * reaches"; quickstart.md, step 2, "GitHub and Mac (R16, item 26)"): what
+ * `railpack prepare` at the pinned version starts, writes and reaches. On
+ * the Linux side it runs as zekno of step 2 runs it, with
+ * `src/railpack/run.ts`'s arguments and environment and zekno's checked
+ * mise placed first (pick 1), and asserts after its record lines that what
+ * it started, changed and asked is what T221 recorded
+ * (`support/railpack/r16-record.ts`), so a new one fails; the macOS side
+ * stays a record. It runs on the fixture `node-railpack` and on
  * a hostile app written at run time (`support/railpack/hostile-app.ts`:
  * `mise.toml` with an `exec` template and `_.source`, `.tool-versions`,
  * `railpack.json` with commands). Railpack is the pinned program from the
@@ -33,7 +37,7 @@
  * holds nothing, a watcher that did not start, a command in the stand-in
  * that failed.
  */
-import { describe, test } from "bun:test"
+import { describe, expect, test } from "bun:test"
 import { randomBytes } from "node:crypto"
 import {
   existsSync,
@@ -63,9 +67,11 @@ import {
   ARCHIVES_VARIABLE,
   archivesFolder,
   committedPin,
+  keptMise,
   keptProgram,
   linuxSystem,
 } from "../support/railpack/kept-program"
+import { r16Faults } from "../support/railpack/r16-record"
 import {
   macSeen,
   namesFrom,
@@ -201,7 +207,7 @@ describe.skipIf(!linux || !open.ready)(
   "R16, the Linux side: railpack prepare under strace in the stand-in",
   () => {
     test(
-      "records the programs it starts, the names it changes outside its folders and the hosts it reaches, for node-railpack and a hostile app",
+      "as zekno runs it, with its mise placed: the programs it starts, the names it changes outside its folders and the hosts it asks are T221's record, for node-railpack and a hostile app",
       async () => {
         if (!open.ready) return
         const folder = folderOrFail("Linux side")
@@ -215,13 +221,16 @@ describe.skipIf(!linux || !open.ready)(
           (await open.inStandIn(["uname", "-m"])).stdout
         )
         const program = await keptProgram(folder, system)
+        const mise = await keptMise(folder, system)
         const hex = randomBytes(4).toString("hex")
+        const faults: string[] = []
         for (const app of apps(hex)) {
           const made = await prepareTraced(
             open.inStandIn,
             program.bytes,
             app.files,
-            app.markers.map((marker) => marker.path)
+            app.markers.map((marker) => marker.path),
+            { version: mise.version, bytes: mise.bytes }
           )
           const trace = readTrace(made.trace, made.home)
           if (trace.programs.length === 0)
@@ -248,7 +257,22 @@ describe.skipIf(!linux || !open.ready)(
             shorten,
             true
           )
+          const run = {
+            root: made.root,
+            mise: mise.version,
+            written: made.written,
+          }
+          for (const fault of r16Faults(trace, run))
+            faults.push(`${app.name}: ${shorten(fault)}`)
+          if (made.plan === undefined)
+            faults.push(`${app.name}: no plan (exit ${made.code})`)
+          else if (
+            app.name === FIXTURE &&
+            Buffer.compare(made.plan, committed) !== 0
+          )
+            faults.push(`${app.name}: ${planWords(made.plan, app)}`)
         }
+        expect(faults).toEqual([])
       },
       15 * MINUTE
     )

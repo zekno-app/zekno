@@ -5,7 +5,7 @@
  * stage, H16 for a build secret, and I38 for a plain variable named
  * `RAILPACK_…` or `MISE_…`, in any case (pick 3). What a file already holds
  * is read, and stops the deploy instead (I36, H15, I37). build-values.ts and
- * change.ts ask here; the words are T243's and T245's.
+ * change.ts ask here; the words are settings/build-words.ts's (T243, T245).
  */
 import { sanitize } from "../server/sanitize"
 import type { LineOf } from "../shared/build-lines"

@@ -1,340 +1,190 @@
 /**
- * Checks R1 and R5, and R2's build on Linux, in record mode
- * (specs/016-build-from-source, T219; FR-049, FR-049a, FR-089a;
- * contracts/runner.md RB8; research/map-checks.md part 7; quickstart.md,
- * step 2, US6). They run only in the Linux stand-in `gate.ts` names; without
- * ZEKNO_LINUX_SERVER the file prints its one skip line. Each asks `jobs.ts`
- * whether it runs on this leg: job `checks` at the floor, on both stores.
- * They assert nothing about Docker or Railpack: each prints its record line,
- * `<id> <engine> <store>: ...`, and fails only on its own fault.
+ * Checks R1 and R5 through the runner of step 2, and R2's build on Linux,
+ * asserting (specs/016-build-from-source, T246 after T219 and T221; FR-049,
+ * FR-049a, FR-089a; contracts/runner.md RB4, RB5, RB8; research/step2-
+ * decisions.md, picks 4, 5, 6 and 7; quickstart.md, step 2, US6). They run
+ * only in the Linux stand-in `gate.ts` names; without ZEKNO_LINUX_SERVER the
+ * file prints its one skip line. Each asks `jobs.ts` whether it runs on this
+ * leg: job `checks` at the floor, on both stores. Each prints its record
+ * line, `<id> <engine> <store>: ...`, then asserts; a failure says what was
+ * seen.
  *
- * The runner does not build with Railpack yet, so the builder is driven
- * here with RB8's list and environment as the contract writes them
- * (`railpack-frontend/rb8.ts`): the pinned frontend by its digest from
- * `apps/cli/src/railpack/railpack-release.json` (T216), and core's
- * `secretsHash` of a build with no variable (`railpack-frontend/session.ts`).
- * The fixture is `node-railpack` (T217). Nothing here runs `railpack
- * prepare` (R3 and R16 do).
+ * On the overlay2 store every Railpack build of T221 failed at once
+ * (`mergeop`, only with the containerd image store), so there the runner
+ * refuses a Railpack build before the number (`no_containerd_store`, pick
+ * 7), and R1 and R5 assert that refusal where they assert a build.
  *
- * - R2: `plan.macos.json`, the plan made on the Mac, byte for byte (its
- *   images by tag), built on this stand-in's processor: whether it built,
- *   whether the app answers on 8080, what the build left in the work
- *   folder, and whether the folder is gone after `rm -rf`, as RB8 removes it.
- * - R1: the same plan as zekno will sign it, each image by digest
- *   (`pinnedPlan`): the same records. Then a copy whose code folder also
- *   holds a `.dockerignore` naming `server.js`, and deny-all
- *   `Dockerfile.rego` and `plan.json.rego`, beside the empty
- *   `plan/plan.json.dockerignore`: whether either was applied (FR-049). When
- *   that copy does not build, one with the `.dockerignore` alone says
- *   whether the `.dockerignore` was.
- * - R5, images (FR-049a; CO15): a plan with an image in each field that can
- *   hold one (`plans.ts`), each a repository of the check's registry, and a
- *   plan with one unknown key that holds an image; each built with its
- *   images by tag, and with every image by digest (the form zekno signs,
- *   from another marker image, so nothing comes from the cache): whether it
- *   built, and which repositories the registry was asked for. Without the
- *   runner nothing is signed here: what the runner refuses is T246's.
- * - R5, `.git` (RB8, "Environment"): a `.git` in the code folder, the work
- *   folder and the folder above it, each naming `core.fsmonitor` and
- *   `core.hooksPath` programs that write a mark (`git-programs.ts`), built
- *   with RB8's environment under strace: whether a program of a `.git` ran,
- *   and whether the client started `git`. Two controls, so a record of
- *   nothing means nothing ran: the same build with buildx's git facts at
- *   their defaults (BUILDX_GIT_INFO and BUILDX_GIT_LABELS unset), and `git
- *   status` run by the check itself in that build's code folder.
+ * - R2 (the builder itself, `railpack-frontend/`): `plan.macos.json`, the
+ *   plan made on the Mac, byte for byte (its images by tag), built with
+ *   RB8's list and the pinned frontend: on containerd it builds, its image
+ *   holds `/app/server.js` and answers `node-railpack` on 8080, and the work
+ *   folder is gone after `rm -rf`; on overlay2 it fails with the builder's
+ *   own error as T221 recorded it.
+ * - R1 (through the runner, `railpack-runner/`): the fixture's code and the
+ *   committed plan with its images by the pin's digests, as zekno signs it,
+ *   deployed: deploy 1 started, the app answers on 8080, its image holds
+ *   `/app/server.js`, and the runner's work folders' parent is empty after.
+ *   Then a copy whose code folder holds a `.dockerignore` naming
+ *   `server.js` and deny-all `Dockerfile.rego` and `plan.json.rego`: the
+ *   same (FR-049, pick 6).
+ * - R5, images (CO15, pick 4): the plan with an image in each field R5 saw
+ *   pulled, signed with the plan's own images only, and the plan with one
+ *   unknown key: each refused `pack_mismatch` before the number on
+ *   containerd.
+ * - R5, `.git` (RB8 "Environment", pick 5): a deploy whose pack holds a
+ *   `.git` naming the check's own programs as `core.fsmonitor` and
+ *   `core.hooksPath`, its session under strace: no program of the `.git`
+ *   ran, and no `git` was started by the runner or any program it started;
+ *   on containerd the trace shows the build's client, so it saw the build.
  *
- * Every command runs in the stand-in. Each part removes, by name, also
- * after a failure, the images and container it made, its marker images,
- * the registry, its build records and its folders; after the last part,
- * the Railpack images the builds put in the image store that were not
- * there before. BuildKit's cache stays until the stand-in goes, as for
- * every check.
+ * Every command runs in the stand-in. Each part removes what it and the
+ * runner made, by name, also after a failure, and the Railpack images its
+ * builds pulled; BuildKit's cache records the runner's builds made go too.
  */
-import { afterAll, beforeAll, describe, test } from "bun:test"
+import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+import { readFileSync } from "node:fs"
 
+import { file, type PackFile } from "../support/code-packs"
 import { gate } from "../support/linux-server/gate"
-import { firstLine } from "../support/linux-server/host/host-lists"
 import { runsHere } from "../support/linux-server/jobs/jobs"
-import { record } from "../support/linux-server/jobs/record"
-import {
-  type InStandIn,
-  rb7Command,
-  removeImages,
-} from "../support/linux-server/build-runs/rb7"
-import {
-  requestWords,
-  smallImage,
-  type SmallImage,
-  startRegistry,
-} from "../support/linux-server/build-runs/registry"
+import { legOf, record } from "../support/linux-server/jobs/record"
+import type { InStandIn } from "../support/linux-server/build-runs/rb7"
 import { DENY_ALL } from "../support/linux-server/checks/syntax-runner"
-import { ignoreFilesWords } from "../support/linux-server/railpack-frontend/app-answer"
 import {
-  gitFiles,
-  marksFile,
-  marksOf,
-  marksWords,
-  startedWords,
+  isGit,
+  startedPrograms,
 } from "../support/linux-server/railpack-frontend/git-programs"
 import {
   FIELDS,
-  type Field,
-  type Form,
-  FORMS,
-  markerRef,
+  fixtureCode,
+  loadPin,
+  PLAN_FILE,
+  pinnedPlan,
   planText,
-  REPOSITORIES,
-  UNKNOWN_KEY,
   withImageFields,
   withUnknownKey,
 } from "../support/linux-server/railpack-frontend/plans"
 import {
   builtWords,
   removeFolder,
-  type TreeFile,
   workFiles,
+  workWords,
 } from "../support/linux-server/railpack-frontend/rb8"
 import {
   appOf,
   build,
-  builtAndRun,
   cleanUp,
   closeSession,
-  HOME,
-  type Made,
   newMade,
   openSession,
   ROOT,
   type Session,
 } from "../support/linux-server/railpack-frontend/session"
+import {
+  MERGEOP_ERROR,
+  railpackOn,
+  refusalFaults,
+  resultWords,
+  startedFaults,
+} from "../support/linux-server/railpack-runner/expected"
+import {
+  gitPackFiles,
+  markScripts,
+  marksIn,
+  marksOf,
+  traceRunner,
+} from "../support/linux-server/railpack-runner/git-pack"
+import {
+  answerOf,
+  fileOf,
+  placeScripts,
+  storeSaid,
+  textOf,
+  unpackedNow,
+} from "../support/linux-server/railpack-runner/reads"
+import {
+  deployRailpack,
+  throughRailpack,
+} from "../support/linux-server/railpack-runner/world"
+import {
+  builtTags,
+  stateNow,
+} from "../support/linux-server/through-runner/calls"
+import { lastNumberOf } from "../support/linux-server/through-runner/places"
+import type { RunnerWorld } from "../support/linux-server/through-runner/world"
+import { imagesOf } from "../support/railpack-packs"
 
 const CHECKS = "R1, R2 and R5"
 const open = gate(CHECKS)
 const here = { R1: runsHere("R1"), R2: runsHere("R2"), R5: runsHere("R5") }
-const anyHere = here.R1 || here.R2 || here.R5
-if (anyHere && !open.ready) console.log(open.skip)
+if ((here.R1 || here.R2 || here.R5) && !open.ready) console.log(open.skip)
 
 const MINUTE = 60_000
-const GIT_FACTS = ["BUILDX_GIT_INFO", "BUILDX_GIT_LABELS"]
+const APP_ANSWER = "node-railpack\n"
+const APP_FILE = "/app/server.js"
+const store = () => legOf(process.env).store
 let session: Session | undefined
 
-type Observe = (run: InStandIn, s: Session, made: Made) => Promise<void>
+/** The fixture's code as the runner's pack holds it. */
+const code = (): PackFile[] =>
+  fixtureCode().map((one) => file(one.path, one.data))
 
-/** Runs one part, then removes what it made; a fault of either fails the part. */
-async function part(observe: Observe) {
-  if (!open.ready) return
-  if (session === undefined)
-    throw new Error(`${CHECKS}: the setup before the builds did not end`)
-  const made = newMade()
-  let failure: { error: unknown } | undefined
-  try {
-    await observe(open.inStandIn, session, made)
-  } catch (error) {
-    failure = { error }
-  }
-  const { left, records } = await cleanUp(open.inStandIn, made)
-  if (records.length > 0)
-    console.log(
-      `${CHECKS} could not remove the build records ${records.join(", ")}; they go with the stand-in`
-    )
-  if (failure !== undefined) throw failure.error
-  if (left.length > 0)
-    throw new Error(`${CHECKS} left in the stand-in: ${left.join("; ")}`)
-}
-
-const observeR2: Observe = async (run, s, made) => {
-  const words = await builtAndRun(run, s, made, "committed", s.committed)
-  record(
-    "R2",
-    `node-railpack/plan.macos.json byte for byte, its images by tag, built on Linux (${s.machine}) with the pinned frontend: ${words}`
+/** The committed plan with its images by the pin's digests, as zekno signs it. */
+const signedPlan = (): Uint8Array =>
+  new TextEncoder().encode(
+    planText(pinnedPlan(JSON.parse(readFileSync(PLAN_FILE, "utf8")), loadPin()))
   )
-}
 
-/** R1's copy: the code folder also holds a `.dockerignore` naming the app's file, and deny-all `.rego` files. */
-const IGNORE_FILE: TreeFile = { path: ".dockerignore", data: "server.js\n" }
-const REGO_FILES: TreeFile[] = [
-  { path: "Dockerfile.rego", data: DENY_ALL },
-  { path: "plan.json.rego", data: DENY_ALL },
-]
-
-const observeR1: Observe = async (run, s, made) => {
-  const main = await builtAndRun(run, s, made, "pinned", s.pinned)
-  const copyFiles = [...s.code, IGNORE_FILE, ...REGO_FILES]
-  const copy = await build(
-    run,
-    s,
-    made,
-    "ignore-files",
-    workFiles(copyFiles, s.pinned)
-  )
-  const copyApp = await appOf(run, "ignore-files", copy)
-  let file = copyApp?.file
-  let alone = ""
-  if (!copy.built) {
-    const onlyFiles = workFiles([...s.code, IGNORE_FILE], s.pinned)
-    const only = await build(run, s, made, "ignore-file-alone", onlyFiles)
-    const onlyApp = await appOf(run, "ignore-file-alone", only)
-    file = onlyApp?.file
-    alone = `; with the .dockerignore alone: ${builtWords(only)}; ${onlyApp?.words ?? "no image to run"}`
-  }
-  const reset = s.policyReset
-    ? "--policy reset=true passed"
-    : "--policy not listed by buildx, not passed"
-  record(
-    "R1",
-    [
-      `the pinned frontend ${s.pin.frontend} (Railpack ${s.pin.version}), buildx ${s.buildx}, ${reset}`,
-      `the committed plan with its images by digest, as zekno signs it: ${main}`,
-      `a copy whose code folder holds a .dockerignore naming server.js and deny-all Dockerfile.rego and plan.json.rego: ${builtWords(copy)}; ${copyApp?.words ?? "no image to run"}${alone}; so ${ignoreFilesWords(copy, file)}`,
-    ].join(" | ")
-  )
-}
-
-type Asked = Record<Field | "unknown key", string>
-
-/** R5's two plans in one form, each built and what the registry was asked for read. */
-async function imagePlans(
+/** What a deploy through the runner left to see: its answer, its app's answer and file, the work folders' parent. */
+async function seenAfter(
   run: InStandIn,
-  s: Session,
-  made: Made,
-  form: Form,
-  markers: Readonly<Asked>,
-  registry: { mark(): Promise<number>; asked(mark: number): Promise<Asked> }
-): Promise<string> {
-  const base = form === "by-tag" ? s.plan : JSON.parse(s.pinned)
-  const plans = {
-    fields: withImageFields(base, markers),
-    unknown: withUnknownKey(base, markers["unknown key"]),
+  world: RunnerWorld,
+  app: string,
+  result: Record<string, unknown>
+) {
+  const started = result.outcome === "started"
+  return {
+    result,
+    answer: started ? await answerOf(run, app) : "(no app)",
+    file: started ? (await fileOf(run, app, APP_FILE)) !== undefined : false,
+    unpacked: await unpackedNow(run),
+    tags: await builtTags(run, app),
+    number: lastNumberOf(await stateNow(run, world.places), app),
   }
-  const seen: Record<string, { words: string; asked: Asked }> = {}
-  for (const [name, plan] of Object.entries(plans)) {
-    const key = `${name}-${form}`
-    const mark = await registry.mark()
-    const built = await build(
-      run,
-      s,
-      made,
-      key,
-      workFiles(s.code, planText(plan))
-    )
-    seen[name] = { words: builtWords(built), asked: await registry.asked(mark) }
-    await removeFolder(run, `${ROOT}/${key}`)
-  }
-  const fields = FIELDS.map((field) => `${field}: ${seen.fields!.asked[field]}`)
-  return [
-    `${form}: an image in each field, ${seen.fields!.words}; ${fields.join(", ")}`,
-    `${form}: one unknown key ${UNKNOWN_KEY} holding an image, ${seen.unknown!.words}; ${seen.unknown!.asked["unknown key"]}`,
-  ].join(" | ")
 }
 
-const observeR5Images: Observe = async (run, s, made) => {
-  const registry = await startRegistry(run)
-  const images: SmallImage[] = []
-  // The markers by name, so whatever the builds put in the image store goes.
-  const named: string[] = []
-  let left: string[]
-  try {
-    const reading = {
-      mark: () => registry.mark(),
-      async asked(mark: number) {
-        const found = {} as Asked
-        for (const [what, repository] of Object.entries(REPOSITORIES))
-          found[what as keyof Asked] = requestWords(
-            await registry.requestsSince(mark, repository),
-            repository
-          )
-        return found
-      },
-    }
-    const words: string[] = []
-    for (const form of FORMS) {
-      const image = await smallImage(run, `zekno-check-railpack-marker:${form}`)
-      images.push(image)
-      const markers = {} as Asked
-      let missing: string | undefined
-      for (const [what, repository] of Object.entries(REPOSITORIES)) {
-        const pushed = await registry.push(image.name, `${repository}:${form}`)
-        if (form === "by-digest" && pushed.digest === undefined)
-          missing = repository
-        else {
-          const ref = markerRef(repository, form, pushed.digest)
-          markers[what as keyof Asked] = ref
-          named.push(ref, ref.split("@")[0]!)
-        }
-      }
-      words.push(
-        missing !== undefined
-          ? `${form}: not built, docker push printed no digest for ${missing}`
-          : await imagePlans(run, s, made, form, markers, reading)
-      )
-    }
-    record(
-      "R5",
-      `images (fields: ${FIELDS.join(", ")}; each its own repository of the check's registry): ${words.join(" | ")}`
-    )
-  } finally {
-    left = await removeImages(run, named)
-    for (const image of images.reverse()) await image.remove()
-    await registry.stop()
-  }
-  if (left.length > 0)
-    throw new Error(`${CHECKS} left in the stand-in: ${left.join("; ")}`)
+type Seen = Awaited<ReturnType<typeof seenAfter>>
+
+const seenWords = (app: string, seen: Seen) =>
+  `${app}: ${resultWords(seen.result)}; ${seen.result.outcome === "started" ? `answered ${JSON.stringify(seen.answer)}, ${APP_FILE} ${seen.file ? "in" : "not in"} its image` : `images ${seen.tags.length}`}; the work folders' parent after: ${seen.unpacked.length === 0 ? "empty" : seen.unpacked.join(", ")}`
+
+/** What a deploy through the runner should have given on this store: a started app answering with its file, or the refusal. */
+function seenFaults(app: string, seen: Seen): string[] {
+  const expected = railpackOn(store())
+  const faults = expected.builds
+    ? [
+        ...startedFaults(seen.result, app, 1),
+        ...(seen.answer === APP_ANSWER
+          ? []
+          : [`${app} answered ${JSON.stringify(seen.answer)}`]),
+        ...(seen.file ? [] : [`${APP_FILE} is not in ${app}'s image`]),
+      ]
+    : [
+        ...refusalFaults(seen.result, expected.reason),
+        ...(seen.tags.length === 0
+          ? []
+          : [`${app} has ${seen.tags.join(", ")}`]),
+        ...(seen.number === 0
+          ? []
+          : [`${app}'s last number is ${seen.number}`]),
+      ]
+  if (seen.unpacked.length > 0)
+    faults.push(`the work folders' parent holds ${seen.unpacked.join(", ")}`)
+  return faults
 }
 
-const observeR5Git: Observe = async (run, s, made) => {
-  const marksAt = async (top: string) =>
-    marksOf(
-      (
-        await run([
-          "sh",
-          "-c",
-          'cat "$1" 2> /dev/null || :',
-          "sh",
-          marksFile(top),
-        ])
-      ).stdout
-    )
-  const gitBuild = async (key: string, without: readonly string[]) => {
-    const top = `${ROOT}/${key}`
-    const files = [...gitFiles(top), ...workFiles(s.code, s.pinned, "work/")]
-    const built = await build(run, s, made, key, files, {
-      top,
-      work: `${top}/work`,
-      trace: `${top}/trace`,
-      without,
-    })
-    return { top, built, marks: await marksAt(top) }
-  }
-  const rb8 = await gitBuild("git", [])
-  const control = await gitBuild("git-control", GIT_FACTS)
-  const cleared = await run(["rm", "-f", marksFile(control.top)])
-  if (cleared.code !== 0)
-    throw new Error(
-      `the control's marks were not removed: ${firstLine(cleared)}`
-    )
-  const status = await run(
-    rb7Command(
-      ["git", "-C", `${control.top}/work/code`, "status", "--porcelain"],
-      { PATH: "/usr/bin:/bin", HOME },
-      { timeoutSeconds: 60 }
-    )
-  )
-  const own = await marksAt(control.top)
-  const said = (built: typeof rb8) =>
-    `${builtWords(built.built)}; ${startedWords(built.built.trace)}; ${marksWords(built.marks)}`
-  record(
-    "R5",
-    [
-      ".git in the code folder, the work folder and the folder above it, each naming core.fsmonitor and core.hooksPath programs that write a mark",
-      `RB8's environment (BUILDX_GIT_INFO=0, BUILDX_GIT_LABELS=0): ${said(rb8)}`,
-      `the control, buildx's git facts at their defaults: ${said(control)}`,
-      `the control, git status run by the check in that code folder: exit ${status.code}; ${marksWords(own)}`,
-    ].join(" | ")
-  )
-}
-
-describe.skipIf(!open.ready || !anyHere)(
-  `${CHECKS}: Railpack's pinned frontend with RB8's list (record mode)`,
+describe.skipIf(!open.ready || !here.R2)(
+  "R2: the plan made on macOS, built on Linux with RB8's list (the builder itself)",
   () => {
     beforeAll(async () => {
       if (open.ready) session = await openSession(open.inStandIn)
@@ -344,30 +194,208 @@ describe.skipIf(!open.ready || !anyHere)(
       if (!open.ready || session === undefined) return
       const left = await closeSession(open.inStandIn, session)
       if (left.length > 0)
-        console.log(
-          `${CHECKS} left in the stand-in: ${left.join("; ")}; they go with the stand-in`
-        )
+        console.log(`R2 left in the stand-in: ${left.join("; ")}`)
     }, 5 * MINUTE)
 
-    test.skipIf(!here.R2)(
-      "R2: records the plan made on macOS built on Linux, and its app",
-      () => part(observeR2),
+    test(
+      "builds on containerd and answers; on overlay2 fails with the builder's mergeop error",
+      async () => {
+        if (!open.ready || session === undefined) return
+        const run = open.inStandIn
+        const made = newMade()
+        try {
+          const built = await build(
+            run,
+            session,
+            made,
+            "committed",
+            workFiles(session.code, session.committed)
+          )
+          const app = await appOf(run, "committed", built)
+          const gone = await removeFolder(run, `${ROOT}/committed`)
+          record(
+            "R2",
+            `node-railpack/plan.macos.json byte for byte, its images by tag, built on Linux (${session.machine}) with the pinned frontend: ${builtWords(built)}; ${app?.words ?? "no image to run"}; the work folder: ${workWords(built)}, then ${gone}`
+          )
+          expect(gone).toBe("gone")
+          if (railpackOn(store()).builds) {
+            expect(built.built ? "built" : built.error).toBe("built")
+            expect(app?.words ?? "no image").toMatch(/in the image; answered/)
+            expect(app).toMatchObject({ file: true, answered: true })
+          } else {
+            expect(built.built ? "built" : built.error).toMatch(MERGEOP_ERROR)
+          }
+        } finally {
+          const { left } = await cleanUp(run, made)
+          if (left.length > 0)
+            console.log(`R2 left in the stand-in: ${left.join("; ")}`)
+        }
+      },
       30 * MINUTE
     )
-    test.skipIf(!here.R1)(
-      "R1: records the plan with its images by digest, its app, and a .dockerignore and .rego files in the code folder",
-      () => part(observeR1),
+  }
+)
+
+describe.skipIf(!open.ready || !here.R1)(
+  "R1: the committed plan as zekno signs it, through the runner",
+  () => {
+    test(
+      "deploys and answers, its work folder gone; a .dockerignore and deny-all .rego files in the code change nothing (FR-049); on overlay2 no_containerd_store",
+      async () => {
+        if (!open.ready) return
+        const run = open.inStandIn
+        const apps = { main: "check-rp-pinned", copy: "check-rp-ignore" }
+        const plan = signedPlan()
+        const seen = await throughRailpack(
+          run,
+          { root: "/tmp/zekno-check-rp-runner", apps: Object.values(apps) },
+          async (world) => {
+            const main = await deployRailpack(world, apps.main, code(), {
+              plan,
+            })
+            const mainSeen = await seenAfter(run, world, apps.main, main.result)
+            const copyFiles = [
+              ...code(),
+              file(".dockerignore", "server.js\n"),
+              file("Dockerfile.rego", DENY_ALL),
+              file("plan.json.rego", DENY_ALL),
+            ]
+            const copy = await deployRailpack(world, apps.copy, copyFiles, {
+              plan,
+            })
+            return {
+              main: mainSeen,
+              copy: await seenAfter(run, world, apps.copy, copy.result),
+              store: await storeSaid(run),
+            }
+          }
+        )
+        record(
+          "R1",
+          [
+            `the runner of this commit, Docker's DriverStatus ${seen.store}`,
+            `the committed plan with its images by digest, as zekno signs it, ${seenWords(apps.main, seen.main)}`,
+            `a copy whose code folder holds a .dockerignore naming server.js and deny-all Dockerfile.rego and plan.json.rego, ${seenWords(apps.copy, seen.copy)}`,
+          ].join(" | ")
+        )
+        expect([
+          ...seenFaults(apps.main, seen.main),
+          ...seenFaults(apps.copy, seen.copy),
+        ]).toEqual([])
+      },
       40 * MINUTE
     )
-    test.skipIf(!here.R5)(
-      "R5: records what the frontend fetched for an image in each field and for an unknown key",
-      () => part(observeR5Images),
-      30 * MINUTE
+  }
+)
+
+/** R5's images: a digest made from a name, for a field's image no build ever pulls. */
+const unsigned = (name: string): string =>
+  `ghcr.io/zekno-check/${name}@sha256:${new Bun.CryptoHasher("sha256").update(name).digest("hex")}`
+
+describe.skipIf(!open.ready || !here.R5)(
+  "R5: what the runner checks of a plan, and .git, through the runner",
+  () => {
+    test(
+      "a plan with an image in each field, signed with its own images only, and a plan with an unknown key: pack_mismatch before the number (on overlay2 no_containerd_store)",
+      async () => {
+        if (!open.ready) return
+        const run = open.inStandIn
+        const apps = { fields: "check-rp-fields", unknown: "check-rp-unknown" }
+        const bytes = signedPlan()
+        const pinned: unknown = JSON.parse(new TextDecoder().decode(bytes))
+        const images = Object.fromEntries(
+          FIELDS.map((field) => [field, unsigned(field.replace(" ", "-"))])
+        ) as Record<(typeof FIELDS)[number], string>
+        // What a zekno signs for the committed plan: its own images, as core reads them.
+        const own = imagesOf(bytes)
+        const plans = {
+          fields: withImageFields(pinned, images),
+          unknown: withUnknownKey(pinned, unsigned("unknown-key")),
+        }
+        const seen = await throughRailpack(
+          run,
+          { root: "/tmp/zekno-check-rp-plans", apps: Object.values(apps) },
+          async (world) => {
+            const answers: Record<string, Record<string, unknown>> = {}
+            for (const [what, app] of Object.entries(apps)) {
+              const plan = new TextEncoder().encode(
+                planText(plans[what as keyof typeof plans])
+              )
+              const sent = await deployRailpack(world, app, code(), {
+                plan,
+                images: own,
+              })
+              answers[what] = sent.result
+            }
+            const state = await stateNow(run, world.places)
+            return {
+              answers,
+              numbers: Object.values(apps).map((app) =>
+                lastNumberOf(state, app)
+              ),
+            }
+          }
+        )
+        record(
+          "R5",
+          `signed with the plan's own images (${own.join(", ")}): an image in each field (${FIELDS.join(", ")}) ${resultWords(seen.answers.fields!)}; one unknown key holding an image ${resultWords(seen.answers.unknown!)}; numbers used ${seen.numbers.join(", ")}`
+        )
+        const expected = railpackOn(store())
+        const reason = expected.builds ? "pack_mismatch" : expected.reason
+        expect([
+          ...refusalFaults(seen.answers.fields!, reason),
+          ...refusalFaults(seen.answers.unknown!, reason),
+        ]).toEqual([])
+        expect(seen.numbers).toEqual([0, 0])
+      },
+      20 * MINUTE
     )
-    test.skipIf(!here.R5)(
-      "R5: records whether a program of a .git ran, and whether the client started git",
-      () => part(observeR5Git),
-      30 * MINUTE
+
+    test(
+      "a pack holding a .git that names programs: none ran, and neither the runner nor anything it started ran git",
+      async () => {
+        if (!open.ready) return
+        const run = open.inStandIn
+        const root = "/tmp/zekno-check-rp-git"
+        const app = "check-rp-git"
+        const seen = await throughRailpack(
+          run,
+          { root, apps: [app] },
+          async (world) => {
+            await placeScripts(run, markScripts(root))
+            const sent = await deployRailpack(
+              world,
+              app,
+              [...code(), ...gitPackFiles(root)],
+              { plan: signedPlan() },
+              { prefix: traceRunner(`${root}/trace`) }
+            )
+            const trace = await textOf(run, `${root}/trace`)
+            return {
+              result: sent.result,
+              programs: startedPrograms(trace),
+              traced: trace.length,
+              marks: marksIn(await textOf(run, marksOf(root))),
+            }
+          }
+        )
+        const names = [
+          ...new Set(seen.programs.map((one) => one.path.split("/").at(-1)!)),
+        ]
+        const git = seen.programs.filter(isGit)
+        record(
+          "R5",
+          `.git in the pack, naming core.fsmonitor and core.hooksPath programs that write a mark; the runner's session under strace: ${resultWords(seen.result)}; the trace ${seen.traced} bytes, started ${names.join(", ") || "nothing"}; git ${git.length === 0 ? "never" : `${git.length} times (${git.map((one) => one.args.slice(0, 4).join(" ")).join(" | ")})`}; marks ${seen.marks.length === 0 ? "none" : seen.marks.join(", ")}`
+        )
+        const expected = railpackOn(store())
+        if (expected.builds) {
+          expect(startedFaults(seen.result, app, 1)).toEqual([])
+          expect(names).toContain("docker-buildx")
+        } else expect(refusalFaults(seen.result, expected.reason)).toEqual([])
+        expect(git.map((one) => one.path)).toEqual([])
+        expect(seen.marks).toEqual([])
+      },
+      20 * MINUTE
     )
   }
 )

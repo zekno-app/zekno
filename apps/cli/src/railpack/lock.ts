@@ -15,6 +15,11 @@
  * holder's own span is bounded by the run's 120 seconds); it is moved aside
  * first, so two zeknos cannot both take it over. A second zekno waits,
  * looking every 250 milliseconds, with no bound of its own (I34).
+ *
+ * The same lock is taken a second time in `/tmp/railpack` itself, once that
+ * folder is held as the user's own (run.ts, `MACHINE_LOCK`): the profile
+ * folder's lock keeps out only zeknos of the same `ZEKNO_HOME`, and mise's
+ * folder is the machine's (security review S3-2).
  */
 import { randomBytes } from "node:crypto"
 import {
@@ -59,13 +64,15 @@ function isStale(holding: string, changedMs: number, staleMs: number): boolean {
 
 /**
  * Takes the lock once, or gives undefined when another holds it. Its result
- * releases it, and may be called any number of times.
+ * releases it, and may be called any number of times. `file` is the lock's
+ * name in `home`: the profile's, or the machine's (run.ts, `MACHINE_LOCK`).
  */
 export function tryRailpackLock(
   home: string,
-  staleMs: number = LOCK_STALE_MS
+  staleMs: number = LOCK_STALE_MS,
+  file: string = RAILPACK_LOCK
 ): (() => void) | undefined {
-  const path = join(home, RAILPACK_LOCK)
+  const path = join(home, file)
   const mark = `${process.pid}:${token()}`
   const tryCreate = (): boolean => {
     const temporary = `${path}.${token()}.new`
@@ -158,11 +165,13 @@ export async function takeRailpackLock(
     readonly waiting?: () => void
     readonly lookMs?: number
     readonly staleMs?: number
+    /** The lock's file in `home`: the profile's, or the machine's in `/tmp/railpack` (run.ts). */
+    readonly file?: string
   } = {}
 ): Promise<() => void> {
   let said = false
   for (;;) {
-    const release = tryRailpackLock(home, options.staleMs)
+    const release = tryRailpackLock(home, options.staleMs, options.file)
     if (release) return release
     if (!said) {
       said = true

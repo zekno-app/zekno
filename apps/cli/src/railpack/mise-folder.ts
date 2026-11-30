@@ -149,23 +149,28 @@ export function holdFolders(folders: MiseFolders, uid = me()): void {
 
 /**
  * Steps 3 and 7: every entry of mise's folder but `keep` removed, as itself,
- * never followed. True when all are gone; false when one could not be
- * removed, which the caller judges.
+ * never followed; with no `keep`, every entry, the placed mise among them,
+ * as after I33 (security review S3-6). `cleared` when all are gone; `left`
+ * when one could not be removed (I40 before a run); `unreadable` when the
+ * folder could not be read (CS14); the caller judges.
  */
-export function clearMiseFolder(folder: string, keep: string): boolean {
+export function clearMiseFolder(
+  folder: string,
+  keep?: string
+): "cleared" | "left" | "unreadable" {
   let names: string[]
   try {
     names = readdirSync(folder)
   } catch {
-    return false
+    return "unreadable"
   }
-  let cleared = true
+  let cleared: "cleared" | "left" = "cleared"
   for (const name of names) {
     if (name === keep) continue
     try {
       rmSync(join(folder, name), { recursive: true, force: true })
     } catch {
-      cleared = false
+      cleared = "left"
     }
   }
   return cleared
@@ -228,8 +233,9 @@ function hashFile(
 /**
  * Step 4: the checked mise at `mise-<version>` in mise's folder. A regular
  * file of the user's own there with the pin's hash is kept (mode 700);
- * anything else is removed, and the bytes zekno checked are written to a new
- * file, opened exclusive and mode 700, then renamed into place.
+ * anything else is removed, I40 when it cannot be, and the bytes zekno
+ * checked are written to a new file, opened exclusive and mode 700, then
+ * renamed into place (CS14 when that fails).
  */
 export function placeMise(
   folder: string,
@@ -260,8 +266,13 @@ export function placeMise(
     folder,
     `.${miseProgramName(mise.version)}.${randomBytes(8).toString("hex")}.new`
   )
+  if (found !== undefined)
+    try {
+      rmSync(path, { recursive: true, force: true })
+    } catch {
+      throw new RailpackStop({ id: "I40" })
+    }
   try {
-    if (found !== undefined) rmSync(path, { recursive: true, force: true })
     // `wx`: a new file, never one already there, never through a link.
     const fd = openSync(temporary, "wx", 0o700)
     try {

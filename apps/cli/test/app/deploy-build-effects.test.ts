@@ -21,7 +21,7 @@ import { join } from "node:path"
 
 import { waitFor } from "../../../runner/test/support/helpers"
 import { createStore } from "../../src/app/app"
-import { J10 } from "../../src/app/build-words"
+import { J10, J10_RAILPACK } from "../../src/app/build-words"
 import { createEffects, type Effects } from "../../src/app/effects/effects"
 import { loadStart } from "../../src/app/effects/profile"
 import type { AppEvent } from "../../src/app/state/events"
@@ -457,6 +457,20 @@ describe("J10: d in a folder with a Dockerfile and no settings file", () => {
     await waitFor(() => app.state.notice !== undefined, "the notice")
     expect(app.state.notice).toEqual({ tone: "error", text: J10 })
     expect(app.state.question).toBeUndefined()
+    expect(stand.commands()).toEqual([])
+  }, 60_000)
+
+  test("step 2 (T243): a folder with no Dockerfile either says J10's form for it; nothing fetched, run or sent", async () => {
+    const m = await ready()
+    rmSync(join(m.project, "compose.yaml"))
+    m.deps.fetch = async () => {
+      throw new Error("the network was used")
+    }
+    const stand = server(m, () => [])
+    const app = await appOn(m)
+    await app.d()
+    await waitFor(() => app.state.notice !== undefined, "the notice")
+    expect(app.state.notice).toEqual({ tone: "error", text: J10_RAILPACK })
     expect(stand.commands()).toEqual([])
   }, 60_000)
 })

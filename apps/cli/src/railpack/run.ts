@@ -7,7 +7,10 @@
  * 1. a copy of exactly the packed files in this run's own folder,
  *    `<run>/railpack/code` (copy.ts), and a home of its own for this run,
  *    `<run>/railpack/home`, both deleted after it, whatever happens;
- * 2. the lock (lock.ts), with I34 while another zekno holds it;
+ * 2. the lock (lock.ts), with I34 while another zekno holds it: the profile
+ *    folder's, then, once Railpack's folder is held as the user's own, the
+ *    machine's in that folder (`MACHINE_LOCK`), since mise's folder is the
+ *    machine's whatever `ZEKNO_HOME` is (security review S3-2);
  * 3. mise's folder held, cleared and given the checked mise (mise-folder.ts);
  * 4. the kept Railpack run as CL10 writes it, its plain variables as `--env
  *    NAME=value` in their sorted order (R7: the plan names a variable only
@@ -15,14 +18,21 @@
  *    set whole and nothing of the person's, no proxy names, no standard
  *    input, the run's home as its working folder, output kept to 64 KiB, at
  *    most 120 seconds (I35), while the placed mise is watched every 250 ms;
- * 5. the placed mise hashed again (I33), mise's folder cleared again and the
- *    lock released, whatever the result, Ctrl-C included.
+ *    Railpack leads a process group of its own, and a stop signals the whole
+ *    group, so no program it started (mise among them) outlives it;
+ * 5. the placed mise hashed again (I33), every program of Railpack's group
+ *    killed, mise's folder cleared again (after I33 the placed mise with the
+ *    rest) and the locks released, whatever the result, Ctrl-C included
+ *    (security review S3-1, S3-6).
  *
  * Then the plan Railpack wrote, at most 1 MiB and one byte read, for
  * plan.ts to judge; a run that made none is I24 with Railpack's reason,
- * cleaned. How a run with no network (I22) is told from one with no plan is
- * not known yet: no check recorded such a run, so every run that made no
- * plan is I24.
+ * cleaned, or its form with no reason, and a Railpack that could not be
+ * started at all I24's form for it. How a run with no network (I22) is told
+ * from one with no plan is not known yet: no check recorded such a run, so
+ * every run that made no plan is I24, and I22 is not said in this version
+ * (lines.md, "Written on 2026-12-01, step 2", I22). An entry of mise's
+ * folder that cannot be removed before the run is I40.
  */
 import {
   closeSync,
@@ -62,6 +72,11 @@ export const RAILPACK_RUN_MS = 120_000
 export const OUTPUT_LIMIT = 64 * 1024
 /** How long a stopped Railpack has between SIGTERM and SIGKILL. */
 export const KILL_AFTER_MS = 2000
+/**
+ * The machine's lock, in Railpack's own folder beside mise's: one zekno at a
+ * time on the machine, whatever its profile folder (security review S3-2).
+ */
+export const MACHINE_LOCK = "zekno.lock"
 
 /** A plain variable the build is given, with its real value (CO1's `args`). */
 export type PlainVariable = { readonly name: string; readonly value: string }
@@ -89,6 +104,8 @@ export type RunInput = {
   readonly start?: string | null
   /** The service whose build is planned, null at a first deploy (I24's and I35's forms). */
   readonly service: string | null
+  /** The pin's version of Railpack, which I24 names when the kept program could not be started. */
+  readonly version?: string
   /** I34: called once when this zekno starts to wait for another. */
   readonly waiting?: () => void
   /** `/tmp/railpack`, or a test's folder. */
@@ -197,6 +214,7 @@ export function reasonOf(stderr: string, stdout: string): string {
 /** What became of the run itself. */
 type Ended =
   | { readonly how: "exited"; readonly code: number; readonly reason: string }
+  | { readonly how: "unstarted" }
   | { readonly how: "cut" }
   | { readonly how: "mise"; readonly state: Exclude<PlacedState, "same"> }
 
@@ -228,7 +246,7 @@ function readUpTo(path: string, limit: number): Uint8Array | undefined {
 
 /**
  * Runs Railpack on a copy of the packed files, around it mise's folder as
- * pick 1 says, and gives the plan it wrote. Stops with I24, I32, I33 or I35;
+ * pick 1 says, and gives the plan it wrote. Stops with I24, I32, I33, I35 or I40;
  * anything that cannot be written is today's sentence for it.
  */
 export async function runRailpack(input: RunInput): Promise<Prepared> {
@@ -261,10 +279,12 @@ export async function runRailpack(input: RunInput): Promise<Prepared> {
           stdin: "ignore",
           stdout: "pipe",
           stderr: "pipe",
+          // The leader of a process group of its own, which a stop signals whole (S3-1).
+          detached: true,
         })
       } catch {
-        // The kept program could not be started: no plan, and no reason of Railpack's to say.
-        return { how: "exited", code: -1, reason: "" }
+        // The kept program could not be started: no plan, and no reason of Railpack's to say (I24's form for it).
+        return { how: "unstarted" }
       }
       started(child)
       return await watched(child, placed, input)
@@ -276,6 +296,13 @@ export async function runRailpack(input: RunInput): Promise<Prepared> {
         id: "I35",
         service: input.service,
         seconds: Math.round((input.limitMs ?? RAILPACK_RUN_MS) / 1000),
+      })
+    if (ended.how === "unstarted")
+      throw new RailpackStop({
+        id: "I24",
+        service: input.service,
+        reason: "",
+        unstarted: input.version ?? "",
       })
     const plan =
       ended.code === 0 ? readUpTo(paths.plan, PLAN_READ_LIMIT) : undefined
@@ -291,7 +318,20 @@ export async function runRailpack(input: RunInput): Promise<Prepared> {
   }
 }
 
-/** A running Railpack, stopped at its time limit or once the placed mise changes: SIGTERM, then SIGKILL. */
+/**
+ * Signals every program of the process group `pid` leads: Railpack and what
+ * it started, such as mise (security review S3-1). A group already gone is
+ * no fault.
+ */
+function signalGroup(pid: number, signal: NodeJS.Signals): void {
+  try {
+    process.kill(-pid, signal)
+  } catch {
+    // No program of the group is left.
+  }
+}
+
+/** A running Railpack, stopped at its time limit or once the placed mise changes: SIGTERM, then SIGKILL, each to its whole group. */
 async function watched(
   child: Bun.Subprocess<"ignore", "pipe", "pipe">,
   placed: Parameters<typeof watchPlaced>[0],
@@ -302,8 +342,12 @@ async function watched(
   const stop = (why: Ended) => {
     if (stopped !== undefined) return
     stopped = why
+    signalGroup(child.pid, "SIGTERM")
     child.kill("SIGTERM")
-    killer = setTimeout(() => child.kill("SIGKILL"), KILL_AFTER_MS)
+    killer = setTimeout(() => {
+      signalGroup(child.pid, "SIGKILL")
+      child.kill("SIGKILL")
+    }, KILL_AFTER_MS)
   }
   const unwatch = watchPlaced(
     placed,
@@ -337,12 +381,15 @@ async function watched(
 const SIGNALS = ["SIGINT", "SIGTERM"] as const
 
 /**
- * Steps 2 to 7 of CL10 around `work`: the lock taken, the folders held,
- * mise's folder cleared and mise placed; after `work`, whatever happened,
- * the placed mise hashed again, the folder cleared again and the lock
- * released, once. On Ctrl-C or SIGTERM a Railpack still running is killed,
- * the folder cleared and the lock released before the signal ends the
- * process, as profile/run-folder.ts does with its folder.
+ * Steps 2 to 7 of CL10 around `work`: the profile's lock taken, the folders
+ * held, the machine's lock taken in Railpack's folder, mise's folder cleared
+ * and mise placed; after `work`, whatever happened, the placed mise hashed
+ * again, every program of Railpack's group killed, the folder cleared again
+ * (with no `keep` after I33) and the locks released, once. On Ctrl-C or
+ * SIGTERM Railpack's group is killed, the folder cleared and the locks
+ * released before the signal ends the process, as profile/run-folder.ts does
+ * with its folder. mise's folder is cleared only by the holder of the
+ * machine's lock.
  */
 async function underLock(
   input: RunInput,
@@ -353,11 +400,18 @@ async function underLock(
   ) => Promise<Ended>
 ): Promise<Ended> {
   const keep = miseProgramName(input.tools.mise.version)
-  const release = await takeRailpackLock(input.home, {
-    ...(input.waiting === undefined ? {} : { waiting: input.waiting }),
-    ...(input.lookMs === undefined ? {} : { lookMs: input.lookMs }),
-  })
+  // I34 is said once, whichever of the two locks this zekno waits for.
+  let said = false
+  const waiting = () => {
+    if (said) return
+    said = true
+    input.waiting?.()
+  }
+  const look = input.lookMs === undefined ? {} : { lookMs: input.lookMs }
+  const release = await takeRailpackLock(input.home, { waiting, ...look })
+  let releaseMachine: (() => void) | undefined
   let held = false
+  let kept: string | undefined = keep
   let running: Bun.Subprocess | undefined
   let over = false
   const end = () => {
@@ -365,10 +419,14 @@ async function underLock(
     over = true
     process.off("exit", end)
     for (const signal of SIGNALS) process.off(signal, onSignal)
-    if (running !== undefined && running.exitCode === null)
-      running.kill("SIGKILL")
-    // Only folders held as the user's own are touched.
-    if (held) clearMiseFolder(folders.mise, keep)
+    // The whole group, also when Railpack itself has ended: what it started may not have (S3-1).
+    if (running !== undefined) {
+      signalGroup(running.pid, "SIGKILL")
+      if (running.exitCode === null) running.kill("SIGKILL")
+    }
+    // Only folders held as the user's own, and by the holder of the machine's lock, are touched.
+    if (held) clearMiseFolder(folders.mise, kept)
+    releaseMachine?.()
     release()
   }
   function onSignal(signal: NodeJS.Signals) {
@@ -379,16 +437,27 @@ async function underLock(
   for (const signal of SIGNALS) process.on(signal, onSignal)
   try {
     holdFolders(folders, input.uid)
+    releaseMachine = await takeRailpackLock(folders.railpack, {
+      waiting,
+      ...look,
+      file: MACHINE_LOCK,
+    })
     held = true
-    if (!clearMiseFolder(folders.mise, keep))
+    // An entry left from an earlier run that cannot be removed is I40; a folder that cannot be read, today's sentence (CS14).
+    const cleared = clearMiseFolder(folders.mise, keep)
+    if (cleared === "unreadable")
       throw new CliError(`Could not write ${sanitize(folders.mise)}.`)
+    if (cleared === "left") throw new RailpackStop({ id: "I40" })
     const placed = placeMise(folders.mise, input.tools.mise, input.uid)
     const ended = await work(placed, (child) => {
       running = child
     })
-    if (ended.how === "mise") return ended
-    const after = placedAfter(placed, input.tools.mise)
-    return after === "same" ? ended : { how: "mise", state: after }
+    const state =
+      ended.how === "mise" ? ended.state : placedAfter(placed, input.tools.mise)
+    if (state === "same") return ended
+    // I33: what is at mise-<version> may be a program zekno did not check, so it goes too (S3-6).
+    kept = undefined
+    return { how: "mise", state }
   } finally {
     end()
   }

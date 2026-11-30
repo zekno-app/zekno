@@ -18,6 +18,7 @@
 import { healthOf } from "../domains/routes"
 import { sanitize } from "../server/sanitize"
 import { buildRows } from "./build-rows"
+import { builtFrom } from "./build-railpack"
 import { DEFAULT_DOCKERFILE } from "./build-shape"
 import { builtWith } from "./build-words"
 import {
@@ -255,10 +256,14 @@ export function removedServices(
     .filter(([name]) => !now.has(name))
     .map(([name, service]) => ({
       name: sanitize(name),
-      // A built service by its source as G12 and G13 word it, `built with Dockerfile` (specs/016-build-from-source, T146).
+      // A built service by its source as G12 and G13 word it: `built with Dockerfile`, or `built with Railpack` (specs/016-build-from-source, T146; security review S3-16).
       was: sanitize(
         service.image ??
-          builtWith(service.build?.dockerfile ?? DEFAULT_DOCKERFILE)
+          builtWith(
+            service.build === undefined
+              ? DEFAULT_DOCKERFILE
+              : builtFrom(service.build)
+          )
       ),
     }))
 }

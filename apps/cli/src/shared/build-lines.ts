@@ -13,8 +13,8 @@
  * Step 1b's rows are here since T200 to T202 (part H, B19, C31, F3, F4b,
  * R12b, G45, G46), and say their words since T203 and T204. Step 2's are
  * build-lines-step2.ts's (T239 to T241), Railpack's own run railpack/lines.ts's.
- * Left out, each to be added beside its part by the task that needs it: rows
- * of step 2 drawn by the screens (G23, G31, G40, G50); rows removed on
+ * Left out: rows of step 2 drawn by the screens (G23 by `zekno settings
+ * plan`, G31 as G28's and G29's forms); rows removed on
  * 2026-11-27 (C30, E14, R15); rows kept as today's lines, said where today's
  * code says them (H6 is B25's); H1, the change line of `build-secrets`,
  * drawn as every change line is; and a line's plain form, which is the same
@@ -294,8 +294,13 @@ interface BuildLineValues extends StepTwoLineValues {
     made: "from_code" | "fresh" | "secrets" | "no_zekno_json" | "railpack"
   }
   G25: { ignore: boolean }
-  /** `built`: the record's time. */
-  G28: { service: string; built: string; builder: "dockerfile" }
+  /** `built`: the record's time; (step 2, G31) `railpack`, the Railpack version of a Railpack build's record. */
+  G28: {
+    service: string
+    built: string
+    builder: "dockerfile" | "railpack"
+    railpack?: string
+  }
   G29: { server: string; record: BuildRecord }
   /** How the latest build ended, by the runner's reason: a dropped connection never ends a build (approved on 2026-12-01). */
   G30: { deploy: number; ended: BuildReason }
@@ -332,8 +337,8 @@ interface BuildLineValues extends StepTwoLineValues {
     deploy: number
   }
 
-  // J. The full-screen app.
-  J10: Fixed
+  // J. The full-screen app. `dockerfile`: J10's form for a folder with one, else its step-2 form.
+  J10: { dockerfile: boolean }
   J19: Fixed
 
   // H and the rows of step 1b (T200 to T202). `secret`: a build secret's name, `secrets` a build's, in the order signed.

@@ -5,7 +5,7 @@
  * was fetched, not fetched), shown once this machine fetched Railpack or
  * with `--builds`; G50 with `--builds` only, for a runner that reports its
  * image store, good for containerd and a warning for another. Each row by
- * its line; the words are T243's, so a row's detail is its id until then.
+ * its line, with its row's words (T243), pinned against lines.md.
  * A stand-in release in a temporary profile folder; nothing is fetched from
  * the network.
  */
@@ -15,15 +15,53 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 import { railpackRows, rowsOf } from "../../src/ops/doctor-builds"
+import {
+  FETCHED_AGAIN,
+  keptChanged,
+  keptVerified,
+  STORE_CONTAINERD,
+  STORE_OTHER,
+  turnOnContainerd,
+} from "../../src/ops/doctor-words"
 import { keptPaths, readyTools } from "../../src/railpack/kept"
 import {
   railpackFileFor,
   type RailpackSystem,
 } from "../../src/railpack/release"
 import { builderAnswer } from "../support/build-session"
+import { pins } from "../support/build-rows"
+import { pinsIn } from "../support/build-rows-sections"
 import { releaseFetch, standInRelease } from "../railpack/stand-ins"
 
 const home = () => mkdtempSync(join(tmpdir(), "zekno-doctor-railpack-"))
+
+/** lines.md's section of step 2's rows, approved as written on 2026-12-01. */
+const STEP_2 = "## Written on 2026-12-01, step 2"
+
+/** A row as the board draws it: its mark, a space, its label padded to 15, its detail. */
+const drawn = (mark: string, label: string, detail: string) =>
+  `${mark} ${label.padEnd(15)}${detail}`
+
+describe("G40's and G50's words (T243)", () => {
+  test("G40 for Railpack and for mise: verified, and changed with its next step", () => {
+    pins("G40", drawn("✔", "Railpack", keptVerified("0.43.1")))
+    pins("G40", drawn("!", "Railpack", keptChanged("0.43.1")))
+    pins("G40", FETCHED_AGAIN)
+    pinsIn(STEP_2, "G40", drawn("✔", "mise", keptVerified("2026.11.12")))
+    pinsIn(STEP_2, "G40", drawn("!", "mise", keptChanged("2026.11.12")))
+  })
+
+  test("G50: containerd, and another store with its next step and its plain line", () => {
+    pinsIn(STEP_2, "G50", drawn("✔", "Image store", STORE_CONTAINERD))
+    pinsIn(STEP_2, "G50", drawn("!", "Image store", STORE_OTHER))
+    pinsIn(STEP_2, "G50", turnOnContainerd("prod-1"))
+    pinsIn(
+      STEP_2,
+      "G50",
+      ["prod-1", "image_store", "warning", STORE_OTHER].join("<TAB>")
+    )
+  })
+})
 
 async function fetched() {
   const release = await standInRelease()
@@ -72,8 +110,11 @@ describe("G40: this machine's Railpack and mise", () => {
         },
       },
     ])
-    // Its words are T243's: the detail says the row's id until then.
-    expect(rows[0]!.detail).toBe("G40")
+    // Its words (T243): `– Railpack       not fetched on this machine`, its next step under it; mise's the same (2026-12-01).
+    pins("G40", `– ${rows[0]!.label.padEnd(15)}${rows[0]!.detail}`)
+    pins("G40", rows[0]!.next!)
+    pinsIn(STEP_2, "G40", `– ${rows[1]!.label.padEnd(15)}${rows[1]!.detail}`)
+    pinsIn(STEP_2, "G40", rows[1]!.next!)
   })
 
   test("fetched and checked: both good, shown without --builds", async () => {

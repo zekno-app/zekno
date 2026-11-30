@@ -4,8 +4,9 @@
  * what the program cannot know, or a value the walk did not set; (c) a state
  * the program shows that no board covers. Written after reading each
  * scene's rows beside its board's, on 2026-11-29. Step 1b's are
- * walk/classes-secrets.ts'.
+ * walk/classes-secrets.ts', step 2's walk/classes-railpack.ts'.
  */
+import { CLASSES_2 } from "./classes-railpack"
 import { CLASSES_1B } from "./classes-secrets"
 
 /** Differences that come back in many scenes, said once. */
@@ -329,4 +330,5 @@ export const CLASSES: Record<string, string[]> = {
     "(b) the walk rolls back to deploy 6; the board's example is deploy 4.",
   ],
   ...CLASSES_1B,
+  ...CLASSES_2,
 }

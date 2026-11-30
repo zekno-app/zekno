@@ -108,7 +108,9 @@ For a server whose runner builds and holds an app built from source, and for
 every server with `zekno doctor --builds`, the doctor adds rows after the
 Runner line: whether the server can build, what built images and the build
 cache take, its memory, and Docker's records of stopped builds that still run.
-When free disk is below what a build needs, the Disk line says so.
+When free disk is below what a build needs, the Disk line says so. With
+`--builds`, it also says whether the server's Docker uses the containerd image
+store that Railpack builds need.
 
 ```text
 ✔ Builds         Docker 29.8.2 with its build plugin, x86-64
@@ -122,6 +124,9 @@ When free disk is below what a build needs, the Disk line says so.
                  Install Docker's build plugin (docker-buildx-plugin) on prod-1
 ✖ Builds         runner 0.1.1 does not build
                  Run zekno server update prod-1
+✔ Image store    containerd, which Railpack builds need
+! Image store    not containerd, which Railpack builds need
+                 Turn on the containerd image store in prod-1's Docker to build with Railpack
 ✔ Build disk     6 GB in built images and build cache
 ! Disk           1 GB free, below the 3 GB a build needs
                  Free some space on prod-1 before the next build
@@ -133,7 +138,7 @@ When free disk is below what a build needs, the Disk line says so.
 ```
 
 Piped, each of these rows is one line, as today's rows are, named `builds`,
-`build_disk`, `memory` and `build_records`:
+`image_store`, `build_disk`, `memory` and `build_records`:
 
 ```text
 prod-1\tbuilds\tgood\tDocker 29.8.2 with its build plugin, x86-64
@@ -172,9 +177,13 @@ With `--json` the answer is the field `latest`, whose `state` is `newest`,
 - The request carries the name `zekno` and nothing about you, your team, your
   servers or your project. GitHub learns the address and the time of the
   request.
-- Only `zekno version` and `zekno doctor` contact GitHub, at
-  `raw.githubusercontent.com`, each once per run. Nothing else in zekno does so
-  on its own, there is no check in the background, and nothing is stored.
+- Only `zekno version` and `zekno doctor` look for a newer release, at
+  `raw.githubusercontent.com`, each once per run, and that check stores
+  nothing. A deploy with Railpack also fetches Railpack and mise from their
+  releases on GitHub, once for each version zekno pins, and again if the copy
+  on this machine changed, and Railpack's own run may reach GitHub while it
+  plans. Nothing else in zekno contacts GitHub on its own, and there is no
+  check in the background.
 - zekno never downloads or installs a newer release. Until zekno is packaged,
   updating it means getting the newer source and building it again: see
   [Build from source](/docs/install).

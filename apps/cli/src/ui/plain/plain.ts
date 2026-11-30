@@ -114,7 +114,10 @@ export function plainUi(
           where,
           check.check,
           check.result,
-          ...(check.result === "not checked" ? [] : [check.detail]),
+          // A check not checked has no detail, but one with words of its own (G40's `not fetched on this machine`).
+          ...(check.result === "not checked" && check.detail === ""
+            ? []
+            : [check.detail]),
           ...(check.next === undefined ? [] : [check.next]),
         ].join("\t")
       for (const check of report.machine) out(row("this machine", check))

@@ -324,6 +324,13 @@ export interface Ui {
     work: () => Promise<T>,
     options?: { quiet?: boolean }
   ): Promise<T>
+  /**
+   * A live line, dim and set in by two, under the spinner of the step that
+   * runs now, in place of the one before (specs/016-build-from-source, I34:
+   * a wait for another zekno under I7's spinner, in D19's pattern). Gone
+   * with the step. An interface with no step to draw it under leaves it out.
+   */
+  stepLive?(text: string): void
   /** Reads a secret value: hidden at a terminal, or everything on standard input. */
   askSecret(question: string, fromStdin: boolean): Promise<string>
   /**

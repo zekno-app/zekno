@@ -48,7 +48,7 @@ usage, with exit status 2.
 Runner 0.1.0 speaks protocol 2. Runner 0.1.1, the first release that speaks
 protocol 3 or later, speaks protocol 5 and answers `version` with
 `{"version":"0.1.1","protocol":5}`. A runner built from the repository is
-version 0.1.2-dev.1, a development release, and speaks protocol 6.
+version 0.1.2-dev.2, a development release, and speaks protocol 7.
 
 Protocol 3 means the runner carries out deploy format 2, `zekno.deploy.v2`:
 each deploy names the deploy of the app it was made after (`previous`), may
@@ -59,10 +59,10 @@ It still opens no network port and makes no connection of its own.
 
 Deploy format 2 also has fields for a command to run before a deploy. The
 runner does not carry it out, and refuses a deploy that uses it. It builds
-from source from protocol 6 (with a Dockerfile). It takes a deploy in deploy
-format 1, through `apply`, only for the apps it held before it was updated
-that have had no deploy in format 2 since (see
-[What it refuses](#what-it-refuses)).
+from source from protocol 6 (with a Dockerfile) and protocol 7 (with
+Railpack). It takes a deploy in deploy format 1, through `apply`, only for the
+apps it held before it was updated that have had no deploy in format 2 since
+(see [What it refuses](#what-it-refuses)).
 
 ### Protocol 4
 
@@ -121,6 +121,13 @@ Runner 0.1.1 lets Docker Compose build an image on the server when a signed
 Compose file asks for one: zekno's checks on Linux saw it do so. From
 protocol 6 the runner never builds from Compose text, and zekno refuses such
 a file before signing.
+
+### Protocol 7
+
+Protocol 7 means the runner also builds with Railpack, from the plan signed
+with the deploy, with the Railpack image whose digest is signed. It refuses a
+Railpack build before its number is used when the server's Docker does not use
+the containerd image store.
 
 ### The session
 
@@ -429,70 +436,55 @@ runner already on the server is used as it is.
 
 ## What to know before you rely on it
 
-- **The first setup wins.** Until `zekno server add` has run, whoever can
-  start the runner decides which team the server obeys. Install it and add the
-  server in one sitting. If someone got there first, `zekno server add` says
-  the runner already belongs to a team.
-- **Starting the runner means reading every app's state and logs.** `state`
-  and `logs` need no signature. Anyone who can start the runner on the server,
-  for example through SSH access meant for something else, can read what is
-  running and every app's logs. They name no secret, but logs can hold
-  anything an app prints. This is an open finding of the internal review that
-  waits for the maintainer's decision. `records` needs no signature either: it
-  gives the statements of each app's secrets, their names, versions and who
-  set them, never a value. The design accepts that.
-- **Updating it is one way.** Once a runner that speaks protocol 3 or later
-  has written its state, runner 0.1.0 cannot read it. Put back by hand, it refuses
-  `status`, `sync`, `apply`, `state` and `logs` with `invalid_state`, and
-  `setup` with `already_set_up`, and never reads the state as empty. A `zekno`
-  from before deploy format 2 can then deploy only the apps that have had no
-  deploy in format 2 (see
-  [Updating is one way](/docs/servers#updating-is-one-way)).
-- **Restoring its folder from a backup is not supported.** A folder put back
-  from a backup holds lower deploy numbers and the team list of that time, so
-  deploys the runner accepted since could be delivered to it again, in order,
-  and run again. Set the server up again instead: its new key gives it a new
-  server id, and no earlier deploy is addressed to it.
-- **The runner believes its environment.** `ZEKNO_RUNNER_HOME`, `ZEKNO_DOCKER`
-  and `PATH` decide where its state lives and which program receives the
-  secrets. Do not let a less-trusted user start it with their own
-  environment: no `PermitUserEnvironment`, no `AcceptEnv ZEKNO_*`, no sudo
-  rule that keeps those variables. The compiled runner does not load `.env` or
-  `bunfig.toml` from the folder it is started in, which over SSH is the login
-  user's home folder: it is built with both turned off. Like any program built
-  with Bun, it still obeys three of Bun's own variables: `BUN_OPTIONS` (for
-  example `--preload <file>`, which runs that file first), `BUN_BE_BUN=1` (it
-  then acts as Bun itself) and `BUN_INSPECT` (it opens a debugger). Whoever can
-  set them already controls that account. The server's SSH must not accept
-  `BUN_*` from clients: no `AcceptEnv BUN_*`. `ZEKNO_PROXY_TEST`, a switch for
-  the tests, makes the proxy take certificates from its own test authority and
-  listen on 127.0.0.1 only; a deploy cannot set it.
-- **A domain opens ports 80 and 443 to everyone.** The proxy holds the TLS
-  keys of every domain on the server, and ends TLS for every app with a
-  domain. Its configuration is reloaded only when it changes, and each reload
-  can drop a few new connections.
-- **A health check holds the lock.** While a deploy waits for one, up to 30
-  minutes, and up to 5 minutes more when the runner first fetches the image
-  a check runs, every other request that takes the lock is refused with `busy`.
-- **Signing a deploy is equal to root on the server.** A Compose file can
-  mount anything Docker can reach. The signature decides who may do that; the
-  runner does not limit what they deploy.
-- **Docker's messages are passed back as they are.** An error from Docker can
-  repeat a value that was filled in from a secret, such as a malformed port.
-- **A release is trusted through its checksums, not a signature.** The
-  command-line tool installs a runner only when its SHA-256 equals the value
-  the tool holds, and that value is written only by the maintainer's second
-  build, once a build of the same commit on their own machine gave the same
-  files as the release. That proves the published files are what this source
-  and this build tool produce. It does not prove that Bun or the npm packages
-  are good: both builds use the same ones. Releases are not signed, and no
-  build provenance is published yet.
-- **Who may start a release.** Whoever can push a `runner-v*` tag starts a
-  release, and chooses the workflow that runs for it. The release procedure
-  sets a tag ruleset on GitHub before the first release, so that only the
-  repository's admins can push such tags. A release started by anyone else is
-  still installed by no command-line tool until the second build records its
-  checksums.
+- **The first setup wins.** Until `zekno server add` has run, whoever can start the runner decides
+  which team the server obeys. Install it and add the server in one sitting. If someone got there
+  first, `zekno server add` says the runner already belongs to a team.
+- **Starting the runner means reading every app's state and logs.** `state` and `logs` need no
+  signature. Anyone who can start the runner on the server, for example through SSH access meant for
+  something else, can read what is running and every app's logs. They name no secret, but logs can
+  hold anything an app prints. This is an open finding of the internal review that waits for the
+  maintainer's decision. `records` needs no signature either: it gives the statements of each app's
+  secrets, their names, versions and who set them, never a value. The design accepts that.
+- **Updating it is one way.** Once a runner that speaks protocol 3 or later has written its state,
+  runner 0.1.0 cannot read it. Put back by hand, it refuses `status`, `sync`, `apply`, `state` and
+  `logs` with `invalid_state`, and `setup` with `already_set_up`, and never reads the state as
+  empty. A `zekno` from before deploy format 2 can then deploy only the apps that have had no deploy
+  in format 2 (see [Updating is one way](/docs/servers#updating-is-one-way)).
+- **Restoring its folder from a backup is not supported.** A folder put back from a backup holds
+  lower deploy numbers and the team list of that time, so deploys the runner accepted since could be
+  delivered to it again, in order, and run again. Set the server up again instead: its new key gives
+  it a new server id, and no earlier deploy is addressed to it.
+- **The runner believes its environment.** `ZEKNO_RUNNER_HOME`, `ZEKNO_DOCKER` and `PATH` decide
+  where its state lives and which program receives the secrets. Do not let a less-trusted user start
+  it with their own environment: no `PermitUserEnvironment`, no `AcceptEnv ZEKNO_*`, no sudo rule
+  that keeps those variables. The compiled runner does not load `.env` or `bunfig.toml` from the
+  folder it is started in, which over SSH is the login user's home folder: it is built with both
+  turned off. Like any program built with Bun, it still obeys three of Bun's own variables:
+  `BUN_OPTIONS` (for example `--preload <file>`, which runs that file first), `BUN_BE_BUN=1` (it
+  then acts as Bun itself) and `BUN_INSPECT` (it opens a debugger). Whoever can set them already
+  controls that account. The server's SSH must not accept `BUN_*` from clients: no `AcceptEnv
+  BUN_*`. `ZEKNO_PROXY_TEST`, a switch for the tests, makes the proxy take certificates from its own
+  test authority and listen on 127.0.0.1 only; a deploy cannot set it.
+- **A domain opens ports 80 and 443 to everyone.** The proxy holds the TLS keys of every domain on
+  the server, and ends TLS for every app with a domain. Its configuration is reloaded only when it
+  changes, and each reload can drop a few new connections.
+- **A health check holds the lock.** While a deploy waits for one, up to 30 minutes, and up to 5
+  minutes more when the runner first fetches the image a check runs, every other request that takes
+  the lock is refused with `busy`.
+- **Signing a deploy is equal to root on the server.** A Compose file can mount anything Docker can
+  reach. The signature decides who may do that; the runner does not limit what they deploy.
+- **Docker's messages are passed back as they are.** An error from Docker can repeat a value that
+  was filled in from a secret, such as a malformed port.
+- **A release is trusted through its checksums, not a signature.** The command-line tool installs a
+  runner only when its SHA-256 equals the value the tool holds, and that value is written only by
+  the maintainer's second build, once a build of the same commit on their own machine gave the same
+  files as the release. That proves the published files are what this source and this build tool
+  produce. It does not prove that Bun or the npm packages are good: both builds use the same ones.
+  Releases are not signed, and no build provenance is published yet.
+- **Who may start a release.** Whoever can push a `runner-v*` tag starts a release, and chooses the
+  workflow that runs for it. The release procedure sets a tag ruleset on GitHub before the first
+  release, so that only the repository's admins can push such tags. A release started by anyone else
+  is still installed by no command-line tool until the second build records its checksums.
 
 The internal security reviews these come from are in the `specs` folder of
 the [repository](https://github.com/zekno-app/zekno).

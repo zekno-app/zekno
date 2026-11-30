@@ -12,7 +12,10 @@
  * (decided on 2026-11-28): one block for each, in the facts' order, each
  * with its own B12 and its own notes, then the rows said once, with no title,
  * and the deploy's warnings and notes, B30 among the warnings. B29 follows
- * the same groups.
+ * the same groups. Step 2 (T238): each Railpack build's short plan (I9) is a
+ * block of its own after the blocks of what is sent, I10 dim under its rows
+ * (board `BuildRailpack`); with no terminal, I9 as one sentence after B29's
+ * sentences of the builds, then I10.
  */
 import type { Facts, FolderFacts } from "../pack/facts"
 import {
@@ -43,6 +46,7 @@ import {
   sendsRow,
   type WordsRow,
 } from "./build-words"
+import { I10, I9Rows, I9Title } from "./railpack-summary-words"
 import { megabytes } from "./sizes"
 
 /** A warning as the summary draws it: B14 and H3 with B14's dim line, any other its sentence. */
@@ -91,6 +95,14 @@ function deployRows(lines: readonly BuildLine[]): BuildSummaryRow[] {
     return []
   })
 }
+
+/** Each Railpack build's short plan (I9): its title, its rows, and I10 under them. */
+const planBlocks = (lines: readonly BuildLine[]): BuildSummaryBlock[] =>
+  lines.flatMap((line) =>
+    line.id === "I9"
+      ? [{ title: I9Title(line), rows: I9Rows(line).map(rowOf), notes: [I10] }]
+      : []
+  )
 
 /** A warning's sentence with no terminal: B14's two lines, any other its sentence. */
 const warningPlain = (line: BuildLine): string[] => {
@@ -159,6 +171,8 @@ function deployPlain(lines: readonly BuildLine[]): string[] {
         )
         .map(readsPlain)
     }
+    // Step 2: I9 as one sentence, then I10 (lines.md, B29 of 2026-12-01).
+    if (line.id === "I9" || line.id === "I10") return [lineText(line)]
     return []
   })
 }
@@ -166,6 +180,7 @@ function deployPlain(lines: readonly BuildLine[]): string[] {
 /** The summary of a deploy that builds, from its facts. */
 export function buildSummaryOf(facts: Facts): BuildSummary {
   const rows = deployRows(facts.rows)
+  const plans = planBlocks(facts.rows)
   const warnings = facts.warnings.map(warningOf)
   const notes = facts.notes.map(noteOf)
   const plainOnce = deployPlain(facts.rows)
@@ -181,7 +196,7 @@ export function buildSummaryOf(facts: Facts): BuildSummary {
           }
     return {
       lead: [],
-      blocks: [block],
+      blocks: [block, ...plans],
       warnings: [...(folder?.warnings ?? []).map(warningOf), ...warnings],
       notes: [...(folder?.notes ?? []).map(noteOf), ...notes],
       plain: [
@@ -203,6 +218,7 @@ export function buildSummaryOf(facts: Facts): BuildSummary {
         notes: folder.notes.map(noteOf),
       })),
       { title: "", rows },
+      ...plans,
     ],
     warnings,
     notes,

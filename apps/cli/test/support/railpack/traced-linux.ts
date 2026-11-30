@@ -18,6 +18,11 @@
  *
  * After the run, which of the hostile app's markers exist; then what the run
  * added under /tmp/railpack, the markers and the run's folder are removed.
+ *
+ * Since T246 the run is zekno's of step 2: its arguments and environment
+ * are `src/railpack/run.ts`'s, and with `mise` given, the checked mise is
+ * placed first at `/tmp/railpack/mise/mise-<version>`, its folders made
+ * mode 700, as zekno places it (pick 1), and removed with the rest after.
  */
 import { randomBytes } from "node:crypto"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
@@ -26,14 +31,13 @@ import { join } from "node:path"
 
 import type { InStandIn } from "../../../../runner/test/support/linux-server/build-runs/rb7"
 import { firstLine } from "../../../../runner/test/support/linux-server/host/host-lists"
+import { prepareArgs, prepareEnv } from "../../../src/railpack/run"
 import {
   addedTops,
   type AppFile,
   OUTPUT_LIMIT,
   PLAN_LIMIT,
   PREPARE_SECONDS,
-  prepareArgs,
-  prepareEnv,
   type Prepared,
   RAILPACK_TMP,
   runPaths,
@@ -155,14 +159,31 @@ export async function straceVersion(
   }
 }
 
-/** Runs `program` (a Linux `railpack` for the stand-in's processor) under strace on a copy of `app`. */
+/** The checked mise zekno places where Railpack runs it, and its version. */
+export type PlacedMise = {
+  readonly version: string
+  readonly bytes: Uint8Array
+}
+
+/** Where zekno places mise for Railpack 0.44.0 (pick 1). */
+export const placedMisePath = (version: string): string =>
+  `${RAILPACK_TMP}/mise/mise-${version}`
+
+/** Runs `program` (a Linux `railpack` for the stand-in's processor) under strace on a copy of `app`, with `mise` placed first when given. */
 export async function prepareTraced(
   run: InStandIn,
   program: Uint8Array,
   app: readonly AppFile[],
-  markers: readonly string[] = []
+  markers: readonly string[] = [],
+  mise?: PlacedMise
 ): Promise<TracedRun> {
-  const before = await railpackEntries(run)
+  const there = await railpackEntries(run)
+  let before = there
+  if (mise !== undefined) {
+    // putBytes makes the folders under umask 077: mode 700, as zekno holds them.
+    await putBytes(run, placedMisePath(mise.version), mise.bytes, "700")
+    before = await railpackEntries(run)
+  }
   const paths = runPaths(
     `/tmp/zekno-check-railpack-${randomBytes(4).toString("hex")}`
   )
@@ -199,7 +220,7 @@ export async function prepareTraced(
         "2",
         String(PREPARE_SECONDS),
         paths.program,
-        ...prepareArgs(paths),
+        ...prepareArgs(paths, []),
       ],
       { timeoutMs: (PREPARE_SECONDS + 60) * 1000 }
     )
@@ -260,10 +281,10 @@ export async function prepareTraced(
       written: new Set(found.stdout.split("\n").filter((path) => path !== "")),
     }
   } finally {
-    const left = addedTops(before, await railpackEntries(run))
-    added = left.count
-    // find lists only what is under the folder; this holds it again before rm.
-    const tops = left.tops.filter(
+    const now = await railpackEntries(run)
+    added = addedTops(before, now).count
+    // What Railpack added, and the mise placed for it; find lists only what is under the folder, which this holds again before rm.
+    const tops = addedTops(there, now).tops.filter(
       (path) => path === RAILPACK_TMP || path.startsWith(`${RAILPACK_TMP}/`)
     )
     if (tops.length > 0)

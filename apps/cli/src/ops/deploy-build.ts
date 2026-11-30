@@ -24,7 +24,7 @@
  * A deploy with no built service takes none of these steps. The summary's
  * facts are made with them (`ops/deploy-build-facts.ts`), said before the
  * session by `commands/deploy.ts` (T141), and what its notes B8 and B20 said is kept once
- * the deploy is signed and sent (`keepNotes`, D4). Its questions are asked
+ * the deploy is signed and sent (`keepNotes`, D4), with each Railpack build's plan (T238). Its questions are asked
  * at a terminal (`asking/build-yes.ts`); with none, `checkAgreed` keeps the
  * rule (C19, and H9 for a build secret, step 1b). The session's part is
  * `ops/deploy-build-session.ts`.
@@ -66,10 +66,11 @@ import type { BuildArg } from "./build-reads"
 import { buildFacts } from "./deploy-build-facts"
 import { type Group, packKeyOf, readBuilds } from "./deploy-build-read"
 import {
+  keepRailpackPlans,
+  type PlannedRailpack,
   planRailpack,
   railpackOf,
   railpackSystem,
-  type RailpackBuilder,
 } from "./deploy-railpack"
 import { notSigned } from "./deploy-send"
 
@@ -312,9 +313,7 @@ export async function prepareBuild(
     const roots = [...new Set(walks.map((walk) => walk.root))]
     const seal = { serverKey: serverKeyOf(team, server), folder: run.path }
     // Step 2: each Railpack build's plan, from the files packed, sealed in this run's folder (CL10).
-    const planned: (
-      { builder: RailpackBuilder; piece: SealedPiece } | undefined
-    )[] = []
+    const planned: (PlannedRailpack | undefined)[] = []
     for (const { first } of groups)
       planned.push(
         first.builder !== "railpack" || system === undefined
@@ -352,7 +351,12 @@ export async function prepareBuild(
       bases,
       uncommitted,
       railpack: pin.version,
+      planned,
     })
+    const plans = groups.map((group, at) => ({
+      services: group.members.map(({ service }) => service),
+      made: planned[at],
+    }))
     return {
       settings: read.settings,
       file: read.shown,
@@ -365,7 +369,10 @@ export async function prepareBuild(
       secrets: unagreedSecrets(),
       secretsLeft: unagreedSecrets,
       run,
-      keepNotes: () => keepSaid(deps.home, server, app, facts),
+      keepNotes: () => {
+        keepSaid(deps.home, server, app, facts)
+        keepRailpackPlans(deps.home, server, app, plans)
+      },
     }
   } catch (error) {
     run.remove()
@@ -377,7 +384,7 @@ export async function prepareBuild(
 function preparedOf(
   group: Group,
   pack: Pack,
-  planned: { builder: RailpackBuilder; piece: SealedPiece } | undefined
+  planned: PlannedRailpack | undefined
 ): PreparedBuild {
   const { first } = group
   const builder: Build["builder"] = planned?.builder ?? {

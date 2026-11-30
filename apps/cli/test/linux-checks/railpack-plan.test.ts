@@ -1,6 +1,7 @@
 /**
- * Checks R2 and R3, and B3's Railpack part (R3's macOS side), in record
- * mode (specs/016-build-from-source, T217; quickstart.md, step 2;
+ * Checks R2 and R3, and B3's Railpack part (R3's macOS side), each printing
+ * its record line and then asserting, as `modes.ts` has them since T246
+ * (specs/016-build-from-source, T217; quickstart.md, step 2;
  * research/map-checks.md part 7, R2, R3 and B3). The fixture is
  * `node-railpack` of apps/runner/test/support/linux-server/fixtures, whose
  * plan `plan.macos.json` was made on the Mac by hand (plan.macos.md says

@@ -69,8 +69,8 @@ const NEVER_FETCHES: { [command: string]: string[][] } = {
   "settings compose": [["settings", "compose"]],
   "settings init": [["settings", "init"]],
   // specs/016-build-from-source, step 2 (T241): in the ready machine's folder, which has no Railpack build, it stops
-  // before anything is fetched (test/scenarios/settings-plan.test.ts: G24 for a Dockerfile service). It runs here once
-  // T242 appends its help line.
+  // before anything is fetched (test/scenarios/settings-plan.test.ts: G24 for a Dockerfile service). It runs here since
+  // T242 appended its help line.
   "settings plan": [["settings", "plan"]],
   // specs/015-domains-https, CL2: they change the settings file only.
   "domain add": [["domain", "add", "shop.example.com", "--yes"]],

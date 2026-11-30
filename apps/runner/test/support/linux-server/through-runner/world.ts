@@ -22,7 +22,10 @@
  *
  * `setUp` refuses, before it makes anything, a stand-in that holds already
  * what the check would make; `cleanUp` then removes nothing. Every call is
- * `calls.ts`'s, in the stand-in.
+ * `calls.ts`'s, in the stand-in. Since step 2 a build may be a Railpack
+ * build of its files and a plan, signed as a zekno of step 2 signs it, its
+ * plan sealed as a piece of its own (T246), and a deploy's session may be
+ * started under a command given before the runner's (strace, for R5).
  */
 import { expect } from "bun:test"
 import {
@@ -45,7 +48,12 @@ import {
   sealAll,
   type PackFile,
 } from "../../code-packs"
-import { buildDeployV2, payloadOf } from "../../deploy-v2"
+import {
+  buildDeployV2,
+  payloadOf,
+  type BuildRecipeInput,
+} from "../../deploy-v2"
+import { railpackBuild, sealPlan } from "../../railpack-packs"
 import { BASE, buildLines, deployText, type Inventory } from "../../real-build"
 import { inventoryOf, must } from "../../real-build-calls"
 import { cacheRecords, removeCacheMade } from "../build-runs/build-cache"
@@ -94,10 +102,18 @@ export const readsBuilds = (engine: string): boolean =>
 /** A Dockerfile build's change from `dockerfileBuild`'s defaults: its time limit, network, variables, fresh. */
 export type Change = Parameters<typeof dockerfileBuild>[2]
 
-/** One build of a deploy: its files, and its change from `dockerfileBuild`'s defaults. */
+/** A Railpack build's plan as zekno signs it, the images it signs when not the plan's own, and its other fields (`args`, `fresh`, `network`). */
+export type RailpackInput = {
+  readonly plan: Uint8Array
+  readonly images?: string[]
+  readonly build?: Partial<BuildRecipeInput>
+}
+
+/** One build of a deploy: its files, and its change from `dockerfileBuild`'s defaults, or its Railpack plan. */
 export type BuildInput = {
   readonly files: readonly PackFile[]
   readonly change?: Change
+  readonly railpack?: RailpackInput
 }
 
 /**
@@ -230,12 +246,20 @@ export function runnerWorld(run: InStandIn, input: WorldInput) {
     const made = deploy.builds.map((build) => {
       const pack = packOf(build.files)
       const pieces = sealAll(pack.tar, w.serverKey)
-      const recipe = dockerfileBuild(
-        { hash: pack.hash, size: pack.tar.length },
-        pieces,
-        build.change ?? {}
-      )
-      return { pieces, recipe }
+      const signed = { hash: pack.hash, size: pack.tar.length }
+      const railpack = build.railpack
+      if (railpack === undefined)
+        return {
+          pieces,
+          recipe: dockerfileBuild(signed, pieces, build.change ?? {}),
+        }
+      // The plan is a piece of its own, sealed for this server (CO5).
+      const plan = sealPlan(railpack.plan, w.serverKey)
+      const recipe = railpackBuild(signed, pieces, plan, {
+        ...(railpack.images === undefined ? {} : { images: railpack.images }),
+        ...railpack.build,
+      })
+      return { pieces: [...pieces, plan.piece], recipe }
     })
     const { envelope, records } = await buildDeployV2({
       trust: team.trust,
@@ -295,15 +319,19 @@ export function runnerWorld(run: InStandIn, input: WorldInput) {
     return { ...signed, key: signed.keys[0]! }
   }
 
-  /** `signDeploy`'s deploy sent on a session of its own, read to its end; the app's last number follows its answer. */
+  /** `signDeploy`'s deploy sent on a session of its own, read to its end, under `prefix` when given; the app's last number follows its answer. */
   async function deployWith(
     app: string,
     deploy: DeployInput,
-    options: { send?: boolean; previous?: number } = {}
+    options: {
+      send?: boolean
+      previous?: number
+      prefix?: readonly string[]
+    } = {}
   ) {
     const signed = await signDeploy(app, deploy, options)
     const sent = signed.text(options.send !== false)
-    const frames = await sessionOf(run, places, sent)
+    const frames = await sessionOf(run, places, sent, undefined, options.prefix)
     expect(frames.unreadable).toEqual([])
     // To place a failure: ZEKNO_CHECK_SHOW=1 prints what each deploy sent back.
     if (process.env.ZEKNO_CHECK_SHOW === "1")

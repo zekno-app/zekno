@@ -13,12 +13,15 @@
  *    for character, the tag of one of the pin's images (else I25, naming
  *    it, cleaned), and is rewritten to `<tag>@<digest>`;
  * 3. the plan is written in one form: keys sorted at every depth, by `<`
- *    on their text, no spaces, at most `LIMITS.planBytes` (256 KiB);
+ *    on their text, no spaces, at most `LIMITS.planBytes` (256 KiB); a form
+ *    that holds a character a terminal would not draw (`holdsHidden`: what
+ *    JSON leaves unescaped, such as a format character or U+2028) is the
+ *    form for a plan zekno cannot read whole, since what is signed is also
+ *    shown (`zekno settings plan`; 010 S2; security review S3-7);
  * 4. core's `railpackPlanImages` reads those bytes strictly: `"unreadable"`
  *    is the form for a plan zekno cannot read whole, and its list is the
  *    build's signed `images`. A plan that names no image cannot be signed (a
- *    build entry carries one at least), and no row says it: its line says
- *    its id.
+ *    build entry carries one at least): I25's form for it (2026-12-01).
  *
  * So an image the pin lacks is said before the plan's other faults, and an
  * `image` key anywhere else, which zekno does not rewrite, makes the plan
@@ -39,7 +42,7 @@ import {
 } from "@workspace/core"
 
 import type { SealedPiece, Sealing } from "../pack/chunks"
-import { sanitize } from "../server/sanitize"
+import { holdsHidden, sanitize } from "../server/sanitize"
 import { RailpackStop } from "./lines"
 import type { RailpackRelease } from "./release"
 
@@ -131,7 +134,7 @@ export function oneForm(value: unknown): string {
 /**
  * Railpack's plan as written, made ready to sign (CL10, "The plan"), or a
  * stop with I25's form for its fault. `service` names the build, null at a
- * first deploy, where no row gives I25 its words and the line says its id.
+ * first deploy, where I25 says `this folder` (2026-12-01).
  */
 export function readPlan(
   written: Uint8Array,
@@ -158,6 +161,7 @@ export function readPlan(
   }
   const bytes = new TextEncoder().encode(text)
   if (bytes.length > LIMITS.planBytes) throw stop("size")
+  if (holdsHidden(text)) throw stop("unreadable")
   const images = railpackPlanImages(bytes)
   if (images === "unreadable") throw stop("unreadable")
   if (images.length === 0) throw stop("none")

@@ -12,12 +12,13 @@ import { join } from "node:path"
 
 import { tempDir, waitFor } from "../../../runner/test/support/helpers"
 import { routeErrorLines } from "../../src/app/effects/context"
+import { J10_RAILPACK } from "../../src/app/build-words"
 import { createEffects, type Effects } from "../../src/app/effects/effects"
 import { loadStart } from "../../src/app/effects/profile"
 import type { AppEvent, Effect } from "../../src/app/state/events"
 import { openTeam, TAMPERED } from "../../src/cli/context"
 import { memoryKeyStore } from "../../src/profile/keystore"
-import { shownPath, tilde } from "../../src/project/shown"
+import { tilde } from "../../src/project/shown"
 import { openSession } from "../../src/server/session"
 import {
   connect,
@@ -591,7 +592,7 @@ describe("d deploys the file the folder's rule picks, as zekno deploy does (feat
     }
   }, 60_000)
 
-  test("neither file: today's line, unchanged", async () => {
+  test("neither file, and no Dockerfile: J10's step-2 form, in place of the line for a folder with no compose.yaml (specs/016-build-from-source, T243)", async () => {
     const m = await folderWith({})
     const app = await appOn(m)
     app.d()
@@ -599,10 +600,7 @@ describe("d deploys the file the folder's rule picks, as zekno deploy does (feat
     expect(app.events).toEqual([
       {
         type: "notice",
-        notice: {
-          tone: "error",
-          text: `There is no compose.yaml in ${shownPath(m.project)}, and no zekno.json names another. Run zekno link -f <file> here to name one.`,
-        },
+        notice: { tone: "error", text: J10_RAILPACK },
       },
     ])
     expect(m.docker.calls()).toEqual([])

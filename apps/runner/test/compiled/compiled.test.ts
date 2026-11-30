@@ -8,8 +8,8 @@
  *
  * The runner is compiled once here, with the words of its own `compile`
  * script, into a temporary folder. It also answers its version: step 2 of
- * specs/016-build-from-source speaks protocol 7 (CO17), and the version
- * stays 0.1.2-dev.1 until T248 sets 0.1.2-dev.2.
+ * specs/016-build-from-source speaks protocol 7 (CO17), as version
+ * 0.1.2-dev.2 (T248).
  */
 import { beforeAll, describe, expect, test } from "bun:test"
 import { RUNNER_PROTOCOL } from "@workspace/core"
@@ -140,15 +140,15 @@ describe("the compiled runner reads no configuration from the folder it starts i
 })
 
 describe("the compiled runner's version", () => {
-  test("version: the runner of step 2 answers 0.1.2-dev.1 and protocol 7, from apps/runner/package.json and core's RUNNER_PROTOCOL", async () => {
-    // specs/016-build-from-source, tasks T175 and T227; T248 sets 0.1.2-dev.2.
+  test("version: the runner of step 2 answers 0.1.2-dev.2 and protocol 7, from apps/runner/package.json and core's RUNNER_PROTOCOL", async () => {
+    // specs/016-build-from-source, tasks T175, T227 and T248.
     const run = await inFolder(tempDir("plain"), [binary, "version"])
     expect(run).toEqual({
       code: 0,
-      stdout: '{"version":"0.1.2-dev.1","protocol":7}\n',
+      stdout: '{"version":"0.1.2-dev.2","protocol":7}\n',
       stderr: "",
     })
-    expect(pkg.version).toBe("0.1.2-dev.1")
+    expect(pkg.version).toBe("0.1.2-dev.2")
     expect(RUNNER_PROTOCOL).toBe(7)
   })
 })

@@ -14,9 +14,11 @@
  * clause on a printed secret, K38 (b) and the sentence on a fresh build; the
  * `agreed.json` row that names what the notes last said; and B19 naming the
  * whole list. The section "Written on 2026-12-01" gives K18's clause on a
- * printed secret the form that reads with K38 (b). The other rows of those
- * sections are pinned in build-docs-rows.test.ts and
- * build-docs-rows-1201.test.ts. Nothing here starts a process.
+ * printed secret the form that reads with K38 (b). K9 and K12 are read whole,
+ * with their Railpack clauses, since step 2 ships them (T252). The other rows
+ * of those sections are pinned in build-docs-rows.test.ts,
+ * build-docs-rows-1201.test.ts and build-docs-rows-step2.test.ts. Nothing
+ * here starts a process.
  */
 import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
@@ -43,15 +45,6 @@ const shown = (text: string): string =>
     .replace(/`/g, "")
     .replace(/\s+/g, " ")
     .trim()
-
-/** `sentence` without `clause`, which it must hold: the form of a step that leaves the clause out. */
-function without(sentence: string, clause: string): string {
-  expect({ sentence, holds: sentence.includes(clause) }).toEqual({
-    sentence,
-    holds: true,
-  })
-  return sentence.replace(clause, "")
-}
 
 /** The text of the section under `heading`, up to the next heading of any level. */
 function section(text: string, heading: string): string {
@@ -130,11 +123,9 @@ describe("the root README and the security page (K5, K9, K25)", () => {
     }
   })
 
-  test("K9 holds the names of the secrets a build may read, without Railpack's plan", () => {
-    const k9 = without(
-      spanWith("K9", "What is built is signed"),
-      ", or Railpack's plan"
-    )
+  test("K9 holds the names of the secrets a build may read, and Railpack's plan (step 2)", () => {
+    const k9 = spanWith("K9", "What is built is signed")
+    expect(k9).toContain(", or Railpack's plan")
     expect(shown(section(read(README), "### Building from source"))).toBe(
       shown(k9)
     )
@@ -147,9 +138,9 @@ describe("the root README and the security page (K5, K9, K25)", () => {
 describe("the page Building from source (K12, K18, K20)", () => {
   const building = page("building")
 
-  test("K12 names the secrets a build may read, without its Railpack clause", () => {
-    const k12 = without(
-      spanWith("K12", "The signature covers"),
+  test("K12 names the secrets a build may read, and has its Railpack clause (step 2)", () => {
+    const k12 = spanWith("K12", "The signature covers")
+    expect(k12).toContain(
       "; for Railpack, the packages and language tools its steps fetch"
     )
     expect(shown(section(building, "## What is signed"))).toBe(shown(k12))

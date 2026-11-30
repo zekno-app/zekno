@@ -15,7 +15,8 @@
  * step 1b's T206; B1's
  * Dockerfile part and B4's ARM64 part, the proofs of T168 and T169 on ARM64
  * (T173); B5, T171's proof with T172's part; B2 and B3's fingerprint part,
- * SC-013's comparison (T166). A check that asserts may still only be observed
+ * SC-013's comparison (T166); B6, T174's proof of the update from runner
+ * 0.1.1. A check that asserts may still only be observed
  * where its job's row says so (`jobs.ts`, `observedHere`): there it records.
  *
  * L7 has two parts: its disk part, and the check of US9's kept images
@@ -36,7 +37,12 @@
  * plan, and so does B3's Railpack part, which is R3's macOS side (map-checks
  * part 7: "SC-013 and R3, macOS side"), so the `macos` job runs it and hands
  * its plan to `checks`. R2's build of that plan on Linux is check R1's
- * (T219). T247 may add its proof's file beside it.
+ * (T219). T246 turns R1 to R9 and R16 to assert through the runner and
+ * zekno of step 2, as T221 recorded them; R10 stays a record (FR-037h keeps
+ * Railpack secrets refused), and so does R4's `--network none` build, within
+ * R4's file; R6 is the pin tool's step of `checks` (T214), which fails on a
+ * difference. T247's proof of step 2 is B1's Railpack part, in job `arm64`,
+ * and part of B4's proof part, in job `proof`.
  */
 
 export const CHECK_IDS = [
@@ -104,6 +110,9 @@ const RAILPACK_BUILD = "apps/runner/test/linux-checks/railpack-build.test.ts"
 
 /** What reaches a Railpack build, with RB8's list in the stand-in (T220): R4, R7, R8, R9 and R10. */
 const RAILPACK_INPUTS = "apps/runner/test/linux-checks/railpack-inputs.test.ts"
+
+/** The proof of step 2, a folder with no Dockerfile built with Railpack (T247). */
+const RAILPACK_PROOF = "apps/cli/test/scenarios/linux-proof-railpack.test.ts"
 
 export const MODES: Readonly<Record<CheckId, Check>> = {
   L1: {
@@ -184,23 +193,23 @@ export const MODES: Readonly<Record<CheckId, Check>> = {
     mode: "record",
     at: "apps/runner/test/linux-checks/history-inspect.test.ts",
   },
-  R1: { mode: "record", at: RAILPACK_BUILD },
-  R2: { mode: "record", at: RAILPACK_PLAN },
-  R3: { mode: "record", at: RAILPACK_PLAN },
-  R4: { mode: "record", at: RAILPACK_INPUTS },
-  R5: { mode: "record", at: RAILPACK_BUILD },
+  R1: { mode: "assert", at: RAILPACK_BUILD },
+  R2: { mode: "assert", at: RAILPACK_PLAN },
+  R3: { mode: "assert", at: RAILPACK_PLAN },
+  R4: { mode: "assert", at: RAILPACK_INPUTS },
+  R5: { mode: "assert", at: RAILPACK_BUILD },
   R6: { mode: "record", at: "T214" },
-  R7: { mode: "record", at: RAILPACK_INPUTS },
-  R8: { mode: "record", at: RAILPACK_INPUTS },
-  R9: { mode: "record", at: RAILPACK_INPUTS },
+  R7: { mode: "assert", at: RAILPACK_INPUTS },
+  R8: { mode: "assert", at: RAILPACK_INPUTS },
+  R9: { mode: "assert", at: RAILPACK_INPUTS },
   R10: { mode: "record", at: RAILPACK_INPUTS },
   R16: {
-    mode: "record",
+    mode: "assert",
     at: "apps/cli/test/linux-checks/railpack-prepare.test.ts",
   },
   B1: {
     mode: "assert",
-    parts: { Dockerfile: DOCKERFILE_PROOFS, Railpack: "T247" },
+    parts: { Dockerfile: DOCKERFILE_PROOFS, Railpack: RAILPACK_PROOF },
   },
   B2: { mode: "assert", at: "apps/cli/test/linux-checks/fingerprint.test.ts" },
   B3: {
@@ -217,6 +226,7 @@ export const MODES: Readonly<Record<CheckId, Check>> = {
         ...DOCKERFILE_PROOFS,
         "apps/cli/test/scenarios/linux-proof-rollback.test.ts",
         "apps/cli/test/scenarios/linux-proof-secrets.test.ts",
+        RAILPACK_PROOF,
       ],
       ARM64: DOCKERFILE_PROOFS,
     },
@@ -225,7 +235,10 @@ export const MODES: Readonly<Record<CheckId, Check>> = {
     mode: "assert",
     at: "apps/cli/test/scenarios/linux-proof-older-engine.test.ts",
   },
-  B6: { mode: "record", at: "T174" },
+  B6: {
+    mode: "assert",
+    at: "apps/cli/test/scenarios/linux-proof-update.test.ts",
+  },
 }
 
 const TASK = /^T\d{3}$/

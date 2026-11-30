@@ -1,5 +1,6 @@
 /**
- * The walkthrough of steps 1 and 1b (tasks T185, T186, T211 and T212):
+ * The walkthrough of steps 1, 1b and 2 (tasks T185, T186, T211, T212, T254
+ * and T255):
  * every scene of walk/scenes.ts drawn by the real program, each in a
  * process of its own (driver.ts), and compared row by row with its board.
  *
@@ -27,7 +28,7 @@ import { join } from "node:path"
 import { textOf, type Row } from "../../../apps/cli/test/screens/format"
 import { CLASSES } from "./walk/classes"
 import { BOARDS, HEADER } from "./walk/header"
-import { SCENES, STEP_1B } from "./walk/scenes"
+import { SCENES, STEP_1B, STEP_2 } from "./walk/scenes"
 
 const HERE = import.meta.dir
 const BUILT = join(HERE, "walk", "built.json")
@@ -339,9 +340,11 @@ function drawnAgainst(built: Record<string, Built>): string {
     .map(([at, names]) => {
       const whose = names.every((name) => STEP_1B.has(name))
         ? ", step 1b's"
-        : names.some((name) => STEP_1B.has(name))
-          ? ""
-          : ", step 1's"
+        : names.every((name) => STEP_2.has(name))
+          ? ", step 2's"
+          : names.some((name) => STEP_1B.has(name) || STEP_2.has(name))
+            ? ""
+            : ", step 1's"
       return `${at} (${names.length} scenes${whose})`
     })
     .join("; ")

@@ -6,17 +6,20 @@
  * here signs (G23); Railpack's fetch lines on standard error (I19); G24 for
  * a Dockerfile build and its form for a service that runs an image, exit
  * status 1, nothing fetched or run; a stop of the run said as a deploy says
- * it. The stand-ins of test/support/railpack-machine.ts; nothing reaches the
+ * it; two Railpack builds, each plan after I9's title (G23's form of
+ * 2026-12-01), on standard error with no terminal and bold at one. The
+ * stand-ins of test/support/railpack-machine.ts; nothing reaches the
  * network, no server is asked.
  */
 import { afterEach, describe, expect, test } from "bun:test"
-import { rmSync, writeFileSync } from "node:fs"
+import { readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { planHash } from "@workspace/core"
 
 import { lineText } from "../../src/shared/build-lines"
 import { deployOnce } from "../support/build-events"
+import { showsStart, terminal } from "../support/terminal"
 import {
   cleanRailpackMachines,
   railpackMachine,
@@ -101,4 +104,62 @@ describe("zekno settings plan (T241)", () => {
     expect(printed.err.at(-1)).toContain(lineText({ id: "C4" }))
     expect(network.asked).toEqual([])
   })
+
+  test("two Railpack builds (G23, 2026-12-01): one plan each; with no terminal each title on standard error, the plans alone on standard output", async () => {
+    const { m } = await railpackMachine()
+    withWorker(m.project)
+    const printed = await plan(m)
+    expect(printed.code).toBe(0)
+    // The stand-in writes one plan whatever start command it is given: two lines all the same, one for each build.
+    expect(printed.out).toHaveLength(2)
+    const titles = printed.err.filter((line) =>
+      line.startsWith("Railpack's plan for ")
+    )
+    expect(titles).toEqual([
+      "Railpack's plan for web",
+      "Railpack's plan for worker",
+    ])
+  }, 60_000)
+
+  test("two Railpack builds at a terminal: each plan after its title, an empty line between them; one build has no title", async () => {
+    const { m } = await railpackMachine()
+    withWorker(m.project)
+    const t = terminal(100, 400)
+    m.deps.ui = t.ui
+    const code = m.zekno("settings", "plan")
+    await showsStart(t, "Railpack's plan for worker")
+    expect(await code).toBe(0)
+    await t.ui.close()
+    // The screen with its empty lines kept: an empty line before the second title, none after a title.
+    const lines = t.screen().map((line) => line.trimEnd())
+    const web = lines.indexOf("Railpack's plan for web")
+    const worker = lines.indexOf("Railpack's plan for worker")
+    expect(web).toBeGreaterThanOrEqual(0)
+    expect(worker).toBeGreaterThan(web)
+    expect(lines[web + 1]).toStartWith("{")
+    expect(lines[worker - 1]).toBe("")
+    expect(lines[worker + 1]).toStartWith("{")
+
+    const one = await railpackMachine()
+    const t1 = terminal(100, 400)
+    one.m.deps.ui = t1.ui
+    expect(await one.m.zekno("settings", "plan")).toBe(0)
+    await t1.ui.close()
+    expect(
+      t1.lines().some((line) => line.startsWith("Railpack's plan for "))
+    ).toBe(false)
+  }, 60_000)
 })
+
+/** Adds `worker`, a second Railpack build of the same folder with its own start command, to the folder's settings. */
+function withWorker(project: string): void {
+  const path = `${project}/zekno.app.json`
+  const settings = JSON.parse(readFileSync(path, "utf8")) as {
+    services: Record<string, unknown>
+  }
+  settings.services.worker = {
+    build: { builder: "railpack" },
+    deploy: { start: "node worker.js" },
+  }
+  writeFileSync(path, JSON.stringify(settings, null, 2))
+}

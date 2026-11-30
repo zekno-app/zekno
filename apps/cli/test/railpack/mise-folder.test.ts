@@ -154,13 +154,28 @@ describe("clearMiseFolder (steps 3 and 7)", () => {
     writeFileSync(join(folder, "lock"), "")
     symlinkSync(outside, join(folder, "state"))
     symlinkSync(join(outside, "kept.txt"), join(folder, "config.toml"))
-    expect(clearMiseFolder(folder, NAME)).toBe(true)
+    expect(clearMiseFolder(folder, NAME)).toBe("cleared")
     expect(readdirSync(folder)).toEqual([NAME])
     expect(readFileSync(join(outside, "kept.txt"), "utf8")).toBe("not mise's")
   })
 
   test("a folder that cannot be read is not cleared", () => {
-    expect(clearMiseFolder(join(temporary(), "none"), NAME)).toBe(false)
+    expect(clearMiseFolder(join(temporary(), "none"), NAME)).toBe("unreadable")
+  })
+
+  test("an entry that cannot be removed is left, and said so (I40's case); the rest go", () => {
+    const folder = temporary()
+    const stuck = join(folder, "state")
+    mkdirSync(stuck)
+    writeFileSync(join(stuck, "lock"), "")
+    writeFileSync(join(folder, "cache"), "x")
+    chmodSync(stuck, 0o500)
+    try {
+      expect(clearMiseFolder(folder, NAME)).toBe("left")
+      expect(readdirSync(folder)).toEqual(["state"])
+    } finally {
+      chmodSync(stuck, 0o700)
+    }
   })
 })
 
@@ -206,6 +221,20 @@ describe("placeMise (step 4)", () => {
     writeFileSync(join(folder, NAME), BYTES)
     const before = lstatSync(join(folder, NAME)).ino
     expect(placeMise(folder, MISE, uid + 1).ino).not.toBe(before)
+  })
+
+  test("what stands at the program's name and cannot be removed: I40, nothing written", () => {
+    const folder = temporary()
+    const stuck = join(folder, NAME)
+    mkdirSync(stuck)
+    writeFileSync(join(stuck, "inside"), "an earlier run's")
+    chmodSync(stuck, 0o500)
+    try {
+      expect(stopOf(() => placeMise(folder, MISE))).toEqual({ id: "I40" })
+      expect(readdirSync(folder)).toEqual([NAME])
+    } finally {
+      chmodSync(stuck, 0o700)
+    }
   })
 })
 

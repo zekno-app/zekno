@@ -74,7 +74,7 @@ describe("a deploy built with Railpack: the signed entry (T239)", () => {
     )
     expect(existsSync(prepared.plan!.file)).toBe(true)
     expect(prepared.builder.plan.piece).toBe(prepared.plan!.fingerprint)
-    // Railpack was given the plain variables with their values, sorted, as `--env`; HTTP_PROXY is never given (I16).
+    // Railpack was given the plain variables with their values, sorted, as `--env`; HTTP_PROXY is never given (B16, security review S3-14).
     const given = readFileSync(args, "utf8").split("\n")
     expect(given.filter((_, at) => given[at - 1] === "--env")).toEqual([
       "API_URL=https://api.shop.example.com",
@@ -85,7 +85,7 @@ describe("a deploy built with Railpack: the signed entry (T239)", () => {
       builds: [{ services: ["web"], railpack: release.pin.version }],
     })
     expect(plan.build!.facts.warnings).toContainEqual({
-      id: "I16",
+      id: "B16",
       service: "web",
       name: "HTTP_PROXY",
     })

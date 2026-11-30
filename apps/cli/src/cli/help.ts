@@ -33,6 +33,7 @@ export const HELP = `zekno: deploy to your own servers. Secrets are encrypted an
   zekno settings unset <service>.<setting> [--yes]
   zekno settings compose
   zekno settings init
+  zekno settings plan
   zekno domain [--json]
   zekno domain add <domain> [--service <name>] [--yes]
   zekno domain rm <domain> [--yes]
@@ -67,7 +68,7 @@ export const WORDS: Record<string, number> = {
   "settings unset": 3,
   "settings compose": 2,
   "settings init": 2,
-  // specs/016-build-from-source, step 2 (T241); its help line is T242's.
+  // specs/016-build-from-source, step 2 (T241), and its help line (G26, T242).
   "settings plan": 2,
   // specs/015-domains-https, contracts/cli.md, CL2 and CL4.
   domain: 1,

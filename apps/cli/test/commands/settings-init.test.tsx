@@ -60,8 +60,8 @@ describe("zekno settings init (T053)", () => {
     m.deps.ui = t.ui
     const init = m.zekno("settings", "init")
     // specs/016-build-from-source, step 2 (I29): a folder with no Dockerfile is asked the first Railpack question
-    // first, by its id until T243 writes its words; no to it goes on to the image, and nothing is fetched or run.
-    await showsStart(t, "? I1")
+    // first (T243); no to it goes on to the image, and nothing is fetched or run.
+    await showsStart(t, "? Fetch Railpack and mise (")
     t.keys("n")
     await shows(t, "? Image ›")
     t.keys(`${IMAGE}\r`)

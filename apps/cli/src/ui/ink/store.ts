@@ -45,7 +45,7 @@ export type TypedOpen = {
 export type State = {
   items: Item[]
   generation: number
-  step?: { label: string; still: boolean }
+  step?: { label: string; still: boolean; live?: string }
   prompt?: Prompt
   question?: Question
   list?: ListOpen

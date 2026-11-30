@@ -154,6 +154,7 @@ import {
   G47,
   G48,
 } from "./build-status-words"
+import { stepTwoSentenceOf } from "./build-text-step2"
 import { megabytes } from "./sizes"
 
 /** A row as plain output would print it: the label, two spaces, the value and its reason. */
@@ -473,7 +474,8 @@ export function sentenceOf(line: BuildLine): string | undefined {
       return G45(line)
     case "G46":
       return G46(line)
+    // Step 2's lines (T243 to T245, T238), in build-text-step2.ts.
     default:
-      return undefined
+      return stepTwoSentenceOf(line)
   }
 }

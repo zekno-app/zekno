@@ -3,12 +3,13 @@
  * (specs/016-build-from-source, step 2; tasks T239 to T241), for the CLI's
  * scenarios: stand-ins for Railpack's release (a fetch that serves it from a
  * table) and for the `railpack` program (a script that keeps its arguments
- * and writes the committed plan of `node-railpack` once the checked mise is
- * placed), a temporary folder in place of `/tmp/railpack`, and the stand-in
- * runner of test/support/build-events.ts. Nothing reaches the network and no
- * real Railpack or mise runs.
+ * and writes the plan at `plan`, at first the committed plan of
+ * `node-railpack`, once the checked mise is placed, and the info file at
+ * `info` when a test wrote one), a temporary folder in place of
+ * `/tmp/railpack`, and the stand-in runner of test/support/build-events.ts.
+ * Nothing reaches the network and no real Railpack or mise runs.
  */
-import { mkdtempSync, rmSync } from "node:fs"
+import { copyFileSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -27,15 +28,21 @@ export const COMMITTED = join(
   "../../../runner/test/support/linux-server/fixtures/node-railpack/plan.macos.json"
 )
 
-/** A stand-in Railpack that writes the committed plan where it is told, once the checked mise is placed, and keeps its arguments. */
-const railpackWriting = (mise: string, args: string) =>
+/** A stand-in Railpack that writes `plan` where it is told, once the checked mise is placed, and `info` when there is one, and keeps its arguments. */
+const railpackWriting = (
+  mise: string,
+  args: string,
+  plan: string,
+  info: string
+) =>
   [
     "#!/bin/sh",
     `printf '%s\\n' "$@" > '${args}'`,
-    'out=""; prev=""',
-    'for a in "$@"; do [ "$prev" = "--plan-out" ] && out="$a"; prev="$a"; done',
+    'out=""; infoOut=""; prev=""',
+    'for a in "$@"; do [ "$prev" = "--plan-out" ] && out="$a"; [ "$prev" = "--info-out" ] && infoOut="$a"; prev="$a"; done',
     `[ -x '${mise}/mise-2026.11.12' ] || exit 9`,
-    `cp '${COMMITTED}' "$out"`,
+    `cp '${plan}' "$out"`,
+    `if [ -f '${info}' ]; then cp '${info}' "$infoOut"; fi`,
     "",
   ].join("\n")
 
@@ -66,8 +73,11 @@ export async function railpackMachine(web: Record<string, unknown> = {}) {
   made.push(at)
   const folder = join(at, "railpack")
   const args = join(at, "args")
+  const plan = join(at, "plan.json")
+  const info = join(at, "info.json")
+  copyFileSync(COMMITTED, plan)
   const release = await standInRelease(
-    railpackWriting(join(folder, "mise"), args)
+    railpackWriting(join(folder, "mise"), args, plan, info)
   )
   const network = releaseFetch(release.files)
   m.deps.fetch = network.fetch
@@ -76,7 +86,7 @@ export async function railpackMachine(web: Record<string, unknown> = {}) {
   const system = (
     "system" in found ? found.system : "linux-x64"
   ) as RailpackSystem
-  return { m, release, network, folder, args, system }
+  return { m, release, network, folder, args, system, plan, info }
 }
 
 /** The stand-in runner: `started` for each deploy signed, or `refuse`'s refusal; `builder` as given. */

@@ -10,7 +10,8 @@
  *    it (run.ts: I7's spinner while it runs, I34 while it waits for another
  *    zekno; stops I24, I32, I33, I35);
  * 3. the plan read strictly, its tags rewritten to the pin's digests and
- *    written in one form (plan.ts: stops I25).
+ *    written in one form (plan.ts: stops I25); then I7, what Railpack found,
+ *    from the info file it wrote beside the plan, read narrowly (info.ts).
  *
  * Nothing is fetched or run before this is called: a caller that asks first
  * (I1, I2) asks before. The system is the caller's, from `railpackFileFor`,
@@ -18,21 +19,23 @@
  */
 import type { Deps } from "../cli/context"
 import type { SentEntry } from "../pack/entries"
+import { readInfo, type RailpackInfo } from "./info"
 import { readyTools, type ToolsSay } from "./kept"
 import { readPlan, type RailpackPlan } from "./plan"
 import type { RailpackRelease, RailpackSystem } from "./release"
 import { type PlainVariable, runRailpack } from "./run"
 
-/** How the steps are said: the fetches (kept.ts), I7's spinner around the run, and I34 once a wait starts. */
+/** How the steps are said: the fetches (kept.ts), I7's spinner around the run, I34 once a wait starts, and I7 once the plan is read. */
 export type PlanSay = ToolsSay & {
   readonly running?: <T>(work: () => Promise<T>) => Promise<T>
   readonly waiting?: () => void
+  readonly found?: (info: RailpackInfo) => void
 }
 
-/** A plan ready to sign, and the info file Railpack wrote beside it (at most 1 MiB and one byte), for the summary's facts. */
+/** A plan ready to sign, and what the info file Railpack wrote beside it says, for I7 and the summary's facts. */
 export type PlannedBuild = {
   readonly plan: RailpackPlan
-  readonly info: Uint8Array | undefined
+  readonly info: RailpackInfo
 }
 
 /** What one plan is made from. */
@@ -73,13 +76,14 @@ export async function planBuild(
       entries: input.entries,
       variables: input.variables,
       service: input.service,
+      version: input.pin.version,
       ...(input.start === undefined ? {} : { start: input.start }),
       ...(say.waiting === undefined ? {} : { waiting: say.waiting }),
       ...(input.folder === undefined ? {} : { folder: input.folder }),
     })
   const prepared = await (say.running ? say.running(run) : run())
-  return {
-    plan: readPlan(prepared.plan, input.pin, input.service),
-    info: prepared.info,
-  }
+  const plan = readPlan(prepared.plan, input.pin, input.service)
+  const info = readInfo(prepared.info)
+  say.found?.(info)
+  return { plan, info }
 }

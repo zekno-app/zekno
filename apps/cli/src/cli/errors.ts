@@ -1,6 +1,7 @@
 import { R9 } from "../domains/words"
 import type { BuildLineId } from "../shared/build-lines"
 import { R11, R12, R12b, R13 } from "../shared/build-words"
+import { R12c } from "../shared/build-words-step2"
 
 /** Something the person can fix: shown as one sentence, exit status 1. */
 export class CliError extends Error {}
@@ -120,7 +121,7 @@ const REASONS: Record<string, string> = {
  * (ops/deploy-answer.ts; approved on 2026-11-30), and a deploy that builds
  * sends what is missing, then says D20 (ops/deploy-upload.ts). Step 1b's
  * `docker_unchecked` is R12b (T204), as `buildRefusal` says it; step 2's
- * `no_containerd_store` R12c (contracts/cli.md CL7, "The answer").
+ * `no_containerd_store` R12c (contracts/cli.md CL7, "The answer"; T243).
  */
 const BUILD_REFUSALS: Record<string, string> = {
   pack_mismatch: R11,
@@ -129,8 +130,8 @@ const BUILD_REFUSALS: Record<string, string> = {
   low_disk: "R14" satisfies BuildLineId,
   pack_missing: "G47" satisfies BuildLineId,
   docker_unchecked: R12b,
-  // Step 2 (pick 7): a Railpack build on a Docker without the containerd image store. Its words are T243's; until then its id.
-  no_containerd_store: "R12c" satisfies BuildLineId,
+  // Step 2 (pick 7): a Railpack build on a Docker without the containerd image store (T243).
+  no_containerd_store: R12c,
 }
 
 export function explain(reason: string): string {

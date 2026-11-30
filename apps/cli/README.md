@@ -91,7 +91,7 @@ make no DNS lookup and no connection to a domain.
 | `pack/` | What a deploy sends: the ignore file, the walk of the folder, the secret-looking list, zekno's own files, the proposed `.dockerignore`, the sealed pieces, and their words |
 | `dockerfile/` | Reading a Dockerfile as Docker's builder reads it: its lines, its variables, the images and stages it names, its `ADD` lines, and their words |
 | `git/` | Reading a git repository's files, without running git, to tell whether the folder sent has changes not committed |
-| `railpack/` | Railpack, which builds a folder with no Dockerfile: the release zekno pins, read strictly |
+| `railpack/` | Railpack and mise: the releases zekno pins, fetching and checking them, running Railpack with mise placed in `/tmp/railpack`, and the plan it makes |
 | `domains/` | Domains and HTTPS: the domain rule as typed, the routes and health check a deploy signs, the server's public address, the DNS lookup, the HTTPS probe, the state `zekno domain` shows, and their words |
 | `templates/` | The templates `zekno add` adds: one file each in `files/` and the index that names them, their reader, the passwords made, what adding one changes, and the lines for a Compose file written by hand |
 | `profile/` | The profile folder and the keychain |

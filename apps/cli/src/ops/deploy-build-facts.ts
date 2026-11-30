@@ -8,6 +8,9 @@
  * here: the screens of phase 4 draw each fact by its id (T141). Step 1b adds
  * each build's secrets, and for H7 what the latest accepted deploy listed of
  * them and the fingerprints this machine's store holds now, never a value.
+ * Step 2 adds each Railpack build's facts (railpack/facts.ts, T238): I9 and
+ * I10 after the rows said once, I14 before the warnings of names not given
+ * (board `BuildRailpack`: I14, then I16), and I12, I13 or I30 after the notes.
  */
 import { realpathSync } from "node:fs"
 import { dirname, sep } from "node:path"
@@ -24,14 +27,19 @@ import {
 import { limitsOf } from "../pack/limits"
 import { notesKept } from "../profile/agreed"
 import type { Server } from "../profile/profile"
+import { hasNodeLockfile, railpackFacts } from "../railpack/facts"
+import { readKeptPlans } from "../railpack/kept-plans"
 import { sanitize } from "../server/sanitize"
 import { gitTop } from "../settings/build-reach"
 import type { Settings, SettingsRead } from "../settings/types"
+import type { BuildLine } from "../shared/build-lines"
 import {
   latestAcceptedBuilds,
+  latestAcceptedDeploy,
   latestAcceptedListed,
 } from "../shared/history-builds"
 import { type Group, packKeyOf } from "./deploy-build-read"
+import type { PlannedRailpack } from "./deploy-railpack"
 
 /** The summary's row of one build (`pack/facts.ts`), but its folder and key. */
 function factsBuildOf(
@@ -142,6 +150,8 @@ export function buildFacts(input: {
   fresh: boolean
   /** The version of Railpack that plans the Railpack builds (step 2). */
   railpack?: string
+  /** Each group's Railpack plan, in the groups' order; undefined for a Dockerfile build (step 2). */
+  planned?: readonly (PlannedRailpack | undefined)[]
 }): Facts {
   const { team, server, app, read } = input
   const folders: FactsFolder[] = []
@@ -166,7 +176,7 @@ export function buildFacts(input: {
       key: input.bases[at]!,
     }
   })
-  return factsOf({
+  const facts = factsOf({
     server: server.name,
     app,
     file: read.shown,
@@ -184,4 +194,47 @@ export function buildFacts(input: {
         }
       : {}),
   })
+  return withRailpack(facts, input)
+}
+
+/** The facts with each Railpack build's (T238): I9 and I10, I14 before the first name not given (I16, B16, B17), and the reasons after the notes. */
+function withRailpack(
+  facts: Facts,
+  input: Parameters<typeof buildFacts>[0]
+): Facts {
+  const { team, server, app, railpack } = input
+  const builds = input.groups.flatMap(({ members, first }, at) => {
+    const made = input.planned?.[at]
+    return made === undefined
+      ? []
+      : [
+          {
+            services: members.map(({ service }) => service),
+            plan: { ...made.plan, images: made.builder.images },
+            info: made.info,
+            start: first.settings.start ?? null,
+            lockfile: hasNodeLockfile(first.walk.entries),
+          },
+        ]
+  })
+  if (builds.length === 0 || railpack === undefined) return facts
+  const made = railpackFacts({
+    server: server.name,
+    version: railpack,
+    builds,
+    history: latestAcceptedDeploy(team, server, app),
+    kept: readKeptPlans(input.home, server.serverId, app),
+  })
+  // Before the first name a build is not given: I16, or B16 and B17 as a Railpack build says them too (S3-14).
+  const at = facts.warnings.findIndex(({ id }) =>
+    ["I16", "B16", "B17"].includes(id)
+  )
+  const warnings: BuildLine[] = [...facts.warnings]
+  warnings.splice(at === -1 ? warnings.length : at, 0, ...made.warnings)
+  return {
+    ...facts,
+    rows: [...facts.rows, ...made.rows],
+    warnings,
+    notes: [...facts.notes, ...made.notes],
+  }
 }

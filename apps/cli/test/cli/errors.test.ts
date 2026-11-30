@@ -87,7 +87,7 @@ const EVERY = [...DEPLOY_REFUSALS, ...DEPLOY_V2_REFUSALS, ...RUNNER_REFUSALS]
  * Protocol 6's refusals and what specs/016-build-from-source/design/lines.md
  * says for each (contracts/cli.md CL7, "The answer"): R11 to R13 word for
  * word (tasks T143; test/shared/build-runner-words.test.ts pins them against
- * the rows). R14 needs the server's name, which `explain` does not know, so
+ * the rows), and R12b and step 2's R12c. R14 needs the server's name, which `explain` does not know, so
  * `low_disk` keeps its id here and is said in its words by the deploy that
  * builds (ops/deploy-send-build.ts, `buildRefusal`); `pack_missing` keeps
  * G47's id, since G47 names the server too: a deploy or a rollback says it
@@ -107,8 +107,9 @@ const BUILDING: Record<string, string> = {
   // Step 1b (T204): R12b, a build with secrets on a Docker newer than the runner was checked with.
   docker_unchecked:
     "The server's Docker is newer than this runner was checked with for build secrets. Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once a newer one is out.",
-  // Step 2 (pick 7; contracts/cli.md CL7, "The answer"): R12c, whose words are T243's; until then its id.
-  no_containerd_store: "R12c",
+  // Step 2 (pick 7; contracts/cli.md CL7, "The answer"): R12c (T243; test/shared/build-words-step2.test.ts pins it).
+  no_containerd_store:
+    "The server's Docker does not use the containerd image store, so it cannot build with Railpack. Nothing of this deploy ran. A Dockerfile build still works there; zekno doctor --builds says what to change.",
 }
 
 /** What a refusal of a version-2 deploy says, reason by reason. */

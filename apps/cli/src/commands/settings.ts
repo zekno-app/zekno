@@ -28,6 +28,7 @@ import { G25 } from "../settings/build-words"
 import { SETTINGS_FILE } from "../settings/file"
 import { checkImage, checkServiceName } from "../settings/values"
 import { lineText } from "../shared/build-lines"
+import { I9Title } from "../shared/railpack-summary-words"
 import {
   CS10,
   CS11,
@@ -41,7 +42,7 @@ import {
   IN5,
   IN6,
 } from "../settings/words"
-import { quiet } from "../ui/types"
+import { quiet, strong } from "../ui/types"
 
 /**
  * `zekno settings [--json]`: the settings of the file `zekno deploy` here
@@ -218,12 +219,25 @@ export async function settingsCompose(deps: Deps): Promise<void> {
  * bytes a deploy from here signs, on standard output; at a terminal the same
  * line, dim, cleaned as every line drawn from the folder is. Railpack's steps
  * are said as a deploy says them (I5 to I7, I34), on standard error with no
- * terminal. A folder with no Railpack build: G24, exit status 1.
+ * terminal. A folder with no Railpack build: G24, exit status 1. With two or
+ * more builds (G23's form of 2026-12-01), each plan follows I9's title for
+ * its services: at a terminal bold, with an empty line between plans; with
+ * no terminal one line on standard error before its plan, so standard
+ * output holds the plans only.
  */
 export async function settingsPlan(deps: Deps): Promise<void> {
   const plans = await planForFolder(deps, railpackSay(deps.ui))
-  for (const plan of plans) {
-    const text = new TextDecoder().decode(plan)
+  const titled = plans.length > 1
+  plans.forEach(({ services, bytes }, at) => {
+    const text = new TextDecoder().decode(bytes)
+    if (titled) {
+      const title = I9Title({ services: [...services] })
+      if (!deps.ui.asks) deps.ui.warn(title)
+      else {
+        if (at > 0) deps.ui.gap()
+        deps.ui.line(undefined, [strong(title)])
+      }
+    }
     deps.ui.line(text, [quiet(sanitize(text))])
-  }
+  })
 }

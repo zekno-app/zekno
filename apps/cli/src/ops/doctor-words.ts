@@ -190,6 +190,31 @@ export const staleRecords = (count: number): string =>
 export const STALE_RECORDS_NEXT =
   "The runner tries again to remove it at each deploy"
 
+/**
+ * G40 (step 2; its mise row of 2026-12-01, pick 1; T243): this machine's
+ * kept copy of Railpack or mise, `0.43.1, checksum verified`; changed on
+ * disk since it was fetched, with its next step; not fetched, drawn dim in
+ * the form of a row not checked, with its next step.
+ */
+export const keptVerified = (version: string): string =>
+  `${version}, checksum verified`
+export const keptChanged = (version: string): string =>
+  `${version} changed since it was fetched`
+export const FETCHED_AGAIN =
+  "zekno fetches it again at the next deploy that needs it"
+export const NOT_FETCHED = "not fetched on this machine"
+export const FETCHED_FIRST =
+  "zekno fetches it at the first deploy that needs it"
+
+/**
+ * G50 (step 2, pick 7; T243): the image store a server's runner reports,
+ * with `--builds`: containerd, or another, a warning with its next step.
+ */
+export const STORE_CONTAINERD = "containerd, which Railpack builds need"
+export const STORE_OTHER = "not containerd, which Railpack builds need"
+export const turnOnContainerd = (server: string): string =>
+  `Turn on the containerd image store in ${server}'s Docker to build with Railpack`
+
 // The other build rows of specs/016-build-from-source/design/lines.md, G33 to G39 (tasks T147; board `BuildStatus`):
 // each row's detail and its next step. Sizes in decimal GB, as the Disk line says them.
 

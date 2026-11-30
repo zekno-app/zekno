@@ -1,5 +1,5 @@
 /**
- * Draws one scene of the walkthrough of steps 1 and 1b in a process of its
+ * Draws one scene of the walkthrough of steps 1, 1b and 2 in a process of its
  * own: `bun --no-env-file driver.ts <scene> <file>` runs the scene of that
  * name (walk/scenes.ts) and writes what it drew, as JSON, to `<file>`.
  * walk.ts starts it with FORCE_COLOR=3, because how much colour Ink writes

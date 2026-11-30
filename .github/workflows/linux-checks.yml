@@ -264,7 +264,10 @@ jobs:
           fi
           bun --no-env-file apps/runner/test/support/linux-server/server.ts down --id "$id"
 
-  # The released runner beside the runner of this commit, at the floor.
+  # The released runner beside the runner of this commit, at the floor (L1), and the update
+  # from it to the runner zekno carries (B6). The stand-in downloads both released runners
+  # from the repository's public releases, with no token, each checked against its recorded
+  # SHA-256.
   released:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
@@ -272,8 +275,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      # The whole history, which is the repository's own and public: L1 reads the checksums
-      # runner-release.json held at an earlier commit.
+      # The whole history, which is the repository's own and public: L1 and B6 read the
+      # checksums runner-release.json held at an earlier commit.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
@@ -321,7 +324,8 @@ jobs:
           fi
           bun --no-env-file apps/runner/test/support/linux-server/server.ts down --id "$id"
 
-  # Each step's proof, at the floor and the newest, on containerd.
+  # Each step's proof, at the floor and the newest, on containerd; step 2's with the pinned
+  # Railpack kept below.
   proof:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
@@ -364,9 +368,18 @@ jobs:
           bun --no-env-file apps/runner/test/support/linux-server/server.ts up --engine "$ENGINE" --store containerd 2>&1 | tee "$RUNNER_TEMP/linux-server-up.log"
           grep -E -m 1 -x 'ZEKNO_LINUX_SERVER=zekno-check-[a-z0-9]{8}-server' "$RUNNER_TEMP/linux-server-up.log" >> "$GITHUB_ENV"
 
+      # The pinned Railpack for the proof of step 2, as R6 fetches it in checks: Railpack's four
+      # archives and mise's four checked and kept, a difference from the committed pin failed.
+      # zekno in the proof fetches nothing: its fetch is answered from this folder.
+      - name: The pinned Railpack
+        run: bun --no-env-file apps/cli/test/support/railpack/pin.ts --against apps/cli/src/railpack/railpack-release.json --keep "$RUNNER_TEMP/railpack-archives"
+
+      # Whatever the step above found: the proofs that need no Railpack run all the same.
       - name: Run the checks
+        if: ${{ !cancelled() && steps.up.outcome == 'success' }}
         env:
           ENGINE: ${{ matrix.engine }}
+          ZEKNO_RAILPACK_ARCHIVES: ${{ runner.temp }}/railpack-archives
         run: bun --no-env-file apps/runner/test/support/linux-server/run-checks.ts --job proof --engine "$ENGINE" --store containerd
 
       - name: Remove the stand-in
@@ -420,7 +433,14 @@ jobs:
           bun --no-env-file apps/runner/test/support/linux-server/server.ts up --engine floor --store containerd 2>&1 | tee "$RUNNER_TEMP/linux-server-up.log"
           grep -E -m 1 -x 'ZEKNO_LINUX_SERVER=zekno-check-[a-z0-9]{8}-server' "$RUNNER_TEMP/linux-server-up.log" >> "$GITHUB_ENV"
 
+      # The pinned Railpack for the proof of step 2 on ARM64, kept as in proof.
+      - name: The pinned Railpack
+        run: bun --no-env-file apps/cli/test/support/railpack/pin.ts --against apps/cli/src/railpack/railpack-release.json --keep "$RUNNER_TEMP/railpack-archives"
+
       - name: Run the checks
+        if: ${{ !cancelled() && steps.up.outcome == 'success' }}
+        env:
+          ZEKNO_RAILPACK_ARCHIVES: ${{ runner.temp }}/railpack-archives
         run: bun --no-env-file apps/runner/test/support/linux-server/run-checks.ts --job arm64 --engine floor --store containerd
 
       - name: Remove the stand-in

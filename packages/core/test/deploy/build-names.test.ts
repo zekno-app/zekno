@@ -76,7 +76,9 @@ const NEAR = [
 /**
  * Names Railpack and mise read as instructions to themselves (pick 3 of
  * 2026-12-01, T224 in the safe direction): every name starting `RAILPACK_`
- * or `MISE_`, the bare prefixes among them.
+ * or `MISE_`, the bare prefixes among them; and every name starting `XDG_`,
+ * which tells mise where its own configuration is (security review part 3,
+ * S3-3, the same safe direction).
  */
 const RAILPACK_OWN = [
   "RAILPACK_X",
@@ -88,6 +90,11 @@ const RAILPACK_OWN = [
   "MISE_X",
   "MISE_DATA_DIR",
   "MISE_",
+  "XDG_CONFIG_HOME",
+  "XDG_DATA_HOME",
+  "XDG_STATE_HOME",
+  "XDG_CACHE_HOME",
+  "XDG_",
 ]
 
 /** Names close to those that stay allowed for both builders. */
@@ -103,6 +110,9 @@ const RAILPACK_NEAR = [
   "_RAILPACK_X",
   "_MISE_ENV",
   "RAIL_PACK_X",
+  "XDG",
+  "MY_XDG_CONFIG_HOME",
+  "XDGCONFIG",
 ]
 
 /** Every letter's case flipped in turn, starting with upper. */

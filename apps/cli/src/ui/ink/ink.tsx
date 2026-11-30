@@ -96,6 +96,13 @@ function App({
         <Box marginLeft={2}>
           <Text>{state.step.label}…</Text>
         </Box>
+      ) : state.step?.live !== undefined ? (
+        <Box flexDirection="column">
+          <Spinner label={state.step.label} />
+          <Box marginLeft={2}>
+            <Text dimColor>{state.step.live}</Text>
+          </Box>
+        </Box>
       ) : state.step ? (
         <Spinner label={state.step.label} />
       ) : null}
@@ -213,6 +220,10 @@ export function inkUi(
       add({ kind: "log", line, serviceWidth })
       // As for a server's line: the next one waits until this one is on the terminal.
       await app.waitUntilRenderFlush()
+    },
+    stepLive(text) {
+      const { step } = store.get()
+      if (step !== undefined) store.set({ step: { ...step, live: text } })
     },
     async step(label, work, options) {
       release()

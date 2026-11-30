@@ -29,10 +29,16 @@ import { packKeyOf, readBuilds } from "./deploy-build-read"
 import { railpackOf, railpackSystem } from "./deploy-railpack"
 import { NO_SERVER, NO_TEAM, whereOf } from "./settings-build"
 
+/** One build's plan as `zekno settings plan` prints it: the services it serves, and its bytes in zekno's one form. */
+export type FolderPlan = {
+  readonly services: readonly string[]
+  readonly bytes: Uint8Array
+}
+
 /**
  * The plan of each Railpack build of the settings `read`, in the settings'
  * order of their first services, as zekno's one form gives it: one per
- * build, two services of one build sharing it.
+ * build, two services of one build sharing it (G23's form of 2026-12-01).
  */
 export async function railpackPlans(
   deps: Pick<
@@ -42,7 +48,7 @@ export async function railpackPlans(
   read: SettingsRead,
   link: ProjectLink | undefined,
   say?: PlanSay
-): Promise<Uint8Array[]> {
+): Promise<FolderPlan[]> {
   const services = read.settings.services
   if (!services.some(([, service]) => service.build?.builder === "railpack")) {
     // G24 names the first built service, else the first, which runs an image.
@@ -73,8 +79,8 @@ export async function railpackPlans(
   const system = railpackSystem(pin)
   const run = openRunFolder(deps.home)
   try {
-    const plans: Uint8Array[] = []
-    for (const { first } of planned) {
+    const plans: FolderPlan[] = []
+    for (const { first, members } of planned) {
       const made = await planBuild(deps, {
         pin,
         system,
@@ -86,7 +92,10 @@ export async function railpackPlans(
         ...(say === undefined ? {} : { say }),
         ...(folder === undefined ? {} : { folder }),
       })
-      plans.push(made.plan.bytes)
+      plans.push({
+        services: members.map(({ service }) => service),
+        bytes: made.plan.bytes,
+      })
     }
     return plans
   } finally {

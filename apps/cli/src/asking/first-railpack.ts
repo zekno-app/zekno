@@ -17,13 +17,17 @@
  * 3. I8: A2 to A12 with Railpack's words: the block of what is sent, the
  *    settings file it would write (builder `Railpack`, the default port
  *    3000, choice I-b (B)), A4, the proposed `.dockerignore`; then the
- *    question, `Build, port 3000` first, A11 for another port.
+ *    question in A7's two endings, `Build, port 3000` first, A11 for another
+ *    port. At `zekno settings init` (I29's form of 2026-12-01, as G25 is for
+ *    a folder with a Dockerfile): A5 alone when a `.dockerignore` is
+ *    proposed, then I8's question in A7's two endings, its last row `Run an
+ *    image instead`; Railpack's stops there take their forms for a first
+ *    deploy, since no service is named yet.
  *
  * A system the pin has no Railpack for is I23 before anything is asked. A
  * folder that is, or holds, the home folder or zekno's own is C21b. With no
- * terminal, or `--json`, none of this is reached (I31). The rows whose
- * words are T243's (I1, I2, I3, I8 and its first answer's detail) say their
- * ids until then; A-rows that hold for Railpack as written say their words.
+ * terminal, or `--json`, none of this is reached (I31). Each line says its
+ * row's words (T243).
  *
  * The folder is the person's, maybe a cloned repository's: it is walked as
  * a deploy walks it, and only Railpack, at the pinned version, runs on a
@@ -46,6 +50,7 @@ import { keptState } from "../railpack/kept"
 import { planBuild } from "../railpack/prepare"
 import { rootRefusal } from "../settings/build-reach"
 import { A10, A3, A4, A8, A18_IMAGE } from "../settings/build-words"
+import { I8_DEFAULT_PORT } from "../shared/build-words-step2"
 import { SETTINGS_FILE } from "../settings/file"
 import { settingWords } from "../settings/setting-words"
 import { present } from "../settings/source"
@@ -108,8 +113,8 @@ function answerRows(mode: "deploy" | "init"): ListRow<Answer>[] {
     {
       value: RAILPACK_PORT,
       label: words.port.label,
-      // I8's first answer has its own detail (T243): its id until then.
-      detail: lineText({ id: "I8", ignore: false, answer: true }),
+      // I8's first answer has its own detail: the port is a default (choice I-b (B)).
+      detail: I8_DEFAULT_PORT,
       leaves: leaves(RAILPACK_PORT),
     },
     { value: "another", ...words.another, asksNext: true },
@@ -145,10 +150,9 @@ export async function askFirstRailpack(
     throw new Left()
   }
 
-  // Pass 1 as a deploy of a Railpack build walks the folder: the root's ignore file, or the one proposed; at
-  // `zekno settings init` none is proposed, as I29's question writes zekno.app.json alone.
-  const proposal =
-    mode === "deploy" ? proposeIgnore(cwd, "railpack") : undefined
+  // Pass 1 as a deploy of a Railpack build walks the folder: the root's ignore file, or the one proposed, at a
+  // deploy and (I29, 2026-12-01) at `zekno settings init` alike.
+  const proposal = proposeIgnore(cwd, "railpack")
   const walk = walkFolder(cwd, {
     dockerfile: null,
     ignore:
@@ -179,7 +183,8 @@ export async function askFirstRailpack(
   }
 
   const settings = A3(SERVICE, null, RAILPACK_PORT)
-  // I8: A2 to A6 with Railpack's words at a first deploy; I29's question at `zekno settings init` comes alone.
+  const proposed = proposal === undefined ? [] : [ignoreBlock(proposal)]
+  // I8: A2 to A6 with Railpack's words at a first deploy; at `zekno settings init` only the proposed `.dockerignore` (I29).
   if (mode === "deploy")
     ui.buildSummary({
       lead: [],
@@ -191,8 +196,16 @@ export async function askFirstRailpack(
           service: { name: settings.service, rows: settings.rows },
           notes: [A4({ id: "A4", service: SERVICE, port: RAILPACK_PORT })],
         },
-        ...(proposal === undefined ? [] : [ignoreBlock(proposal)]),
+        ...proposed,
       ],
+      warnings: [],
+      notes: [],
+      plain: [],
+    })
+  else if (proposed.length > 0)
+    ui.buildSummary({
+      lead: [],
+      blocks: proposed,
       warnings: [],
       notes: [],
       plain: [],

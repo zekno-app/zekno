@@ -103,6 +103,8 @@ const NO_STATUS = [
   ...["I15", "I16", "G40", "G50"],
   // Step 2's first questions (T240): I1 or I2, I3 under it, and the second question I8.
   ...["I1", "I2", "I3", "I8"],
+  // Step 2's summary of a Railpack build (T238): I9 and I10, the notes I12, I13 and I30, and the warning I14.
+  ...["I9", "I10", "I12", "I13", "I14", "I30"],
 ] as const
 
 const ALL = [
@@ -205,8 +207,10 @@ describe("BuildStop and BuildValueRefused: one line each, its text as the messag
     expect(refused).toBeInstanceOf(WrongInput)
     expect(refused).not.toBeInstanceOf(CliError)
     expect(refused.line).toEqual({ id: "G20", refused: "builder" })
-    // Its row's words (T146).
-    expect(refused.message).toBe("That is not a builder. Use dockerfile.")
+    // Its row's words in step 2's builder rule (T146, T243).
+    expect(refused.message).toBe(
+      "That is not a builder. Use dockerfile or railpack."
+    )
   })
 
   test("only a line of status 1 makes a BuildStop, and only one of status 2 a BuildValueRefused (checked by the compiler)", () => {
