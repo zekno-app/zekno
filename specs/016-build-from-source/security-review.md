@@ -50,7 +50,7 @@ floor does not keep a build from filling the disk under the running apps.
 **Outcomes (T178, 2026-11-29).** S1-3 fixed. S1-1 fixed in the safe direction; tried by hand on Linux the same day, where Docker did not take the local image.
 S1-2 fixed for what the file writes; a name held by a variable is left for the maintainer. S1-4
 partly fixed (the disk read every second); the floor's value is the maintainer's. Each outcome is
-written under its finding. None critical or high was found, so none is left open (SC-017).
+written under its finding. None critical or high was found, so none is left open (SC-017). Decided on 2026-11-30: S1-4's floor is 3 GiB, written under the finding.
 
 ## 2. Findings
 
@@ -217,6 +217,20 @@ number the plan confirms from L7: (1) the floor's value, 3 GB or another; CO16, 
 whether K14c also asks for the floor plus a multiple of the pack sizes, which FR-040 as written does
 not, and whose figure R14 would then name with nothing in the docs to explain it. A step that writes
 more than the floor's margin within one second still meets a full disk.
+
+**Decided on 2026-11-30.** (1) The maintainer set the floor to 3 GiB (3,221,225,472 bytes), which
+zekno prints `3 GB` (`LIMITS.diskFloorBytes`, CO16). The measurement behind it: the largest pack a
+deploy can carry, 512 MiB of bytes that do not compress, grew Docker's storage by at most 2.01 GiB
+through the runner and 2.50 GiB with the bare builder on the containerd image store, and by 1.50 GiB
+on overlay2 (results/phase-0-mac.md, phase-0-github.md, check L7). (2) Not taken: asking before the
+number for the floor plus a multiple of the pack's size. FR-040 keeps one fixed number, and R14 names
+only it. Unchanged: a step that writes more than the floor's margin within one second still meets a
+full disk; the docs say a build shares the disk with the running apps and stops when free disk falls
+below the floor (K15, `building.mdx`, "Memory and disk"). Changed with it: CO16; contracts/runner.md
+RB6 and RB10, which now say the disk is read every second; the rows R14, E10, G38 and K15 of
+lines.md, `3 GB`, and the boards that draw them; `building.mdx` and `doctor.mdx`'s example; and
+check L7, which now holds the peak below the floor on both stores, where its containerd leg was held
+to the measurement. That check has not yet run at 3 GiB.
 
 ### S1-5. Builder output stays in Docker's storage (Note, for the maintainer)
 
@@ -499,6 +513,32 @@ tests pin it through `test/support/build-rows.ts`. The question's two drawings
 (`ui/ink/yes-or-no.tsx`, `app/screens/deploy-questions.tsx`) draw what the block gives. A
 `COPY --from` inside an `ONBUILD` line is still not read (item 17).
 
+**Decided on 2026-11-30: fixed by naming the images.** The maintainer took (a), and (3) too: rows H3
+(a), H4a (a) and B14 (a) of lines.md ("Written on 2026-11-29", part C) are built; H24, the refusal,
+is not. `checkImages` now gives, beside `unpinned`, `taken`: each image a stage built names without
+a digest in `COPY --from` or a mount's `from`, once, in the order of the file, with how it first takes
+it in (`copy` or `mount`). A stage (by name or number), `scratch`, an image by digest and an image
+named only in a stage not built are never listed; an image that is also a base is in both lists, each
+line saying how the build takes it in. `ServiceRead` carries `taken`. `pack/facts.ts` says, for each
+build, its bases' lines, then one line for each such image: H3 (a) in a build that reads a secret,
+B14 (a) in one that reads none, each with its dim line. `secretAsks` gives each `SecretAsk` its
+`taken`, and `secretBlock` names them in H4's block after H4a's lines for the bases, before H5; the two
+drawings needed no change. The three lines take an optional `use` (`shared/build-lines.ts`,
+`ImageUse`, `TakenImage`), their words are in `dockerfile/words.ts` (B14, H3) and
+`shared/build-words.ts` (H4a), and `shared/build-text.ts` says them unchanged. Several secrets are
+joined with `andList`, which gives the form of H3's row for several secrets. FR-037f and FR-042a,
+and contracts/cli.md CL3 and CL5, now name these images. The probe of this finding now lists both
+images. A `COPY --from` inside an `ONBUILD` line is still not read (item 17), so an image named only
+there is still not listed. Tests, in `apps/cli`: `test/dockerfile/images-taken.test.ts` ("the
+review's probe: the base by digest, a COPY --from by tag, a mount by tag; both listed, the base not",
+and a stage, a digest, a repeat, a stage not built, `ONBUILD`); `test/shared/build-taken-words.test.ts`
+(each form pinned against its row); `test/pack/facts-taken.test.ts`;
+`test/ui/ink/deploy-build-taken.test.tsx` (the summary at a terminal and with no terminal);
+`test/ui/ink/build-secrets-question.test.tsx` and `test/app/build-secrets-app.test.tsx` ("S2-1: …",
+the question's block at a terminal and in the app); `test/scenarios/build-secrets-question.test.ts`
+("S2-1: the review's probe, a base by digest and two images taken in by tag; both reach H4's block
+and H3 (a)").
+
 ### S2-2. A printed secret goes further and stays longer than said (Low)
 
 **Who.** A step of the recipe, or a dependency it installs, in a build that reads a secret, where the
@@ -540,6 +580,37 @@ word on FR-031b asked in S1-5: a row change, then `building.mdx`, its pin above 
 off the network. Not shown on Linux, for the orchestrator: that a secret a step prints through
 `--secret` reaches the builder's output unchanged (remembered: BuildKit replaces no value); L10
 printed a plain marker, and L12 printed none.
+
+**Decided on 2026-11-30.** The maintainer took (a) and the docs' words together: the runner
+replaces the values, with the mark `[hidden <NAME>]` and the length 8 characters, and the docs say
+so (lines.md K38 in its form (b), with K18's and K30's new clauses; K38 (a) is not used). Built for
+(a), in the runner only: `builder/hide.ts` replaces each value of 8 characters or more, and each
+line of 8 or more of a value of several lines, by its mark (`SHORTEST_HIDDEN`, 8, the maintainer's);
+when values overlap or one holds another the longer goes first, text two share is replaced once by
+both marks, and the same text under two names takes the first name in the signed order.
+`builder/progress.ts` applies it to every text taken from the output (a step's name, its error, a
+status, a warning, a line a step printed, text that is not JSON) before it is cut, sent or kept, so
+`build_line`, `build_error`'s `step` and `error`, and `lastError` hold no value printed whole; whether
+a step was cached is still read from its name as given. `builder/step-lines.ts` holds a step's lines
+so the cut never comes first: a line is kept to its bound and the longest value more; a line cut
+short by another step's is said only up to where no value can reach across, its rest held for that
+step's next line or its end; the rest of a line past its bound is dropped to its line feed.
+`startClient` (`builder/run.ts`) hands the values down in memory; nothing logs or writes them. A
+build that reads no secret is passed on byte for byte as before (pinned against the output read
+before the change). Not caught, as K38 (b) says: a value changed or encoded, and one shorter than 8
+characters; Docker's own record still holds the output as printed until the runner removes it, and
+L10's file after that (K18's and K30's new clauses, which the docs lane writes). Tests, run on
+2026-11-30 with `bun --no-env-file test` and no Docker: `test/builder/hide.test.ts` (17),
+`step-lines.test.ts` (7), `progress-hide.test.ts` (12), one more in `run-secrets.test.ts`, and
+`test/scenarios/build-secrets-printed.test.ts` (3: the real runner in a session, the stand-in's new
+`printsSecrets` step printing each value it was given; every `build_line` holds the mark, and no
+event, answer, output, standard error or file holds a value, also for a build that fails after
+printing); without the change, the scenario and the `run-secrets` test fail on the printed value.
+With real Docker: L12 now deploys a second time, after its search, with a step that prints the
+value (`printingFiles`), and asserts `[hidden NPM_TOKEN]` in the build lines and the value in
+nothing a relay reads; written, typechecked and skipping without `ZEKNO_LINUX_SERVER`, not yet run.
+Changed with it: spec.md's edge case "A step that prints a named secret" and contracts/runner.md
+RB9.
 
 ### S2-3. The salt with no network is not checked (Note)
 
@@ -620,7 +691,7 @@ the console; a throw from `startClient` is caught unread and becomes `step_faile
 marker under no file of `<home>`, in no event and no answer. RB15 reads `/proc/<pid>/environ` of the
 runner's own user to match one entry, in memory, and writes nothing (`run-processes.ts:98-116`); the
 run token comes before the values, so its 1 MiB read finds it. zekno never holds a value at a
-deploy, only sealed records; its saved output holds one only when a step printed it (S2-2). A build
+deploy, only sealed records; its saved output holds one only when a step printed it and the runner could not replace it: changed, encoded or shorter than 8 characters (S2-2, decided on 2026-11-30). A build
 stopped: SIGTERM, SIGKILL after 2 seconds, and L5 showed killing the client stops the step, so the
 values go with its processes. A runner that dies: the client runs on under `timeout`, the values in
 its memory and BuildKit's, until it ends or meets its limit; nothing of them reaches a disk from the

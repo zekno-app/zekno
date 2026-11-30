@@ -94,7 +94,7 @@ Found by the reviews of the plan. The maintainer accepted every entry on 2026-11
 
 **Constraints**: nothing opened from the code is written to the runner's folder; the runner keeps none of the builder's output and removes Docker's record of each build; a build never gets the host's network, devices, SSH keys, other files or outputs; no secret value, and nothing made from one by a plain hash, is signed or relayed; frozen plain transcripts hold; no file over 500 lines; each module in a folder named for its subject; no folder named `build`.
 
-**Scale/Scope**: 512 MiB and 50,000 entries per pack, 64 pieces and 8 builds per deploy, 2 hours per build, staging of 2 GiB for 24 hours, the images of 3 deploys per app, a build cache of 10 GiB after each deploy, a free-disk floor of 2 GiB.
+**Scale/Scope**: 512 MiB and 50,000 entries per pack, 64 pieces and 8 builds per deploy, 2 hours per build, staging of 2 GiB for 24 hours, the images of 3 deploys per app, a build cache of 10 GiB after each deploy, a free-disk floor of 3 GiB (2 GiB until the maintainer raised it on 2026-11-30, security review S1-4).
 
 ## Decisions where the maps differ
 

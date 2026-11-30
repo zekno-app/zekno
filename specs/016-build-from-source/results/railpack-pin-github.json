@@ -1,0 +1,39 @@
+{
+  "version": "0.44.0",
+  "files": {
+    "darwin-arm64": {
+      "name": "railpack-v0.44.0-arm64-apple-darwin.tar.gz",
+      "size": 8368869,
+      "sha256": "0673d8b2c533414c0eaec29291319594b29fc49536e9efdbf779d5f0c626e910",
+      "program": "5330504b376bb00c8776189baf53695d8d9b16f46d1749505755b56d860fe9f2"
+    },
+    "darwin-x64": {
+      "name": "railpack-v0.44.0-x86_64-apple-darwin.tar.gz",
+      "size": 9057041,
+      "sha256": "f8bcf104cb38e2c8be253f16f2bf9d94124fa1de9f7a08e94bea5c1c01784d26",
+      "program": "58b41270537afa2b69281f7947c95b77f6e86927d547b2ecae247bf279fee8e1"
+    },
+    "linux-arm64": {
+      "name": "railpack-v0.44.0-arm64-unknown-linux-musl.tar.gz",
+      "size": 8003474,
+      "sha256": "8f0d88077cf903faeaa463db192221900609f5d7c89d9430d9c3a0800479d18f",
+      "program": "1f87ba22567c1aa8c381d5827e8dbf61fe9c5c0b20c31040cc17b6b95cb80398"
+    },
+    "linux-x64": {
+      "name": "railpack-v0.44.0-x86_64-unknown-linux-musl.tar.gz",
+      "size": 8870011,
+      "sha256": "50b55b6762321c4eb2a2b8850ea0ffcb70b3250f1a2b15519b4901b17ce09411",
+      "program": "04bba9b1777b3fadf66ca826d60bbaa334ef9799fc127376438eacd8361654eb"
+    }
+  },
+  "hosts": [
+    "github.com",
+    "release-assets.githubusercontent.com"
+  ],
+  "frontend": {
+    "tag": "ghcr.io/railwayapp/railpack-frontend:v0.44.0",
+    "digest": "sha256:ca7b4f62a572e1910cf51dc181bd5b51111a07efe6604f80536e16a9923ffae2"
+  },
+  "images": [],
+  "downloads": []
+}

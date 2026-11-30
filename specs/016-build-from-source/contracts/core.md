@@ -257,7 +257,7 @@ For a Dockerfile build, `reader.version` is BuildKit's version, the same as `doc
 
 ## CO16. Limits (`protocol/limits.ts`)
 
-New: `packEntries` 50,000; the ustar name rule as `splitsAsUstar` (CO5: prefix 155 bytes, name 100), in place of separate path and last-part limits; `sealedPieceBytes` 8 MiB + 64 KiB; `planBytes` 256 KiB; `railpackImages` 8; `missingPieces` 72; `stagingBytes` 2 GiB; `stagingSeconds` 86,400; `keptDeploysPerApp` 3; `keptImagesPerApp` 24, which also bounds `drop`; `freshPerApp` 24; `baseDigestsPerBuild` 16; `buildCacheBytes` 10 GiB; `diskFloorBytes` 2 GiB, confirmed by check L7; `buildDefaultSeconds` 1,800; `buildLineCharacters` 4,096; `buildStepCharacters` 1,024; `buildsAppsPerRequest` 8. Kept: 014's limits on builds, pieces, arguments and secrets. The summary's warning size (100 MB), the last 40 lines and the saved output's 32 MiB are zekno's own, not core's.
+New: `packEntries` 50,000; the ustar name rule as `splitsAsUstar` (CO5: prefix 155 bytes, name 100), in place of separate path and last-part limits; `sealedPieceBytes` 8 MiB + 64 KiB; `planBytes` 256 KiB; `railpackImages` 8; `missingPieces` 72; `stagingBytes` 2 GiB; `stagingSeconds` 86,400; `keptDeploysPerApp` 3; `keptImagesPerApp` 24, which also bounds `drop`; `freshPerApp` 24; `baseDigestsPerBuild` 16; `buildCacheBytes` 10 GiB; `diskFloorBytes` 3 GiB, the maintainer's on 2026-11-30 (security review S1-4), above what check L7 measured; `buildDefaultSeconds` 1,800; `buildLineCharacters` 4,096; `buildStepCharacters` 1,024; `buildsAppsPerRequest` 8. Kept: 014's limits on builds, pieces, arguments and secrets. The summary's warning size (100 MB), the last 40 lines and the saved output's 32 MiB are zekno's own, not core's.
 
 ## CO17. The protocol (changes P1)
 
