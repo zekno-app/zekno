@@ -119,10 +119,10 @@ describe("zekno status under a built app (G28 to G30)", () => {
     for (const ended of ["out_of_memory", "runner_restarted"] as const) {
       const line: LineOf<"G30"> = { id: "G30", deploy: 8, ended }
       // Each reason to its own words, never the other reason's.
-      expect(setIn(G30(line)!)).toBe(spanWith("G30", words[ended]))
-      expect(lineText(line)).toBe(G30(line)!)
-      const parts = G30Parts(line)!
-      expect(`${parts.deploy}  ✖ ${parts.ended}`).toBe(G30(line)!)
+      expect(setIn(G30(line))).toBe(spanWith("G30", words[ended]))
+      expect(lineText(line)).toBe(G30(line))
+      const parts = G30Parts(line)
+      expect(`${parts.deploy}  ✖ ${parts.ended}`).toBe(G30(line))
     }
     expect(G30Parts({ id: "G30", deploy: 8, ended: "out_of_memory" })).toEqual({
       deploy: "deploy 8",
@@ -130,16 +130,13 @@ describe("zekno status under a built app (G28 to G30)", () => {
     })
   })
 
-  test("G30 has words for every reason since the approval of 2026-11-30; a connection this machine lost is said by its id (FR-092)", () => {
+  test("G30 has words for every reason the runner gives since the approval of 2026-11-30, and for no other (2026-12-01)", () => {
     // The other seven reasons' words: test/shared/build-forms.test.ts, pinned against lines.md's "Written on 2026-11-28".
     for (const ended of BUILD_REASONS) {
       const line: LineOf<"G30"> = { id: "G30", deploy: 8, ended }
       expect(lineText(line)).toStartWith("deploy 8  ✖ build failed: ")
-      expect(G30Parts(line)).toBeDefined()
+      expect(G30Parts(line).ended).not.toContain("undefined")
     }
-    const dropped: LineOf<"G30"> = { id: "G30", deploy: 8, ended: "dropped" }
-    expect(lineText(dropped)).toBe("G30")
-    expect(G30Parts(dropped)).toBeUndefined()
     expect(exitStatusOf("G30")).toBeUndefined()
   })
 })

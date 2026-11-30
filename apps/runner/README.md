@@ -409,7 +409,7 @@ How to cut a release, from start to end, and how to withdraw one: [RELEASING.md]
   for the maintainer's decision. `records` needs no signature either: it gives the statements of
   each app's secrets, their names, versions and who set them, never a value. The design accepts
   that (T17 in [`specs/010-app-settings/deploy-v2.md`](../../specs/010-app-settings/deploy-v2.md)).
-- **Updating it is one way.** Once a runner that speaks protocol 3 or 4 has written its state,
+- **Updating it is one way.** Once a runner that speaks protocol 3 or later has written its state,
   runner 0.1.0 cannot read it. Put back by hand, it refuses `status`, `sync`, `apply`, `state` and `logs`
   with `invalid_state`, and `setup` with `already_set_up`, and never reads the state as empty. A
   zekno from before deploy format 2 can then deploy only the apps that have had no deploy in
@@ -473,9 +473,13 @@ bun run compile     # dist/zekno-runner, for the machine you are on
 command does), `session/` (several requests over one connection), `docker/` (starting apps with
 Docker Compose and reading what runs), `home/` (the runner's folder on the server), `routes/` (an
 app's containers, its route network and their names), `proxy/` (the pinned image, the
-configuration, the container, loading it, and released certificates) and `health/` (the health
-check and the wait). Tests sit in folders of the same names under `test/`, and the scenarios in
-`test/scenarios/`.
+configuration, the container, loading it, and released certificates), `health/` (the health check
+and the wait), `pack/` (a deploy's sealed code: staged, checked against the signature, and
+streamed to the builder), `builder/` (what the server can build with, the build's client and its
+source policy, its output with each secret's value hidden, Docker's record of each build, and a
+restart during one), `kept/` (the images it keeps of each app, their records, and the build cache)
+and `disk/` (the free disk a build needs). Tests sit in folders of the same names under `test/`,
+and the scenarios in `test/scenarios/`.
 
 `test/scenarios/real-proxy.test.ts` runs the real runner with real Docker, the pinned image,
 Caddy's internal authority and the test switch's ports 18080 and 18443 on 127.0.0.1, only with

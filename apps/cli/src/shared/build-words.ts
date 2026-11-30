@@ -251,19 +251,20 @@ const plural = (n: number, unit: string): string =>
   `${n} ${unit}${n === 1 ? "" : "s"}`
 
 /**
- * D19 at a terminal, the live line while zekno waits for another app's
- * build: `4 of 30 minutes`, the time it has built of its limit, worded as
- * 015's B20 words a limit (`limitWords`), in seconds when the limit is not
- * whole minutes.
+ * The time a build has built of its limit, as D19's live line and G48 say
+ * it: `4 of 30 minutes`, worded as 015's B20 words a limit (`limitWords`),
+ * in seconds when the limit is not whole minutes.
  */
-export function D19Live({ server, app, seconds, limit }: LineOf<"D19">) {
+export function builtOf(seconds: number, limit: number): string {
   const built = Math.min(Math.max(0, seconds), limit)
-  const of =
-    limit % 60 === 0
-      ? `${Math.floor(built / 60)} of ${limitWords(limit)}`
-      : `${built} of ${limitWords(limit)}`
-  return `waiting for ${server} to finish building ${app}  ${of}`
+  return limit % 60 === 0
+    ? `${Math.floor(built / 60)} of ${limitWords(limit)}`
+    : `${built} of ${limitWords(limit)}`
 }
+
+/** D19 at a terminal, the live line while zekno waits for another app's build. */
+export const D19Live = ({ server, app, seconds, limit }: LineOf<"D19">) =>
+  `waiting for ${server} to finish building ${app}  ${builtOf(seconds, limit)}`
 
 /** D19 with no terminal, once when the wait starts: up to the time left of that build's limit, in whole minutes rounded up, in seconds under one. */
 export function D19({ server, app, seconds, limit }: LineOf<"D19">): string {

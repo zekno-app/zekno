@@ -123,6 +123,7 @@ describe("B. the summary before signing (T141)", () => {
         path: "certs/server.key",
         service: "web",
         kind: "private_key",
+        include: [],
       })
     )
   })

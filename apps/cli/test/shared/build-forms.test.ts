@@ -237,6 +237,7 @@ describe("a failed build's forms (E7, E8, E11, E15, E20)", () => {
       ...FAILED,
       path: "certs/server.key",
       kind: "private_key",
+      include: [],
     }
     const { lead: first, next } = said(lead)
     pinsIn(ON_29, "E7", first)
@@ -294,17 +295,16 @@ describe("G30: the words for each reason a build failed, in zekno status", () =>
     ["reserved_image", "it named an image built for another app"],
   ] as const)("%s: %s", (ended, words) => {
     const line: LineOf<"G30"> = { id: "G30", deploy: 8, ended }
-    pinsIn(ON_28, "G30", `  ${G30(line)!}`)
+    pinsIn(ON_28, "G30", `  ${G30(line)}`)
     expect(lineText(line)).toBe(`deploy 8  ✖ build failed: ${words}`)
   })
 
-  test("the two approved, as they were; a dropped connection still has no words", () => {
-    pins("G30", `  ${G30({ id: "G30", deploy: 8, ended: "out_of_memory" })!}`)
-    pins(
-      "G30",
-      `  ${G30({ id: "G30", deploy: 8, ended: "runner_restarted" })!}`
-    )
-    expect(lineText({ id: "G30", deploy: 8, ended: "dropped" })).toBe("G30")
+  test("the two approved, as they were; a dropped connection is no reason (approved on 2026-12-01)", () => {
+    pins("G30", `  ${G30({ id: "G30", deploy: 8, ended: "out_of_memory" })}`)
+    pins("G30", `  ${G30({ id: "G30", deploy: 8, ended: "runner_restarted" })}`)
+    // @ts-expect-error: a dropped connection never ends a build, so no line carries it.
+    const dropped: LineOf<"G30"> = { id: "G30", deploy: 8, ended: "dropped" }
+    expect(dropped.id).toBe("G30")
   })
 })
 

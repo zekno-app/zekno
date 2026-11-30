@@ -23,7 +23,12 @@ import {
   type LineOf,
 } from "../../src/shared/build-lines"
 import { pins } from "../support/build-rows"
-import { ON_29, pinsIn, pinsRefusalIn } from "../support/build-rows-sections"
+import {
+  ON_1201,
+  ON_29,
+  pinsIn,
+  pinsRefusalIn,
+} from "../support/build-rows-sections"
 import { firstSentence, fitsOneLine } from "../support/line-rules"
 
 /** A refusal's first sentence and its rest. */
@@ -160,17 +165,37 @@ describe("C11 and C18, the forms whose advice could not be followed", () => {
     fitsOneLine(said)
   })
 
-  test("C11 of an ADD line, which names no image: no row gives it advice, so its second part stays as it was (review of 2026-11-30)", () => {
+  test("C11 of an ADD line names a URL or path, with one second part whatever its variable (approved on 2026-12-01)", () => {
+    for (const [source, variable] of [
+      ["${URL%/*}", null],
+      ["${TOOL_URL}", "TOOL_URL"],
+    ] as const) {
+      const said = C11({
+        id: "C11",
+        service: "web",
+        instruction: `ADD ${source}`,
+        line: 12,
+        variable,
+      })
+      pinsRefusalIn(ON_1201, "C11", said)
+      expect(said).toBe(
+        `The Dockerfile of web names a URL or path zekno cannot work out: ADD ${source} on line 12. Before signing, zekno checks every URL that ADD fetches. Write the whole URL or path in that line, then deploy again. Nothing was signed.`
+      )
+      fitsOneLine(said)
+    }
+  })
+
+  test("C11 of a COPY --from that names a variable: the form with no variable, its approved second part (found beside the list, 2026-12-01)", () => {
     const said = C11({
       id: "C11",
       service: "web",
-      instruction: "ADD ${URL%/*}/a.tar",
-      line: 3,
+      instruction: "COPY --from=${TOOLS}",
+      line: 7,
       variable: null,
     })
-    expect(said).toBe(
-      "The Dockerfile of web names an image zekno cannot work out: ADD ${URL%/*}/a.tar on line 3. Nothing was signed."
-    )
+    pinsRefusalIn(ON_1201, "C11", said)
+    pinsIn(ON_29, "C11", said.slice(firstSentence(said).length + 1))
+    fitsOneLine(said)
   })
 
   test("C18 when no stage of the Dockerfile has a name", () => {

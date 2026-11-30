@@ -11,7 +11,7 @@ import { describe, expect, test } from "bun:test"
 import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 
-import { spanWith } from "../support/build-rows"
+import { spanFrom, spanWith } from "../support/build-rows"
 import { standInSessions } from "../support/build-session"
 import { ready } from "../support/helpers"
 
@@ -56,9 +56,9 @@ async function says(m: Machine, files: Record<string, string>) {
   return { code, out: [...m.out], err: [...m.err] }
 }
 
-/** The one form of row `id` whose first sentence holds `first` and whose rest holds `rest`, as one line. */
+/** The one form of row `id` whose first sentence starts with `first` and whose rest holds `rest`, as one line. */
 const formOf = (id: string, first: string, rest: string): string =>
-  `${spanWith(id, first)} ${spanWith(id, rest)}`
+  `${spanFrom(id, first)} ${spanWith(id, rest)}`
 
 describe("zekno deploy with no terminal: the row's words, exit status 1, nothing asked of the server", () => {
   test("C32 and C33: the ignore file in use", async () => {
@@ -70,7 +70,9 @@ describe("zekno deploy with no terminal: the row's words, exit status 1, nothing
     ).toEqual({
       code: 1,
       out: [],
-      err: [formOf("C32", "exactly as Docker does", "bracket")],
+      err: [
+        formOf("C32", "zekno cannot read line 4 of .dockerignore", "bracket"),
+      ],
     })
     // Line 4: a lone `!`, which Docker refuses itself.
     expect(
@@ -81,7 +83,7 @@ describe("zekno deploy with no terminal: the row's words, exit status 1, nothing
     ).toEqual({
       code: 1,
       out: [],
-      err: [formOf("C32", "holds a pattern", "Fix that line")],
+      err: [formOf("C32", "Line 4 of .dockerignore holds", "Fix that line")],
     })
     // Line 12, of 65,536 bytes.
     const long = `${"x\n".repeat(11)}${"y".repeat(65_536)}\n`
@@ -90,7 +92,7 @@ describe("zekno deploy with no terminal: the row's words, exit status 1, nothing
     ).toEqual({
       code: 1,
       out: [],
-      err: [formOf("C33", "65,535 bytes", "Shorten it")],
+      err: [formOf("C33", "Line 12 of .dockerignore", "Shorten it")],
     })
   }, 60_000)
 
@@ -103,7 +105,7 @@ describe("zekno deploy with no terminal: the row's words, exit status 1, nothing
     ).toEqual({
       code: 1,
       out: [],
-      err: [formOf("C34", "20,000 lines", "Shorten it")],
+      err: [formOf("C34", "Dockerfile has more", "Shorten it")],
     })
     expect(
       await says(m, {
@@ -113,21 +115,23 @@ describe("zekno deploy with no terminal: the row's words, exit status 1, nothing
     ).toEqual({
       code: 1,
       out: [],
-      err: [formOf("C35", "second # syntax=", "Remove both lines")],
+      err: [
+        formOf("C35", "Dockerfile has a second # syntax=", "Remove both lines"),
+      ],
     })
     expect(
       await says(m, { Dockerfile: "# escape=x\nFROM alpine:3.20\n" })
     ).toEqual({
       code: 1,
       out: [],
-      err: [formOf("C35", "does not take", "or a backtick")],
+      err: [formOf("C35", "Dockerfile sets # escape=", "or a backtick")],
     })
     // Line 12 may start a heredoc whose name is made with `${X#a}`.
     const heredoc = `FROM alpine:3.20\n${"RUN true\n".repeat(10)}RUN <<\${X#a}E\nFROM scratch\nE\n`
     expect(await says(m, { Dockerfile: heredoc })).toEqual({
       code: 1,
       out: [],
-      err: [formOf("C38", "(line 12)", "heredoc (<<)")],
+      err: [formOf("C38", "Dockerfile has a line", "heredoc (<<)")],
     })
   }, 60_000)
 
@@ -136,14 +140,54 @@ describe("zekno deploy with no terminal: the row's words, exit status 1, nothing
     expect(await says(m, { Dockerfile: "FROM Node:22\n" })).toEqual({
       code: 1,
       out: [],
-      err: [formOf("C36", "Node:22", "AS name")],
+      err: [formOf("C36", "The Dockerfile of web names Node:22", "AS name")],
     })
     expect(
       await says(m, { Dockerfile: "ARG VERSION=22\n# no stage\n" })
     ).toEqual({
       code: 1,
       out: [],
-      err: [formOf("C37", "no FROM line", "build.dockerfile")],
+      err: [
+        formOf("C37", "The Dockerfile of web has no FROM", "build.dockerfile"),
+      ],
+    })
+  }, 60_000)
+
+  test("C33 and C34 with lines.md's long build.dockerfile path: the first sentence shortened by C7's rule, as in every output (2026-12-01)", async () => {
+    const m = await builtFolder()
+    const dockerfile = "services/payments/api/docker/production.Dockerfile"
+    const settings = `${JSON.stringify(
+      {
+        zekno: 1,
+        services: { web: { build: { builder: "dockerfile", dockerfile } } },
+      },
+      null,
+      2
+    )}\n`
+    write(m.project, { "zekno.app.json": settings })
+    // Line 12 of its own ignore file, of 65,536 bytes.
+    const long = `${"x\n".repeat(11)}${"y".repeat(65_536)}\n`
+    expect(
+      await says(m, {
+        [dockerfile]: DOCKERFILE,
+        [`${dockerfile}.dockerignore`]: long,
+      })
+    ).toEqual({
+      code: 1,
+      out: [],
+      err: [formOf("C33", "Line 12 of services/paymen…", "Shorten it")],
+    })
+    rmSync(join(m.project, `${dockerfile}.dockerignore`))
+    expect(
+      await says(m, {
+        [dockerfile]: `FROM alpine:3.20\n${"RUN true\n".repeat(20_000)}`,
+      })
+    ).toEqual({
+      code: 1,
+      out: [],
+      err: [
+        formOf("C34", "services/…/production.Dockerfile has", "Shorten it"),
+      ],
     })
   }, 60_000)
 })

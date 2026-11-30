@@ -138,9 +138,18 @@ export const looksLike = (kind: SecretKind): string =>
 export const B7 = ({ path }: LineOf<"B7">): string =>
   `${path} was left out: it looks like it holds secrets. To give its values to the app, run \`zekno secret import ${path}\`.`
 
+/**
+ * The list B8 and E7 advise to set: `set` takes `source.include` whole
+ * (C40), so the paths it already holds come first, in the file's order, then
+ * the new one, joined by commas (B19's whole-list pattern; approved on
+ * 2026-12-01).
+ */
+export const includeList = (include: readonly string[], path: string) =>
+  [...include, path].join(",")
+
 /** B8, a note for any other secret-looking file left out. */
-export const B8 = ({ path, service, kind }: LineOf<"B8">): string =>
-  `${path} was left out: it looks like ${looksLike(kind)}. To send it, run \`zekno settings set ${service}.include ${path}\`.`
+export const B8 = ({ path, service, kind, include }: LineOf<"B8">): string =>
+  `${path} was left out: it looks like ${looksLike(kind)}. To send it, run \`zekno settings set ${service}.include ${includeList(include, path)}\`.`
 
 /** B12, a warning above 100 MB. */
 export function B12({ bytes, largest }: LineOf<"B12">): string {
@@ -271,6 +280,21 @@ export function shortened(path: string, room: number): string {
   return `${chars.slice(0, head).join("")}…${chars.slice(chars.length - (keep - head)).join("")}`
 }
 
+/**
+ * A stop's first sentence that names a file read from the folder sent: the
+ * path cleaned, then shortened as C7 shortens one, so the sentence holds at
+ * most `FIRST_SENTENCE` characters, counted as `shortened` counts them (C32
+ * to C35 and C38, the rule of 2026-12-01). `sentence` puts the path in its
+ * place; a sentence that fits keeps it whole.
+ */
+export function firstWith(
+  path: string,
+  sentence: (shown: string) => string
+): string {
+  const rest = [...sentence("")].length
+  return sentence(shortened(sanitize(path), FIRST_SENTENCE - rest))
+}
+
 /** C7's reason for each kind of name the pack cannot hold. */
 const C7_REASON: Record<LineOf<"C7">["why"], string> = {
   not_utf8: "its name is not valid UTF-8",
@@ -317,11 +341,15 @@ export type IgnoreBounds = { fileBytes: number; lineBytes: number }
 /**
  * C32 (`ignore_pattern`): a pattern of the ignore file in use that zekno
  * cannot match exactly as Docker does, by why. The file is named as the
- * folder sent holds it, cleaned; `at` is its line.
+ * folder sent holds it, cleaned, and shortened by C7's rule when the first
+ * sentence would pass one line (`firstWith`); `at` is its line.
  */
 export function C32({ why, file, at }: IgnoreLineOf<"ignore_pattern">): string {
-  const shown = sanitize(file)
-  const unread = `zekno cannot read line ${at} of ${shown} exactly as Docker does.`
+  const unread = firstWith(
+    file,
+    (shown) =>
+      `zekno cannot read line ${at} of ${shown} exactly as Docker does.`
+  )
   switch (why) {
     case "class":
       return refusal(
@@ -335,12 +363,19 @@ export function C32({ why, file, at }: IgnoreLineOf<"ignore_pattern">): string {
       )
     case "syntax":
       return refusal(
-        `Line ${at} of ${shown} holds a pattern Docker cannot read.`,
+        firstWith(
+          file,
+          (shown) =>
+            `Line ${at} of ${shown} holds a pattern Docker cannot read.`
+        ),
         `Fix that line, then deploy again. ${NOTHING_SIGNED}`
       )
     case "text":
       return refusal(
-        `Line ${at} of ${shown} is not plain UTF-8 text.`,
+        firstWith(
+          file,
+          (shown) => `Line ${at} of ${shown} is not plain UTF-8 text.`
+        ),
         `Save the file as UTF-8, then deploy again. ${NOTHING_SIGNED}`
       )
   }
@@ -349,27 +384,37 @@ export function C32({ why, file, at }: IgnoreLineOf<"ignore_pattern">): string {
 /**
  * C33 (`ignore_file`): the ignore file in use past its bounds (`size`, said
  * as zekno prints sizes; a `line` of `lineBytes` or more, the most Docker
- * reads one less), or not a plain file inside the folder sent.
+ * reads one less), or not a plain file inside the folder sent. Its path as
+ * C32's.
  */
 export function C33(
   line: IgnoreLineOf<"ignore_file">,
   { fileBytes, lineBytes }: IgnoreBounds
 ): string {
-  const shown = sanitize(line.file)
+  const first = (sentence: (shown: string) => string) =>
+    firstWith(line.file, sentence)
   switch (line.why) {
     case "size":
       return refusal(
-        `${shown} is larger than the ${megabytes(fileBytes)} zekno reads.`,
+        first(
+          (shown) =>
+            `${shown} is larger than the ${megabytes(fileBytes)} zekno reads.`
+        ),
         `Make it shorter, then deploy again. ${NOTHING_SIGNED}`
       )
     case "line":
       return refusal(
-        `Line ${line.at} of ${shown} is longer than the ${count(lineBytes - 1)} bytes Docker reads in a line.`,
+        first(
+          (shown) =>
+            `Line ${line.at} of ${shown} is longer than the ${count(lineBytes - 1)} bytes Docker reads in a line.`
+        ),
         `Shorten it, then deploy again. ${NOTHING_SIGNED}`
       )
     case "not_a_file":
       return refusal(
-        `${shown} is not a plain file inside the folder sent.`,
+        first(
+          (shown) => `${shown} is not a plain file inside the folder sent.`
+        ),
         `zekno reads it only as a file of its own, never through a link. Make it a plain file, then deploy again. ${NOTHING_SIGNED}`
       )
   }

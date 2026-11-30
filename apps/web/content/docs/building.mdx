@@ -119,10 +119,12 @@ whole on one line, not one changed or encoded, and leaves a value shorter than
 writes it into the image puts it wherever the image runs.
 
 A step that copies it into a file puts it in the image. A step that prints it
-puts it in the build's output: in Docker's storage on the server, where it
-stays after the runner removes Docker's record of the build, in the output
-zekno saves on your machine, and with no terminal in whatever log reads
-standard error. A step that writes it into a cache folder
+puts it in the build's output. Docker's storage on the server keeps that
+output as the step printed it, also after the runner removes Docker's record
+of the build. The output zekno saves on your machine, and with no terminal
+whatever log reads standard error, hold it only where the runner could not
+replace it, such as a value changed or encoded, or one shorter than 8
+characters. A step that writes it into a cache folder
 (`RUN --mount=type=cache`) leaves it there for later builds of the app, even
 builds that read no secret and reuse no cached step. That holds for a build
 that is not fresh: a fresh build, made with `zekno deploy --fresh`, starts

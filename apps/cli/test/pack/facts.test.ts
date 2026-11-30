@@ -77,6 +77,7 @@ describe("lines.md's example (CL5)", () => {
         path: "certs/server.key",
         service: "web",
         kind: "private_key",
+        include: [],
       },
       { id: "B11", service: "web", port: 3000 },
       {

@@ -143,7 +143,17 @@ import {
   sendsRow,
   type WordsRow,
 } from "./build-words"
-import { G28, G29, G30, G43, G44, G45, G46, G47 } from "./build-status-words"
+import {
+  G28,
+  G29,
+  G30,
+  G43,
+  G44,
+  G45,
+  G46,
+  G47,
+  G48,
+} from "./build-status-words"
 import { megabytes } from "./sizes"
 
 /** A row as plain output would print it: the label, two spaces, the value and its reason. */
@@ -403,9 +413,8 @@ export function sentenceOf(line: BuildLine): string | undefined {
       return E15a(line)
     case "E17":
       return E17(line)
-    // Status and rollback (T147, T153; build-status-words.ts): G28 at this moment, G29, G30 (said by its id for a dropped
-    // connection, which its row has no words for), G43 and G44 in both their forms, and G47 (approved on 2026-11-30).
-    // The doctor's rows are said by ops/doctor-words.ts.
+    // Status and rollback (T147, T153; build-status-words.ts): G28 at this moment, G29, G30, G43 and G44 in both their
+    // forms, G47 (approved on 2026-11-30), and G48 (2026-12-01). The doctor's rows are said by ops/doctor-words.ts.
     case "G28":
       return G28(line)
     case "G29":
@@ -418,6 +427,8 @@ export function sentenceOf(line: BuildLine): string | undefined {
       return G44(line)
     case "G47":
       return G47(line)
+    case "G48":
+      return G48(line)
     // Step 1b (T203, T204): B19, H2 as B10's rows, H3 as B14 is, the question H4 alone (its block is `secretBlock`'s),
     // the stops, the refusals at `set`, the runner's `docker_unchecked`, and F3, which protocol 6 never says.
     case "B19":

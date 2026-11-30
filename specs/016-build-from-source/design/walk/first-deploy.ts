@@ -36,19 +36,17 @@ const LIST_END = "  ↑↓ move   enter choose   esc leave"
 
 /**
  * shop's folder with no settings file and nothing set up on this machine:
- * its code, with its .dockerignore when `ignore`, and three files in place
- * of the settings files it lacks, so it still sends 1,204 files.
+ * its code, with its .dockerignore when `ignore`, else a README.md in the
+ * .dockerignore's place, so it still sends 1,204 files. scene/build.ts's
+ * next.config.js and tsconfig.json stand in for zekno's own files, which
+ * are never sent (2026-11-29), so no file stands in for the settings files
+ * it lacks.
  */
 function folder(ignore: boolean, dockerfile = SHOP_DOCKERFILE): World {
   const world = exampleWorld(null, SHOP_FOLDER)
   shopCode(world, 1, ignore)
   writeFileSync(join(world.project, "Dockerfile"), dockerfile)
-  for (const name of [
-    "README.md",
-    "tsconfig.json",
-    ignore ? "" : "next.config.js",
-  ])
-    if (name !== "") writeFileSync(join(world.project, name), "\n")
+  if (!ignore) writeFileSync(join(world.project, "README.md"), "\n")
   return world
 }
 
@@ -284,7 +282,7 @@ function several(): World {
     join(world.project, "api", "Dockerfile"),
     "FROM node:22-slim\nEXPOSE 8080\n"
   )
-  for (const name of ["README.md", "tsconfig.json"])
+  for (const name of ["next.config.js", "tsconfig.json"])
     rmSync(join(world.project, name))
   return world
 }

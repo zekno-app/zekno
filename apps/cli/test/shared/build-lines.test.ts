@@ -84,6 +84,8 @@ const NO_STATUS = [
   ...["E3", "E4", "E6"],
   ...["G12", "G13", "G22", "G25", "G28", "G29", "G30", "G33", "G34", "G35"],
   ...["G34a", "G36", "G37", "G38", "G39", "G39a"],
+  // A build of the app still under way, in `zekno status` (found beside the list, approved on 2026-12-01).
+  "G48",
   // Step 1b: B19 in place of B18, H2 of B10, H3 of B14, the question H4 with H4a and H5, and the note H7.
   ...["B19", "H2", "H3", "H4", "H4a", "H5", "H7"],
   ...["J10", "J19"],
@@ -215,8 +217,8 @@ describe("BuildStop and BuildValueRefused: one line each, its text as the messag
 describe("lineText: a row whose words are a later task's says its id", () => {
   test("its id, and none of its values", () => {
     // C1a and G22's form with no zekno.json say their words since the approval of 2026-11-30 (T152, T153;
-    // test/pack/ignore-stops.test.ts, test/settings/build-compose-forms.test.ts). G30 for a connection this machine
-    // lost has no row's words yet.
+    // test/pack/ignore-stops.test.ts, test/settings/build-compose-forms.test.ts). G30 has no line for a dropped
+    // connection, which never ends a build (approved on 2026-12-01).
     const line: BuildLine = { id: "C1a", pieces: 76, bound: 64, folders: 3 }
     expect(lineText(line)).not.toBe("C1a")
     expect(lineText(line)).toStartWith("This deploy would send its code in 76")
@@ -230,6 +232,5 @@ describe("lineText: a row whose words are a later task's says its id", () => {
     ).toBe(
       "web's image name takes the app's name at deploy, since no zekno.json here names the app."
     )
-    expect(lineText({ id: "G30", deploy: 8, ended: "dropped" })).toBe("G30")
   })
 })

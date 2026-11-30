@@ -117,6 +117,60 @@ async function notesNow(m: Machine): Promise<string[]> {
   return notesOf(plan)
 }
 
+describe('B8\'s advice names source.include whole, the paths already there first (lines.md, "Written on 2026-12-01")', () => {
+  test("as the settings file holds them, cleaned; a change to that list says the note again, since its words changed", async () => {
+    const m = await folderWith(
+      {
+        Dockerfile: DOCKERFILE,
+        id_rsa: "k\n",
+        "certs/client.key": "not a key\n",
+        "certs/ca.pem": "not a key\n",
+      },
+      { web: web({ source: { include: ["certs/client.key"] } }) }
+    )
+    server(m)
+    const plan = await prepare(m)
+    const [b8] = plan.build!.facts.folders[0]!.notes
+    expect(b8).toEqual({
+      id: "B8",
+      path: "id_rsa",
+      service: "web",
+      kind: "private_key",
+      include: ["certs/client.key"],
+    })
+    expect(lineText(b8!)).toBe(
+      "id_rsa was left out: it looks like a private key. To send it, run `zekno settings set web.include certs/client.key,id_rsa`."
+    )
+    expect(await sendDeploy(m.deps, plan)).toMatchObject({ outcome: "started" })
+    expect(await notesNow(m)).toEqual([])
+    write(m.project, {
+      "zekno.app.json": `${JSON.stringify(
+        {
+          zekno: 1,
+          services: {
+            web: web({
+              source: { include: ["certs/client.key", "certs/ca.pem"] },
+            }),
+          },
+        },
+        null,
+        2
+      )}\n`,
+    })
+    const again = await prepare(m)
+    again.build!.run.remove()
+    expect(again.build!.facts.folders[0]!.notes).toEqual([
+      {
+        id: "B8",
+        path: "id_rsa",
+        service: "web",
+        kind: "private_key",
+        include: ["certs/client.key", "certs/ca.pem"],
+      },
+    ])
+  }, 60_000)
+})
+
 describe("B8 and B20 once, kept in agreed.json (D4)", () => {
   test("the first deploy says them; a second with nothing changed does not; a new secret-looking file left out says them again", async () => {
     const m = await folderWith(
@@ -250,7 +304,15 @@ describe("several folders sent (D5)", () => {
     expect(facts.folders.map(({ notes }) => notes)).toEqual(
       order.map((service) =>
         isWeb(service)
-          ? [{ id: "B8", path: "id_rsa", service: "web", kind: "private_key" }]
+          ? [
+              {
+                id: "B8",
+                path: "id_rsa",
+                service: "web",
+                kind: "private_key",
+                include: [],
+              },
+            ]
           : []
       )
     )

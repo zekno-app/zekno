@@ -172,6 +172,33 @@ describe("a build that failed (CL7, The answer)", () => {
     })
   }, 60_000)
 
+  test("E7 for a private key with source.include already holding a path: that list, as the deploy that failed read it (2026-12-01)", async () => {
+    const m = await folderWith(
+      { web: { ...built(), source: { include: ["certs/client.key"] } } },
+      {
+        Dockerfile: "FROM alpine:3.20\nCOPY certs/server.key /certs/\n",
+        "certs/client.key": "not a key\n",
+        "certs/server.key":
+          "-----BEGIN PRIVATE KEY-----\nMIIB\n-----END PRIVATE KEY-----\n",
+      }
+    )
+    failing(m, "step_failed", { step: "[2/2] COPY certs/server.key /certs/" })
+    const { result } = await deployOnce(m)
+    expect(result).toMatchObject({
+      build: {
+        failure: {
+          lead: {
+            id: "E7",
+            service: "web",
+            path: "certs/server.key",
+            kind: "private_key",
+            include: ["certs/client.key"],
+          },
+        },
+      },
+    })
+  }, 60_000)
+
   test("two folders sent: E7 looks at what the failed build's own folder left out, not the first build's", async () => {
     const m = await folderWith(
       {

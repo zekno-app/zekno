@@ -4,14 +4,21 @@
  * service may build instead of naming an image, and a template's services
  * are held to the settings file's rules: a template whose service builds is
  * refused as one whose image is not pinned (TF21), and a fault of the build
- * settings is said at the service's place by its line's id until the words
- * tasks (FR-092). Checked by which line is said, never by words.
+ * settings is said as the template reader says a fault (C46, approved on
+ * 2026-12-01): `<name> <place>: <rule>`, at its place in the template file,
+ * with the template's rule. Each form is pinned word for word against its
+ * row of lines.md's section "Written on 2026-12-01".
  */
 import { describe, expect, test } from "bun:test"
 
 import { TF21 } from "../../src/templates/file-words"
-import { isTemplate, readTemplate } from "../../src/templates/read"
+import {
+  faultSentence,
+  isTemplate,
+  readTemplate,
+} from "../../src/templates/read"
 import type { TemplateFault } from "../../src/templates/types"
+import { ON_1201, pinsIn } from "../support/build-rows-sections"
 
 const HEX = "0123456789abcdef".repeat(4)
 const IMAGE = `acme:1.2.3@sha256:${HEX}`
@@ -58,26 +65,76 @@ describe("a template's service that builds (specs/016-build-from-source)", () =>
     )
     expect(fault).toMatchObject({ kind: "form", ...TF21("db") })
   })
+})
 
-  test("a fault of the build settings is said by its line's id, at the service's place", () => {
-    // An image and a build: C25.
-    expect(
-      faultOf(
-        withDb({
-          source: { image: IMAGE },
-          build: { builder: "dockerfile" },
-        })
-      )
-    ).toMatchObject({ kind: "form", place: "services.db", rule: "C25" })
-    // Neither an image nor a build: C26.
-    expect(faultOf(withDb({ deploy: { restart: "always" } }))).toMatchObject({
-      kind: "form",
-      place: "services.db",
-      rule: "C26",
+describe("C46: a fault of a build's settings in a template, at its place with the template's rule (approved on 2026-12-01)", () => {
+  /** The sentence `zekno add` and the checks of this zekno's own templates say of acme-db's `db` as given. */
+  const said = (db: Record<string, unknown>): string =>
+    faultSentence("acme-db.json", faultOf(withDb(db)))
+  const NEVER =
+    "a template's service runs an image and is never built from source. Leave it out."
+
+  test("at the build section: an image and a build (C25), and every other fault of the build section", () => {
+    const both = said({
+      source: { image: IMAGE },
+      build: { builder: "dockerfile" },
     })
-    // A root with no build: an id of its own until its row is written.
+    pinsIn(ON_1201, "C46", both)
+    expect(both).toBe(`acme-db services.db.build: ${NEVER}`)
+    for (const build of [
+      { builder: "dockerfile", timeout: 0 },
+      { builder: "dockerfile", network: "host" },
+      { builder: "railpack" },
+      { builder: "kaniko" },
+      {},
+      { builder: "dockerfile", dockerfile: "/etc/passwd" },
+      { builder: "dockerfile", stage: "-x" },
+      { builder: "dockerfile", secrets: ["NPM_TOKEN", "NPM_TOKEN"] },
+    ])
+      expect({ build, said: said({ build }) }).toEqual({
+        build,
+        said: `acme-db services.db.build: ${NEVER}`,
+      })
+  })
+
+  test("at source.root and source.include, the setting's own place", () => {
+    const root = said({ source: { image: IMAGE, root: "app" } })
+    pinsIn(ON_1201, "C46", root)
+    expect(root).toBe(`acme-db services.db.source.root: ${NEVER}`)
+    // Not a list of paths (C40), and a path twice (C42), on a service that builds.
+    for (const source of [{ include: "certs" }, { include: ["a", "a"] }])
+      expect(said({ source, build: { builder: "dockerfile" } })).toBe(
+        `acme-db services.db.source.include: ${NEVER}`
+      )
+    // On a service that runs an image (C39, by the setting it names).
     expect(
-      faultOf(withDb({ source: { image: IMAGE, root: "app" } }))
-    ).toMatchObject({ kind: "form", place: "services.db", rule: "needs_build" })
+      said({ source: { image: IMAGE, include: ["certs/server.key"] } })
+    ).toBe(`acme-db services.db.source.include: ${NEVER}`)
+    expect(
+      said({ source: { root: "/abs" }, build: { builder: "dockerfile" } })
+    ).toBe(`acme-db services.db.source.root: ${NEVER}`)
+  })
+
+  test("C26 at the service's image: it needs one; C29 at the image with its own row's rule", () => {
+    const none = said({ deploy: { restart: "always" } })
+    pinsIn(ON_1201, "C46", none)
+    expect(none).toBe(
+      "acme-db services.db.source.image: a template's service needs an image, such as postgres:18.7@sha256:<digest>."
+    )
+    const reserved = said({ source: { image: "zekno.invalid/acme/db:1" } })
+    pinsIn(ON_1201, "C46", reserved)
+  })
+
+  test("never the fault's id, and never a value of the file", () => {
+    for (const db of [
+      { source: { image: IMAGE }, build: { builder: "dockerfile" } },
+      { source: { image: IMAGE, root: "secret-folder" } },
+      { build: { builder: "dockerfile", stage: "-hidden-stage" } },
+    ]) {
+      const sentence = said(db)
+      expect(sentence).not.toMatch(/C2\d|needs_build|_form|_twice/)
+      expect(sentence).not.toContain("secret-folder")
+      expect(sentence).not.toContain("hidden-stage")
+    }
   })
 })

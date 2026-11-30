@@ -17,7 +17,7 @@
  */
 import { type Arch, LIMITS } from "@workspace/core"
 
-import { looksLike } from "../pack/words"
+import { includeList, looksLike } from "../pack/words"
 import type { LineOf } from "./build-lines"
 import { count, refusal } from "./build-words"
 import type { FailedLead } from "./deploy-build"
@@ -85,12 +85,16 @@ function outOfMemory(server: string, app: string, running: number | null) {
   ].join(" ")
 }
 
-/** E7's line of what to do: a file of values goes to the running app; a private key is sent with B8's advice (approved on 2026-11-30). */
+/**
+ * E7's line of what to do: a file of values goes to the running app; a
+ * private key is sent with B8's advice (approved on 2026-11-30), which names
+ * B8's whole list (approved on 2026-12-01).
+ */
 function leftOutCopied(line: LineOf<"E7">): string {
-  const { service, path, kind } = line
+  const { service, path, kind, include } = line
   const copies = `Its Dockerfile copies ${path}, which zekno left out: it looks like ${looksLike(kind)}.`
   return kind === "private_key"
-    ? `${copies} To send it, run \`zekno settings set ${service}.include ${path}\`, then run \`zekno deploy\` again.`
+    ? `${copies} To send it, run \`zekno settings set ${service}.include ${includeList(include, path)}\`, then run \`zekno deploy\` again.`
     : `${copies} Remove that COPY line, and run \`zekno secret import ${path}\` to give its values to the running app.`
 }
 

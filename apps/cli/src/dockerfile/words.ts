@@ -19,7 +19,7 @@
  * a path or a name C34 to C38 say is cleaned here too. The bounds are
  * core's (`LIMITS`) or the lexer's, given by the caller.
  */
-import { FIRST_SENTENCE, shortened } from "../pack/words"
+import { FIRST_SENTENCE, firstWith, shortened } from "../pack/words"
 import { sanitize } from "../server/sanitize"
 import type { ImageUse, LineOf, SyntaxForm } from "../shared/build-lines"
 import { andList, count, NOTHING_SIGNED, refusal } from "../shared/build-words"
@@ -136,9 +136,10 @@ export const C10 = ({ service, image }: LineOf<"C10">): string =>
 /**
  * C11: an image name zekno cannot work out; its advice names the variable to
  * give a default, when the form has one, else asks for the whole name (its
- * form approved on 2026-11-30). An `ADD` line (`dockerfile/add.ts`) names no
- * image, and no row gives its advice, so with no variable it keeps the
- * second part it had before that form, `Nothing was signed.` alone.
+ * form approved on 2026-11-30). An `ADD` line (`dockerfile/add.ts`) names a
+ * URL or path, and has one second part whatever its variable (approved on
+ * 2026-12-01): in a stage built from an image no default lets zekno work a
+ * variable out (`dockerfile/expand.ts`, `envOf`).
  */
 export function C11({
   service,
@@ -146,13 +147,16 @@ export function C11({
   line,
   variable,
 }: LineOf<"C11">): string {
+  if (instruction.startsWith("ADD "))
+    return refusal(
+      `The Dockerfile of ${service} names a URL or path zekno cannot work out: ${instruction} on line ${line}.`,
+      `Before signing, zekno checks every URL that ADD fetches. Write the whole URL or path in that line, then deploy again. ${NOTHING_SIGNED}`
+    )
   const first = `The Dockerfile of ${service} names an image zekno cannot work out: ${instruction} on line ${line}.`
   if (variable === null)
     return refusal(
       first,
-      instruction.startsWith("ADD ")
-        ? NOTHING_SIGNED
-        : `Write the image's whole name in that line, such as node:22-slim, then deploy again. ${NOTHING_SIGNED}`
+      `Write the image's whole name in that line, such as node:22-slim, then deploy again. ${NOTHING_SIGNED}`
     )
   return refusal(
     first,
@@ -239,17 +243,20 @@ type ImageLineOf<Id extends OwnImageLine["id"]> = Extract<
 /**
  * C34 (`dockerfile_size`): the Dockerfile past its bytes, said as zekno
  * prints sizes, or its lines. It knows the file, not a service, so it names
- * the file, as the folder sent holds it, cleaned.
+ * the file, as the folder sent holds it, cleaned, and shortened by C7's rule
+ * when the first sentence would pass one line (`firstWith`, 2026-12-01), as
+ * C35 and C38 name it.
  */
 export function C34(
   { why, file }: LexLineOf<"dockerfile_size">,
   { bytes, lines }: DockerfileBounds
 ): string {
-  const shown = sanitize(file)
   return refusal(
-    why === "bytes"
-      ? `${shown} is larger than the ${megabytes(bytes)} zekno reads in a Dockerfile.`
-      : `${shown} has more than the ${count(lines)} lines zekno reads in a Dockerfile.`,
+    firstWith(file, (shown) =>
+      why === "bytes"
+        ? `${shown} is larger than the ${megabytes(bytes)} zekno reads in a Dockerfile.`
+        : `${shown} has more than the ${count(lines)} lines zekno reads in a Dockerfile.`
+    ),
     `Shorten it, then deploy again. ${NOTHING_SIGNED}`
   )
 }
@@ -265,14 +272,21 @@ export function C35({
   file,
   at,
 }: LexLineOf<"dockerfile_directive">): string {
-  const shown = sanitize(file)
   if (why === "escape")
     return refusal(
-      `${shown} sets # escape= to a character Docker does not take (line ${at}).`,
+      firstWith(
+        file,
+        (shown) =>
+          `${shown} sets # escape= to a character Docker does not take (line ${at}).`
+      ),
       `Use \\ or a backtick, then deploy again. ${NOTHING_SIGNED}`
     )
   return refusal(
-    `${shown} has a second # ${name}= line at its top (line ${at}).`,
+    firstWith(
+      file,
+      (shown) =>
+        `${shown} has a second # ${name}= line at its top (line ${at}).`
+    ),
     name === "syntax"
       ? `zekno builds only with the Dockerfile version built into the server's Docker. Remove both lines, then deploy again. ${NOTHING_SIGNED}`
       : `Docker does not build a file that sets one twice. Keep one, then deploy again. ${NOTHING_SIGNED}`
@@ -282,7 +296,11 @@ export function C35({
 /** C38 (`dockerfile_heredoc`): a line that may start a heredoc whose name zekno does not work out. */
 export const C38 = ({ file, at }: LexLineOf<"dockerfile_heredoc">): string =>
   refusal(
-    `${sanitize(file)} has a line zekno cannot read as Docker does (line ${at}).`,
+    firstWith(
+      file,
+      (shown) =>
+        `${shown} has a line zekno cannot read as Docker does (line ${at}).`
+    ),
     `It may start a heredoc (<<) whose name is made with \${…#…}, \${…%…} or \${…/…}, which zekno does not work out. Write that name plainly, then deploy again. ${NOTHING_SIGNED}`
   )
 

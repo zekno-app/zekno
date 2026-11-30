@@ -233,7 +233,7 @@ question is open, letter keys type into it.
   HTTPS, the live line is the wait for the certificate; once it ended, the
   address live, or not ready yet, is under the result. The app cannot skip
   the DNS check: only `zekno deploy --skip-dns-check` does.
-- A deploy with a health check has a fifth stage, healthy, after started
+- A deploy with a health check has one more stage, healthy, after started
   (see [Health checks](/docs/health-checks#what-a-deploy-does)). While a
   service with a path is waited for, the live line says
   `waiting for web to answer GET /health`, without the seconds: the header

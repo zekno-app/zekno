@@ -122,6 +122,20 @@ export function spanWith(id: string, part: string, but?: string): string {
   return found[0]!
 }
 
+/**
+ * The one sentence of the row `id` that starts with `start`, for a form whose
+ * words another form of the row holds whole, such as C32 to C38 with a short
+ * path beside their forms with a long one (2026-12-01). Fails unless exactly
+ * one sentence starts so.
+ */
+export function spanFrom(id: string, start: string): string {
+  const found = [
+    ...new Set(spansOf(id).filter((span) => span.startsWith(start))),
+  ]
+  expect({ id, start, found: found.length }).toEqual({ id, start, found: 1 })
+  return found[0]!
+}
+
 /** Fails unless `said` is one of the sentences of the row `id`, word for word. */
 export function pins(id: string, said: string): void {
   expect({ id, said, inRow: spansOf(id).includes(said) }).toEqual({

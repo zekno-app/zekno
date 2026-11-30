@@ -95,6 +95,18 @@ const STOPS: Error[] = [
   }),
   new ImageNameStop({ id: "dockerfile_no_stage", service: "web" }),
   new BuildStop({ id: "C1a", pieces: 76, bound: 64, folders: 3 }),
+  // lines.md's long build.dockerfile path: the first sentence shortened by C7's rule (2026-12-01).
+  new IgnoreStop({
+    id: "ignore_pattern",
+    why: "class",
+    file: "services/payments/api/docker/production.Dockerfile.dockerignore",
+    at: 4,
+  }),
+  new DockerfileStop({
+    id: "dockerfile_heredoc",
+    file: "services/payments/api/docker/production.Dockerfile",
+    at: 12,
+  }),
 ]
 
 describe("a stop before signing with a row since 2026-11-30, in the app", () => {

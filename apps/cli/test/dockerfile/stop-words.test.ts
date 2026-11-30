@@ -28,7 +28,8 @@ import {
   dockerfileStopText,
   imageStopText,
 } from "../../src/dockerfile/words"
-import { pinsRefusal, spanWith } from "../support/build-rows"
+import { pinsRefusal, spanFrom, spanWith } from "../support/build-rows"
+import { ON_1201, pinsIn } from "../support/build-rows-sections"
 import {
   firstSentence,
   fitsOneLine,
@@ -38,9 +39,13 @@ import {
 /** The lexer's bounds. */
 const BOUNDS = { bytes: DOCKERFILE_BYTES, lines: DOCKERFILE_LINES }
 
-/** The one form of row `id` whose first sentence holds `first` and whose rest holds `rest`, as one refusal. */
+/**
+ * The one form of row `id` whose first sentence starts with `first` and whose
+ * rest holds `rest`, as one refusal: a form with a long path holds the words
+ * of its form with `Dockerfile` whole (2026-12-01).
+ */
 const formOf = (id: string, first: string, rest: string): string =>
-  `${spanWith(id, first)} ${spanWith(id, rest)}`
+  `${spanFrom(id, first)} ${spanWith(id, rest)}`
 
 /** Every check a stop's words keep: its row, one line, the habits, the last sentence. */
 function keepsTheRow(id: string, said: string): void {
@@ -57,13 +62,13 @@ describe("C34: the Dockerfile past 1 MiB or 20,000 lines (dockerfile_size)", () 
       BOUNDS
     )
     keepsTheRow("C34", bytes)
-    expect(bytes).toBe(formOf("C34", "1 MB", "Shorten it"))
+    expect(bytes).toBe(formOf("C34", "Dockerfile is larger", "Shorten it"))
     const lines = C34(
       { id: "dockerfile_size", why: "lines", file: "Dockerfile" },
       BOUNDS
     )
     keepsTheRow("C34", lines)
-    expect(lines).toBe(formOf("C34", "20,000 lines", "Shorten it"))
+    expect(lines).toBe(formOf("C34", "Dockerfile has more", "Shorten it"))
   })
 
   test("a Dockerfile the settings name by its path", () => {
@@ -88,7 +93,9 @@ describe("C35: a directive set twice, or an escape Docker does not take (dockerf
       at: 2,
     })
     keepsTheRow("C35", escape)
-    expect(escape).toBe(formOf("C35", "second # escape=", "Keep one"))
+    expect(escape).toBe(
+      formOf("C35", "Dockerfile has a second # escape=", "Keep one")
+    )
     const check = C35({
       id: "dockerfile_directive",
       why: "repeated",
@@ -111,7 +118,9 @@ describe("C35: a directive set twice, or an escape Docker does not take (dockerf
       at: 2,
     })
     keepsTheRow("C35", said)
-    expect(said).toBe(formOf("C35", "second # syntax=", "Remove both lines"))
+    expect(said).toBe(
+      formOf("C35", "Dockerfile has a second # syntax=", "Remove both lines")
+    )
   })
 
   test("# escape= set to a character other than \\ or the backtick", () => {
@@ -123,7 +132,9 @@ describe("C35: a directive set twice, or an escape Docker does not take (dockerf
       at: 1,
     })
     keepsTheRow("C35", said)
-    expect(said).toBe(formOf("C35", "does not take", "or a backtick"))
+    expect(said).toBe(
+      formOf("C35", "Dockerfile sets # escape=", "or a backtick")
+    )
   })
 })
 
@@ -181,7 +192,87 @@ describe("C37 and C38 (found beside the list)", () => {
   test("C38: a line that may start a heredoc whose name zekno does not work out (dockerfile_heredoc)", () => {
     const said = C38({ id: "dockerfile_heredoc", file: "Dockerfile", at: 12 })
     keepsTheRow("C38", said)
-    expect(said).toBe(formOf("C38", "(line 12)", "heredoc (<<)"))
+    expect(said).toBe(formOf("C38", "Dockerfile has a line", "heredoc (<<)"))
+  })
+})
+
+describe('C34, C35 and C38 with a path that would pass one line: shortened by C7\'s rule (lines.md, "Written on 2026-12-01")', () => {
+  /** lines.md's stand-in, named by build.dockerfile. */
+  const LONG = "services/payments/api/docker/production.Dockerfile"
+  /** A refusal's parts after its first sentence. */
+  const restOf = (said: string): string =>
+    said.slice(firstSentence(said).length + 1)
+
+  test.each([
+    [
+      "C34, bytes",
+      { id: "dockerfile_size", why: "bytes" },
+      "services/payments/…/production.Dockerfile is larger",
+    ],
+    [
+      "C34, lines",
+      { id: "dockerfile_size", why: "lines" },
+      "services/…/production.Dockerfile has more",
+    ],
+    [
+      "C35, the escape character",
+      { id: "dockerfile_directive", why: "escape", name: "escape", at: 1 },
+      "services/…/production.Dockerfile sets",
+    ],
+    [
+      "C35, # escape= twice",
+      { id: "dockerfile_directive", why: "repeated", name: "escape", at: 2 },
+      "services/payments/…/docker/production.Dockerfile has a second # escape=",
+    ],
+    [
+      "C35, # syntax= twice",
+      { id: "dockerfile_directive", why: "repeated", name: "syntax", at: 2 },
+      "services/payments/…/docker/production.Dockerfile has a second # syntax=",
+    ],
+    [
+      "C38",
+      { id: "dockerfile_heredoc", at: 12 },
+      "services/payments/…/production.Dockerfile has a line",
+    ],
+  ] as const)(
+    "%s: its row's first sentence, then the second part of its form with Dockerfile",
+    (_, line, start) => {
+      const said = dockerfileStopText(
+        { ...line, file: LONG } as OwnDockerfileLine,
+        BOUNDS
+      )
+      const short = dockerfileStopText(
+        { ...line, file: "Dockerfile" } as OwnDockerfileLine,
+        BOUNDS
+      )
+      expect(firstSentence(said)).toBe(spanFrom(id(line), start))
+      pinsIn(ON_1201, id(line), firstSentence(said))
+      pinsRefusal(id(line), said)
+      expect(restOf(said)).toBe(restOf(short))
+      fitsOneLine(said)
+      keepsTheHabits(said)
+      // 93 to 100 columns with its mark.
+      expect(`✖ ${firstSentence(said)}`.length).toBeGreaterThanOrEqual(93)
+    }
+  )
+
+  /** The row of a lexer's stop. */
+  function id(line: { id: OwnDockerfileLine["id"] }): string {
+    return line.id === "dockerfile_size"
+      ? "C34"
+      : line.id === "dockerfile_directive"
+        ? "C35"
+        : "C38"
+  }
+
+  test("the path is cleaned before it is shortened", () => {
+    const said = C38({
+      id: "dockerfile_heredoc",
+      file: "services/payments/api/\u001b[31mdocker/production.Dockerfile",
+      at: 12,
+    })
+    expect(said).not.toMatch(/[\u0000-\u001f]/)
+    fitsOneLine(said)
   })
 })
 

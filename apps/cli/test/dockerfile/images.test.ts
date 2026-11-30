@@ -17,7 +17,12 @@ import {
   targetStage,
 } from "../../src/dockerfile/images"
 import { readDockerfile } from "../../src/dockerfile/instructions"
-import { BuildStop, exitStatusOf } from "../../src/shared/build-lines"
+import {
+  BuildStop,
+  exitStatusOf,
+  lineText,
+  type LineOf,
+} from "../../src/shared/build-lines"
 
 const HEX = "c".repeat(64)
 
@@ -182,7 +187,7 @@ describe("C11: a name that cannot be resolved fully", () => {
     ).toMatchObject({ id: "C11", instruction: "FROM ${BASE%%:*}" })
   })
 
-  test("a COPY --from built from a variable a base image might define", () => {
+  test("a COPY --from built from a variable a base image might define: no variable to give a default, which would not lift the stop (2026-12-01)", () => {
     expect(
       stopOf(() =>
         check("FROM node:22\nARG SOURCE=builder\nCOPY --from=${SOURCE} /a /b\n")
@@ -191,8 +196,25 @@ describe("C11: a name that cannot be resolved fully", () => {
       id: "C11",
       instruction: "COPY --from=${SOURCE}",
       line: 3,
-      variable: "SOURCE",
+      variable: null,
     })
+    // lines.md's stand-in: line 7, in a stage built from node:22-slim.
+    const stop = stopOf(() =>
+      check(
+        `FROM node:22-slim\n${"RUN true\n".repeat(5)}COPY --from=\${TOOLS} /bin/tool /bin/\n`,
+        { given: { TOOLS: "ghcr.io/acme/tools:1.0" } }
+      )
+    )
+    expect(stop).toEqual({
+      id: "C11",
+      service: "web",
+      instruction: "COPY --from=${TOOLS}",
+      line: 7,
+      variable: null,
+    })
+    expect(lineText(stop as LineOf<"C11">)).toBe(
+      "The Dockerfile of web names an image zekno cannot work out: COPY --from=${TOOLS} on line 7. Write the image's whole name in that line, such as node:22-slim, then deploy again. Nothing was signed."
+    )
   })
 
   test("a mount's from, likewise", () => {
@@ -200,7 +222,14 @@ describe("C11: a name that cannot be resolved fully", () => {
       stopOf(() =>
         check("FROM node:22\nRUN --mount=from=$IMAGE,target=/x true\n")
       )
-    ).toMatchObject({ id: "C11", line: 2, variable: "IMAGE" })
+    ).toMatchObject({ id: "C11", line: 2, variable: null })
+  })
+
+  test("a FROM line keeps the form that names the variable: its variables are the file's global ARGs", () => {
+    expect(stopOf(() => check("ARG BASE\nFROM ${BASE}\n"))).toMatchObject({
+      id: "C11",
+      variable: "BASE",
+    })
   })
 })
 

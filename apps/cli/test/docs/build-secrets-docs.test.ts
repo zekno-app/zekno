@@ -13,8 +13,10 @@
  * approved on 2026-11-30, give K18, K29 and B19 their later forms: K18's
  * clause on a printed secret, K38 (b) and the sentence on a fresh build; the
  * `agreed.json` row that names what the notes last said; and B19 naming the
- * whole list. The other rows of those sections are pinned in
- * build-docs-rows.test.ts. Nothing here starts a process.
+ * whole list. The section "Written on 2026-12-01" gives K18's clause on a
+ * printed secret the form that reads with K38 (b). The other rows of those
+ * sections are pinned in build-docs-rows.test.ts and
+ * build-docs-rows-1201.test.ts. Nothing here starts a process.
  */
 import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
@@ -157,10 +159,12 @@ describe("the page Building from source (K12, K18, K20)", () => {
     const k18 = spanWith("K18", "A build reads a secret only")
     const example = spanWith("K18", "RUN --mount=type=secret")
     // K38 (b) after K18's sentence on the network; K18's clause on a printed
-    // secret in place of its approved one; the sentence on a fresh build last.
+    // secret of 2026-12-01, which reads with K38 (b), in place of its approved
+    // one; the sentence on a fresh build last.
     const network = "and no signature prevents it."
     const k38 = spanWith("K38", "The runner replaces each value")
-    const printed = spanWith("K18", "in Docker's storage on the server")
+    const printed = spanWith("K18", "keeps that output as the step printed it")
+    const earlier = spanWith("K18", "in Docker's storage on the server")
     const fresh = spanWith("K18", "That holds for a build that is not fresh")
     const from = k18.indexOf("A step that prints it")
     const to = k18.indexOf("A step that writes it into a cache folder")
@@ -178,6 +182,7 @@ describe("the page Building from source (K12, K18, K20)", () => {
     expect(shown(building)).not.toContain(
       spanWith("K38", "still sends it to the output")
     )
+    expect(shown(building)).not.toContain(shown(earlier))
     expect(codeLines(part)).toEqual([example])
     const headings = building.split("\n").filter((line) => /^## /.test(line))
     expect(headings[headings.indexOf("## Variables in a build") + 1]).toBe(
@@ -244,9 +249,11 @@ describe("the secrets page (K24's H rows, with R12b, F4b and H20)", () => {
   /**
    * B19 as the page's deploy says it with no terminal, without its mark: the
    * form of 2026-11-29 whose advice names the whole list, since the page set
-   * web's build secrets to NPM_TOKEN first.
+   * web's build secrets to NPM_TOKEN first. With one name already there, the
+   * order of 2026-12-01 (the file's, not sorted) says it the same.
    */
-  const b19 = () => spanWith("B19", "NPM_TOKEN,SESSION_KEY").replace(/^! /, "")
+  const b19 = () =>
+    spanWith("B19", "build-secrets NPM_TOKEN,SESSION_KEY").replace(/^! /, "")
 
   test.each([...QUOTED, ...NAMED])("%s is quoted word for word", (id) => {
     expect({ id, quoted: said().some((line) => isRow(id, line)) }).toEqual({

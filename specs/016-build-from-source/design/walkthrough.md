@@ -18,9 +18,9 @@ Not drawn, each for the reason given, and listed for the maintainer: B12 (a fold
 
 Step 1b (T211, T212) is drawn in the same world, shop's web reading the build secret NPM_TOKEN as board BuildSecrets names it: the Dockerfile's `RUN npm ci`, still on line 9, reads it with `--mount=type=secret,id=NPM_TOKEN`, web's `build.secrets` names it, and it is set on prod-1 with `zekno secret set`, its value a marker made in the scene's own process (`walk/secrets-kit.ts`). `driver.ts` refuses a scene whose drawing holds one of those markers. The yes to H4 is the program's own, typed at a terminal, never written into `agreed.json` by the walk; where a scene needs it kept, shop's first deploy answered y at B24 and at H4, then the number was set to 5 and deploy 6 made with no terminal (`secretsAt`; for G45 and G46 deploys 4 and 6, as the boards roll back to deploy 4). The stand-in for Docker says Docker Engine 29.8.2, older than the newest the runner was checked with for build secrets (Docker Engine 29.10.1 with buildx 0.39.1, the runner's `COVERED`), so a build with secrets builds; F4b's scenes tell it to say 29.12.0. The rows of step 1b in lines.md's section "Written after the approval of 2026-11-27" (R12b, F4b, G22's note for a build with build secrets, H20) are skipped on the boards of T211 and drawn under BuildNewLinesLater (T212). Step 1b ships with step 1, in runner 0.1.2-dev.1 and protocol 6 (`BUILD_SECRETS_PROTOCOL`), so F3 (BuildSecrets' panels 16 and 17, BuildRunner's 26 and 27) is never said: a runner below protocol 6 gets F1 first. Not drawn for step 1b: F3, for that reason; B18's step 1 form (BuildSecrets' panel 13), since step 1b ships with step 1 and says B19 in its place; H6's second form, `✖ Nothing more was done. …`, which needs a run that made the key, a server or a value before H4; the docs rows (K29's step 1b form on BuildNewLinesLater, panel 13); the panels with no rows (BuildSecrets' 3, BuildSettings' 16, BuildRunner's 23); `zekno secret set` itself on BuildSecrets' panel 8, since the walk's value is a marker; and the panels of step 2. A scene compared with a panel that draws several commands names the one it is compared with ("its command 2"), whose empty rows at the end are left out; one that names none is compared with the command that matches best, as step 1's are. Where another board draws the same state, the scene is compared with it too ("Also compared with"). Since step 1b, walk.ts makes each scene's temporary folder by its real path, so the home under it is a real path, as a person's is: the program names a settings file by its real path, so with a home whose own path goes through a link, as the walk's had, the app's deploy panel showed that real path in its `from` row, not `~/…`.
 
-Step 1's scenes are kept as drawn, against the commit named below. Drawn again today, some would show step 1b's forms where step 1's boards draw step 1's: `summary-warnings` says B19 in place of B18, `settings-unknown` lists `build-secrets` in G18, and every summary lists `zekno.app.json` and `zekno.json` under zekno's own rule, as decided on 2026-11-29.
+Every scene was drawn again on 2026-12-01, against the commit named below, so step 1's scenes show the forms decided after their boards were drawn. Each is a (b), said here once and not repeated in a scene's classes: every summary lists `zekno.app.json` and `zekno.json` (in a monorepo, with their path) under zekno's own rule, since zekno's own files are never sent (decided on 2026-11-29); with no terminal, a build of one service is `web is built with Dockerfile.` (B29, 2026-11-29); `summary-warnings` says B19 in place of B18, and `settings-unknown` and `settings-build-key` list `build-secrets` in G18 (step 1b); the app's Build section has its `secrets` row (J16, step 1b), so `app-settings-build` shows less of Networking. R14, E10 and G38 say the floor of 3 GB decided on 2026-11-30, as the boards now draw it, and `runner-low-disk`'s answer names the runner's floor, 3 GiB. The stand-in's builder stamps each of its lines with its step's start, so they read `#7 0.000`. The walk's `folder` (walk/first-deploy.ts) writes no file in place of the settings files a first deploy lacks: since zekno's own files are left out, scene/build.ts's own files keep 1,204.
 
-Drawn against: ae608c5 docs(016): the night's records, the board of 2026-11-28 and its drafts, with changes in apps/ or packages/ not committed yet (152 scenes, step 1's); dd53145 docs(016): where step 1 ends, with changes in apps/ or packages/ not committed yet (41 scenes, step 1b's).
+Drawn against: d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet (193 scenes).
 
 ## The scenes
 
@@ -600,7 +600,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -631,15 +631,17 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.4s
+✔ shop is live on prod-1 in 1.7s
   zekno logs to watch it, zekno rollback to undo
 ```
 
-Rows compared: 28 the same, 11 differ. Not compared: 0 rows of the program above the board's frame and 4 below it; 0 rows of the board's other commands or frames.
+Rows compared: 27 the same, 13 differ. Not compared: 0 rows of the program above the board's frame and 4 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 +   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
 -   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
 - ! This folder has changes that are not committed yet. They are sent and built too.
 +   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
 +   secret import .env.local.
@@ -672,7 +674,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -696,15 +698,17 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.0s
+✔ shop is live on prod-1 in 1.4s
   zekno logs to watch it, zekno rollback to undo
 ```
 
-Rows compared: 24 the same, 6 differ. Not compared: 0 rows of the program above the board's frame and 4 below it; 0 rows of the board's other commands or frames.
+Rows compared: 23 the same, 8 differ. Not compared: 0 rows of the program above the board's frame and 4 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 +   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
 -   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
 +   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
 +   secret import .env.local.
 - │ replaces  deploy 6                                           │
@@ -730,7 +734,7 @@ Sends ../.. to prod-1  the top of this git repository, sealed, so only prod-1 ca
   files     1,205 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, apps/shop/zekno.app.json, apps/shop/zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
             assets/shared (a link that leads out of this folder)
   builds    web with Dockerfile, worker with docker/worker.Dockerfile
@@ -766,17 +770,19 @@ Sends ../.. to prod-1  the top of this git repository, sealed, so only prod-1 ca
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.7s
+✔ shop is live on prod-1 in 1.9s
   zekno logs to watch it, zekno rollback to undo
 ```
 
-Rows compared: 7 the same, 5 differ. Not compared: 0 rows of the program above the board's frame and 34 below it; 0 rows of the board's other commands or frames.
+Rows compared: 6 the same, 7 differ. Not compared: 0 rows of the program above the board's frame and 34 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 +   files     1,205 files, 18 MB
 -   files     1,204 files, 18 MB
 +   left out  .next, node_modules (.dockerignore)
++             .git, apps/shop/zekno.app.json, apps/shop/zekno.json (zekno's own rule)
 -   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
 -   reads     web: API_URL
 ```
 
@@ -799,7 +805,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -823,15 +829,17 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.1s
+✔ shop is live on prod-1 in 1.5s
   zekno logs to watch it, zekno rollback to undo
 ```
 
-Rows compared: 24 the same, 6 differ. Not compared: 0 rows of the program above the board's frame and 4 below it; 0 rows of the board's other commands or frames.
+Rows compared: 23 the same, 8 differ. Not compared: 0 rows of the program above the board's frame and 4 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 +   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
 -   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
 +   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
 +   secret import .env.local.
 - │ replaces  deploy 6                                           │
@@ -857,7 +865,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -867,7 +875,8 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   own.
 ! The build of web is not given DOCKER_HOST: zekno reserves that name for itself.
 ! The build of web is not given SESSION_KEY: it is a secret of shop, and a secret never reaches a
-  build through ARG.
+  build through ARG. To give it to the build, run zekno settings set web.build-secrets SESSION_KEY,
+  and read it in the Dockerfile with RUN --mount=type=secret,id=SESSION_KEY.
   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
   import .env.
   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
@@ -890,11 +899,11 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.1s
+✔ shop is live on prod-1 in 1.4s
   zekno logs to watch it, zekno rollback to undo
 ```
 
-Rows compared: 7 the same, 5 differ. Not compared: 9 rows of the program above the board's frame and 24 below it; 0 rows of the board's other commands or frames.
+Rows compared: 6 the same, 6 differ. Not compared: 9 rows of the program above the board's frame and 26 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 - ! This deploy sends 184 MB. Largest: public 120 MB, data 40 MB. To send less, list what the build
@@ -902,6 +911,7 @@ Rows compared: 7 the same, 5 differ. Not compared: 9 rows of the program above t
 - ! This folder has changes that are not committed yet. They are sent and built too.
 - ! prod-1 ignores the # syntax= line of web's Dockerfile. It reads the file with the Dockerfile
 -   version built into its Docker.
+-   build through ARG.
 ```
 
 Differences from the board:
@@ -920,7 +930,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,203 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local, certs/server.key (they look like they hold secrets)
   builds    web with Dockerfile, worker with Dockerfile
   reads     web: API_URL
@@ -959,7 +969,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.7s
+✔ shop is live on prod-1 in 2.0s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -1009,7 +1019,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,203 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local, certs/server.key (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -1023,14 +1033,16 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 ? Send certs/server.key to prod-1? It looks like a private key, and zekno.app.json names it. (y/N)
 ```
 
-Rows compared: 7 the same, 13 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 6 the same, 15 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 +   files     1,203 files, 18 MB
 -   files     1,204 files, 18 MB
 +   left out  .next, node_modules (.dockerignore)
--   left out  node_modules, .next (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
 +             .env, .env.local, certs/server.key (they look like they hold secrets)
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
 -             .env, .env.local (they look like they hold secrets)
 + ! The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
 +   To pin it, write node:22-slim@sha256:<digest> in its FROM line.
@@ -1059,7 +1071,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -1106,7 +1118,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,203 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local, certs/server.key (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -1145,22 +1157,22 @@ Differences from the board:
 ```text
 $ zekno deploy
 Sends this folder to prod-1  sealed, so only prod-1 can open it
-  files      1,204 files, 18 MB
+  files      1,203 files, 18 MB
   largest    src 9 MB, public 6 MB, prisma 1 MB
   left out   .next, node_modules (.dockerignore)
-             .git (zekno's own rule)
-             .env, .env.local (they look like they hold secrets)
-  also sent  certs/server.key (zekno.app.json names it, and you agreed on this machine)
+             .git, zekno.app.json, zekno.json (zekno's own rule)
+             .env, .env.local, certs/server.key (they look like they hold secrets)
   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
   import .env.
   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
   secret import .env.local.
 Sends this folder to prod-1  sealed, so only prod-1 can open it
-  files      1,203 files, 18 MB
+  files      1,204 files, 18 MB
   largest    src 9 MB, public 6 MB, prisma 1 MB
   left out   .next, node_modules (.dockerignore)
-             .git (zekno's own rule)
-             .env, .env.local, certs/server.key (they look like they hold secrets)
+             .git, zekno.app.json, zekno.json (zekno's own rule)
+             .env, .env.local (they look like they hold secrets)
+  also sent  certs/server.key (zekno.app.json names it, and you agreed on this machine)
   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
   import .env.
   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
@@ -1186,15 +1198,27 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.4s
+✔ shop is live on prod-1 in 1.8s
   zekno logs to watch it, zekno rollback to undo
 ```
 
-Rows compared: 7 the same, 4 differ. Not compared: 0 rows of the program above the board's frame and 37 below it; 0 rows of the board's other commands or frames.
+Rows compared: 6 the same, 16 differ. Not compared: 0 rows of the program above the board's frame and 27 below it; 0 rows of the board's other commands or frames.
 
 ```diff
++   files      1,203 files, 18 MB
++   largest    src 9 MB, public 6 MB, prisma 1 MB
 +   left out   .next, node_modules (.dockerignore)
++              .git, zekno.app.json, zekno.json (zekno's own rule)
++              .env, .env.local, certs/server.key (they look like they hold secrets)
++   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
++   import .env.
++   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
++   secret import .env.local.
++ Sends this folder to prod-1  sealed, so only prod-1 can open it
++   left out   .next, node_modules (.dockerignore)
++              .git, zekno.app.json, zekno.json (zekno's own rule)
 -   left out   node_modules, .next (.dockerignore)
+-              .git (zekno's own rule)
 -   builds     web and worker, one build with Dockerfile
 -   reads      API_URL (a plain variable)
 ```
@@ -1202,6 +1226,7 @@ Rows compared: 7 the same, 4 differ. Not compared: 0 rows of the program above t
 Differences from the board:
 
 - (b) `left out` lists `.next, node_modules`, where the board draws the example's `node_modules, .next`: the program sorts the names it lists, and no row of lines.md says the order.
+- (b) read again on 2026-12-01: web's source.include names certs/server.key and the worker's does not, so they are two builds, each with its folder's block, in the order of their builds' least key (`pack/facts.ts`, `folderOrder`). The keys changed when zekno's own files left the folder sent (2026-11-29), so the worker's block, with certs/server.key left out, now comes first; the board draws web's alone.
 
 ### `summary-plain`
 
@@ -1213,7 +1238,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -1227,12 +1253,15 @@ API_URL changed, and the build of web reads it, so web is sent and built again.
 Deploy 7 of shop is running on prod-1 with 2 secrets.
 ```
 
-Rows compared: 11 the same, 5 differ. Not compared: 1 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 10 the same, 8 differ. Not compared: 1 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 - $ zekno deploy | cat
 + Left out by .dockerignore: .next, node_modules.
++ Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
++ secrets.
 - Left out by .dockerignore: node_modules, .next.
+- Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
 + .env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
 + ecret import .env.local`.
 ```
@@ -1253,9 +1282,10 @@ $ zekno deploy 2>&1 | cat
 Sends 1,205 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Sends ../.., the top of this git repository.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
-web is built once, with Dockerfile.
-worker is built once, with docker/worker.Dockerfile.
+Left out by zekno: .git, apps/shop/zekno.app.json, apps/shop/zekno.json; .env and .env.local, which
+look like they hold secrets.
+web is built with Dockerfile.
+worker is built with docker/worker.Dockerfile.
 The build of web reads API_URL.
 This folder has changes that are not committed yet. They are sent and built too.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -1277,15 +1307,18 @@ ag and packages.
 Deploy 1 of shop is running on prod-1 with 2 secrets.
 ```
 
-Rows compared: 8 the same, 15 differ. Not compared: 2 rows of the program above the board's frame and 7 below it; 0 rows of the board's other commands or frames.
+Rows compared: 7 the same, 18 differ. Not compared: 2 rows of the program above the board's frame and 7 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 - $ zekno deploy | cat
 - Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 + Left out by .dockerignore: .next, node_modules.
++ Left out by zekno: .git, apps/shop/zekno.app.json, apps/shop/zekno.json; .env and .env.local, which
++ look like they hold secrets.
++ web is built with Dockerfile.
++ worker is built with docker/worker.Dockerfile.
 - Left out by .dockerignore: node_modules, .next.
-+ web is built once, with Dockerfile.
-+ worker is built once, with docker/worker.Dockerfile.
+- Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
 - Also sent: certs/server.key, which zekno.app.json names and you agreed to on this machine.
 - web and worker are built once, with Dockerfile.
 + This folder has changes that are not committed yet. They are sent and built too.
@@ -1302,7 +1335,7 @@ Differences from the board:
 - (b) `left out` lists `.next, node_modules`, where the board draws the example's `node_modules, .next`: the program sorts the names it lists, and no row of lines.md says the order.
 - (b) B7 is said for `.env.local` too: the board's folder has both files but draws B7 for `.env` only, where B7's row asks for each `.env` or `.env.*` left out (BuildDeploy draws both).
 - (b) the walk's repository has two recipes and no certs/server.key agreed; the board draws one build and B6.
-- (c) for two builds the program says `web is built once, with Dockerfile.` and `worker is built once, with docker/worker.Dockerfile.`; B29 gives only the form for services that share a build. For the maintainer.
+- (b) read again on 2026-12-01: for two builds the program says `web is built with Dockerfile.` and `worker is built with docker/worker.Dockerfile.`, B29's form of 2026-11-29 for a build of one service; the board draws one build.
 
 ## BuildStops
 
@@ -1731,7 +1764,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env, .env.local and certs/server.key, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env, .env.local and certs/server.key, which lo
+ok like they hold secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -1745,7 +1779,7 @@ zekno.app.json names certs/server.key to send, and no one said yes to that on th
 no deploy` once at a terminal to answer. Nothing was signed.
 ```
 
-Rows compared: 0 the same, 0 differ. Not compared: 15 rows of the program above the board's frame and 0 below it; 18 rows of the board's other commands or frames.
+Rows compared: 0 the same, 0 differ. Not compared: 16 rows of the program above the board's frame and 0 below it; 18 rows of the board's other commands or frames.
 
 Differences from the board:
 
@@ -2005,7 +2039,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -2032,11 +2066,13 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   Nothing of it ran. Run zekno deploy again.
 ```
 
-Rows compared: 29 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 28 the same, 4 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 +   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
 -   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
 ```
 
 Differences from the board:
@@ -2054,7 +2090,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -2068,11 +2105,14 @@ What this deploy sent to build does not match what it signed. Nothing of it ran.
 ain.
 ```
 
-Rows compared: 14 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 13 the same, 5 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 + Left out by .dockerignore: .next, node_modules.
++ Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
++ secrets.
 - Left out by .dockerignore: node_modules, .next.
+- Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
 ```
 
 Differences from the board:
@@ -2092,7 +2132,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -2135,7 +2175,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -2149,7 +2190,7 @@ The server's Docker is older than 29.5, too old to build. Nothing of this deploy
 on that server; zekno doctor shows its version.
 ```
 
-Rows compared: 2 the same, 2 differ. Not compared: 13 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 2 the same, 2 differ. Not compared: 14 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 - The server's Docker has no build plugin, so it cannot build. Nothing of this deploy ran. Run zekno d
@@ -2172,7 +2213,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -2215,7 +2256,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -2229,7 +2271,7 @@ The server's Docker has no build plugin, so it cannot build. Nothing of this dep
 octor to see what to install.
 ```
 
-Rows compared: 2 the same, 2 differ. Not compared: 13 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 2 the same, 2 differ. Not compared: 14 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 - The server's Docker is older than 29.5, too old to build. Nothing of this deploy ran. Update Docker
@@ -2242,7 +2284,7 @@ Differences from the board:
 
 ### `runner-low-disk`
 
-- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{"outcome":"refused","reason":"low_disk","disk":{"free":1400000000,"floor":2000000000}}`.
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder (scene/build.ts), linked to shop on prod-1; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{"outcome":"refused","reason":"low_disk","disk":{"free":1400000000,"floor":3221225472}}`.
 - Command: `zekno deploy`, exit status 1
 - Compared with: BuildRunner, panel 3 (New · the runner's new refusals)
 
@@ -2252,7 +2294,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -2275,7 +2317,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✖ Building  ○ Starting
 
-✖ prod-1 has 1.4 GB of free disk, below the 2 GB a build needs.
+✖ prod-1 has 1.4 GB of free disk, below the 3 GB a build needs.
   Nothing of this deploy ran. Free some space on prod-1, then run zekno deploy again.
 ```
 
@@ -2287,7 +2329,7 @@ Differences from the board:
 
 ### `runner-low-disk-plain`
 
-- How: `run` of the CLI with no terminal, in shop's folder; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{"outcome":"refused","reason":"low_disk","disk":{"free":1400000000,"floor":2000000000}}`.
+- How: `run` of the CLI with no terminal, in shop's folder; shop runs deploy 6; the code changed since; the runner's answer to `deploy` given in its place: `{"outcome":"refused","reason":"low_disk","disk":{"free":1400000000,"floor":3221225472}}`.
 - Command: `zekno deploy 2>&1 | cat`, exit status 1
 - Compared with: BuildRunner, panel 5 (New · R14, with no terminal)
 
@@ -2295,7 +2337,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -2305,11 +2348,11 @@ import .env`.
 .env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
 ecret import .env.local`.
 web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
-prod-1 has 1.4 GB of free disk, below the 2 GB a build needs. Nothing of this deploy ran. Free some
+prod-1 has 1.4 GB of free disk, below the 3 GB a build needs. Nothing of this deploy ran. Free some
 space on prod-1, then run zekno deploy again.
 ```
 
-Rows compared: 2 the same, 0 differ. Not compared: 13 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 2 the same, 0 differ. Not compared: 14 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 Differences from the board:
 
@@ -2327,7 +2370,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -2349,7 +2392,7 @@ Rows compared: 3 the same, 15 differ. Not compared: 0 rows of the program above 
 +   files     1,204 files, 18 MB
 +   largest   src 9 MB, public 6 MB, prisma 1 MB
 +   left out  .next, node_modules (.dockerignore)
-+             .git (zekno's own rule)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
 +             .env, .env.local (they look like they hold secrets)
 +   builds    web and worker, one build with Dockerfile
 +   reads     API_URL (a plain variable)
@@ -2376,7 +2419,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -2390,12 +2434,13 @@ The runner on prod-1 is version 0.1.1, too old to build from source. Run `zekno 
 `, then run `zekno deploy` again. Nothing was signed.
 ```
 
-Rows compared: 3 the same, 12 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 3 the same, 13 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 + Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 + Left out by .dockerignore: .next, node_modules.
-+ Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
++ Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
++ secrets.
 + web and worker are built once, with Dockerfile.
 + The build of web reads API_URL.
 + The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -2423,7 +2468,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -2445,7 +2490,7 @@ Rows compared: 2 the same, 17 differ. Not compared: 0 rows of the program above 
 +   files     1,204 files, 18 MB
 +   largest   src 9 MB, public 6 MB, prisma 1 MB
 +   left out  .next, node_modules (.dockerignore)
-+             .git (zekno's own rule)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
 +             .env, .env.local (they look like they hold secrets)
 +   builds    web and worker, one build with Dockerfile
 +   reads     API_URL (a plain variable)
@@ -2475,7 +2520,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -2489,7 +2535,7 @@ prod-1 runs Docker 28.5.0, and building needs Docker 29.5 or newer. Update Docke
 n `zekno deploy` again. Nothing was signed.
 ```
 
-Rows compared: 1 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 14 below it; 0 rows of the board's other commands or frames.
+Rows compared: 1 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 15 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 - prod-1 runs Docker 28.5, and building needs Docker 29.5 or newer. Update Docker on prod-1, then run
@@ -2541,7 +2587,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -2583,7 +2629,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -2596,7 +2643,7 @@ web is given PORT=3000, to match its port. To change both, run `zekno settings s
 The runner's stored state is damaged or incomplete, so it refuses to act.
 ```
 
-Rows compared: 1 the same, 0 differ. Not compared: 13 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 1 the same, 0 differ. Not compared: 14 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 Differences from the board:
 
@@ -2618,7 +2665,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -2644,11 +2691,13 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   #7 0.000 still building 0
 ```
 
-Rows compared: 27 the same, 3 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
+Rows compared: 26 the same, 5 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 +   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
 -   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
 -   #9 [build 4/7] RUN npm ci
 ```
 
@@ -2669,7 +2718,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -2717,7 +2766,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,205 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web with Dockerfile, worker with docker/worker.Dockerfile
   reads     web: API_URL
@@ -2771,7 +2820,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -2796,14 +2845,14 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
   web  reused the build of deploy 6, nothing sent
 
-✔ shop is live on prod-1 in 0.5s
+✔ shop is live on prod-1 in 0.7s
   zekno logs to watch it, zekno rollback to undo
 ```
 
 Rows compared: 14 the same, 2 differ. Not compared: 17 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+ ✔ shop is live on prod-1 in 0.5s
++ ✔ shop is live on prod-1 in 0.7s
 - ✔ shop is live on prod-1 in 4.2s
 ```
 
@@ -2821,7 +2870,7 @@ Differences from the board:
 $ zekno deploy
   This folder has a Dockerfile, and no zekno.app.json or compose.yaml.
 Sends this folder to your server  sealed, so only your server can open it
-  files     1,201 files, 18 MB
+  files     1,203 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
             .git (zekno's own rule)
@@ -2846,7 +2895,7 @@ Writes .dockerignore  drawn from .gitignore, plus dependency folders
 
 ? Your name › Ada
 ✔ Key created. It is in your system keychain.
-  Team code    0TWQ-1921-4WBW-E5T2-FVHA
+  Team code    5QW1-HDFZ-TSJD-HQEY-2R0D
   Identifies your team. A server checks it before it agrees to obey your team.
 
 ? Where is the server? › deploy@203.0.113.7
@@ -2855,7 +2904,7 @@ Writes .dockerignore  drawn from .gitignore, plus dependency folders
 ✔ Docker with Compose found
 ✔ Runner installed  1 MB, checksum verified
 ✔ Added prod-1 to the signed team list
-  Server code  YJHJ-P0WK-5Q7N-EADK-Q29K
+  Server code  WD0V-YB1G-E67S-ZHA1-K6X9
   Identifies this server's key. Teammates compare it before they trust the server.
   You reached this server over SSH, so its identity rests on SSH's host verification.
 
@@ -2865,7 +2914,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web with Dockerfile
 ! The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -2891,7 +2940,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.3s
+✔ shop is live on prod-1 in 1.5s
   zekno logs to watch it, zekno rollback to undo
   web listens on port 3000, but nothing outside prod-1 can reach it yet. Give it a domain with zekno
   domain add <domain>, then run zekno deploy again.
@@ -2900,7 +2949,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 Rows compared: 14 the same, 2 differ. Not compared: 62 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+ ✔ shop is live on prod-1 in 1.3s
++ ✔ shop is live on prod-1 in 1.5s
 - ✔ shop is live on prod-1 in 1m 12s
 ```
 
@@ -2916,10 +2965,10 @@ Differences from the board:
 
 ```text
 $ zekno deploy --app shop --server prod-1 2>&1 | cat
-Sends 1,203 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
+Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
-web is built once, with Dockerfile.
+Left out by zekno: .git, zekno.app.json; .env and .env.local, which look like they hold secrets.
+web is built with Dockerfile.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
 To pin it, write node:22-slim@sha256:<digest> in its FROM line.
 .env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret
@@ -2957,7 +3006,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -2980,27 +3029,26 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 │ domains   shop.example.com                                   │
 ╰──────────────────────────────────────────────────────────────╯
 
-✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
+✔ Checked  ✔ Signed  ✔ Sent  ✔ Reused  ✔ Started
 
-✔ shop is live on prod-1 in 1.6s
+  web  reused the build of deploy 6, nothing sent
+
+✔ shop is live on prod-1 in 1.1s
 ✔ https://shop.example.com is live  certificate until 17 Feb 2027
   zekno logs to watch it, zekno rollback to undo
 ```
 
-Rows compared: 13 the same, 6 differ. Not compared: 18 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 16 the same, 2 differ. Not compared: 18 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+ ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
-- ✔ Checked  ✔ Signed  ✔ Sent  ✔ Reused  ✔ Started
-+ ✔ shop is live on prod-1 in 1.6s
--   web  reused the build of deploy 6, nothing sent
-- 
++ ✔ shop is live on prod-1 in 1.1s
 - ✔ shop is live on prod-1 in 4.2s
 ```
 
 Differences from the board:
 
-- (c) the deploy built web again, where the board says every build is reused once a domain is given: `zekno domain add` changes zekno.app.json, and the build's key depends on the folder sent, which holds zekno.app.json. For the maintainer: whether the settings file is meant to be in the folder sent.
+- (b) deploy numbers, times, image keys and dates are the walk's (deploy 1 where nothing ran before, `in 0.5s`, `today 17:29`).
+- (b) read again on 2026-12-01: web's build is reused, as the board draws. zekno's own files are never sent since 2026-11-29, so the change `zekno domain add` makes to zekno.app.json leaves the folder sent as it was; drawn on 2026-11-29, the deploy built web again.
 
 ### `deploy-ctrl-c-building`
 
@@ -3014,7 +3062,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -3064,7 +3112,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -3077,11 +3126,14 @@ web is given PORT=3000, to match its port. To change both, run `zekno settings s
 Deploy 7 of shop is running on prod-1 with 2 secrets.
 ```
 
-Rows compared: 13 the same, 5 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 12 the same, 8 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 + Left out by .dockerignore: .next, node_modules.
++ Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
++ secrets.
 - Left out by .dockerignore: node_modules, .next.
+- Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
 - remote: #9 [build 4/7] RUN npm ci
 - remote: #9 DONE 38.1s
 - remote: #11 [build 6/7] RUN npm run build
@@ -3111,7 +3163,7 @@ $ zekno rollback --to 6
 
   web  reused the build of deploy 6, nothing sent
 
-✔ shop is live on prod-1 in 0.4s
+✔ shop is live on prod-1 in 0.5s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -3124,7 +3176,7 @@ Rows compared: 10 the same, 8 differ. Not compared: 2 rows of the program above 
 - ╭─ Deploy 7 ───────────────────────────────────────────────────╮
 +   web  reused the build of deploy 6, nothing sent
 -   web  reused the build of deploy 4, nothing sent
-+ ✔ shop is live on prod-1 in 0.4s
++ ✔ shop is live on prod-1 in 0.5s
 - ✔ shop is live on prod-1 in 4.2s
 ```
 
@@ -3149,7 +3201,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -3206,11 +3258,13 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 Read the whole output with zekno logs --build. Fix the build, then run zekno deploy again.
 ```
 
-Rows compared: 36 the same, 81 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 35 the same, 83 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 +   left out  .next, node_modules (.dockerignore)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
 -   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
 +   .env.local was left out: it looks like it holds secrets. To give its values to the app, run zekno
 +   secret import .env.local.
 + │ step   [build 3/3] RUN npm ci                                │
@@ -3309,7 +3363,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -3322,7 +3377,7 @@ web is given PORT=3000, to match its port. To change both, run `zekno settings s
 The build of web failed on prod-1. shop still runs deploy 6.
 ```
 
-Rows compared: 1 the same, 16 differ. Not compared: 13 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 1 the same, 16 differ. Not compared: 14 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 - remote: 3.904 npm error 404 tarball, folder, http url, or git url.
@@ -3360,7 +3415,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -3529,7 +3584,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -3636,7 +3691,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -3681,29 +3736,29 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 │ #6 DONE 0.0s                                                 │
 │ #7 [build 3/3] RUN npm ci                                    │
 │ #7 0.000 still building 0                                    │
-│ #7 0.201 still building 1                                    │
-│ #7 0.403 still building 2                                    │
-│ #7 0.605 still building 3                                    │
-│ #7 0.807 still building 4                                    │
-│ #7 1.007 still building 5                                    │
-│ #7 1.210 still building 6                                    │
-│ #7 1.412 still building 7                                    │
-│ #7 1.614 still building 8                                    │
-│ #7 1.816 still building 9                                    │
-│ #7 2.018 still building 10                                   │
-│ #7 2.221 still building 11                                   │
-│ #7 2.423 still building 12                                   │
-│ #7 2.625 still building 13                                   │
-│ #7 2.827 still building 14                                   │
-│ #7 3.029 still building 15                                   │
-│ #7 3.231 still building 16                                   │
-│ #7 3.433 still building 17                                   │
-│ #7 3.635 still building 18                                   │
-│ #7 3.837 still building 19                                   │
-│ #7 4.037 still building 20                                   │
-│ #7 4.238 still building 21                                   │
-│ #7 4.440 still building 22                                   │
-│ #7 4.642 still building 23                                   │
+│ #7 0.000 still building 1                                    │
+│ #7 0.000 still building 2                                    │
+│ #7 0.000 still building 3                                    │
+│ #7 0.000 still building 4                                    │
+│ #7 0.000 still building 5                                    │
+│ #7 0.000 still building 6                                    │
+│ #7 0.000 still building 7                                    │
+│ #7 0.000 still building 8                                    │
+│ #7 0.000 still building 9                                    │
+│ #7 0.000 still building 10                                   │
+│ #7 0.000 still building 11                                   │
+│ #7 0.000 still building 12                                   │
+│ #7 0.000 still building 13                                   │
+│ #7 0.000 still building 14                                   │
+│ #7 0.000 still building 15                                   │
+│ #7 0.000 still building 16                                   │
+│ #7 0.000 still building 17                                   │
+│ #7 0.000 still building 18                                   │
+│ #7 0.000 still building 19                                   │
+│ #7 0.000 still building 20                                   │
+│ #7 0.000 still building 21                                   │
+│ #7 0.000 still building 22                                   │
+│ #7 0.000 still building 23                                   │
 │ #7 CANCELED                                                  │
 ╰──────────────────────────────────────────────────────────────╯
 
@@ -3735,29 +3790,29 @@ Rows compared: 6 the same, 50 differ. Not compared: 26 rows of the program above
 + │ #6 DONE 0.0s                                                 │
 + │ #7 [build 3/3] RUN npm ci                                    │
 + │ #7 0.000 still building 0                                    │
-+ │ #7 0.201 still building 1                                    │
-+ │ #7 0.403 still building 2                                    │
-+ │ #7 0.605 still building 3                                    │
-+ │ #7 0.807 still building 4                                    │
-+ │ #7 1.007 still building 5                                    │
-+ │ #7 1.210 still building 6                                    │
-+ │ #7 1.412 still building 7                                    │
-+ │ #7 1.614 still building 8                                    │
-+ │ #7 1.816 still building 9                                    │
-+ │ #7 2.018 still building 10                                   │
-+ │ #7 2.221 still building 11                                   │
-+ │ #7 2.423 still building 12                                   │
-+ │ #7 2.625 still building 13                                   │
-+ │ #7 2.827 still building 14                                   │
-+ │ #7 3.029 still building 15                                   │
-+ │ #7 3.231 still building 16                                   │
-+ │ #7 3.433 still building 17                                   │
-+ │ #7 3.635 still building 18                                   │
-+ │ #7 3.837 still building 19                                   │
-+ │ #7 4.037 still building 20                                   │
-+ │ #7 4.238 still building 21                                   │
-+ │ #7 4.440 still building 22                                   │
-+ │ #7 4.642 still building 23                                   │
++ │ #7 0.000 still building 1                                    │
++ │ #7 0.000 still building 2                                    │
++ │ #7 0.000 still building 3                                    │
++ │ #7 0.000 still building 4                                    │
++ │ #7 0.000 still building 5                                    │
++ │ #7 0.000 still building 6                                    │
++ │ #7 0.000 still building 7                                    │
++ │ #7 0.000 still building 8                                    │
++ │ #7 0.000 still building 9                                    │
++ │ #7 0.000 still building 10                                   │
++ │ #7 0.000 still building 11                                   │
++ │ #7 0.000 still building 12                                   │
++ │ #7 0.000 still building 13                                   │
++ │ #7 0.000 still building 14                                   │
++ │ #7 0.000 still building 15                                   │
++ │ #7 0.000 still building 16                                   │
++ │ #7 0.000 still building 17                                   │
++ │ #7 0.000 still building 18                                   │
++ │ #7 0.000 still building 19                                   │
++ │ #7 0.000 still building 20                                   │
++ │ #7 0.000 still building 21                                   │
++ │ #7 0.000 still building 22                                   │
++ │ #7 0.000 still building 23                                   │
 + │ #7 CANCELED                                                  │
 + ╰──────────────────────────────────────────────────────────────╯
 + 
@@ -3783,7 +3838,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -3806,7 +3861,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✖ Building  ○ Starting
 
-✖ The build of web was stopped on prod-1: free disk fell below 2 GB. shop still runs deploy 6.
+✖ The build of web was stopped on prod-1: free disk fell below 3 GB. shop still runs deploy 6.
   Number 7 is used, so the next deploy will be 8.
 
 ╭─ Docker said ────────────────────────────────────────────────╮
@@ -3867,7 +3922,7 @@ Rows compared: 6 the same, 28 differ. Not compared: 26 rows of the program above
 + │ files: copy file range failed: no space left on device       │
 + ╰──────────────────────────────────────────────────────────────╯
 + 
-- The build of web was stopped on prod-1: free disk fell below 2 GB. shop still runs deploy 6. Free so
+- The build of web was stopped on prod-1: free disk fell below 3 GB. shop still runs deploy 6. Free so
 - me space on prod-1, then run `zekno deploy` again.
 ```
 
@@ -3888,7 +3943,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -3936,12 +3991,12 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 │ #7 DONE 0.0s                                                 │
 │ #8 exporting to image                                        │
 │ #8 exporting layers done                                     │
-│ #8 exporting manifest sha256:01bc3e4e9b8e2fc367e2cf92e1eb635 │
-│ e63c7b69f97fcbf2dee62e3c160b73093 done                       │
-│ #8 exporting config sha256:d87b3343e578a1685105474721fbd0989 │
-│ e66628fd566c95b90b26413deea0a18 done                         │
-│ #8 naming to zekno.invalid/shop:eacd7b69472b93ee081bd919219a │
-│ 1f1d5ce897d4592b1638841ec52f52480347 done                    │
+│ #8 exporting manifest sha256:3029d4ccfc34ab270e1dac05985d833 │
+│ 280a21b985bb944b98ee6b4ad610fa237 done                       │
+│ #8 exporting config sha256:dc3715794e5221a349f46d22a9a021898 │
+│ 7b8649ab41f7958ee99e2be563900cc done                         │
+│ #8 naming to zekno.invalid/shop:148a3f7949814e9696d4b09811bf │
+│ 880e2d918faf80934473de5de2163ce36836 done                    │
 │ #8 DONE 0.0s                                                 │
 ╰──────────────────────────────────────────────────────────────╯
 
@@ -3973,12 +4028,12 @@ Rows compared: 6 the same, 33 differ. Not compared: 26 rows of the program above
 + │ #7 DONE 0.0s                                                 │
 + │ #8 exporting to image                                        │
 + │ #8 exporting layers done                                     │
-+ │ #8 exporting manifest sha256:01bc3e4e9b8e2fc367e2cf92e1eb635 │
-+ │ e63c7b69f97fcbf2dee62e3c160b73093 done                       │
-+ │ #8 exporting config sha256:d87b3343e578a1685105474721fbd0989 │
-+ │ e66628fd566c95b90b26413deea0a18 done                         │
-+ │ #8 naming to zekno.invalid/shop:eacd7b69472b93ee081bd919219a │
-+ │ 1f1d5ce897d4592b1638841ec52f52480347 done                    │
++ │ #8 exporting manifest sha256:3029d4ccfc34ab270e1dac05985d833 │
++ │ 280a21b985bb944b98ee6b4ad610fa237 done                       │
++ │ #8 exporting config sha256:dc3715794e5221a349f46d22a9a021898 │
++ │ 7b8649ab41f7958ee99e2be563900cc done                         │
++ │ #8 naming to zekno.invalid/shop:148a3f7949814e9696d4b09811bf │
++ │ 880e2d918faf80934473de5de2163ce36836 done                    │
 + │ #8 DONE 0.0s                                                 │
 + ╰──────────────────────────────────────────────────────────────╯
 + 
@@ -4002,7 +4057,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -4050,12 +4105,12 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 │ #7 CACHED                                                    │
 │ #8 exporting to image                                        │
 │ #8 exporting layers done                                     │
-│ #8 exporting manifest sha256:c13b922be301316f74486f79a7f979c │
-│ 2c776600410b8302ac30474f7b5c7495f done                       │
-│ #8 exporting config sha256:57c5e76cdee9bba666a9e79a8206dc570 │
-│ 667c029a0f1f65cd7ebcadd875a91b2 done                         │
-│ #8 naming to zekno.invalid/shop:14f41b741c7af01a2a59596bc47d │
-│ 2110df60485d69422e5e35f033d3001c75f7 done                    │
+│ #8 exporting manifest sha256:758a5de37d2b1a66f2499f7f8370723 │
+│ e5b93550f0c2725e9b448437f8b0653cb done                       │
+│ #8 exporting config sha256:1eaf052f55a5ad42ed035093905881314 │
+│ fb7aa25ab8f92fff8cb98a53c540f86 done                         │
+│ #8 naming to zekno.invalid/shop:66440987b1d2d78293e143740afb │
+│ d339e8517405eb3932f2d60f53b93ae556d0 done                    │
 │ #8 DONE 0.0s                                                 │
 ╰──────────────────────────────────────────────────────────────╯
 
@@ -4086,12 +4141,12 @@ Rows compared: 6 the same, 32 differ. Not compared: 27 rows of the program above
 + │ #7 CACHED                                                    │
 + │ #8 exporting to image                                        │
 + │ #8 exporting layers done                                     │
-+ │ #8 exporting manifest sha256:c13b922be301316f74486f79a7f979c │
-+ │ 2c776600410b8302ac30474f7b5c7495f done                       │
-+ │ #8 exporting config sha256:57c5e76cdee9bba666a9e79a8206dc570 │
-+ │ 667c029a0f1f65cd7ebcadd875a91b2 done                         │
-+ │ #8 naming to zekno.invalid/shop:14f41b741c7af01a2a59596bc47d │
-+ │ 2110df60485d69422e5e35f033d3001c75f7 done                    │
++ │ #8 exporting manifest sha256:758a5de37d2b1a66f2499f7f8370723 │
++ │ e5b93550f0c2725e9b448437f8b0653cb done                       │
++ │ #8 exporting config sha256:1eaf052f55a5ad42ed035093905881314 │
++ │ fb7aa25ab8f92fff8cb98a53c540f86 done                         │
++ │ #8 naming to zekno.invalid/shop:66440987b1d2d78293e143740afb │
++ │ d339e8517405eb3932f2d60f53b93ae556d0 done                    │
 + │ #8 DONE 0.0s                                                 │
 + ╰──────────────────────────────────────────────────────────────╯
 + 
@@ -4187,7 +4242,8 @@ Differences from the board:
 $ zekno deploy --json 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .git; .env and .env.local, which look like they hold secrets.
+Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -4197,11 +4253,11 @@ import .env`.
 .env.local was left out: it looks like it holds secrets. To give its values to the app, run `zekno s
 ecret import .env.local`.
 web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
-{"outcome":"build_failed","app":"shop","sequence":7,"build":{"key":"9027f834173f1d8d7e1fbf8a10fa59c6
-55d8e950b3cf27b90fa03a939fe43fbb","reason":"step_failed"},"server":"prod-1"}
+{"outcome":"build_failed","app":"shop","sequence":7,"build":{"key":"148a3f7949814e9696d4b09811bf880e
+2d918faf80934473de5de2163ce36836","reason":"step_failed"},"server":"prod-1"}
 ```
 
-Rows compared: 0 the same, 0 differ. Not compared: 15 rows of the program above the board's frame and 0 below it; 3 rows of the board's other commands or frames.
+Rows compared: 0 the same, 0 differ. Not compared: 16 rows of the program above the board's frame and 0 below it; 3 rows of the board's other commands or frames.
 
 Differences from the board:
 
@@ -4416,16 +4472,12 @@ Differences from the board:
 ```text
 $ zekno settings set web.context .
 ✖ There is no such setting.
-  The settings are image, root, builder, dockerfile, stage, build-timeout, build-network, include,
-  start, restart, memory, cpus, health, health-timeout, port, publish, domains, secrets,
-  plain.<NAME> and volumes.<name>.
+  The settings are image, root, builder, dockerfile, stage, build-timeout, build-network,
+  build-secrets, include, start, restart, memory, cpus, health, health-timeout, port, publish,
+  domains, secrets, plain.<NAME> and volumes.<name>.
 ```
 
-Rows compared: 5 the same, 1 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 9 rows of the board's other commands or frames.
-
-```diff
-- 
-```
+Rows compared: 0 the same, 0 differ. Not compared: 5 rows of the program above the board's frame and 0 below it; 15 rows of the board's other commands or frames.
 
 Differences from the board:
 
@@ -4440,12 +4492,12 @@ Differences from the board:
 ```text
 $ zekno settings set web.build dockerfile
 ✖ There is no such setting.
-  The settings are image, root, builder, dockerfile, stage, build-timeout, build-network, include,
-  start, restart, memory, cpus, health, health-timeout, port, publish, domains, secrets,
-  plain.<NAME> and volumes.<name>.
+  The settings are image, root, builder, dockerfile, stage, build-timeout, build-network,
+  build-secrets, include, start, restart, memory, cpus, health, health-timeout, port, publish,
+  domains, secrets, plain.<NAME> and volumes.<name>.
 ```
 
-Rows compared: 5 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 10 rows of the board's other commands or frames.
+Rows compared: 0 the same, 0 differ. Not compared: 5 rows of the program above the board's frame and 0 below it; 15 rows of the board's other commands or frames.
 
 Differences from the board:
 
@@ -4690,9 +4742,9 @@ Differences from the board:
 $ zekno status
 prod-1 ● reachable team list v2
 shop  deploy 6  ● running
-  web  built today 17:29 with Dockerfile
-  worker  built today 17:29 with Dockerfile
-  prod-1 says: image 167b172e400c, Docker 29.8.2 with BuildKit 0.31.1, base
+  web  built today 18:17 with Dockerfile
+  worker  built today 18:17 with Dockerfile
+  prod-1 says: image 5e06043e4637, Docker 29.8.2 with BuildKit 0.31.1, base
   busybox:1.36.1@sha256:73aa…1662
 shop/DATABASE_URL  version 1
 shop/SESSION_KEY   version 1
@@ -4703,9 +4755,9 @@ Rows compared: 4 the same, 10 differ. Not compared: 0 rows of the program above 
 ```diff
 -   Using prod-1, your only server.
 + shop  deploy 6  ● running
-+   web  built today 17:29 with Dockerfile
-+   worker  built today 17:29 with Dockerfile
-+   prod-1 says: image 167b172e400c, Docker 29.8.2 with BuildKit 0.31.1, base
++   web  built today 18:17 with Dockerfile
++   worker  built today 18:17 with Dockerfile
++   prod-1 says: image 5e06043e4637, Docker 29.8.2 with BuildKit 0.31.1, base
 +   busybox:1.36.1@sha256:73aa…1662
 - shop  deploy 7  ● running
 -   web  built today 10:28 with Dockerfile
@@ -4729,9 +4781,9 @@ Differences from the board:
 $ zekno status
 prod-1 ● reachable team list v2
 shop  deploy 7  ● running
-  web  built today 17:29 with Dockerfile
-  worker  built today 17:29 with Dockerfile
-  prod-1 says: image 1a5337b45296, Docker 29.8.2 with BuildKit 0.31.1, base
+  web  built today 18:17 with Dockerfile
+  worker  built today 18:17 with Dockerfile
+  prod-1 says: image 0353c202fa46, Docker 29.8.2 with BuildKit 0.31.1, base
   busybox:1.36.1@sha256:73aa…1662
   deploy 7  ✖ build failed: out of memory
 shop/DATABASE_URL  version 1
@@ -4742,9 +4794,9 @@ Rows compared: 5 the same, 15 differ. Not compared: 0 rows of the program above 
 
 ```diff
 -   Using prod-1, your only server.
-+   web  built today 17:29 with Dockerfile
-+   worker  built today 17:29 with Dockerfile
-+   prod-1 says: image 1a5337b45296, Docker 29.8.2 with BuildKit 0.31.1, base
++   web  built today 18:17 with Dockerfile
++   worker  built today 18:17 with Dockerfile
++   prod-1 says: image 0353c202fa46, Docker 29.8.2 with BuildKit 0.31.1, base
 +   busybox:1.36.1@sha256:73aa…1662
 +   deploy 7  ✖ build failed: out of memory
 -   web  built today 10:28 with Dockerfile
@@ -4774,8 +4826,8 @@ Differences from the board:
 $ zekno status 2>&1 | cat
 prod-1: team list version 2
 shop	deploy 7	running
-build	shop	web	6	built	dockerfile	2026-11-28T17:29:22.580Z	19c28860b393	29.8.2
-build	shop	worker	6	built	dockerfile	2026-11-28T17:29:22.580Z	19c28860b393	29.8.2
+build	shop	web	6	built	dockerfile	2026-11-30T18:17:50.993Z	5125f7baa524	29.8.2
+build	shop	worker	6	built	dockerfile	2026-11-30T18:17:50.993Z	5125f7baa524	29.8.2
 build	shop	web	7	failed	out_of_memory
 build	shop	worker	7	failed	out_of_memory
 shop/DATABASE_URL	version 1
@@ -4871,7 +4923,7 @@ Rows compared: 16 the same, 6 differ. Not compared: 0 rows of the program above 
 - ✔ zekno          0.1.2-dev.1, installs runner 0.1.2-dev.1
 + ! Disk           1 GB free
 +                  Free some space on prod-1 before the next deploy
-- ! Disk           1 GB free, below the 2 GB a build needs
+- ! Disk           1 GB free, below the 3 GB a build needs
 -                  Free some space on prod-1 before the next build
 ```
 
@@ -5037,7 +5089,7 @@ The full-screen app's deploy screen (J1 to J9).
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           10.0s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           10.3s
 
    Sends this folder to prod-1  sealed, so only prod-1 can open it
      files     1,204 files, 18 MB
@@ -5070,7 +5122,7 @@ The full-screen app's deploy screen (J1 to J9).
 Rows compared: 24 the same, 12 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           10.0s
++  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           10.3s
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           41.6s
 +    ! The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any
 +      time.
@@ -5098,13 +5150,13 @@ Differences from the board:
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.0s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.2s
 
    Sends this folder to prod-1  sealed, so only prod-1 can open it
      files     1,204 files, 18 MB
      largest   src 9 MB, public 6 MB, prisma 1 MB
      left out  .next, node_modules (.dockerignore)
-               .git (zekno's own rule)
+               .git, zekno.app.json, zekno.json (zekno's own rule)
                .env, .env.local (they look like they hold secrets)
      builds    web and worker, one build with Dockerfile
    ! The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any
@@ -5123,25 +5175,27 @@ Differences from the board:
 
    ✔ Checked   ✔ Signed   ✔ Sent   ✔ Built   ✔ Started
 
-   ✔ shop is live on prod-1 in 1.0s
+   ✔ shop is live on prod-1 in 1.2s
 
  o show Docker's output  esc back
 ```
 
-Rows compared: 21 the same, 17 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
+Rows compared: 20 the same, 19 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.0s
++  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.2s
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           41.6s
 +      left out  .next, node_modules (.dockerignore)
++                .git, zekno.app.json, zekno.json (zekno's own rule)
 -      left out  node_modules, .next (.dockerignore)
+-                .git (zekno's own rule)
 +      builds    web and worker, one build with Dockerfile
 +    ! The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any
 +      time.
 +      To pin it, write node:22-slim@sha256:<digest> in its FROM line.
 +    ✔ Checked   ✔ Signed   ✔ Sent   ✔ Built   ✔ Started
 -    ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
-+    ✔ shop is live on prod-1 in 1.0s
++    ✔ shop is live on prod-1 in 1.2s
 -    #9 [build 4/7] RUN npm ci
 - 
 -    Leaving this screen does not cancel the deploy. Quitting zekno waits for it to finish.
@@ -5164,7 +5218,7 @@ Differences from the board:
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.5s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.7s
 
    Sends this folder to prod-1  sealed, so only prod-1 can open it
      files     1,204 files, 18 MB
@@ -5187,7 +5241,7 @@ Differences from the board:
 
    web  reused the build of deploy 6, nothing sent
 
-   ✔ shop is live on prod-1 in 0.5s
+   ✔ shop is live on prod-1 in 0.7s
 
 
 
@@ -5197,7 +5251,7 @@ Differences from the board:
 Rows compared: 25 the same, 10 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.5s
++  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.7s
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            6.1s
 +    ! The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any
 +      time.
@@ -5205,7 +5259,7 @@ Rows compared: 25 the same, 10 differ. Not compared: 0 rows of the program above
 -      left out  node_modules, .next (.dockerignore)
 -                .git (zekno's own rule)
 -                .env, .env.local (they look like they hold secrets)
-+    ✔ shop is live on prod-1 in 0.5s
++    ✔ shop is live on prod-1 in 0.7s
 -    ✔ shop is live on prod-1 in 6.1s
 ```
 
@@ -5223,7 +5277,7 @@ Differences from the board:
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.9s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.1s
 
    ╭─ Deploy 7 ───────────────────────────────────────────────────╮
    │ app       shop                                               │
@@ -5256,7 +5310,7 @@ Differences from the board:
 Rows compared: 26 the same, 8 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.9s
++  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.1s
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                          1m 48s
 +    │ step   [build 3/3] RUN npm ci                                                              │
 -    │ Showing the last 40 of the builder's 1,252 lines.                                          │
@@ -5281,7 +5335,7 @@ Differences from the board:
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.0s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.3s
 
    ╭─ Deploy 7 ───────────────────────────────────────────────────╮
    │ app       shop                                               │
@@ -5314,7 +5368,7 @@ Differences from the board:
 Rows compared: 18 the same, 23 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.0s
++  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.3s
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           48.3s
 +    ✔ Checked   ✔ Signed   ✔ Sent   ✖ Building   ○ Starting
 + 
@@ -5456,7 +5510,7 @@ Differences from the board:
  │   files     1,204 files, 18 MB                                           │
  │   largest   src 9 MB, public 6 MB, prisma 1 MB                           │
  │   left out  .next, node_modules (.dockerignore)                          │
- │             .git (zekno's own rule)                                      │
+ │             .git, zekno.app.json, zekno.json (zekno's own rule)          │
  │             .env, .env.local (they look like they hold secrets)          │
  │   builds    web and worker, one build with Dockerfile                    │
  │   reads     API_URL (a plain variable)                                   │
@@ -5479,11 +5533,13 @@ Differences from the board:
  y deploy  n do not deploy
 ```
 
-Rows compared: 29 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 28 the same, 4 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 +  │   left out  .next, node_modules (.dockerignore)                          │
++  │             .git, zekno.app.json, zekno.json (zekno's own rule)          │
 -  │   left out  node_modules, .next (.dockerignore)                          │
+-  │             .git (zekno's own rule)                                      │
 ```
 
 Differences from the board:
@@ -5505,9 +5561,9 @@ Differences from the board:
  │ Deploys                                  last 50 are kept │ │ Secrets                          │
  │                                                           │ │                                  │
  │   no.   result                             when           │ │   DATABASE_URL       version 1   │
- │ ❯ 7     ✖ build failed                     today 17:29    │ │   SESSION_KEY        version 1   │
- │   6     ✔ started                          today 17:29    │ │   + set a secret                 │
- │   1     ✔ started                          today 17:29    │ │                                  │
+ │ ❯ 7     ✖ build failed                     today 18:18    │ │   SESSION_KEY        version 1   │
+ │   6     ✔ started                          today 18:18    │ │   + set a secret                 │
+ │   1     ✔ started                          today 18:18    │ │                                  │
  │                                                           │ │                                  │
  │                                                           │ │                                  │
  │                                                           │ │                                  │
@@ -5534,9 +5590,9 @@ Rows compared: 26 the same, 8 differ. Not compared: 0 rows of the program above 
 ```diff
 +  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop                       ● running deploy 7
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop                       ● running deploy 6
-+  │ ❯ 7     ✖ build failed                     today 17:29    │ │   SESSION_KEY        version 1   │
-+  │   6     ✔ started                          today 17:29    │ │   + set a secret                 │
-+  │   1     ✔ started                          today 17:29    │ │                                  │
++  │ ❯ 7     ✖ build failed                     today 18:18    │ │   SESSION_KEY        version 1   │
++  │   6     ✔ started                          today 18:18    │ │   + set a secret                 │
++  │   1     ✔ started                          today 18:18    │ │                                  │
 -  │ ❯ 7     ✖ build failed                     today 10:41    │ │   SESSION_KEY        version 1   │
 -  │   6     ● running now                      today 10:28    │ │   + set a secret                 │
 -  │   5     ✔ started                          today 09:12    │ │                                  │
@@ -5569,15 +5625,15 @@ Differences from the board:
  │                    │ │   stage       the last stage                                            │
  │                    │ │   time limit  30 minutes                                                │
  │                    │ │   network     internet                                                  │
+ │                    │ │   secrets     none                                                      │
  │                    │ │ Deploy                                                                  │
  │                    │ │   start       the image's own                                           │
  │                    │ │   restart     no                                                        │
  │                    │ │   memory      no limit                                                  │
  │                    │ │   cpus        no limit                                                  │
  │                    │ │   health      not set                                                   │
- │                    │ │ Networking                                                              │
- │                    │ │   port        3000                                                      │
- │                    │ │   ↓ 8 more                                                              │
+ │                    │ │   ↓ 10 more                                                             │
+ │                    │ │                                                                         │
  │ One app, one file: │ │ ─────────────────────────────────────────────────────────────────────── │
  │ zekno.app.json     │ │ A change is written to the file. It runs after the next deploy.         │
  ╰────────────────────╯ ╰─────────────────────────────────────────────────────────────────────────╯
@@ -5586,13 +5642,14 @@ Differences from the board:
  ↑↓ move  enter change  tab services  c Compose text  d deploy  esc back
 ```
 
-Rows compared: 23 the same, 14 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 21 the same, 18 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 +  │   worker           │ │ ❯ root        . (the folder of zekno.app.json)                          │
 -  │   worker           │ │   root        .                                                         │
 +  │                    │ │   dockerfile  Dockerfile                                                │
 -  │                    │ │ ❯ dockerfile  Dockerfile.dev  ! changed, not deployed (was Dockerfile)  │
++  │                    │ │   secrets     none                                                      │
 +  │                    │ │   start       the image's own                                           │
 +  │                    │ │   restart     no                                                        │
 +  │                    │ │   memory      no limit                                                  │
@@ -5601,7 +5658,10 @@ Rows compared: 23 the same, 14 differ. Not compared: 0 rows of the program above
 -  │                    │ │   restart     on failure                                                │
 -  │                    │ │   memory      1g  ! changed, not deployed (was 512m)                    │
 -  │                    │ │   cpus        1                                                         │
-+  │                    │ │   ↓ 8 more                                                              │
++  │                    │ │   ↓ 10 more                                                             │
++  │                    │ │                                                                         │
+-  │                    │ │ Networking                                                              │
+-  │                    │ │   port        3000                                                      │
 -  │                    │ │   ↓ 7 more                                                              │
 ```
 
@@ -5623,7 +5683,7 @@ The rows of step 1 written after the approval of 2026-11-27 and approved on 2026
 $ zekno deploy
   This folder has a Dockerfile, and no zekno.app.json or compose.yaml.
 Sends this folder to your server  sealed, so only your server can open it
-  files     1,202 files, 18 MB
+  files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
             .git (zekno's own rule)
@@ -5724,6 +5784,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
+            zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local, .git (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -5738,7 +5799,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   names it. (y/N)
 ```
 
-Rows compared: 2 the same, 0 differ. Not compared: 15 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 2 the same, 0 differ. Not compared: 16 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 Differences from the board:
 
@@ -5756,7 +5817,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -5783,7 +5844,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
   web  reused the build of deploy 7, nothing sent
 
-✔ shop is live on prod-1 in 0.5s
+✔ shop is live on prod-1 in 0.7s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -5833,7 +5894,8 @@ Differences from the board:
 $ zekno deploy 2>&1 | cat
 Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
-Left out by zekno: .env, .env.local and .git, which look like they hold secrets.
+Left out by zekno: zekno.app.json, zekno.json; .env, .env.local and .git, which look like they hold
+secrets.
 web and worker are built once, with Dockerfile.
 The build of web reads API_URL.
 The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any time.
@@ -5847,7 +5909,7 @@ zekno.app.json names .git to send, and no one said yes to that on this machine. 
 nce at a terminal to answer. Nothing was signed.
 ```
 
-Rows compared: 2 the same, 1 differ. Not compared: 13 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 2 the same, 1 differ. Not compared: 14 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 - $ zekno deploy | cat
@@ -5914,7 +5976,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -5959,7 +6021,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -6069,7 +6131,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
   files     1,204 files, 18 MB
   largest   src 9 MB, public 6 MB, prisma 1 MB
   left out  .next, node_modules (.dockerignore)
-            .git (zekno's own rule)
+            .git, zekno.app.json, zekno.json (zekno's own rule)
             .env, .env.local (they look like they hold secrets)
   builds    web and worker, one build with Dockerfile
   reads     API_URL (a plain variable)
@@ -6091,7 +6153,7 @@ Rows compared: 3 the same, 15 differ. Not compared: 0 rows of the program above 
 +   files     1,204 files, 18 MB
 +   largest   src 9 MB, public 6 MB, prisma 1 MB
 +   left out  .next, node_modules (.dockerignore)
-+             .git (zekno's own rule)
++             .git, zekno.app.json, zekno.json (zekno's own rule)
 +             .env, .env.local (they look like they hold secrets)
 +   builds    web and worker, one build with Dockerfile
 +   reads     API_URL (a plain variable)
@@ -6136,7 +6198,7 @@ Differences from the board:
 $ zekno settings compose
 services:
   "web":
-    image: "zekno.invalid/shop:fecc6fea4837a1fdeb9ea1267e6c992c46234f85778fe6ad33b4c11304d629ea"
+    image: "zekno.invalid/shop:148a3f7949814e9696d4b09811bf880e2d918faf80934473de5de2163ce36836"
     pull_policy: "never"
     expose: ["3000"]
     environment:
@@ -6146,7 +6208,7 @@ services:
       "NODE_ENV": "production"
       "PORT": "3000"
   "worker":
-    image: "zekno.invalid/shop:fecc6fea4837a1fdeb9ea1267e6c992c46234f85778fe6ad33b4c11304d629ea"
+    image: "zekno.invalid/shop:148a3f7949814e9696d4b09811bf880e2d918faf80934473de5de2163ce36836"
     pull_policy: "never"
     command: ["bun", "run", "worker"]
     environment:
@@ -6163,7 +6225,7 @@ services:
 Rows compared: 7 the same, 17 differ. Not compared: 0 rows of the program above the board's frame and 2 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+     image: "zekno.invalid/shop:fecc6fea4837a1fdeb9ea1267e6c992c46234f85778fe6ad33b4c11304d629ea"
++     image: "zekno.invalid/shop:148a3f7949814e9696d4b09811bf880e2d918faf80934473de5de2163ce36836"
 +     pull_policy: "never"
 +     expose: ["3000"]
 +     environment:
@@ -6173,7 +6235,7 @@ Rows compared: 7 the same, 17 differ. Not compared: 0 rows of the program above 
 +       "NODE_ENV": "production"
 +       "PORT": "3000"
 +   "worker":
-+     image: "zekno.invalid/shop:fecc6fea4837a1fdeb9ea1267e6c992c46234f85778fe6ad33b4c11304d629ea"
++     image: "zekno.invalid/shop:148a3f7949814e9696d4b09811bf880e2d918faf80934473de5de2163ce36836"
 -     image: "zekno.invalid/shop:3f9a1c2b7d4e…"
 +     command: ["bun", "run", "worker"]
 +     environment:
@@ -6363,9 +6425,9 @@ Differences from the board:
 $ zekno status
 prod-1 ● reachable team list v2
 shop  deploy 6  ● running
-  web  built today 17:30 with Dockerfile
-  worker  built today 17:30 with Dockerfile
-  prod-1 says: image e66c67494f51, Docker 29.8.2 with BuildKit 0.31.1, base
+  web  built today 18:19 with Dockerfile
+  worker  built today 18:19 with Dockerfile
+  prod-1 says: image 35d5d42af782, Docker 29.8.2 with BuildKit 0.31.1, base
   busybox:1.36.1@sha256:73aa…1662
   deploy 8  ✖ build failed: the runner restarted
 shop/DATABASE_URL  version 1
@@ -6377,9 +6439,9 @@ Rows compared: 5 the same, 10 differ. Not compared: 0 rows of the program above 
 ```diff
 -   Using prod-1, your only server.
 + shop  deploy 6  ● running
-+   web  built today 17:30 with Dockerfile
-+   worker  built today 17:30 with Dockerfile
-+   prod-1 says: image e66c67494f51, Docker 29.8.2 with BuildKit 0.31.1, base
++   web  built today 18:19 with Dockerfile
++   worker  built today 18:19 with Dockerfile
++   prod-1 says: image 35d5d42af782, Docker 29.8.2 with BuildKit 0.31.1, base
 +   busybox:1.36.1@sha256:73aa…1662
 - shop  deploy 7  ● running
 -   web  built today 10:28 with Dockerfile
@@ -6839,9 +6901,9 @@ Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
 Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
 secrets.
-web is built once, with Dockerfile.
-worker is built once, with Dockerfile.
-The build of web reads API_URL.
+web is built with Dockerfile.
+worker is built with Dockerfile.
+The build of web reads API_URL and the build secret NPM_TOKEN.
 The build of worker reads API_URL.
 The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
 during the build.
@@ -6868,7 +6930,7 @@ Differences from the board:
 
 - (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
 - (b) with no terminal the summary's sentences (B29) come first, counted above the board's frame; the stop's words are the board's.
-- (c) with no terminal the sentences of what each build reads (B29) leave the build secret out: `The build of web reads API_URL.` No row gives H2 as a sentence, so nothing is said for it; H3 names NPM_TOKEN. Also, with two builds, `web is built once, with Dockerfile.` and `worker is built once, with Dockerfile.`, as step 1's `summary-plain-monorepo` noted. For the maintainer.
+- (b) read again on 2026-12-01: with no terminal, B29 says what each build reads with its build secret, `The build of web reads API_URL and the build secret NPM_TOKEN.`, and with two builds `web is built with Dockerfile.` and `worker is built with Dockerfile.`, B29's forms of 2026-11-29; the board draws neither.
 
 ### `secrets-plain`
 
@@ -6882,9 +6944,9 @@ Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
 Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
 secrets.
-web is built once, with Dockerfile.
-worker is built once, with Dockerfile.
-The build of web reads API_URL.
+web is built with Dockerfile.
+worker is built with Dockerfile.
+The build of web reads API_URL and the build secret NPM_TOKEN.
 The build of worker reads API_URL.
 The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
 during the build.
@@ -6919,7 +6981,7 @@ Differences from the board:
 
 - (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`), so the first row differs.
 - (b) between H3 and H7 the program says B14 for the worker's build and the notes B7 and B11, which the board leaves out (`secrets-first-deploy` says why); the rows above the board's frame are B29's sentences.
-- (c) with no terminal the sentences of what each build reads (B29) leave the build secret out: `The build of web reads API_URL.` No row gives H2 as a sentence, so nothing is said for it; H3 names NPM_TOKEN. Also, with two builds, `web is built once, with Dockerfile.` and `worker is built once, with Dockerfile.`, as step 1's `summary-plain-monorepo` noted. For the maintainer.
+- (b) read again on 2026-12-01: with no terminal, B29 says what each build reads with its build secret, `The build of web reads API_URL and the build secret NPM_TOKEN.`, and with two builds `web is built with Dockerfile.` and `worker is built with Dockerfile.`, B29's forms of 2026-11-29; the board draws neither.
 
 ### `secrets-set-again`
 
@@ -6963,7 +7025,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.6s
+✔ shop is live on prod-1 in 1.5s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -7121,9 +7183,9 @@ Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
 Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
 secrets.
-web is built once, with Dockerfile.
-worker is built once, with Dockerfile.
-The build of web reads API_URL.
+web is built with Dockerfile.
+worker is built with Dockerfile.
+The build of web reads API_URL and the build secret NPM_TOKEN.
 The build of worker reads API_URL.
 The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
 during the build.
@@ -7227,9 +7289,9 @@ Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
 Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
 secrets.
-web is built once, with Dockerfile.
-worker is built once, with Dockerfile.
-The build of web reads API_URL.
+web is built with Dockerfile.
+worker is built with Dockerfile.
+The build of web reads API_URL and the build secret NPM_TOKEN.
 The build of worker reads API_URL.
 The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
 during the build.
@@ -7587,7 +7649,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.6s
+✔ shop is live on prod-1 in 1.7s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -7970,9 +8032,9 @@ Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
 Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
 secrets.
-web is built once, with Dockerfile.
-worker is built once, with Dockerfile.
-The build of web reads API_URL.
+web is built with Dockerfile.
+worker is built with Dockerfile.
+The build of web reads API_URL and the build secret NPM_TOKEN.
 The build of worker reads API_URL.
 The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
 during the build.
@@ -8011,7 +8073,7 @@ Differences from the board:
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.4s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.5s
 
    Sends this folder to prod-1  sealed, so only prod-1 can open it
      files     1,204 files, 18 MB
@@ -8192,9 +8254,9 @@ Sends 1,204 files, 18 MB to prod-1. Largest: src 9 MB, public 6 MB, prisma 1 MB.
 Left out by .dockerignore: .next, node_modules.
 Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
 secrets.
-web is built once, with Dockerfile.
-worker is built once, with Dockerfile.
-The build of web reads API_URL.
+web is built with Dockerfile.
+worker is built with Dockerfile.
+The build of web reads API_URL and the build secret NPM_TOKEN.
 The build of worker reads API_URL.
 The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
 during the build.
@@ -8219,9 +8281,9 @@ Rows compared: 4 the same, 19 differ. Not compared: 0 rows of the program above 
 + Left out by .dockerignore: .next, node_modules.
 + Left out by zekno: .git, zekno.app.json, zekno.json; .env and .env.local, which look like they hold
 + secrets.
-+ web is built once, with Dockerfile.
-+ worker is built once, with Dockerfile.
-+ The build of web reads API_URL.
++ web is built with Dockerfile.
++ worker is built with Dockerfile.
++ The build of web reads API_URL and the build secret NPM_TOKEN.
 + The build of worker reads API_URL.
 + The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN
 + during the build.

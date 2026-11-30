@@ -216,15 +216,15 @@ as any other whose app did not start.
 
 ### The deploy it is made after
 
-With a runner that speaks protocol 3, 4 or 5 (see
-[An older or a newer runner](#an-older-or-a-newer-runner)), `zekno deploy`
-signs in the new deploy format, deploy format 2. On the deploy's own
-connection it reads the app's last deploy number from the runner, and signs a
-deploy made after that one, numbered one above it. The runner takes it only
-while that number is still its last for the app. So a deploy that another
-deploy of the app overtook never runs, even one held back and delivered
-later. This machine keeps no number of its own for it, and sets no limit on
-how far ahead the runner's number may be.
+With a runner that speaks protocol 3 or later, but no newer protocol than this
+`zekno`'s (see [An older or a newer runner](#an-older-or-a-newer-runner)),
+`zekno deploy` signs in the new deploy format, deploy format 2. On the
+deploy's own connection it reads the app's last deploy number from the runner,
+and signs a deploy made after that one, numbered one above it. The runner
+takes it only while that number is still its last for the app. So a deploy
+that another deploy of the app overtook never runs, even one held back and
+delivered later. This machine keeps no number of its own for it, and sets no
+limit on how far ahead the runner's number may be.
 
 A deploy in the new format that the runner refuses uses no number and runs
 nothing: the next deploy is made after the same one. When another deploy of
@@ -308,11 +308,11 @@ and signs in the format the runner speaks:
 A deploy that builds needs protocol 6; to an older runner it is not signed.
 
 Runner 0.1.1 is the first release that speaks protocol 3 or later: it speaks
-protocol 5, and a `zekno` built from the repository installs it. On a server
-that still runs runner 0.1.0, every deploy is signed in the older format, as
-before: numbered one above the runner's number and the highest this machine
-signed, with every secret sent each time. `zekno server update` brings such a
-server to the new format (see
+protocol 5. `zekno version` names the runner release this `zekno` installs.
+On a server that still runs runner 0.1.0, every deploy is signed in the older
+format, as before: numbered one above the runner's number and the highest this
+machine signed, with every secret sent each time. `zekno server update` brings
+such a server to the new format (see
 [Updating is one way](/docs/servers#updating-is-one-way)). Protocol 5 differs
 from 4 only in what a runner says of a start it stopped waiting for (see
 [Protocol 5](/docs/runner#protocol-5)): a runner of protocol 4 takes every
