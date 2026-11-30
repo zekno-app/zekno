@@ -2,11 +2,13 @@
  * What a `buildx build` received (specs/016-build-from-source, T063;
  * contracts/runner.md RB7 "Standard input", RB8): the entries of the tar on
  * its standard input, read leniently so that a cut or odd tar still lists
- * what came, or the files of a folder context with their modes. The stand-in
+ * what came, or the files of a folder context with their modes and, from
+ * step 2, the `--file` a Railpack build names outside it. The stand-in
  * for Docker records them; the runner's own checks of the pack are core's.
  */
-import { lstatSync, readdirSync } from "node:fs"
-import { join } from "node:path"
+import { createHash } from "node:crypto"
+import { lstatSync, readdirSync, readFileSync } from "node:fs"
+import { isAbsolute, join } from "node:path"
 
 import type { ContextEntry } from "./model"
 
@@ -90,4 +92,30 @@ export function folderEntries(root: string, under = ""): ContextEntry[] {
     if (folder) entries.push(...folderEntries(root, `${path}/`))
   }
   return entries
+}
+
+/**
+ * The file `--file` names when it is a path of its own, as a Railpack
+ * build's plan is (RB8): its SHA-256, and what the `.dockerignore` beside
+ * it holds (FR-049), null when there is none. Undefined for a path that is
+ * not absolute or a file that cannot be read.
+ */
+export function fileSeen(
+  path: string
+): { sha256: string; ignore: string | null } | undefined {
+  if (!isAbsolute(path)) return undefined
+  const read = (name: string) => {
+    try {
+      return readFileSync(name)
+    } catch {
+      return undefined
+    }
+  }
+  const bytes = read(path)
+  if (bytes === undefined) return undefined
+  const ignore = read(`${path}.dockerignore`)
+  return {
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    ignore: ignore === undefined ? null : ignore.toString("utf8"),
+  }
 }

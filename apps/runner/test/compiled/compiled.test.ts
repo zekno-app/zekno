@@ -7,8 +7,9 @@
  * it at another Docker, and a `~/bunfig.toml` could run code in it.
  *
  * The runner is compiled once here, with the words of its own `compile`
- * script, into a temporary folder. It also answers the version of step 1
- * of specs/016-build-from-source (tasks T175): 0.1.2-dev.1, protocol 6.
+ * script, into a temporary folder. It also answers its version: step 2 of
+ * specs/016-build-from-source speaks protocol 7 (CO17), and the version
+ * stays 0.1.2-dev.1 until T248 sets 0.1.2-dev.2.
  */
 import { beforeAll, describe, expect, test } from "bun:test"
 import { RUNNER_PROTOCOL } from "@workspace/core"
@@ -139,15 +140,15 @@ describe("the compiled runner reads no configuration from the folder it starts i
 })
 
 describe("the compiled runner's version", () => {
-  test("version: step 1's runner answers 0.1.2-dev.1 and protocol 6, from apps/runner/package.json and core's RUNNER_PROTOCOL", async () => {
-    // specs/016-build-from-source, tasks T175 and quickstart.md "End of step 1".
+  test("version: the runner of step 2 answers 0.1.2-dev.1 and protocol 7, from apps/runner/package.json and core's RUNNER_PROTOCOL", async () => {
+    // specs/016-build-from-source, tasks T175 and T227; T248 sets 0.1.2-dev.2.
     const run = await inFolder(tempDir("plain"), [binary, "version"])
     expect(run).toEqual({
       code: 0,
-      stdout: '{"version":"0.1.2-dev.1","protocol":6}\n',
+      stdout: '{"version":"0.1.2-dev.1","protocol":7}\n',
       stderr: "",
     })
     expect(pkg.version).toBe("0.1.2-dev.1")
-    expect(RUNNER_PROTOCOL).toBe(6)
+    expect(RUNNER_PROTOCOL).toBe(7)
   })
 })

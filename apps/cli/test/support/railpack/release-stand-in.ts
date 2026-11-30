@@ -1,6 +1,7 @@
 /**
- * A stand-in for Railpack's release on GitHub and for its registry, for the
- * tests of pin.ts (specs/016-build-from-source, T214): served by `Bun.serve`
+ * A stand-in for Railpack's release on GitHub, for the release of the mise
+ * it asks for (T216, pick 1), and for its registry, for the tests of pin.ts
+ * (specs/016-build-from-source, T214): served by `Bun.serve`
  * on 127.0.0.1 at a free port above 1024, never 3000 or 3100. Its fetch
  * hands every request pin.ts makes, whatever the host, to the stand-in, which
  * answers by the host and path pin.ts asked for. So pin.ts checks the real
@@ -9,6 +10,8 @@
  */
 import {
   archiveNames,
+  MISE_PLATFORMS,
+  miseArchiveName,
   RAILPACK_SYSTEMS,
   type RailpackSystem,
 } from "../../../src/railpack/release"
@@ -19,6 +22,12 @@ export const TOKEN = "stand-in-token"
 export const OCI_INDEX = "application/vnd.oci.image.index.v1+json"
 const ASSETS = "release-assets.githubusercontent.com"
 const DOWNLOAD = `github.com/railwayapp/railpack/releases/download/v${VERSION}`
+/** The mise the stand-in's Railpack asks for, and the table pin.ts is given for it. */
+export const MISE = "2026.11.12"
+export const MISE_OF_STAND_IN: Readonly<Record<string, string>> = {
+  [VERSION]: MISE,
+}
+const MISE_DOWNLOAD = `github.com/jdx/mise/releases/download/v${MISE}`
 export const BUILDER = "ghcr.io/railwayapp/railpack-builder:mise-2026.11.12"
 export const RUNTIME = "ghcr.io/railwayapp/railpack-runtime:mise-2026.11.12"
 export const FRONTEND = `ghcr.io/railwayapp/railpack-frontend:v${VERSION}`
@@ -49,6 +58,19 @@ export const PROGRAMS = Object.fromEntries(
   ])
 ) as Record<RailpackSystem, Uint8Array>
 
+/** Each system's mise archive in the stand-in release, as Railpack forms the name. */
+export const MISE_NAMES = Object.fromEntries(
+  RAILPACK_SYSTEMS.map((system) => [system, miseArchiveName(system, MISE)])
+) as Record<RailpackSystem, string>
+
+/** The mise program inside each system's archive. */
+export const MISE_PROGRAMS = Object.fromEntries(
+  RAILPACK_SYSTEMS.map((system) => [
+    system,
+    text(`the mise program for ${system}\n`.repeat(300)),
+  ])
+) as Record<RailpackSystem, Uint8Array>
+
 /** A gzip tar of `entries`, as Railpack's release holds them. */
 export async function archiveOf(
   entries: Record<string, string | Uint8Array>
@@ -58,11 +80,23 @@ export async function archiveOf(
   )
 }
 
-/** `checksums.txt` for `assets`, as the release writes it: `<sha256>  <name>`. */
-export function checksumsOf(assets: ReadonlyMap<string, Uint8Array>): string {
+/** `checksums.txt` for `assets`, as the release writes it: `<sha256>  <name>`; mise's `SHASUMS256.txt` with `./`. */
+export function checksumsOf(
+  assets: ReadonlyMap<string, Uint8Array>,
+  prefix = ""
+): string {
   return [...assets]
-    .map(([name, bytes]) => `${sha256(bytes)}  ${name}\n`)
+    .map(([name, bytes]) => `${sha256(bytes)}  ${prefix}${name}\n`)
     .join("")
+}
+
+/** mise's archive of `program`, as mise's release holds it: the program in mise/bin, and more beside it. */
+export function miseArchiveOf(program: Uint8Array): Promise<Uint8Array> {
+  return archiveOf({
+    "mise/bin/mise": program,
+    "mise/README.md": "mise\n",
+    "mise/man/man1/mise.1": "the manual\n",
+  })
 }
 
 /** One answer of the stand-in. */
@@ -97,6 +131,10 @@ export type World = {
   assets: Map<string, Uint8Array>
   /** Where github.com sends the download of a file. */
   redirect: (name: string) => string
+  /** mise's release files by name; `SHASUMS256.txt` is made from the others unless set here. */
+  miseAssets: Map<string, Uint8Array>
+  /** Where github.com sends the download of one of mise's files. */
+  miseRedirect: (name: string) => string
   /** The registry's indexes, by `<repository>:<tag>` under ghcr.io. */
   indexes: Map<string, Uint8Array>
   /** Answers a test adds, by `<host><path>`; they come first. */
@@ -113,6 +151,19 @@ export async function newWorld(): Promise<World> {
     )
   assets.set(`railpack-v${VERSION}-x86_64-pc-windows-msvc.zip`, text("zip"))
   assets.set("source.tar.gz", text("source"))
+  // As mise's release: each program bare and in archives of three forms, and builds zekno does not take.
+  const miseAssets = new Map<string, Uint8Array>()
+  for (const system of RAILPACK_SYSTEMS) {
+    const bare = `mise-v${MISE}-${MISE_PLATFORMS[system]}`
+    miseAssets.set(bare, MISE_PROGRAMS[system])
+    miseAssets.set(
+      MISE_NAMES[system],
+      await miseArchiveOf(MISE_PROGRAMS[system])
+    )
+    miseAssets.set(`${bare}.tar.xz`, text("xz"))
+  }
+  miseAssets.set(`mise-v${MISE}-linux-x64.tar.gz`, text("glibc"))
+  miseAssets.set(`mise-v${MISE}-windows-x64.zip`, text("zip"))
   const indexes = new Map<string, Uint8Array>()
   for (const tag of [FRONTEND, BUILDER, RUNTIME]) {
     const key = tag.slice("ghcr.io/".length)
@@ -122,6 +173,9 @@ export async function newWorld(): Promise<World> {
     assets,
     redirect: (name) =>
       `https://${ASSETS}/github-production-release-asset/1/${name}?sp=r`,
+    miseAssets,
+    miseRedirect: (name) =>
+      `https://${ASSETS}/github-production-release-asset/2/${name}?sp=r`,
     indexes,
     routes: new Map(),
   }
@@ -143,6 +197,8 @@ async function answer(
     )
   if (where.startsWith(`${DOWNLOAD}/`))
     return Response.redirect(world.redirect(where.split("/").pop()!), 302)
+  if (where.startsWith(`${MISE_DOWNLOAD}/`))
+    return Response.redirect(world.miseRedirect(where.split("/").pop()!), 302)
   const asset = `${ASSETS}/github-production-release-asset/1/`
   if (where.startsWith(asset)) {
     const name = where.slice(asset.length)
@@ -150,6 +206,17 @@ async function answer(
       name === "checksums.txt" && !world.assets.has(name)
         ? text(checksumsOf(world.assets))
         : world.assets.get(name)
+    return bytes
+      ? new Response(bytes)
+      : new Response("not found", { status: 404 })
+  }
+  const miseAsset = `${ASSETS}/github-production-release-asset/2/`
+  if (where.startsWith(miseAsset)) {
+    const name = where.slice(miseAsset.length)
+    const bytes =
+      name === "SHASUMS256.txt" && !world.miseAssets.has(name)
+        ? text(checksumsOf(world.miseAssets, "./"))
+        : world.miseAssets.get(name)
     return bytes
       ? new Response(bytes)
       : new Response("not found", { status: 404 })

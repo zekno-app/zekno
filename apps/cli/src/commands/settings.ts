@@ -4,6 +4,8 @@
  * ops/settings.ts; their words in settings/words.ts. None contacts a server,
  * deploys or signs anything.
  */
+import { askFirstRailpack, firstRailpackHere } from "../asking/first-railpack"
+import { railpackSay } from "../asking/railpack-say"
 import {
   askFirstBuild,
   firstBuildHere,
@@ -13,6 +15,7 @@ import type { Deps } from "../cli/context"
 import { CliError, Left } from "../cli/errors"
 import {
   composeForFolder,
+  planForFolder,
   createFromAnswers,
   prepareInit,
   prepareSettingChange,
@@ -151,9 +154,12 @@ const askService = (deps: Deps): Promise<string> =>
 export async function settingsInit(deps: Deps): Promise<number> {
   const { compose, linked } = prepareInit(deps)
   if (!deps.ui.asks) throw new CliError(IN5)
+  // Step 2 (I29): in a folder with no Dockerfile, CL10's first questions; a no to I1 or I2 goes on to IN1.
   const building = firstBuildHere(deps.cwd)
     ? await askFirstBuild(deps.ui, deps, "init")
-    : undefined
+    : firstRailpackHere(deps.cwd, false)
+      ? await askFirstRailpack(deps.ui, deps, "init")
+      : undefined
   if (building?.kind === "build") {
     writeFirstBuild(deps.cwd, building, await askService(deps))
     if (building.proposal === undefined) deps.ui.success(IN3.text, IN3.detail)
@@ -203,5 +209,21 @@ export async function settingsCompose(deps: Deps): Promise<void> {
   if (note !== undefined) {
     deps.ui.gap()
     deps.ui.warn(note)
+  }
+}
+
+/**
+ * `zekno settings plan` (specs/016-build-from-source, step 2; contracts/cli.md
+ * CL10; G23; T241): Railpack's plan of each Railpack build, one line each, the
+ * bytes a deploy from here signs, on standard output; at a terminal the same
+ * line, dim, cleaned as every line drawn from the folder is. Railpack's steps
+ * are said as a deploy says them (I5 to I7, I34), on standard error with no
+ * terminal. A folder with no Railpack build: G24, exit status 1.
+ */
+export async function settingsPlan(deps: Deps): Promise<void> {
+  const plans = await planForFolder(deps, railpackSay(deps.ui))
+  for (const plan of plans) {
+    const text = new TextDecoder().decode(plan)
+    deps.ui.line(text, [quiet(sanitize(text))])
   }
 }

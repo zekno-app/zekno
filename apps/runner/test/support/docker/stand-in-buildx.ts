@@ -7,7 +7,8 @@
  * `history`, `prune` and `du`. It answers from the model's `docker` part (`model.ts`,
  * `ScriptedDocker`) the way Docker 29 and its buildx print, as far as the
  * runner reads them to know whether Docker can build (RB5), where Docker
- * keeps its data and how much memory the machine has (RB6, RB17); a build
+ * keeps its data and how much memory the machine has (RB6, RB17), and,
+ * from step 2, which image store it uses (RB5, `store`); a build
  * itself is `stand-in-buildx-build.ts`'s, Docker's records and the build
  * cache `stand-in-buildx-records.ts`'s. Each call's argument list goes to
  * `argv.jsonl`, in order with the calls `stand-in.ts` answers.
@@ -137,7 +138,26 @@ function version(docker: ScriptedDocker, words: string[]): Answer {
   return { code: 1, stdout: shown.stdout ?? "", stderr: NO_ENGINE }
 }
 
-/** `docker info`: where Docker keeps its data and the machine's memory, among the rest. */
+/**
+ * `DriverStatus` for each scripted store (RB5, step 2), as remembered of
+ * Docker 29, not seen by a check: the containerd snapshotter's one pair, or
+ * overlay2's five; `unreadable` is never JSON, as Go prints the pairs
+ * without `json`.
+ */
+const DRIVER_STATUS = {
+  containerd: [["driver-type", "io.containerd.snapshotter.v1"]],
+  overlay2: [
+    ["Backing Filesystem", "extfs"],
+    ["Supports d_type", "true"],
+    ["Using metacopy", "false"],
+    ["Native Overlay Diff", "true"],
+    ["userxattr", "false"],
+  ],
+  null: null,
+  unreadable: null,
+} as const
+
+/** `docker info`: where Docker keeps its data, the machine's memory and the image store, among the rest. */
 function info(docker: ScriptedDocker, words: string[]): Answer {
   if (docker.engine === null) return fail(NO_ENGINE)
   const facts = {
@@ -145,7 +165,8 @@ function info(docker: ScriptedDocker, words: string[]): Answer {
     Containers: 0,
     ContainersRunning: 0,
     Images: 0,
-    Driver: "overlayfs",
+    Driver: docker.store === "overlay2" ? "overlay2" : "overlayfs",
+    DriverStatus: DRIVER_STATUS[docker.store],
     DockerRootDir: docker.dockerRootDir,
     MemTotal: docker.memTotal,
     NCPU: 4,
@@ -157,6 +178,8 @@ function info(docker: ScriptedDocker, words: string[]): Answer {
     Name: "server",
   }
   const template = formatOf(words)
+  if (template?.includes("DriverStatus") && docker.store === "unreadable")
+    return out("[driver-type io.containerd.snapshotter.v1]\n")
   if (template !== undefined) return formatted(template, facts)
   return out(
     [

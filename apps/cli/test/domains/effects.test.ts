@@ -54,7 +54,15 @@ describe("the three effects, and who may use them (CL5)", () => {
   })
 
   test("fetch is not used for any of it", () => {
-    expect(using(/\.fetch\b/)).toEqual(["version/newest.ts"])
-    expect(using(/\bfetch\([^)\s]/)).toEqual(["main.ts", "version/newest.ts"])
+    // Beside the newer-release check, only Railpack's and mise's releases (specs/016-build-from-source, CL10; T236).
+    expect(using(/\.fetch\b/)).toEqual([
+      "railpack/fetch.ts",
+      "version/newest.ts",
+    ])
+    expect(using(/\bfetch\([^)\s]/)).toEqual([
+      "main.ts",
+      "railpack/fetch.ts",
+      "version/newest.ts",
+    ])
   })
 })

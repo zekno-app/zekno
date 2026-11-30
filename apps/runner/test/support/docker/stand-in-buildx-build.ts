@@ -27,7 +27,7 @@ import {
   scriptedDocker,
   type ScriptedBuild,
 } from "./model"
-import { folderEntries, tarEntries } from "./stand-in-context"
+import { fileSeen, folderEntries, tarEntries } from "./stand-in-context"
 
 /** The options of `docker buildx build` that take a value; every other option is a flag. */
 const WITH_VALUE = new Set([
@@ -266,7 +266,8 @@ export async function build(
   if (context === "-") {
     for await (const chunk of Bun.stdin.stream()) chunks.push(chunk)
     change({ input: input(), entries: tarEntries(Buffer.concat(chunks)) }, {})
-  } else change({ entries: folderEntries(context) }, {})
+  } else
+    change({ entries: folderEntries(context), file: fileSeen(dockerfile) }, {})
 
   const pause = () => Bun.sleep(script.pauseMs ?? 0)
   const base = script.materials?.[0] ?? BASE

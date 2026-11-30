@@ -1,5 +1,6 @@
 /**
- * The runner on core's protocol 6 and state mark 5, with no build in use
+ * The runner on core's protocol 7 (6 with step 1, 7 with step 2's Railpack,
+ * CO17) and state mark 5, with no build in use
  * (specs/016-build-from-source, T061; contracts/core.md CO13, CO17;
  * contracts/runner.md RB18 last bullet; FR-085): a state of each earlier mark
  * is read forward and written back as 5 with no builds and no build under
@@ -214,11 +215,11 @@ describe("a state of a later mark (FR-085)", () => {
     expect(leftAsItWas(w)).toEqual(before)
   })
 
-  test("protocol 6 is what the runner says it speaks", async () => {
-    expect(RUNNER_PROTOCOL).toBe(6)
+  test("protocol 7 is what the runner of step 2 says it speaks", async () => {
+    expect(RUNNER_PROTOCOL).toBe(7)
     const w = await world()
     const version = await runner(w.home, w.docker.path, "version")
-    expect(version.json).toMatchObject({ protocol: 6 })
+    expect(version.json).toMatchObject({ protocol: 7 })
   })
 })
 

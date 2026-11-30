@@ -12,7 +12,10 @@
  * its images, its `ADD` lines). Step 1b: a credential name among the build
  * secrets is H10 before the folder is walked. Then the services grouped into
  * builds: more than 8 is C17, the values given across them past 64 KiB C16.
- * `ops/deploy-build.ts` runs these steps and the next.
+ * Step 2: a Railpack service, after the reach of its root, is read as
+ * `ops/deploy-railpack.ts` says (I36, H15, pass 1 with the root's ignore
+ * file, its plain variables). `ops/deploy-build.ts` runs these steps and the
+ * next.
  *
  * The folder is the person's: it is walked with `lstat`, a link never
  * followed, and the Dockerfile read once under what pass 1 saw of it.
@@ -44,16 +47,24 @@ import { rootReach, rootRefusal } from "../settings/build-reach"
 import { DEFAULT_DOCKERFILE } from "../settings/build-shape"
 import type { ServiceSettings, Settings, SettingsRead } from "../settings/types"
 import { BuildStop, type TakenImage } from "../shared/build-lines"
-import { buildReads, buildSecretsOf, checkDeployArgs } from "./build-reads"
+import {
+  buildReads,
+  type BuildReads,
+  buildSecretsOf,
+  checkDeployArgs,
+} from "./build-reads"
+import { checkRailpackSettings, railpackReads } from "./deploy-railpack"
 
 /** What one built service's step 3 found. */
 export type ServiceRead = {
   readonly service: string
   readonly settings: ServiceSettings
+  /** Step 2: `railpack` for a build Railpack plans, whose Dockerfile is empty, target null and images unpinned none. */
+  readonly builder: "dockerfile" | "railpack"
   readonly walk: Walk
   readonly dockerfile: string
   readonly target: string | null
-  readonly reads: ReturnType<typeof buildReads>
+  readonly reads: BuildReads
   /** The base images of the stages built named without a digest (B14, H3, H4a). */
   readonly unpinned: readonly string[]
   /** The images the stages built copy from or mount without a digest, and how (S2-1: their (a) forms). */
@@ -159,11 +170,11 @@ function dockerfileBytes(walk: Walk, dockerfile: string): Uint8Array {
   return bytes
 }
 
-/** Pass 1 of a service's folder sent, made once for each root, Dockerfile and `source.include`. */
+/** Pass 1 of a service's folder sent, made once for each root, Dockerfile (none for Railpack) and `source.include`. */
 function walkOf(
   reading: Reading,
   folder: string,
-  dockerfile: string,
+  dockerfile: string | null,
   include: readonly string[]
 ): Walk {
   const key = JSON.stringify([folder, dockerfile, include])
@@ -171,7 +182,13 @@ function walkOf(
   if (walk === undefined) {
     walk = walkFolder(folder, {
       dockerfile,
-      ignore: readIgnoreFile(folder, { builder: "dockerfile", dockerfile }),
+      // For Railpack only the root's ignore file (CL2).
+      ignore: readIgnoreFile(
+        folder,
+        dockerfile === null
+          ? { builder: "railpack" }
+          : { builder: "dockerfile", dockerfile }
+      ),
       include,
       // `folder` is a real path, as `agreed.json` keeps the folder sent.
       agreed: (path) => isAgreed(reading.home, "files", { folder, path }),
@@ -191,6 +208,9 @@ function readService(
 ): ServiceRead {
   const { read, app } = reading
   const build = settings.build!
+  // Step 2: what a Railpack build cannot take, from the settings alone (I36, H15).
+  if (build.builder === "railpack")
+    checkRailpackSettings(read.shown, service, settings)
   // Step 1b: a credential name is refused from the settings alone, before anything is walked (FR-037b).
   const secrets = buildSecretsOf(settings)
   const root = settings.root ?? "."
@@ -205,6 +225,24 @@ function readService(
     )
   const refused = rootRefusal(reach.folder, homedir(), reading.home)
   if (refused !== undefined) throw new BuildStop({ ...refused, service })
+  if (build.builder === "railpack")
+    return {
+      service,
+      settings,
+      builder: "railpack",
+      walk: walkOf(reading, reach.folder, null, settings.include ?? []),
+      dockerfile: "",
+      target: null,
+      reads: railpackReads({
+        service,
+        settings,
+        appSecrets: reading.appSecrets,
+      }),
+      unpinned: [],
+      taken: [],
+      network: "default",
+      timeout: build.timeout ?? LIMITS.buildDefaultSeconds,
+    }
 
   const dockerfile = build.dockerfile ?? DEFAULT_DOCKERFILE
   const walk = walkOf(reading, reach.folder, dockerfile, settings.include ?? [])
@@ -257,6 +295,7 @@ function readService(
   return {
     service,
     settings,
+    builder: "dockerfile",
     walk,
     dockerfile,
     target,
@@ -287,6 +326,9 @@ function groupBuilds(app: string, services: readonly ServiceRead[]): Group[] {
   for (const each of services) {
     const key = JSON.stringify([
       packKeyOf(each.walk),
+      each.builder,
+      // Step 2: the start command is given to Railpack, so it is in its plan (CL10).
+      each.builder === "railpack" ? (each.settings.start ?? null) : null,
       each.dockerfile,
       each.target,
       each.reads.args.map(({ name, value }) => [name, value]),

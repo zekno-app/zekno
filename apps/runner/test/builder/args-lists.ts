@@ -1,13 +1,16 @@
 /**
  * What the tests of the build command share (specs/016-build-from-source,
- * T073, T194, T197; contracts/runner.md RB7): a Dockerfile build of `web`
- * with the choices a test gives, every combination of RB7's list T073
- * names, and the reader of RB7's "Never passed". Nothing here starts a
- * process.
+ * T073, T194, T197, T232; contracts/runner.md RB7, RB8): a Dockerfile build
+ * of `web` with the choices a test gives, every combination of RB7's list
+ * T073 names, the reader of RB7's "Never passed", and from step 2 a
+ * Railpack build of `web`. Nothing here starts a process.
  */
 import type { ListedSecret } from "@workspace/core"
 
 import type { ArgsInput } from "../../src/builder/args"
+import { FRONTEND } from "../support/railpack-packs"
+
+export { FRONTEND }
 
 export const KEY = "b".repeat(64)
 export const SEQUENCE = 7
@@ -65,6 +68,42 @@ export function input(change: {
     policyReset: change.policy ?? false,
     work: WORK,
     ...(change.listed === undefined ? {} : { listed: change.listed }),
+  }
+}
+
+/** A Railpack build of `web` (step 2) with these choices; no secret, the default network and no fresh build unless said. */
+export function railpackInput(
+  change: {
+    args?: Arg[]
+    policy?: boolean
+    network?: "default" | "none"
+    fresh?: number | null
+    secrets?: string[]
+    frontend?: string
+  } = {}
+): ArgsInput {
+  return {
+    app: "web",
+    build: {
+      key: KEY,
+      builder: {
+        name: "railpack",
+        version: "0.44.0",
+        frontend: change.frontend ?? FRONTEND,
+        images: [
+          `ghcr.io/railwayapp/railpack-builder:mise-2026.11.12@sha256:${"5".repeat(64)}`,
+        ],
+        plan: { hash: "e".repeat(64), size: 2733, piece: "f".repeat(64) },
+      },
+      args: change.args ?? [],
+      secrets: change.secrets ?? [],
+      network: change.network ?? "default",
+      fresh: change.fresh ?? null,
+    },
+    sequence: SEQUENCE,
+    context: "default",
+    policyReset: change.policy ?? false,
+    work: WORK,
   }
 }
 

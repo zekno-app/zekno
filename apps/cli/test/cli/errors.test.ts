@@ -78,8 +78,8 @@ const R9 =
  * Every reason a `deploy` check can give (research R15): the 15 of version
  * 1, the 3 new, protocol 4's `domain_taken`, protocol 6's `pack_missing` and
  * `pack_mismatch`, and the 9 of every request, protocol 6's `low_disk`,
- * `docker_too_old` and `no_build_plugin` among them, and step 1b's
- * `docker_unchecked`.
+ * `docker_too_old` and `no_build_plugin` among them, step 1b's
+ * `docker_unchecked`, and step 2's `no_containerd_store` (pick 7).
  */
 const EVERY = [...DEPLOY_REFUSALS, ...DEPLOY_V2_REFUSALS, ...RUNNER_REFUSALS]
 
@@ -107,6 +107,8 @@ const BUILDING: Record<string, string> = {
   // Step 1b (T204): R12b, a build with secrets on a Docker newer than the runner was checked with.
   docker_unchecked:
     "The server's Docker is newer than this runner was checked with for build secrets. Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once a newer one is out.",
+  // Step 2 (pick 7; contracts/cli.md CL7, "The answer"): R12c, whose words are T243's; until then its id.
+  no_containerd_store: "R12c",
 }
 
 /** What a refusal of a version-2 deploy says, reason by reason. */
@@ -139,9 +141,9 @@ const VERSION_ONE: Record<string, string> = {
 }
 
 describe("explainDeploy (SC-011)", () => {
-  test("30 reasons, each named once", () => {
-    expect(EVERY).toHaveLength(30)
-    expect(new Set(EVERY).size).toBe(30)
+  test("31 reasons, each named once", () => {
+    expect(EVERY).toHaveLength(31)
+    expect(new Set(EVERY).size).toBe(31)
   })
 
   test("version 2: every reason has its own sentence, R1 to R8 where they apply, never the general one", () => {

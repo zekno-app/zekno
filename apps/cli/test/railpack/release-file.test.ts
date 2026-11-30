@@ -1,22 +1,27 @@
 /**
  * The committed pin, `src/railpack/railpack-release.json`
  * (specs/016-build-from-source, T216; plan item 1, M3; contracts/cli.md
- * CL10, "The pin"): the strict reader of T215 reads it, and it holds exactly
- * the Mac's record of 2026-12-01 that research/railpack-pin.md keeps. It
- * equals GitHub's record of 2026-11-30 (results/railpack-pin-github.json,
- * kept in the same page) in every field but `images`, which that record
- * could not hold: no plan was committed yet. The images are those the
- * fixtures' committed plans name, so a plan that changes fails here until
- * the pin is made again.
+ * CL10, "The pin"; research/step2-decisions.md, pick 1): the strict reader of
+ * T215 reads it, and it holds exactly the Mac's third record of 2026-12-01
+ * that research/railpack-pin.md keeps. It equals GitHub's record of
+ * 2026-11-30 (results/railpack-pin-github.json, kept in the same page) in
+ * every field but two that record could not hold: `images`, as no plan was
+ * committed yet, and `downloads`, as pin.ts did not fetch mise yet. Those two
+ * rest on the Mac's network until GitHub's next run of the R6 step, which
+ * fails on a difference. The images are those the fixtures' committed plans
+ * name, so a plan that changes fails here until the pin is made again.
  */
 import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 import {
+  MISE_ENTRY,
+  RAILPACK_SYSTEMS,
   readRailpackRelease,
   type RailpackRelease,
 } from "../../src/railpack/release"
+import { MISE_VERSIONS } from "../support/railpack/mise"
 import { fixturePlans, planImages } from "../support/railpack/plans"
 
 const ROOT = join(import.meta.dir, "../../../..")
@@ -34,7 +39,7 @@ function blockUnder(heading: string): string {
   return block[1]!
 }
 
-const mac = blockUnder("### The pin: the Mac's record of 2026-12-01")
+const mac = blockUnder("### The pin: the Mac's third record of 2026-12-01")
 const github = blockUnder("### GitHub's record of 2026-11-30")
 
 describe("railpack-release.json, the pin (T216)", () => {
@@ -44,7 +49,7 @@ describe("railpack-release.json, the pin (T216)", () => {
     expect(pin!.version).toBe("0.44.0")
   })
 
-  test("it is the Mac's record of 2026-12-01, byte for byte, as railpack-pin.md keeps it", () => {
+  test("it is the Mac's third record of 2026-12-01, byte for byte, as railpack-pin.md keeps it", () => {
     expect(text).toBe(`${mac}\n`)
   })
 
@@ -56,18 +61,53 @@ describe("railpack-release.json, the pin (T216)", () => {
     )
   })
 
-  test("it equals GitHub's record field for field, but the images GitHub's record could not name yet", () => {
+  test("it equals GitHub's record field for field, but the images and mise, which GitHub's record could not name yet", () => {
     const pin = JSON.parse(text) as Record<string, unknown>
     const fromGitHub = JSON.parse(github) as Record<string, unknown>
-    const withoutImages: Record<string, unknown> = { ...pin, images: [] }
     expect(fromGitHub.images).toEqual([])
-    expect(withoutImages).toEqual(fromGitHub)
+    expect(fromGitHub.downloads).toEqual([])
+    const withoutThem: Record<string, unknown> = {
+      ...pin,
+      images: [],
+      downloads: [],
+    }
+    expect(withoutThem).toEqual(fromGitHub)
   })
 
   test("its images are exactly those the fixtures' committed plans name", () => {
     const pin = JSON.parse(text) as RailpackRelease
     expect(pin.images.map((image) => image.tag)).toEqual(
       planImages(fixturePlans(ROOT), 1024 * 1024)
+    )
+  })
+})
+
+describe("railpack-release.json, mise (pick 1, T216)", () => {
+  const pin = readRailpackRelease(JSON.parse(text))!
+
+  test("the mise pinned is the one Railpack 0.44.0's source names, as the plan's images name it too", () => {
+    expect(pin.downloads.mise.version).toBe(MISE_VERSIONS[pin.version]!)
+    expect(pin.downloads.mise.version).toBe("2026.11.12")
+    for (const image of pin.images)
+      expect(image.tag).toEndWith(`:mise-${pin.downloads.mise.version}`)
+  })
+
+  test("each system's program is mise/bin/mise", () => {
+    for (const system of RAILPACK_SYSTEMS)
+      expect(pin.downloads.mise.files[system].entry).toBe(MISE_ENTRY)
+  })
+
+  test("the macOS ARM64 program is the one railpack prepare downloaded itself on the Mac on 2026-12-01 (fixtures/node-railpack/plan.macos.md)", () => {
+    const seen = readFileSync(
+      join(
+        ROOT,
+        "apps/runner/test/support/linux-server/fixtures/node-railpack/plan.macos.md"
+      ),
+      "utf8"
+    )
+    const file = pin.downloads.mise.files["darwin-arm64"]
+    expect(seen).toContain(
+      `a Mach-O arm64 program, ${file.programSize.toLocaleString("en-US")} bytes, SHA-256 \`${file.program}\``
     )
   })
 })

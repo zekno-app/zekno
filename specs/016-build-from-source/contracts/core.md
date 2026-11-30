@@ -1,6 +1,6 @@
 # Contract: the core library (`packages/core`)
 
-For FR-008, FR-012, FR-016, FR-021 to FR-031a, FR-036 to FR-037h, FR-044, FR-045, FR-049a, FR-063 to FR-067, FR-077, FR-081 to FR-085. Decisions: [plan.md](../plan.md), "Decisions where the maps differ". The code as it was: [research/map-core.md](../research/map-core.md). Rule numbers continue features 014 and 015 ([014 message.md](../../014-deploy-v2/contracts/message.md), [014 runner-checks.md](../../014-deploy-v2/contracts/runner-checks.md), [015 core.md](../../015-domains-https/contracts/core.md)); those files stay as their record. "Item N" is an item of the plan's "Needs the maintainer", decided on 2026-11-27 as recommended; where a check settles an item's branch, the rule names the check. The checks settled items 11, 12, 14, 17 and 27 on 2026-11-28 (plan.md), and each rule below names the branch that shipped.
+For FR-008, FR-012, FR-016, FR-021 to FR-031a, FR-036 to FR-037h, FR-044, FR-045, FR-049a, FR-063 to FR-067, FR-077, FR-081 to FR-085. Decisions: [plan.md](../plan.md), "Decisions where the maps differ". The code as it was: [research/map-core.md](../research/map-core.md). Rule numbers continue features 014 and 015 ([014 message.md](../../014-deploy-v2/contracts/message.md), [014 runner-checks.md](../../014-deploy-v2/contracts/runner-checks.md), [015 core.md](../../015-domains-https/contracts/core.md)); those files stay as their record. "Item N" is an item of the plan's "Needs the maintainer", decided on 2026-11-27 as recommended; where a check settles an item's branch, the rule names the check. The checks settled items 11, 12, 14, 17 and 27 on 2026-11-28 (plan.md), and each rule below names the branch that shipped. Step 2's rules rest on the Railpack checks R1 to R10 and R16, which ran in the Mac's ARM64 stand-in on 2026-12-01 ([results/step2-mac.md](../results/step2-mac.md)), and on the nine picks made from them that night under the maintainer's word "finish step 2 for me" ([research/step2-decisions.md](../research/step2-decisions.md)); each rule names its pick, which the maintainer may overturn.
 
 ## CO1. The build entry (changes the reserved shape of 014)
 
@@ -76,7 +76,7 @@ buildSalt(app, build, listed) = first 32 characters of
 ```
 
 - Arrays, strings and null only, so both sides make the same bytes.
-- `secretsHash` is Railpack's build argument `secrets-hash` (FR-036d, step 2). `buildSalt` names the runner's `--add-host` (FR-037d, step 1b, item 12 (a), as check L15 settles); it is defined only for a build with secrets.
+- `secretsHash` is Railpack's build argument `secrets-hash` (FR-036d, step 2). It must change when a value changes, and it does, since it takes each argument's value: check R8 (2026-12-01) showed that a Railpack step reading a plain variable runs again when the value and `secrets-hash` change, and does not when the value changes and `secrets-hash` is left as it was (runner.md RB8, pick 3). `buildSalt` names the runner's `--add-host` (FR-037d, step 1b, item 12 (a), as check L15 settles); it is defined only for a build with secrets.
 - Every input is signed and readable by a relay. None is a secret value or made from one by a plain hash.
 - The domain stays `zekno/v1/build`: no released program computes 014's layout.
 
@@ -101,7 +101,7 @@ buildSalt(app, build, listed) = first 32 characters of
 
 ## CO6. Names a build is never given (`deploy/build-names.ts`)
 
-- **Build arguments**: today's reserved names (`PATH`, `HOME`, `TMPDIR`, `XDG_RUNTIME_DIR`, `GODEBUG`, and names starting `DOCKER_`, `COMPOSE_`, `BUILDKIT_`, `BUILDX_`, `LD_`, `DYLD_`, `SSL_CERT_` or ending `_PROXY`), plus the names the builder reads as its own: `SOURCE_DATE_EPOCH`, `TARGETPLATFORM`, `TARGETOS`, `TARGETARCH`, `TARGETVARIANT`, `BUILDPLATFORM`, `BUILDOS`, `BUILDARCH`, `BUILDVARIANT`. Any case. For a Railpack build, also the credential names below (its variables reach the build as build secrets). Whether `RAILPACK_*` and `MISE_*` join the list is decided by check R7.
+- **Build arguments**: today's reserved names (`PATH`, `HOME`, `TMPDIR`, `XDG_RUNTIME_DIR`, `GODEBUG`, and names starting `DOCKER_`, `COMPOSE_`, `BUILDKIT_`, `BUILDX_`, `LD_`, `DYLD_`, `SSL_CERT_` or ending `_PROXY`), plus the names the builder reads as its own: `SOURCE_DATE_EPOCH`, `TARGETPLATFORM`, `TARGETOS`, `TARGETARCH`, `TARGETVARIANT`, `BUILDPLATFORM`, `BUILDOS`, `BUILDARCH`, `BUILDVARIANT`. Any case. For a Railpack build, also the credential names below (its variables reach the build as build secrets), and every name that starts `RAILPACK_` or `MISE_`, in any case (`/^(?:RAILPACK_|MISE_)/i`): Railpack and mise read such names as instructions to themselves (pick 3, the safe direction: this is remembered, not shown by a check, since R7 did not look). `isNeverGivenArg(name, "dockerfile")` is unchanged, so a Dockerfile build may still be given `RAILPACK_X` or `mise_env`. The signed schema refuses either name in a Railpack build's `args` (`malformed`, CO1). zekno does not leave such a variable out with a warning, as it does the other names: a Railpack build of a service that has a plain variable so named stops before signing (cli.md CL10).
 - **Build secrets**: never `GIT_AUTH_TOKEN`, `GIT_AUTH_HEADER`, or a name starting `HTTP_AUTH_TOKEN_` or `HTTP_AUTH_HEADER_`, any case (FR-037b).
 - Exported as `isNeverGivenArg(name, builder)` and `isCredentialName(name)`, used by the schema and by zekno's summary (FR-036b).
 - Railpack's own arguments `cache-key` and `secrets-hash` hold a hyphen, which no variable name can.
@@ -115,9 +115,9 @@ buildSalt(app, build, listed) = first 32 characters of
 |---|---|---|---|
 | a build whose `builder.name` is `railpack` | yes | yes | no |
 | a build with `secrets` not empty | yes | no | no |
-| a Railpack build with `secrets` not empty | yes | yes | yes, until FR-089a lifts it |
-| a Railpack build with `fresh` equal to the deploy's `sequence` | yes | yes | yes, until R4 shows it works |
-| a Railpack build with `network: "none"` | yes | yes | yes (point 18) |
+| a Railpack build with `secrets` not empty | yes | yes | yes, until FR-089a lifts it (R10 stays a record in step 2, pick 8) |
+| a Railpack build with `fresh` equal to the deploy's `sequence` | yes | yes | yes: R4 showed a fresh build reach Railpack's steps on 2026-12-01, and a lift is a later protocol number (pick 8) |
+| a Railpack build with `network: "none"` | yes | yes | yes (point 18; R4 did not show it either way) |
 | `predeploy` not `null` | yes | yes | yes |
 
 Each later lift is a protocol number, never a format change. `later-fields.ts` keeps `predeploy`'s schema and the rules across fields (F6) of `predeploy`, the health check and routes (`laterFieldsAreConsistent`): the byte total of the command, and sorted, unique lists of health-checked services and routed domains. The health check's and routes' own schemas are in `routes-and-checks.ts`, and the builds' rules in `builds.ts`.
@@ -142,6 +142,7 @@ K4 to K10 of `verifyDeployV2` (envelope, signature, payload with F4 to F7, role,
 | `RUNNER_REFUSALS` | `docker_too_old` | `docker: { engine: string; buildx: string \| null }`, each held to a version pattern | the engine below 29.5.0, or buildx below 0.34.1 (item 11 (a), as check L2 settled it on 2026-11-28) |
 | `RUNNER_REFUSALS` | `docker_unchecked` (item 12 (i)) | `docker: { engine: string; buildx: string \| null }`, as above | a build with secrets on an engine or buildx newer than the newest the Linux check covered |
 | `RUNNER_REFUSALS` | `no_build_plugin` | nothing | no buildx, or a builder whose driver is not `docker` |
+| `RUNNER_REFUSALS` | `no_containerd_store` (step 2, protocol 7; pick 7) | nothing | a Railpack build not kept, on a server whose Docker does not use the containerd image store: RB5's `store` is anything but `containerd` (`other`, or `null` when Docker did not say), before the number. On the overlay2 store every Railpack build failed at once in R1 to R10 (2026-12-01: `requested experimental feature mergeop has been disabled on the build server: only enabled with containerd image store backend`). A Dockerfile build never gets it, on either store. No existing reason means this: `no_build_plugin` and `docker_too_old` each name another fix, and `unsupported_version` is the deploy's format, not the server's Docker |
 | `busy` (existing) | — | `building: { app: APP_NAME; seconds: number; limit: number; phase: "building" \| "stopping" \| "starting" }`, optional, read from the state's `building` (CO13) | the deploy lock is held by a deploy that builds, or a stopped build's record still runs, until item 28 (b) takes it as ended (RB15 step 2). Only in a `deploy` answer |
 | `RUNNER_OUTCOMES` | `build_failed` | `app`, `sequence`, and `build: { key: Hex64; reason: Reason; arch?: { image: Arch; server: Arch }; team?: { version: number } }` | a build failed or was stopped after the number was used. `arch` exactly with `wrong_processor`; `team` exactly with `team_changed` |
 
@@ -177,7 +178,8 @@ type AppBuildsAnswer = {
   check?: Record<Hex64, "kept" | "gone" | "changed">   // only when asked
 }
 type BuilderAnswer = {
-  docker: { engine: string | null; buildx: string | null; buildkit: string | null; driver: string | null }
+  docker: { engine: string | null; buildx: string | null; buildkit: string | null; driver: string | null
+            store?: "containerd" | "other" | null }   // step 2: the image store (RB5), below
   arch: Arch
   memory: number | null                      // bytes
   disk: { free: number | null; floor: number }
@@ -186,6 +188,8 @@ type BuilderAnswer = {
   usage?: { images: number; cache: number } | null   // bytes, only when asked
 }
 ```
+
+`docker.store` (step 2, pick 7) is the one field of the answer that tells the containerd image store from another: `driver` is buildx's driver (`docker`), which is the same on both stores, and nothing else in the answer says the store, so the field is added. `"containerd"` when Docker says it uses the containerd image store, `"other"` when Docker answered and says another (overlay2, the classic store, or any graph driver), `null` when it did not say (no Docker, a call that failed or was cut, an answer that does not read); how the runner reads it is RB5. It is optional in the schema, as `covered` is: a runner of protocol 7 always sends it, a runner of step 1 does not, and its answer still reads. `can` does not change with it, since a Dockerfile build is the same on both stores. zekno reads it only for a Railpack build (cli.md CL7 step 8) and in `zekno doctor` (CL9).
 
 One `AppBuildsAnswer` can reach about 42 KB: 8 records of CO14 with 16 bases of 255 characters each (about 37 KB), 3 deploys of 8 keys and 24 fresh entries. So a full answer is asked for at most 8 apps at a time: about 0.34 MB, and 1.5 times that, about 0.5 MB, stays under 1 MiB. The first draft's 64 apps (about 2.7 MB) would exceed the frame bound, and every app of a server that may hold 1,024 (about 43 MB) the 32 MiB message too. `zekno status` asks `builds` with no input, then for the apps it names in batches of 8; `zekno doctor` needs only the answer with no input (CL9). A request line of `pack` is at most about 12.7 MiB, within the 32 MiB line. `SESSION_COMMANDS` gains the three; a runner below protocol 6 answers each `invalid_request`.
 
@@ -253,7 +257,20 @@ For a Dockerfile build, `reader.version` is BuildKit's version, the same as `doc
 
 ## CO15. `railpackPlanImages` (`deploy/railpack-plan.ts`, step 2)
 
-`railpackPlanImages(planBytes): ImageRef[] | "unreadable"`: every image the plan names, sorted and each once. The plan is read by a strict schema of the pinned version's plan format: every key the format allows, and no other. A key the schema does not know, at any depth, gives `"unreadable"`, so a field this reading does not look at (a step input, a deploy base, a field newer than the reading) can never name an image both sides miss. Images are taken from every field the format allows to hold a reference. zekno and the runner use the same function: zekno refuses a plan naming an image it holds no digest for (I25), and an `"unreadable"` plan with I25's form for it (item 23); the runner refuses, before the number, an `"unreadable"` plan or one whose images differ from the signed `images` (`pack_mismatch`, FR-049a). The schema, and which fields hold references, are established at M3 from the pinned version and checked by R5: a plan with an image in each such field, and a plan with one unknown key, must both be refused unless their images are signed.
+`railpackPlanImages(planBytes): ImageRef[] | "unreadable"`: every image the plan names, sorted and each once. The plan is read by a strict schema of the pinned version's plan format: every key the format allows, and no other. A key the schema does not know, at any depth, gives `"unreadable"`, so a field this reading does not look at, or a field newer than the reading, can never name an image both sides miss. Also `"unreadable"`: more than `LIMITS.planBytes`, not UTF-8, not JSON, a value of an image field that is not a string `isImageRef` reads (so a tag without its digest), and more than `LIMITS.railpackImages` distinct images.
+
+**The image fields** (pick 4; R5, 2026-12-01). Exactly four, as paths in the plan's JSON, `i` and `j` any index:
+
+| Field | Path | Holds |
+|---|---|---|
+| a step's input | `steps[i].inputs[j].image` | a layer `{ image, include?, exclude? }` |
+| a copy command | `steps[i].commands[j].image` | a copy `{ src, dest, image? }` |
+| the deploy's base | `deploy.base.image` | a layer, as a step's input |
+| a deploy input | `deploy.inputs[j].image` | a layer, as a step's input |
+
+Three sources agree. The committed plan (`apps/runner/test/support/linux-server/fixtures/node-railpack/plan.macos.json`) holds its two images at `steps[i].inputs[0].image` of the steps `packages:mise` and `packages:apt:runtime`. The JSON schema Railpack 0.44.0 prints with `railpack schema` (on the Mac, 2026-12-01) has a property `image` in exactly these four places of a step and of `deploy` ("The image to use as input" three times, "Optional source image to copy from" once); that schema is the one of `railpack.json`, whose `steps` is a map where the plan's is a list of steps with a `name`. And R5, at the floor on the containerd store, built a plan with an image in each of the four, each from a repository of its own, and saw the frontend ask for each; it built a plan with an unknown key `zeknoCheckUnknown` holding an image, and saw no request for it. A key named `image` anywhere else is an unknown key, so `"unreadable"`. The plan's other keys, which the strict schema also allows, are the format's as these sources show them, a plan's top-level `secrets` among them (R7: `railpack prepare` writes the names it was given there), and each step's `secrets` (`["*"]` in the committed plan).
+
+zekno and the runner use the same function. zekno rewrites each tag in these four fields to the pin's digest before it calls it (cli.md CL10, "The plan"; core exports no walker of its own for that, so zekno's rewrite walks the same four paths), refuses a plan naming an image it holds no digest for (I25), and an `"unreadable"` plan with I25's form for it (item 23); the runner refuses, before the number, an `"unreadable"` plan or one whose images differ from the signed `images` (`pack_mismatch`, FR-049a).
 
 ## CO16. Limits (`protocol/limits.ts`)
 
@@ -262,7 +279,7 @@ New: `packEntries` 50,000; the ustar name rule as `splitsAsUstar` (CO5: prefix 1
 ## CO17. The protocol (changes P1)
 
 - `RUNNER_PROTOCOL = 6` with step 1: the runner builds with a Dockerfile, answers `pack`, `builds` and `builder`, and may answer `build_failed` and CO10's refusals to a `deploy`.
-- `RUNNER_PROTOCOL = 7` with step 2: it also builds with Railpack.
+- `RUNNER_PROTOCOL = 7` with step 2: it also builds with Railpack, may answer `no_containerd_store` to a `deploy` with a Railpack build, and its `builder` answer carries `docker.store`.
 - Step 1b takes the number of the release that first carries it, 6 or 7, and adds none (FR-081). Each later lift of CO7 takes its own.
 - zekno's thresholds stay in the CLI (`ops/deploy-format.ts`): `BUILD_PROTOCOL = 6`, `RAILPACK_PROTOCOL = 7`, `BUILD_SECRETS_PROTOCOL` 6 or 7.
 - The `version` answer stays the strict `{ version, protocol }`: a new field would break every released zekno.
@@ -277,6 +294,7 @@ New: `packEntries` 50,000; the ustar name rule as `splitsAsUstar` (CO5: prefix 1
 | runner 0.1.1 handed `pack`, `builds` or `builder` | `invalid_request` |
 | zekno 0.1.1 to a runner of protocol 6 or 7 | C7 before signing anything, unchanged (FR-084); `status`, `logs`, `records` and `proxy` answer as before |
 | zekno of step 2 to a runner of step 1, a Railpack build | stops before signing (F2); handed one anyway, the runner answers `unsupported_version` |
+| zekno of step 2 to a runner of step 2 whose Docker does not use the containerd image store, a Railpack build | stops before signing when `builder` says `docker.store` is `other` (cli.md CL7 step 8); handed one anyway, or with `store` `null`, the runner answers `no_containerd_store`, no number used. A Dockerfile build deploys as before |
 | zekno of step 1b to a runner without build secrets | stops before signing (F3); handed one anyway, `unsupported_version` |
 | zekno of step 1 to a runner of step 2 | C7 before signing, even for images, as today's rule says |
 | runner 0.1.1 put back after mark 5 | `invalid_state` for every request |
@@ -286,7 +304,7 @@ New: `packEntries` 50,000; the ustar name rule as `splitsAsUstar` (CO5: prefix 1
 - `later-fields.test.ts` (15 tests pin 014's shape and key, and read "passes" as `unsupported_version`): rewritten for CO1, CO4 and CO7.
 - `state.test.ts` (mark 5 refused today): mark 5 accepted, mark 6 refused, every earlier mark read forward.
 - `messages-v2.test.ts` (protocol 5) and `protocol/session.test.ts`'s frame-room test: protocol 6, then 7; the `deploy` bound still equals `apply`'s; every bound at most `messageBytes / 8`; the longest frame of each new command times 1.5 under its bound. For `deploy`, a `build_error` with `step` of 1,024 and `error` of 4,096 control characters joins the frames measured. For `builds`, the worst case: 8 apps, each with 8 records of 16 bases of 255 characters, 3 deploys of 8 keys and 24 fresh entries; and the no-input answer with 1,024 names.
-- New: the tar form read back by two independent readers, the second written inside the test (no tool from the machine, item 2); `splitsAsUstar` at its edges (a 100-byte folder name, a 155-byte prefix, a path with no split point); the byte order against `<`; a piece that opens to one byte more or less; a piece sealed for server A gives `pack_mismatch` with server B's key (FR-026); a 64 MiB zero bomb; every field of CO1 changed by one byte changes the key or is refused (SC-006); a marker string in a file never in a sealed piece or the payload (SC-007); credential and reserved names in every case; `isSyntaxLine` on lines before and after the first instruction; the carried-out table per step, each row paired with zekno's protocol threshold for it; `stillAllowed` with a removed signer and with a removed setter of a listed secret; the state's `building` through its phases; `keepAfter` against FR-067's cases (five builds, failures, reuses, rollbacks, a `drop` entry reused).
+- New: the tar form read back by two independent readers, the second written inside the test (no tool from the machine, item 2); `splitsAsUstar` at its edges (a 100-byte folder name, a 155-byte prefix, a path with no split point); the byte order against `<`; a piece that opens to one byte more or less; a piece sealed for server A gives `pack_mismatch` with server B's key (FR-026); a 64 MiB zero bomb; every field of CO1 changed by one byte changes the key or is refused (SC-006); a marker string in a file never in a sealed piece or the payload (SC-007); credential and reserved names in every case; for a Railpack build `RAILPACK_X`, `railpack_x`, `MISE_ENV` and `Mise_x` never given while a Dockerfile build may be given them (pick 3); `railpackPlanImages` with an image in each of CO15's four fields, with a key `image` in a fifth place, and with an unknown key at the top, in a step and in the deploy's base; the `builder` answer with `docker.store` each of `containerd`, `other`, `null` and left out; `isSyntaxLine` on lines before and after the first instruction; the carried-out table per step, each row paired with zekno's protocol threshold for it; `stillAllowed` with a removed signer and with a removed setter of a listed secret; the state's `building` through its phases; `keepAfter` against FR-067's cases (five builds, failures, reuses, rollbacks, a `drop` entry reused).
 
 ## What stays
 

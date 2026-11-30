@@ -20,9 +20,11 @@ import {
   buildShown,
   imageChange,
   isBuildPath,
+  refuse,
   type BuildPath,
   type Refusal,
 } from "./build-values"
+import { railpackPlainLine } from "./build-railpack"
 import {
   routeChanged,
   routeIsNow,
@@ -351,6 +353,12 @@ export function applyChange(
     if (image !== undefined) return image
   }
   const [svc, service] = settings.services[index]!
+  // specs/016-build-from-source, pick 3: I38 for a plain variable Railpack or mise may read as a setting.
+  const railpack =
+    path.key === "plain" && value !== undefined
+      ? railpackPlainLine(svc, service, path.name)
+      : undefined
+  if (railpack !== undefined) return refuse(railpack)
   const words = wordsOf(path)
   const now = shownValue(path, settings)
   // specs/015-domains-https, CL1: a limit is a health check's; with none, CS16 names `health`, refused when it is set.

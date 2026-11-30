@@ -7,7 +7,9 @@
  * removed (`stale`, item 28), and with `usage` what the runner's images and
  * the build cache take. No lock, and RB15's bounded part is not run.
  * Since step 1b, `covered`: the newest Docker Engine and buildx the Linux
- * check covered for a build with secrets (T196, item 12 (i)).
+ * check covered for a build with secrets (T196, item 12 (i)). Since step 2,
+ * `docker.store`: the image store a Railpack build needs (RB5, pick 7 of
+ * 2026-12-01), read in the safe direction (`builder/store.ts`).
  */
 import { describe, expect, test } from "bun:test"
 import {
@@ -89,6 +91,7 @@ describe("builder", () => {
           buildx: "0.34.1",
           buildkit: "0.31.1",
           driver: "docker",
+          store: "containerd",
         },
         arch: "amd64",
         memory: 8_324_206_592,
@@ -103,6 +106,7 @@ describe("builder", () => {
       const calls = callsSince(w, from)
       expect(calls).toContain("info --format {{.MemTotal}}")
       expect(calls).toContain("info --format {{.DockerRootDir}}")
+      expect(calls).toContain("info --format {{json .DriverStatus}}")
       expect(calls.some((args) => args.startsWith("image "))).toBe(false)
       expect(calls.some((args) => args.startsWith("buildx du"))).toBe(false)
     }
@@ -139,7 +143,7 @@ describe("builder", () => {
     const env = places(w, { engine: null, arch: "amd64" })
     const answer = await ask(w, env)
     expect(answer).toMatchObject({
-      docker: { engine: null, buildkit: null, driver: null },
+      docker: { engine: null, buildkit: null, driver: null, store: null },
       arch: "other",
       memory: null,
       disk: { free: null, floor: FLOOR },
@@ -156,7 +160,13 @@ describe("builder", () => {
     const env = { ZEKNO_RUNNER_UNPACKED: tempDir("unpacked") }
     const answer = await ask(w, env, undefined, missing)
     expect(answer).toEqual({
-      docker: { engine: null, buildx: null, buildkit: null, driver: null },
+      docker: {
+        engine: null,
+        buildx: null,
+        buildkit: null,
+        driver: null,
+        store: null,
+      },
       arch: "other",
       memory: null,
       disk: { free: null, floor: FLOOR },
@@ -285,6 +295,33 @@ describe("builder", () => {
       can: "yes",
       covered: COVERED,
     })
+  }, 60_000)
+
+  test("docker.store: containerd, other for overlay2 or null, null for text or a failure; can does not change with it (step 2, pick 7)", async () => {
+    const w = await world()
+    const cases: [Partial<ScriptedDocker>, string | null][] = [
+      [{ store: "containerd" }, "containerd"],
+      [{ store: "overlay2" }, "other"],
+      [{ store: "null" }, "other"],
+      [{ store: "unreadable" }, null],
+    ]
+    for (const [docker, store] of cases) {
+      const answer = await ask(w, places(w, docker))
+      expect(answer.docker).toMatchObject({ store })
+      expect(answer.can).toBe("yes")
+      expect(isBuilder(answer)).toBe(true)
+    }
+    w.docker.script({ failing: ["info --format {{json .DriverStatus}}"] })
+    const failed = await ask(w, places(w))
+    expect(failed.docker).toMatchObject({ store: null })
+    expect(failed.can).toBe("yes")
+    // Without an engine the store is not asked: Docker says nothing of it.
+    const from = w.docker.calls().length
+    const none = await ask(w, places(w, { engine: null }))
+    expect(none.docker).toMatchObject({ store: null })
+    expect(callsSince(w, from)).not.toContain(
+      "info --format {{json .DriverStatus}}"
+    )
   }, 60_000)
 
   test("answers while another request holds both locks, and leaves them as they are", async () => {

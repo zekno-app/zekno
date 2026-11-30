@@ -61,13 +61,18 @@ export const BUILDS_LABEL = "builds"
  * on 2026-11-30).
  */
 function buildWords(group: BuildGroup, fresh: boolean): string {
-  const { services, dockerfile } = group
+  const { services } = group
+  const dockerfile = builtWith(group)
   const kind = fresh ? "fresh build" : "build"
   if (services.length > 1)
     return `${andList(services)}, one ${kind} with ${dockerfile}`
   if (fresh) return `${services[0]!}, a ${kind} with ${dockerfile}`
   return `${services[0]!} with ${dockerfile}`
 }
+
+/** What B9 says a build is made with: its Dockerfile, or (step 2) `Railpack 0.43.1`. */
+export const builtWith = (group: BuildGroup): string =>
+  "railpack" in group ? `Railpack ${group.railpack}` : group.dockerfile
 
 /** B9's row, and the panel's `builds` row (B28; D12 for `--fresh`): every build, one after another. */
 export const buildsRow = (
@@ -151,8 +156,8 @@ export function B19({ service, name, app, secrets }: LineOf<"B19">): string {
 }
 
 /** B20, a note: what reaches only the running app. */
-export const B20 = ({ service, names }: LineOf<"B20">): string =>
-  `${andList(names)} ${names.length === 1 ? "reaches" : "reach"} only the running app, not the build of ${service}. A build reads a plain variable only when the Dockerfile declares it with ARG.`
+export const B20 = ({ service, names, railpack }: LineOf<"B20">): string =>
+  `${andList(names)} ${names.length === 1 ? "reaches" : "reach"} only the running app, not the build of ${service}.${railpack === true ? "" : " A build reads a plain variable only when the Dockerfile declares it with ARG."}`
 
 /** B21, a note. */
 export const B21 =

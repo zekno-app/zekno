@@ -15,10 +15,11 @@ import {
   ARCHIVES_VARIABLE,
   archivesFolder,
   committedPin,
+  keptMise,
   keptProgram,
   linuxSystem,
 } from "./kept-program"
-import { archiveOf, sha256 } from "./release-stand-in"
+import { archiveOf, miseArchiveOf, sha256 } from "./release-stand-in"
 
 const folders: string[] = []
 afterAll(() => {
@@ -100,9 +101,92 @@ describe("keptProgram", () => {
   })
 })
 
+describe("keptMise (pick 1)", () => {
+  const MISE_NAME = "mise-v2026.11.12-linux-x64-musl.tar.gz"
+  const MISE = new TextEncoder().encode("#!/bin/sh\necho mise\n")
+
+  /** A folder holding one mise archive, and a pin naming it as `overrides` say. */
+  async function keptOfMise(
+    archive: Uint8Array,
+    overrides: Partial<{
+      size: number
+      sha256: string
+      program: string
+      programSize: number
+    }> = {}
+  ) {
+    const folder = tempFolder()
+    writeFileSync(join(folder, MISE_NAME), archive)
+    const pin = {
+      downloads: {
+        mise: {
+          version: "2026.11.12",
+          files: {
+            "linux-x64": {
+              name: MISE_NAME,
+              size: archive.length,
+              sha256: sha256(archive),
+              entry: "mise/bin/mise",
+              program: sha256(MISE),
+              programSize: MISE.length,
+              ...overrides,
+            },
+          },
+        },
+      },
+    } as unknown as RailpackRelease
+    return { folder, pin }
+  }
+
+  test("gives mise/bin/mise of an archive whose bytes and program are the pin's, with mise's version", async () => {
+    const { folder, pin } = await keptOfMise(await miseArchiveOf(MISE))
+    expect(await keptMise(folder, "linux-x64", pin)).toEqual({
+      system: "linux-x64",
+      archive: MISE_NAME,
+      version: "2026.11.12",
+      bytes: MISE,
+      sha256: sha256(MISE),
+    })
+  })
+
+  test("an archive not the pinned one is never opened", async () => {
+    const archive = await miseArchiveOf(MISE)
+    const { folder, pin } = await keptOfMise(archive, {
+      sha256: "0".repeat(64),
+    })
+    await expect(keptMise(folder, "linux-x64", pin)).rejects.toThrow(
+      `the kept archive ${MISE_NAME} is not the pinned one: ${archive.length} bytes, SHA-256 ${sha256(archive)}; the pin says ${archive.length} bytes, ${"0".repeat(64)}`
+    )
+  })
+
+  test("a program whose hash or size is not the pin's", async () => {
+    const other = new TextEncoder().encode("another mise")
+    const { folder, pin } = await keptOfMise(await miseArchiveOf(other))
+    await expect(keptMise(folder, "linux-x64", pin)).rejects.toThrow(
+      `the mise program in ${MISE_NAME} has SHA-256 ${sha256(other)} and ${other.length} bytes; the pin says ${sha256(MISE)} and ${MISE.length} bytes`
+    )
+    const sized = await keptOfMise(await miseArchiveOf(MISE), {
+      programSize: MISE.length + 1,
+    })
+    await expect(
+      keptMise(sized.folder, "linux-x64", sized.pin)
+    ).rejects.toThrow("the mise program in")
+  })
+
+  test("an archive whose program is not at mise/bin/mise", async () => {
+    const { folder, pin } = await keptOfMise(
+      await archiveOf({ "bin/mise": MISE })
+    )
+    await expect(keptMise(folder, "linux-x64", pin)).rejects.toThrow(
+      `${MISE_NAME}: it has no mise/bin/mise entry`
+    )
+  })
+})
+
 describe("the pin, the folder and the system", () => {
   test("the committed pin is read by the strict reader; one it refuses throws one line", () => {
     expect(committedPin().version).toBe("0.44.0")
+    expect(committedPin().downloads.mise.version).toBe("2026.11.12")
     const file = join(tempFolder(), "pin.json")
     writeFileSync(file, JSON.stringify({ version: "0.44.0" }))
     expect(() => committedPin(file)).toThrow(

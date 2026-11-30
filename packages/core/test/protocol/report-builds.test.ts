@@ -5,7 +5,8 @@
  * and the outcome `build_failed` with its `build`. Each field comes only with
  * its outcome or reason, and none is free text. Step 1b adds
  * `docker_unchecked` (item 12 (i)), which carries `docker` as
- * `docker_too_old` does.
+ * `docker_too_old` does. Step 2 adds `no_containerd_store` (protocol 7, pick
+ * 7 of 2026-12-01), which carries nothing.
  */
 import { describe, expect, test } from "bun:test"
 
@@ -83,6 +84,7 @@ describe("the refusals of building from source (T045)", () => {
       "docker_too_old",
       "no_build_plugin",
       "docker_unchecked",
+      "no_containerd_store",
     ])
   })
 
@@ -115,6 +117,7 @@ describe("the refusals of building from source (T045)", () => {
       refused("busy", { building: { ...BUILDING, phase: "starting" } }),
       refused("pack_mismatch"),
       refused("no_build_plugin"),
+      refused("no_containerd_store"),
     ])
       expect([report, reads(report)]).toEqual([report, true])
   })
@@ -139,6 +142,7 @@ describe("the refusals of building from source (T045)", () => {
       "busy",
       "pack_mismatch",
       "no_build_plugin",
+      "no_containerd_store",
       "invalid_request",
       "malformed",
       "expired",
@@ -252,6 +256,27 @@ describe("the refusals of building from source (T045)", () => {
     expect(
       reads({ ...refused("docker_unchecked", { docker: NEWER }), build: {} })
     ).toBe(false)
+  })
+
+  test("no_containerd_store (step 2, pick 7): it carries nothing, and no field of another reason", () => {
+    // On the overlay2 store every Railpack build failed at once in R1 to R10
+    // (2026-12-01); the runner refuses one before the number instead.
+    expect(reads(refused("no_containerd_store"))).toBe(true)
+    for (const [name, value] of [
+      ["missing", MISSING],
+      ["disk", DISK],
+      ["docker", DOCKER],
+      ["building", BUILDING],
+      ["store", "overlay2"],
+      ["build", failed("step_failed").build],
+    ] as const)
+      expect([
+        name,
+        reads(refused("no_containerd_store", { [name]: value })),
+      ]).toEqual([name, false])
+    // Only as a refusal, never an outcome of its own or a build's reason.
+    expect(reads({ outcome: "no_containerd_store" })).toBe(false)
+    expect(reads(failed("no_containerd_store"))).toBe(false)
   })
 
   test("building: an app, seconds from 0, a limit of 1 to 57,600, a phase of the list", () => {

@@ -23,6 +23,7 @@ import type { DockerFacts } from "../../src/builder/facts"
 import {
   readRecords,
   recordedKeys,
+  readerOf,
   recordOf,
   removeRecord,
   writeRecord,
@@ -277,6 +278,36 @@ describe("recordOf", () => {
         facts: newer,
       })?.reader
     ).toEqual({ kind: "railpack", frontend: digest("f") })
+  })
+
+  test("readerOf a signed build: the reader built into BuildKit, or Railpack's frontend by its digest and its version (step 2, T233)", () => {
+    const dockerfile = {
+      builder: { name: "dockerfile", dockerfile: "Dockerfile", target: null },
+    } as const
+    expect(readerOf(dockerfile)).toEqual({
+      reader: { kind: "dockerfile" },
+      railpack: null,
+    })
+    const railpack = {
+      builder: {
+        name: "railpack" as const,
+        version: "0.44.0",
+        frontend: `ghcr.io/railwayapp/railpack-frontend:v0.44.0@${digest("f")}`,
+        images: [],
+        plan: { hash: K1, size: 1, piece: K1 },
+      },
+    }
+    expect(readerOf(railpack)).toEqual({
+      reader: { kind: "railpack", frontend: digest("f") },
+      railpack: "0.44.0",
+    })
+    expect(recordOf({ ...input, ...readerOf(railpack) })).toEqual(
+      record(K1, {
+        builder: "railpack",
+        railpack: "0.44.0",
+        reader: { kind: "railpack", frontend: digest("f") },
+      })
+    )
   })
 
   test("the bases are sorted and each kept once", () => {

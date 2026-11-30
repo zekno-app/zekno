@@ -28,6 +28,10 @@ import {
   BUILDER,
   checksumsOf,
   FRONTEND,
+  MISE,
+  MISE_NAMES,
+  MISE_OF_STAND_IN,
+  MISE_PROGRAMS,
   NAMES,
   newWorld,
   PLAN,
@@ -65,6 +69,7 @@ async function run(argv: string[], extra: Partial<PinDeps> = {}) {
   const status = await pin(argv, {
     fetch: server.fetch,
     plans: () => [{ file: "node-railpack/plan.macos.json", text: PLAN }],
+    miseVersions: MISE_OF_STAND_IN,
     out: (text) => out.push(text),
     err: (text) => err.push(text),
     ...extra,
@@ -106,7 +111,27 @@ function expected() {
     hosts: ["github.com", "release-assets.githubusercontent.com"],
     frontend: { tag: FRONTEND, digest: digestOf(FRONTEND) },
     images: [BUILDER, RUNTIME].map((tag) => ({ tag, digest: digestOf(tag) })),
-    downloads: [],
+    downloads: {
+      mise: {
+        version: MISE,
+        files: Object.fromEntries(
+          RAILPACK_SYSTEMS.map((system) => {
+            const archive = world.miseAssets.get(MISE_NAMES[system])!
+            return [
+              system,
+              {
+                name: MISE_NAMES[system],
+                size: archive.length,
+                sha256: sha256(archive),
+                entry: "mise/bin/mise",
+                program: sha256(MISE_PROGRAMS[system]),
+                programSize: MISE_PROGRAMS[system].length,
+              },
+            ]
+          })
+        ),
+      },
+    },
   }
 }
 
@@ -139,7 +164,7 @@ describe("pin.ts prints one record of the release (T214)", () => {
     )
     expect(
       release.filter((ask) => new URL(ask.url).host === "github.com").length
-    ).toBe(5)
+    ).toBe(10)
     expect(release.map((ask) => new URL(ask.url).pathname)).toContain(
       `/railwayapp/railpack/releases/download/v${VERSION}/checksums.txt`
     )
@@ -187,14 +212,17 @@ describe("pin.ts prints one record of the release (T214)", () => {
     )
   })
 
-  test("--keep: the four checked archives, byte for byte, not executable, and nothing else", async () => {
+  test("--keep: the four checked archives, byte for byte, not executable, and mise's four beside them", async () => {
     const parent = tempFolder()
     const keep = join(parent, "railpack-archives")
     const ran = await run([VERSION, "--keep", keep])
     expect(ran.status).toBe(0)
     expect(readdirSync(parent)).toEqual(["railpack-archives"])
     expect(readdirSync(keep).sort()).toEqual(
-      RAILPACK_SYSTEMS.map((system) => NAMES[system]).sort()
+      RAILPACK_SYSTEMS.flatMap((system) => [
+        NAMES[system],
+        MISE_NAMES[system],
+      ]).sort()
     )
     for (const system of RAILPACK_SYSTEMS) {
       const kept = join(keep, NAMES[system])
@@ -206,7 +234,7 @@ describe("pin.ts prints one record of the release (T214)", () => {
     expect(statSync(keep).mode & 0o777).toBe(0o700)
     // A second run into the same folder replaces them with the same files.
     expect((await run([VERSION, "--keep", keep])).status).toBe(0)
-    expect(readdirSync(keep)).toHaveLength(4)
+    expect(readdirSync(keep)).toHaveLength(8)
   })
 })
 

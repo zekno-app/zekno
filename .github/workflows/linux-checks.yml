@@ -83,10 +83,12 @@ jobs:
 
       # R6, on each floor leg, where the Railpack checks run: the release railpack-release.json pins
       # has a file for each of the four systems. pin.ts fetches the release on GitHub's network,
-      # checks each archive against its checksums.txt, resolves the frontend and the plan's images,
-      # prints its record, and fails on the first field that differs from the committed pin
-      # (apps/cli/test/support/railpack, T216). It keeps the four archives for the checks below,
-      # which check them against the pin again before they run anything.
+      # checks each archive against its checksums.txt, fetches the mise that Railpack asks for and
+      # checks its four archives against mise's SHASUMS256.txt, resolves the frontend and the plan's
+      # images, prints its record, and fails on the first field that differs from the committed pin,
+      # mise included (apps/cli/test/support/railpack, T216, pick 1). It keeps Railpack's four
+      # archives and mise's four for the checks below, which check them against the pin again
+      # before they run anything.
       - name: Railpack's release (R6)
         if: ${{ !cancelled() && matrix.engine == 'floor' }}
         run: bun --no-env-file apps/cli/test/support/railpack/pin.ts --against apps/cli/src/railpack/railpack-release.json --keep "$RUNNER_TEMP/railpack-archives"
@@ -482,8 +484,8 @@ jobs:
           echo "ZEKNO_R16_SUDO=1" >> "$GITHUB_ENV"
 
       # The pinned Railpack for B3's Railpack part, as R6 fetches it in checks, on this machine's
-      # network: the four archives checked and kept, the record printed, a difference from the
-      # committed pin failed.
+      # network: Railpack's four archives and mise's four checked and kept, the record printed, a
+      # difference from the committed pin failed.
       - name: The pinned Railpack
         run: bun --no-env-file apps/cli/test/support/railpack/pin.ts --against apps/cli/src/railpack/railpack-release.json --keep "$RUNNER_TEMP/railpack-archives"
 

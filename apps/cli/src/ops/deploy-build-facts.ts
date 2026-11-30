@@ -34,17 +34,26 @@ import {
 import { type Group, packKeyOf } from "./deploy-build-read"
 
 /** The summary's row of one build (`pack/facts.ts`), but its folder and key. */
-function factsBuildOf(group: Group): Omit<FactsBuild, "folder" | "key"> {
+function factsBuildOf(
+  group: Group,
+  railpack: string | undefined
+): Omit<FactsBuild, "folder" | "key"> {
   const { first } = group
   return {
     services: group.members.map(({ service }) => service),
     dockerfile: first.dockerfile,
+    // Step 2: B9's Railpack row names its version, the pin's (T239).
+    ...(first.builder === "railpack" && railpack !== undefined
+      ? { railpack }
+      : {}),
     network: first.network === "none" ? "none" : "internet",
     args: first.reads.args,
     notGiven: first.reads.notGiven.map((line) =>
       line.id === "B19"
         ? { name: line.name, why: "secret", listed: line.secrets }
-        : { name: line.name, why: line.id === "B16" ? "builder" : "reserved" }
+        : line.id === "I16"
+          ? { name: line.name, why: "railpack" }
+          : { name: line.name, why: line.id === "B16" ? "builder" : "reserved" }
     ),
     onlyApp: group.members.flatMap(({ reads }) =>
       reads.onlyApp === null
@@ -131,6 +140,8 @@ export function buildFacts(input: {
   bases: readonly string[]
   uncommitted: boolean
   fresh: boolean
+  /** The version of Railpack that plans the Railpack builds (step 2). */
+  railpack?: string
 }): Facts {
   const { team, server, app, read } = input
   const folders: FactsFolder[] = []
@@ -149,7 +160,11 @@ export function buildFacts(input: {
         limits: limitsOf(walk),
       })
     }
-    return { ...factsBuildOf(group), folder, key: input.bases[at]! }
+    return {
+      ...factsBuildOf(group, input.railpack),
+      folder,
+      key: input.bases[at]!,
+    }
   })
   return factsOf({
     server: server.name,

@@ -306,7 +306,7 @@ describe("linux checks: the jobs of jobs.ts", () => {
       ).not.toContain(RAILPACK_PLAN_CHECK)
   })
 
-  test("R6 runs pin.ts against the committed pin on each floor leg before the checks, fails on a difference, and keeps the archives the Railpack checks take (T216)", () => {
+  test("R6 runs pin.ts against the committed pin on each floor leg before the checks, fails on a difference, mise included, and keeps the archives the Railpack checks take, mise's among them (T216, pick 1)", () => {
     const checks = workflow.jobs.checks!.steps
     const r6 = checks.findIndex(
       (step) => step.name === "Railpack's release (R6)"
@@ -326,6 +326,26 @@ describe("linux checks: the jobs of jobs.ts", () => {
     expect(checks[run]!.env).toMatchObject({ ZEKNO_RAILPACK_ARCHIVES: KEPT })
     expect(runs.filter((one) => one.includes(PIN))).toHaveLength(2)
     expect(text.includes("pin.ts latest")).toBe(false)
+
+    // mise is in the record R6 compares, and its archives in the folder it keeps (pick 1): the
+    // committed pin names mise's four archives, which pin.ts fetches, checks and keeps beside Railpack's.
+    const pinned = JSON.parse(
+      readFileSync(
+        join(ROOT, "apps/cli/src/railpack/railpack-release.json"),
+        "utf8"
+      )
+    ) as { downloads: { mise: { files: Record<string, { name: string }> } } }
+    expect(Object.keys(pinned.downloads.mise.files)).toEqual([
+      "darwin-arm64",
+      "darwin-x64",
+      "linux-arm64",
+      "linux-x64",
+    ])
+    for (const file of Object.values(pinned.downloads.mise.files))
+      expect(file.name).toMatch(/^mise-v[0-9.]+-[a-z0-9-]+\.tar\.gz$/)
+    const pinTool = readFileSync(join(ROOT, PIN), "utf8")
+    expect(pinTool).toContain("downloads: { mise: mise.record }")
+    expect(pinTool).toContain("[...archives, ...mise.archives]")
 
     const macos = workflow.jobs.macos!.steps
     const fetch = macos.findIndex((step) => step.name === "The pinned Railpack")

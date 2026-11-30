@@ -181,6 +181,39 @@ describe("whether Docker can build (RB5)", () => {
     expect(unknown.stderr).toContain("NoSuchField")
   })
 
+  test("docker info's DriverStatus says the image store as scripted: the containerd store by default, overlay2, null, text, or a failure (step 2)", async () => {
+    const { docker, call } = setUp()
+    const status = async () =>
+      (await call("info", "--format", "{{json .DriverStatus}}")).stdout
+    expect(await status()).toBe(
+      '[["driver-type","io.containerd.snapshotter.v1"]]\n'
+    )
+    expect((await call("info", "--format", "{{.Driver}}")).stdout).toBe(
+      "overlayfs\n"
+    )
+    docker.script({ docker: { store: "overlay2" } })
+    expect(JSON.parse(await status())).toEqual([
+      ["Backing Filesystem", "extfs"],
+      ["Supports d_type", "true"],
+      ["Using metacopy", "false"],
+      ["Native Overlay Diff", "true"],
+      ["userxattr", "false"],
+    ])
+    expect((await call("info", "--format", "{{.Driver}}")).stdout).toBe(
+      "overlay2\n"
+    )
+    docker.script({ docker: { store: "null" } })
+    expect(await status()).toBe("null\n")
+    docker.script({ docker: { store: "unreadable" } })
+    expect(await status()).toBe("[driver-type io.containerd.snapshotter.v1]\n")
+    docker.script({ failing: ["info --format {{json .DriverStatus}}"] })
+    expect(
+      (await call("info", "--format", "{{json .DriverStatus}}")).code
+    ).toBe(1)
+    // Only that call fails: the root is still said.
+    expect((await call("info", "--format", "{{.DockerRootDir}}")).code).toBe(0)
+  })
+
   test("the help texts list --policy and --max-used-space as the script says", async () => {
     const { docker, call } = setUp()
     const listed = (text: string, flag: string) =>

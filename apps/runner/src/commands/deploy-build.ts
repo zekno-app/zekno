@@ -45,6 +45,7 @@ import {
 } from "../builder/history"
 import { builtDigests, checkBuiltImage, readMeta } from "../builder/metadata"
 import { reasonOf, type DeployReason } from "../builder/reasons"
+import { dockerStore } from "../builder/store"
 import {
   clearUnpacked,
   startClient,
@@ -113,7 +114,9 @@ function dockerRefusal(
  * its key for the app and Docker still has its image (`keptBuilds`). Only
  * when a build is not kept: K14b, Docker's facts held to RB5
  * (`docker_too_old`, `no_build_plugin`, and `docker_unchecked` when a build
- * not kept reads named secrets); then K14c, the least free space of
+ * not kept reads named secrets), and for a Railpack build not kept the
+ * image store, `no_containerd_store` on any but containerd's (step 2, pick
+ * 7; `store.ts`); then K14c, the least free space of
  * the places a build writes to against `LIMITS.diskFloorBytes`, `low_disk`
  * with `disk` below it (RB6; a place that cannot be read is free 0). A work
  * folders' parent that is not private throws (`unpackedDir`), as a runner's
@@ -139,6 +142,9 @@ export async function planBuilds(
   const secrets = toBuild.some((build) => build.secrets.length > 0)
   const refusal = dockerRefusal(facts, secrets)
   if (refusal !== undefined) return refusal
+  const railpack = toBuild.some((build) => build.builder.name === "railpack")
+  if (railpack && (await dockerStore(dir)) !== "containerd")
+    return { outcome: "refused", reason: "no_containerd_store" }
   // K14c, once per deploy, before the number.
   const places = buildPlaces(dir, await dockerRoot(dir))
   const free = leastFree(places, statfs)
@@ -304,7 +310,7 @@ function clientReason(ended: ClientEnded, fresh: boolean): DeployReason {
 }
 
 /**
- * B1 for one build not kept (RB3; RB7, RB9 to RB11): the team list watch
+ * B1 for one build not kept (RB3; RB7 or RB8, RB9 to RB11): the team list watch
  * first; a leftover under its tag removed; its `building` event; the client
  * started (`run.ts`) under the watches (`watch.ts`), its lines as
  * `build_line` events, each value of its secrets already replaced there, as

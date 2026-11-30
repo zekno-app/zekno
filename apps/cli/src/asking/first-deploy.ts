@@ -84,7 +84,8 @@ import { SSH_DESTINATION } from "../server/transport"
 import type { ListQuestion, Ui } from "../ui/types"
 import { whichApp, whichFile, whichServer, type How } from "./asking"
 import { askBuildYes } from "./build-yes"
-import { firstBuild, firstBuildHere } from "./first-build"
+import { firstAskHere, firstBuild } from "./first-build"
+import { railpackSay } from "./railpack-say"
 import {
   connectServer,
   DESTINATION_RULE,
@@ -268,7 +269,7 @@ export async function deployAtTerminal(
     details.project === undefined &&
     source.kind === "compose" &&
     source.source.kind === "default" &&
-    firstBuildHere(deps.cwd)
+    firstAskHere(deps.cwd)
   if (wroteSettings) {
     await firstBuild(ui, deps)
     source = { kind: "settings", source: { kind: "default", folder: deps.cwd } }
@@ -443,6 +444,7 @@ export async function deployAtTerminal(
       server: server.name,
       read,
       fresh: flags.fresh === true,
+      railpack: railpackSay(ui),
     })
   let plan = await prepare()
   // specs/016-build-from-source, CL5: the summary's block, then B24 and B26, before the session opens. A file agreed to

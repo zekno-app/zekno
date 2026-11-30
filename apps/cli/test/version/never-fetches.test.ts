@@ -6,7 +6,11 @@
  * source read for who may fetch. Moved out of version.test.ts, unchanged but
  * for `zekno add`'s three forms (specs/012-templates, contracts/commands.md,
  * "Usage, and the changes to HELP"), and `zekno deploy --fresh` and `zekno
- * logs --build` (specs/016-build-from-source, CL12; tasks T155).
+ * logs --build` (specs/016-build-from-source, CL12; tasks T155). From step 2
+ * (specs/016-build-from-source, contracts/cli.md CL10, "The network"; tasks
+ * T236), `railpack/fetch.ts` fetches too, Railpack's release and mise's, and
+ * only for a deploy that needs Railpack: the ready machine's deploy builds
+ * nothing, so it still never fetches.
  */
 import { describe, expect, test } from "bun:test"
 import { readFileSync, writeFileSync } from "node:fs"
@@ -14,7 +18,15 @@ import { join } from "node:path"
 
 import { tempDir } from "../../../runner/test/support/helpers"
 import { HELP } from "../../src/cli/cli"
+import { railpackFileFor } from "../../src/railpack/release"
+import { deployOnce } from "../support/build-events"
 import { ready } from "../support/helpers"
+import {
+  cleanRailpackMachines,
+  railpackMachine,
+  startedServer,
+} from "../support/railpack-machine"
+import { miseUrl, railpackUrl } from "../railpack/stand-ins"
 
 /**
  * Which `zekno` to run for each command of the help, to show it never asks
@@ -56,6 +68,10 @@ const NEVER_FETCHES: { [command: string]: string[][] } = {
   "settings unset": [["settings", "unset", "web.memory", "--yes"]],
   "settings compose": [["settings", "compose"]],
   "settings init": [["settings", "init"]],
+  // specs/016-build-from-source, step 2 (T241): in the ready machine's folder, which has no Railpack build, it stops
+  // before anything is fetched (test/scenarios/settings-plan.test.ts: G24 for a Dockerfile service). It runs here once
+  // T242 appends its help line.
+  "settings plan": [["settings", "plan"]],
   // specs/015-domains-https, CL2: they change the settings file only.
   "domain add": [["domain", "add", "shop.example.com", "--yes"]],
   "domain rm": [["domain", "rm", "shop.example.com", "--yes"]],
@@ -108,6 +124,30 @@ describe("no other command asks GitHub (FR-036)", () => {
       }
   }, 60_000)
 
+  test("step 2 (T236): a Railpack deploy fetches each pinned address once, through the fetch it is given; the next fetches nothing", async () => {
+    const { m, release, network } = await railpackMachine()
+    try {
+      const found = railpackFileFor(release.pin, process.platform, process.arch)
+      if ("id" in found) return
+      const run = startedServer(m)
+      expect((await deployOnce(m)).result).toMatchObject({ outcome: "started" })
+      const pinned = [
+        railpackUrl(release.pin, found.system),
+        miseUrl(release.pin, found.system),
+      ]
+      // Each pinned address once; every other address asked is where GitHub sent it.
+      expect(network.asked.filter((url) => pinned.includes(url))).toEqual(
+        pinned
+      )
+      const first = network.asked.length
+      expect((await deployOnce(m)).result).toMatchObject({ outcome: "started" })
+      expect(network.asked).toHaveLength(first)
+      run.stand.restore()
+    } finally {
+      cleanRailpackMachines()
+    }
+  }, 60_000)
+
   test("main.ts hands Bun's fetch to run, and is the only place that does", () => {
     const main = readFileSync(
       join(import.meta.dir, "../../src/main.ts"),
@@ -116,7 +156,7 @@ describe("no other command asks GitHub (FR-036)", () => {
     expect(main).toMatch(/fetch: \(input, init\) => fetch\(input, init\)/)
   })
 
-  test("only version/newest.ts uses the fetch, and only cli.ts and ops/doctor.ts ask it: the full-screen app and the other operations never do", () => {
+  test("only version/newest.ts and railpack/fetch.ts use the fetch, and only cli.ts and ops/doctor.ts ask for a newer release: the full-screen app and the other operations never do", () => {
     const source = join(import.meta.dir, "../../src")
     const files = [...new Bun.Glob("**/*.{ts,tsx}").scanSync(source)].sort()
     expect(files.length).toBeGreaterThan(40)
@@ -130,8 +170,16 @@ describe("no other command asks GitHub (FR-036)", () => {
       "ops/doctor.ts",
       "version/newest.ts",
     ])
-    expect(using(/\.fetch\b/)).toEqual(["version/newest.ts"])
+    // specs/016-build-from-source, CL10: Railpack's release and mise's, through the same fetch main.ts hands in.
+    expect(using(/\.fetch\b/)).toEqual([
+      "railpack/fetch.ts",
+      "version/newest.ts",
+    ])
     // A call with something to fetch. The installer's shell script has a function of its own named `fetch()`, which is not this.
-    expect(using(/\bfetch\([^)\s]/)).toEqual(["main.ts", "version/newest.ts"])
+    expect(using(/\bfetch\([^)\s]/)).toEqual([
+      "main.ts",
+      "railpack/fetch.ts",
+      "version/newest.ts",
+    ])
   })
 })

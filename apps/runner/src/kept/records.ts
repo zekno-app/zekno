@@ -15,7 +15,12 @@
  * by a caller holding the state lock (RB1: S covers every read-then-write of
  * `kept/`); read for `builds` without a lock, which the atomic write allows.
  */
-import { readBuildRecord, type Arch, type BuildRecord } from "@workspace/core"
+import {
+  readBuildRecord,
+  type Arch,
+  type Build,
+  type BuildRecord,
+} from "@workspace/core"
 import {
   closeSync,
   constants,
@@ -146,6 +151,28 @@ export function recordedKeys(dir: string, app: string): string[] {
 export type ReaderInput =
   | { readonly kind: "dockerfile" }
   | { readonly kind: "railpack"; readonly frontend: string }
+
+/**
+ * What read a signed build's instructions, and its Railpack version, as
+ * `recordOf` takes them (CO14): the Dockerfile reader built into BuildKit;
+ * or, for a Railpack build (step 2), its signed frontend by its digest, the
+ * part after its last `@`, and the Railpack version it signed.
+ */
+export function readerOf(build: Pick<Build, "builder">): {
+  readonly reader: ReaderInput
+  readonly railpack: string | null
+} {
+  if (build.builder.name === "dockerfile")
+    return { reader: { kind: "dockerfile" }, railpack: null }
+  const { frontend, version } = build.builder
+  return {
+    reader: {
+      kind: "railpack",
+      frontend: frontend.slice(frontend.lastIndexOf("@") + 1),
+    },
+    railpack: version,
+  }
+}
 
 /** What B3 knows of a build that succeeded, for its record. */
 export type RecordInput = {

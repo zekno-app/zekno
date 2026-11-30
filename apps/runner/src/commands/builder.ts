@@ -16,6 +16,9 @@
  * item 12 (i)), the runner's own value whatever the server has, so zekno
  * stops before signing such a build on a newer Docker (contracts/cli.md CL7
  * step 8). `can` never says `docker_unchecked`: that refusal is per build.
+ * Since step 2, `docker.store`: the image store, which a Railpack build
+ * needs to be containerd's (RB5, pick 7 of 2026-12-01; `store.ts`), asked
+ * only when an engine answered; `can` does not change with it.
  *
  * It takes no lock and does not run RB15's bounded part: data-model.md,
  * "The locks", and RB1 say so, where CO12 and RB17 say "as builds" (tasks
@@ -37,6 +40,7 @@ import { lstatSync, statfsSync } from "node:fs"
 import { COVERED } from "../builder/covered"
 import { canBuild, dockerFacts, type DockerFacts } from "../builder/facts"
 import { refFile, refsNow } from "../builder/history"
+import { dockerStore } from "../builder/store"
 import { buildPlaces, dockerRoot, freeBytes, type StatFs } from "../disk/free"
 import { NOT_STARTED, runDocker, TIMED_OUT } from "../docker/run"
 import { isReport, load, refused } from "./commands"
@@ -231,6 +235,7 @@ export async function builder(
       buildx: facts.buildx,
       buildkit: facts.buildkit,
       driver: facts.driver,
+      store: facts.engine === null ? null : await dockerStore(dir),
     },
     arch: facts.arch,
     memory: await memory(dir),

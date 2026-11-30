@@ -27,7 +27,7 @@ const deps: OpDeps = {
   keyStore: osKeychain(),
   connect,
   localRunner,
-  // The one way to the network that zekno itself has: only `zekno version` and `zekno doctor` use it (version/newest.ts).
+  // The one way to the network that zekno itself has: `zekno version` and `zekno doctor` (version/newest.ts), and a deploy that needs Railpack (railpack/fetch.ts).
   fetch: (input, init) => fetch(input, init),
   // The three effects of domains (specs/015-domains-https, contracts/cli.md, CL5): set here and nowhere else.
   resolveDomain,

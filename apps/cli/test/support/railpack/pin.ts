@@ -19,10 +19,16 @@
  * form `railpack-release.json` takes, on standard output. `latest` reads the
  * version from GitHub's redirect for the newest release.
  *
- * With `--keep`, the four checked archives are kept in that folder, under
- * their names in `checksums.txt` and not executable, for T217 and T218, so
- * no task fetches Railpack again on the Mac's network. Nothing it downloads
- * is run, and nothing of an archive is written but the archive itself.
+ * The record's `downloads` holds the mise that version of Railpack asks for
+ * (mise.ts; research/step2-decisions.md, pick 1): from mise's release, each
+ * of the four archives checked against its `SHASUMS256.txt` and the
+ * `mise/bin/mise` inside hashed, as Railpack's archives are.
+ *
+ * With `--keep`, the four checked archives of Railpack and the four of mise
+ * are kept in that folder, under their release names and not executable,
+ * for the Railpack checks (ZEKNO_RAILPACK_ARCHIVES), so no check fetches
+ * them again. Nothing it downloads is run, and nothing of an archive is
+ * written but the archive itself.
  *
  * The two records of the same version, the maintainer's and GitHub's, are
  * compared field for field before T216 writes the pin from them. Once the
@@ -60,6 +66,7 @@ import { railpackProgram } from "./archive"
 import { chooseArchives, readChecksums } from "./checksums"
 import { differenceWords, firstDifference } from "./difference"
 import { cleaned, get, sizeWords, Stop, type Fetch } from "./fetching"
+import { fetchMise, MISE_VERSIONS, miseVersionOf } from "./mise"
 import { fixturePlans, planImages, type PlanFile } from "./plans"
 import { indexDigest } from "./registry"
 
@@ -86,6 +93,8 @@ export type PinDeps = {
   fetch: Fetch
   /** The fixtures' plans, whose images the record pins. */
   plans: () => PlanFile[]
+  /** The mise each Railpack version asks for; mise.ts's MISE_VERSIONS unless a test gives its own. */
+  miseVersions?: Readonly<Record<string, string>>
   /** Standard output: the record. */
   out: (text: string) => void
   /** Standard error: the one line it stopped with. */
@@ -231,6 +240,7 @@ async function run(args: Args, deps: PinDeps): Promise<Made> {
       ? (committed as { version: string }).version
       : args.version
   if (version === "latest") version = await latestVersion(fetcher, seen)
+  const miseVersion = miseVersionOf(version, deps.miseVersions ?? MISE_VERSIONS)
   const base = `${RELEASES}/download/v${version}/`
   const download = async (name: string, limit: number) => {
     const got = await get(name, new URL(name, base), {
@@ -265,7 +275,9 @@ async function run(args: Args, deps: PinDeps): Promise<Made> {
     }
     archives.push({ name, bytes })
   }
-  if (args.keep !== undefined) keepArchives(args.keep, archives)
+  const mise = await fetchMise(miseVersion, { fetch: fetcher, seen, limits })
+  if (args.keep !== undefined)
+    keepArchives(args.keep, [...archives, ...mise.archives])
 
   const byDigest = async (tag: string) => ({
     tag,
@@ -280,7 +292,7 @@ async function run(args: Args, deps: PinDeps): Promise<Made> {
     hosts: [...seen].sort(),
     frontend,
     images,
-    downloads: [],
+    downloads: { mise: mise.record },
   }
   const text = `${JSON.stringify(record, null, 2)}\n`
   if (!("against" in args)) return { text }

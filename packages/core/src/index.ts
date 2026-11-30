@@ -145,6 +145,7 @@ export {
   type CarriedOutTable,
 } from "./deploy/carried-out"
 export { admitPiece, stillAllowed } from "./deploy/gate"
+export { railpackPlanImages } from "./deploy/railpack-plan"
 export {
   ARCHES,
   BUILD_REASONS,
@@ -272,6 +273,7 @@ export {
   BuildErrorEventSchema,
   BuildEventSchema,
   BuildLineEventSchema,
+  DOCKER_STORES,
   RunnerBuilderRequestSchema,
   RunnerBuilderSchema,
   RunnerBuildsRequestSchema,

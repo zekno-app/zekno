@@ -31,6 +31,10 @@ export const LABELS: Record<CheckId, string> = {
   memory: "Memory",
   build_records: "Build records",
   disk: "Disk",
+  // Step 2's rows, as G40 and G50 give their labels (lines.md, "Written on 2026-12-01, step 2").
+  railpack: "Railpack",
+  mise: "mise",
+  image_store: "Image store",
 }
 
 // The sentences of contracts/doctor.md. Those the mock-up shows are approved; the rest need approval (research Q4).

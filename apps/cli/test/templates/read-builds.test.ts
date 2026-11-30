@@ -56,14 +56,16 @@ describe("a template's service that builds (specs/016-build-from-source)", () =>
     expect(isTemplate(read)).toBe(true)
   })
 
-  test("a build in place of the image is TF21, at the service's image", () => {
-    const fault = faultOf(
-      withDb({
-        build: { builder: "dockerfile" },
-        variables: { secrets: ["DB_PASSWORD"] },
-      })
-    )
-    expect(fault).toMatchObject({ kind: "form", ...TF21("db") })
+  test("a build in place of the image is TF21, at the service's image: with a Dockerfile, and (step 2, where railpack reads) with Railpack", () => {
+    for (const builder of ["dockerfile", "railpack"]) {
+      const fault = faultOf(
+        withDb({
+          build: { builder },
+          variables: { secrets: ["DB_PASSWORD"] },
+        })
+      )
+      expect(fault).toMatchObject({ kind: "form", ...TF21("db") })
+    }
   })
 })
 
@@ -84,7 +86,6 @@ describe("C46: a fault of a build's settings in a template, at its place with th
     for (const build of [
       { builder: "dockerfile", timeout: 0 },
       { builder: "dockerfile", network: "host" },
-      { builder: "railpack" },
       { builder: "kaniko" },
       {},
       { builder: "dockerfile", dockerfile: "/etc/passwd" },

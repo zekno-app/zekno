@@ -14,7 +14,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs"
-import { join, resolve } from "node:path"
+import { join } from "node:path"
 
 import runnerPackage from "../../../runner/package.json"
 import { runner, tempDir } from "../../../runner/test/support/helpers"
@@ -544,14 +544,14 @@ describe("when a step fails, or there is nothing to deploy", () => {
     expect(s.profile()?.servers).toEqual([])
   }, 60_000)
 
-  test("no Compose file: today's sentence before anything is asked, and nothing is made", async () => {
+  test("no Compose file, no Dockerfile (step 2, CL10): I1 before anything, I3 under it; no to it, and nothing is made", async () => {
     const s = fromNothing({ compose: null })
-    const run = await s.deploy([])
+    const run = await s.deploy([{ yes: false }])
     expect(run.code).toBe(1)
-    expect(run.err).toEqual([
-      `No Compose file at ${resolve(s.project, "compose.yaml")}. Point to one with \`-f <file>\`.`,
+    expect(run.asked).toEqual([
+      { kind: "confirm", question: "I1", under: ["(dim) I3"] },
     ])
-    expect(run.asked).toEqual([])
+    expect(run.errors).toEqual(["Nothing was done."])
     expect(s.profile()).toBeUndefined()
     expect(s.m.keyStore.size()).toBe(0)
   })

@@ -16,6 +16,7 @@ import { appTaken } from "../shared/app-names"
 import { BuildStop, lineText, type BuildLine } from "../shared/build-lines"
 import type { DeployInfo, DeployOutcome, DeployStage } from "../shared/deploy"
 import { readDeployEntry, type HistoryBuild } from "../shared/history"
+import type { PlanSay } from "../railpack/prepare"
 import { RUNNER_RELEASE } from "../version/runner-release"
 import {
   checkAgreed,
@@ -27,7 +28,7 @@ import {
 import { buildsInSession } from "./deploy-build-session"
 import { checkDomains, rollbackAsksRoutes } from "./deploy-domains"
 import { reopenSession } from "./deploy-drops"
-import { chooseFormat } from "./deploy-format"
+import { chooseFormat, signsRailpack } from "./deploy-format"
 import { deployVersionOne, deployVersionTwo } from "./deploy-send"
 import { keptForRollback, readsSecrets } from "./rollback-build"
 import { answersRoutes, askStatus, checkIdentity } from "./status"
@@ -35,27 +36,15 @@ import { answersRoutes, askStatus, checkIdentity } from "./status"
 export type DeployCallbacks = {
   /** A stage was reached. */
   stage?: (stage: DeployStage, deploy: DeployInfo) => void
-  /**
-   * One line of Docker's output, already cleaned. Only a runner that speaks
-   * sessions sends them. While a promise it returns is pending, nothing more
-   * is read from the runner, so lines that come faster than they can be shown
-   * wait in the connection instead of in this process.
-   */
+  /** One line of Docker's output, cleaned; sent by a runner that speaks sessions. While its promise is pending nothing more is read, so lines wait in the connection. */
   progress?: (line: string) => void | Promise<void>
   /** Something the person should notice. The work carries on. */
   warning?: (text: string) => void
-  /**
-   * B1, before anything is signed: a domain new to the app points to the
-   * server, at `address` (specs/015-domains-https, contracts/cli.md, CL3).
-   * Only a deploy with a domain says it.
-   */
+  /** B1, before signing: a domain new to the app points to the server, at `address` (specs/015-domains-https, CL3). */
   pointed?: (domain: string, address: string) => void
   /** The runner began to wait for `service` to be healthy (C2). Only a deploy with a health check is told. */
   health?: (service: string) => void
-  /**
-   * A line of specs/016-build-from-source said while the deploy goes on, by
-   * its row (B30). Without it, the line goes to `warning` as its text.
-   */
+  /** A line of specs/016-build-from-source said while the deploy goes on, by its row (B30); else to `warning` as its text. */
   line?: (line: BuildLine) => void
 }
 
@@ -220,6 +209,8 @@ export type DeployInput = Where & {
   read?: SourceRead
   /** `--fresh` (specs/016-build-from-source, CL7 step 2). */
   fresh?: boolean
+  /** How Railpack's steps are said before signing (step 2; railpack/prepare.ts). */
+  railpack?: PlanSay
 }
 
 /**
@@ -262,7 +253,12 @@ export async function prepareDeploy(
   const build =
     read.built === undefined
       ? undefined
-      : await prepareBuild(deps, { ...where, read: read.built, fresh })
+      : await prepareBuild(deps, {
+          ...where,
+          read: read.built,
+          fresh,
+          ...(input.railpack === undefined ? {} : { railpack: input.railpack }),
+        })
   return {
     ...where,
     compose: read.text,
@@ -397,6 +393,7 @@ export async function sendDeploy(
       routed,
       builds: build !== undefined || plan.rollbackBuilds !== undefined,
       secrets: readsSecrets(plan),
+      railpack: signsRailpack(plan),
     })
 
     // CL2. Who answers, and the number it holds for the app; with the routes in force when they matter (CL3 step 2).

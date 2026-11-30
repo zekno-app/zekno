@@ -56,8 +56,8 @@ export type BuildReads = {
   readonly given: ReadonlyMap<string, string>
   /** The build secrets it reads, sorted, each once: the build entry's `secrets` (step 1b). */
   readonly secrets: readonly string[]
-  /** B16, B17 and B19, in the order the file declares the names. */
-  readonly notGiven: readonly LineOf<"B16" | "B17" | "B19">[]
+  /** B16, B17 and B19, in the order the file declares the names; I16 for a Railpack build, in the sorted order (step 2). */
+  readonly notGiven: readonly LineOf<"B16" | "B17" | "B19" | "I16">[]
   /** B20: the plain variables and secrets only the running app sees; null when there are none. */
   readonly onlyApp: LineOf<"B20"> | null
 }

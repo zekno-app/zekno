@@ -36,14 +36,24 @@
  * and the newest, on both stores), so a step built with a secret is reused
  * only by a build of the same app that reads the same secrets with the same
  * sealed values.
+ *
+ * Step 2 (RB8): `railpackArgs(input)` for a Railpack build, its plan named
+ * by `--file` outside the code folder, the signed frontend by digest as
+ * `BUILDKIT_SYNTAX`, the app's cache space as `cache-key`, and `secrets-hash`
+ * always. Each plain variable is a build secret, `--secret
+ * id=<NAME>,env=ZEKNO_BUILD_VAR_<i>`, its value only in the client's
+ * environment (`buildEnv`'s `vars`, `varValues`): checks R7 and R8, pick 3
+ * of 2026-12-01 (research/step2-decisions.md).
  */
 import {
   buildSalt,
   builtImageName,
   isCredentialName,
+  isImageRef,
   isNeverGivenArg,
   LIMITS,
   SECRET_NAME,
+  secretsHash,
   type Build,
   type ListedSecret,
 } from "@workspace/core"
@@ -52,6 +62,7 @@ import { isAbsolute, join } from "node:path"
 
 import { dockerCommand, dockerEnv } from "../docker/compose"
 import { buildxConfig } from "../home/home"
+import { codeFolder, planFile } from "../pack/unpack"
 import { SOURCE_POLICY_VARIABLE } from "./policy"
 
 /** Item 13 (a): both cases of each name, in RB7's order, each passed empty. */
@@ -91,6 +102,13 @@ const SALT_ADDRESS = "127.0.0.1"
  */
 export const secretVariable = (index: number): string =>
   `ZEKNO_BUILD_SECRET_${index}`
+
+/**
+ * The variable the client gets a Railpack build's `index`th plain variable
+ * under (RB8 "Environment", the "Names" table; FR-036d): the runner's name,
+ * so no variable can act as a setting of the client.
+ */
+export const varVariable = (index: number): string => `ZEKNO_BUILD_VAR_${index}`
 
 /** What the list is made of: the signed build, and what the runner knows of this deploy and this server. */
 export type ArgsInput = {
@@ -205,12 +223,13 @@ function saltArgs(
  * fresh build, `--policy reset=true` when buildx has it, no attestations,
  * the tag `zekno.invalid/<app>:<key>`, the metadata file in the work folder,
  * the raw progress, and `-`: the checked pack on standard input. Throws for
- * any value core would not have signed and for a Railpack build (step 2).
+ * any value core would not have signed and for a Railpack build, whose
+ * list is `railpackArgs` (step 2).
  */
 export function dockerfileArgs(input: ArgsInput): string[] {
   const { app, build, sequence, context, policyReset, work } = input
   if (build.builder.name !== "dockerfile")
-    refuse("Only a Dockerfile build has this list; Railpack is step 2's.")
+    refuse("Only a Dockerfile build has this list; Railpack's is railpackArgs.")
   const secrets = build.secrets ?? []
   if (context === null || !CONTEXT.test(context))
     refuse("The builder is the current context's, by a name Docker allows.")
@@ -242,6 +261,86 @@ export function dockerfileArgs(input: ArgsInput): string[] {
   ]
 }
 
+/**
+ * A Railpack build's plain variables (RB8; R7, pick 3): `--secret
+ * id=<NAME>,env=ZEKNO_BUILD_VAR_<i>` for each, in the signed order, `i`
+ * from 0. Never `--build-arg`, and never a value. A name core would not
+ * sign for a Railpack build (not a variable's name, never given to it, a
+ * `RAILPACK_` or `MISE_` name among them), named twice, more than 32, or a
+ * value with a NUL throws.
+ */
+function variableArgs(args: ArgsInput["build"]["args"]): string[] {
+  if (
+    !Array.isArray(args) ||
+    args.length > LIMITS.argsPerBuild ||
+    new Set(args.map((arg) => arg.name)).size !== args.length
+  )
+    refuse("A build has at most 32 plain variables, each once.")
+  return args.flatMap(({ name, value }, index) => {
+    if (!SECRET_NAME.test(name) || isNeverGivenArg(name, "railpack"))
+      refuse(
+        `${JSON.stringify(name)} is not a variable a Railpack build is given.`
+      )
+    if (typeof value !== "string" || value.includes("\0"))
+      refuse(`The value of ${name} holds a NUL.`)
+    return ["--secret", `id=${name},env=${varVariable(index)}`]
+  })
+}
+
+/**
+ * RB8's list for a Railpack build, exactly and in its order, without the
+ * leading `docker`: `--builder` the current context's name, `--file` the
+ * plan in the work folder, outside the code folder, `BUILDKIT_SYNTAX` the
+ * signed frontend by digest, the app's cache space, `secrets-hash` (core's
+ * `secretsHash` of the signed values, the listing empty: a Railpack build
+ * has no secrets), each plain variable as a build secret, the ten proxy
+ * names empty, the default network, `--policy reset=true` when buildx has
+ * it, no attestations, the tag, the metadata file, the raw progress, and the
+ * code folder as the context. Throws for anything core would not sign, or
+ * CO7 refuses at protocol 7: a Dockerfile build, a build with secrets, no
+ * network, a fresh build, a frontend that is not a reference by digest.
+ */
+export function railpackArgs(input: ArgsInput): string[] {
+  const { app, build, sequence, context, policyReset, work } = input
+  if (build.builder.name !== "railpack")
+    refuse("Only a Railpack build has this list.")
+  const secrets = build.secrets ?? []
+  if (!Array.isArray(secrets) || secrets.length > 0)
+    refuse("A Railpack build reads no named secret (FR-037h).")
+  if (build.network !== "default")
+    refuse("A Railpack build has the default network (point 18).")
+  if (build.fresh !== null && build.fresh === sequence)
+    refuse("A Railpack build is never fresh at protocol 7 (CO7).")
+  if (context === null || !CONTEXT.test(context))
+    refuse("The builder is the current context's, by a name Docker allows.")
+  if (!isAbsolute(work)) refuse("The work folder is an absolute path.")
+  const { frontend } = build.builder
+  if (typeof frontend !== "string" || !isImageRef(frontend))
+    refuse("The frontend is a reference by digest.")
+  const reads = secretsHash({ args: build.args, secrets: [] }, [])
+  return [
+    ...["buildx", "build"],
+    ...["--builder", context],
+    ...["--file", planFile(work)],
+    ...["--build-arg", `BUILDKIT_SYNTAX=${frontend}`],
+    ...["--build-arg", `cache-key=zekno-${app}`],
+    ...["--build-arg", `secrets-hash=${reads}`],
+    ...variableArgs(build.args),
+    ...PROXY_NAMES.flatMap((name) => ["--build-arg", `${name}=`]),
+    ...["--network", "default"],
+    ...(policyReset ? ["--policy", "reset=true"] : []),
+    ...["--provenance=false", "--sbom=false"],
+    ...["--tag", builtImageName(app, build.key)],
+    ...["--metadata-file", join(work, "meta.json")],
+    "--progress=rawjson",
+    codeFolder(work),
+  ]
+}
+
+/** A Railpack build's plain variables' values, in the signed order: what `buildEnv` hands on as `vars`. */
+export const varValues = (build: Pick<Build, "args">): string[] =>
+  build.args.map((arg) => arg.value)
+
 /** What the client's environment is made of. */
 export type EnvInput = {
   /** The runner's folder: `BUILDX_CONFIG` is `<home>/buildx`, made mode 700 on first use. */
@@ -257,28 +356,52 @@ export type EnvInput = {
    * secrets; `run.ts` always passes them.
    */
   readonly secrets?: readonly string[]
+  /**
+   * A Railpack build's plain variables' values, in the signed order
+   * (`varValues`): the `i`th goes under `ZEKNO_BUILD_VAR_<i>` (RB8). Empty,
+   * or left out, for a Dockerfile build; never given with `secrets`.
+   */
+  readonly vars?: readonly string[]
+}
+
+/** Each value under `name(index)`; more than `most`, or a value with a NUL, throws, naming no value. */
+function valuesUnder(
+  given: readonly string[],
+  most: number,
+  name: (index: number) => string
+): Record<string, string> {
+  if (!Array.isArray(given) || given.length > most)
+    refuse(`A build is given at most ${most} values.`)
+  const values: Record<string, string> = {}
+  for (const [index, value] of given.entries()) {
+    if (typeof value !== "string" || value.includes("\0"))
+      refuse("A value a build is given is text without a NUL.")
+    values[name(index)] = value
+  }
+  return values
 }
 
 /**
  * The client's whole environment (FR-033a): what Docker needs of the
  * runner's (`dockerEnv`), buildx's own folder, buildx's git facts off, the
  * run token, the source policy's path, and each named secret's value under
- * the runner's name for it (FR-037). Nothing else of the runner's
- * environment; never a secret under its own name, never `BUILDKIT_SYNTAX`.
- * A value with a NUL, which no environment can hold, or more than 32
- * values throw, naming no value.
+ * the runner's name for it (FR-037), or for a Railpack build each plain
+ * variable's (RB8). Nothing else of the runner's environment; never a
+ * secret or a variable under its own name, never `BUILDKIT_SYNTAX`. A value
+ * with a NUL, which no environment can hold, more than 32 values, or
+ * secrets and variables together throw, naming no value.
  */
 export function buildEnv(input: EnvInput): Record<string, string> {
   if (!RUN_TOKEN.test(input.run)) refuse("A run token is 32 hex.")
   if (!isAbsolute(input.policy)) refuse("The source policy's path is absolute.")
-  const { secrets = [] } = input
-  if (!Array.isArray(secrets) || secrets.length > LIMITS.buildSecretsPerBuild)
-    refuse("A build reads at most 32 secrets.")
-  const values: Record<string, string> = {}
-  for (const [index, value] of secrets.entries()) {
-    if (typeof value !== "string" || value.includes("\0"))
-      refuse("A build secret's value is text without a NUL.")
-    values[secretVariable(index)] = value
+  const { secrets = [], vars = [] } = input
+  if (secrets.length > 0 && vars.length > 0)
+    refuse(
+      "A Railpack build has variables and no secret; a Dockerfile build no variable."
+    )
+  const values = {
+    ...valuesUnder(secrets, LIMITS.buildSecretsPerBuild, secretVariable),
+    ...valuesUnder(vars, LIMITS.argsPerBuild, varVariable),
   }
   return {
     ...dockerEnv(),

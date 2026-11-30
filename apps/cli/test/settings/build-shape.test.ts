@@ -133,10 +133,10 @@ describe("a built service reads", () => {
 })
 
 describe("the rules, each by its line's id", () => {
-  test("F5: a builder named railpack, which this zekno does not build; exit status 1", () => {
-    expect(buildFault(built({ builder: "railpack" }))).toEqual({
-      id: "F5",
-      service: "web",
+  test("step 2 (T239): a builder named railpack reads, so F5 goes; F5 stays a stop of a zekno of step 1", () => {
+    expect(settings(built({ builder: "railpack" }))).toEqual({
+      version: 1,
+      services: [["web", { build: { builder: "railpack" } }]],
     })
     expect(exitStatusOf("F5")).toBe(1)
   })

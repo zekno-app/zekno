@@ -271,11 +271,13 @@ function notKept(
     : { id: "G43", ...line }
 }
 
-/** The sealed pieces of the deploy's builds, by fingerprint, each once: two builds of one pack share them. */
+/** The sealed pieces of the deploy's builds, by fingerprint, each once: two builds of one pack share them; a Railpack build's plan is one of its own (step 2). */
 function piecesOf(s: Carry): Map<string, SealedPiece> {
   const pieces = new Map<string, SealedPiece>()
-  for (const build of s.c.going.plan.build?.builds ?? [])
+  for (const build of s.c.going.plan.build?.builds ?? []) {
     for (const piece of build.pack.pieces) pieces.set(piece.fingerprint, piece)
+    if (build.plan !== undefined) pieces.set(build.plan.fingerprint, build.plan)
+  }
   return pieces
 }
 
@@ -402,7 +404,10 @@ async function stageNotKept(s: Carry): Promise<void> {
   if (check === undefined) throw new CliError(UNEXPECTED)
   const wanted = signed
     .filter((build) => check[build.key] !== "kept")
-    .flatMap((build) => build.pack.chunks)
+    .flatMap((build) => [
+      ...build.pack.chunks,
+      ...(build.builder.name === "railpack" ? [build.builder.plan.piece] : []),
+    ])
     .filter((fingerprint) => !s.staged.has(fingerprint))
   if (wanted.length > 0) await sendRound(s, wanted)
 }

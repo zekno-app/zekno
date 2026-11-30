@@ -52,6 +52,28 @@ export const BUILD_PROTOCOL = 6
  */
 export const BUILD_SECRETS_PROTOCOL = 6
 
+/**
+ * The first protocol whose runner builds with Railpack (step 2;
+ * contracts/core.md CO7, CO17; contracts/cli.md CL7 step 6): a deploy with
+ * a Railpack build, or a rollback to one, is signed only for such a runner,
+ * F2 below it. It stands for core's `railpack` row.
+ */
+export const RAILPACK_PROTOCOL = 7
+
+/** Whether a deploy or a rollback signs a Railpack build (step 2), for F2. */
+export const signsRailpack = (plan: {
+  readonly build?: {
+    readonly builds: readonly { readonly builder: { readonly name: string } }[]
+  }
+  readonly rollbackBuilds?: readonly {
+    readonly build: { readonly builder: { readonly name: string } }
+  }[]
+}): boolean =>
+  (plan.build?.builds ?? []).some((each) => each.builder.name === "railpack") ||
+  (plan.rollbackBuilds ?? []).some(
+    (each) => each.build.builder.name === "railpack"
+  )
+
 /** The format chosen. `older`: version 1 because the runner, at `version`, is older than the one this zekno carries (C6). */
 export type ChosenFormat =
   { format: 1; older?: { version: string } } | { format: 2 }
@@ -63,6 +85,8 @@ export type ChosenFormat =
  *   one request at a time: F1, thrown as a `BuildStop`; nothing is signed
  *   (specs/016-build-from-source, contracts/cli.md CL7 step 6). A deploy
  *   that builds nothing is not affected.
+ * - A deploy with a Railpack build (`railpack`) for a runner below
+ *   `RAILPACK_PROTOCOL`: F2, thrown as a `BuildStop` (step 2).
  * - A deploy whose build reads a named secret (`secrets`) for a runner below
  *   `BUILD_SECRETS_PROTOCOL`: F3, thrown as a `BuildStop` (step 1b).
  * - A deploy with a route or a health check (`routed`) for a runner that
@@ -84,6 +108,7 @@ export function chooseFormat(input: {
   routed?: boolean
   builds?: boolean
   secrets?: boolean
+  railpack?: boolean
 }): ChosenFormat {
   const { runner } = input
   const oneShot = input.mode === "one-shot" || runner === undefined
@@ -94,6 +119,16 @@ export function chooseFormat(input: {
       id: "F1",
       server: input.server,
       version: oneShot ? undefined : runner.version,
+    })
+  if (
+    input.railpack === true &&
+    !oneShot &&
+    runner.protocol < RAILPACK_PROTOCOL
+  )
+    throw new BuildStop({
+      id: "F2",
+      server: input.server,
+      version: runner.version,
     })
   if (
     input.secrets === true &&

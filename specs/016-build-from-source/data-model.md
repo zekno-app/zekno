@@ -121,9 +121,9 @@ One entry per distinct key, at most 8 per deploy, sorted by key. A relay may rea
 | Builder | Which | Never given |
 |---|---|---|
 | Dockerfile | those whose names the Dockerfile declares with `ARG` anywhere, in any stage and before the first `FROM`, read as Docker reads it | names zekno reserves (`PATH`, `HOME`, `TMPDIR`, `XDG_RUNTIME_DIR`, `GODEBUG`, `DOCKER_*`, `COMPOSE_*`, `BUILDKIT_*`, `BUILDX_*`, `LD_*`, `DYLD_*`, `SSL_CERT_*`, `*_PROXY`), names the builder reads as its own (`SOURCE_DATE_EPOCH`, `TARGETPLATFORM`, `TARGETOS`, `TARGETARCH`, `TARGETVARIANT`, `BUILDPLATFORM`, `BUILDOS`, `BUILDARCH`, `BUILDVARIANT`), and names of the app's secrets |
-| Railpack (step 2) | every plain variable of the service but those never given | as above, plus the credential names of FR-037b |
+| Railpack (step 2) | every plain variable of the service but those never given | as above, plus the credential names of FR-037b, and every name starting `RAILPACK_` or `MISE_` in any case, which Railpack and mise read as instructions (pick 3 of 2026-12-01, research/step2-decisions.md) |
 
-`PORT` set by zekno is a plain variable like any other. A name never given is named in the summary, and the deploy goes on. Over 32, or past a value's bound, is refused before signing.
+`PORT` set by zekno is a plain variable like any other. A name never given is named in the summary, and the deploy goes on, but for a `RAILPACK_` or `MISE_` name in a Railpack build, which stops the deploy before signing (pick 3). Over 32, or past a value's bound, is refused before signing. A Railpack build's variables reach `railpack prepare` as `--env NAME=value`, so its plan names them, and the build as build secrets under `ZEKNO_BUILD_VAR_<i>`, with `secrets-hash` made from their values (checks R7 and R8, 2026-12-01; contracts/cli.md CL10, runner.md RB8).
 
 ### Build secrets (step 1b; FR-037 to FR-037h)
 
@@ -139,13 +139,15 @@ One entry per distinct key, at most 8 per deploy, sorted by key. A relay may rea
 
 | Thing | Rule |
 |---|---|
-| The pin | `apps/cli/src/railpack/railpack-release.json`: the version; for `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64` the archive's name, size and SHA-256, and the SHA-256 of the `railpack` program inside; the download hosts; the frontend by digest; each plan image's tag and digest; any program `railpack prepare` downloads (R16). Established by M3 (item 1), each checksum and digest fetched on two networks and compared, read by a strict schema, never from the download |
-| The kept copy | `~/.zekno/tools/railpack/<version>/<system>/railpack`, mode 700, hashed again before each use |
-| A run | on a copy of the packed files in the run's own `~/.zekno/tmp/<random>/railpack/`, with a `HOME`, `XDG_*` and `TMPDIR` of its own there, deleted after |
-| The plan | made by `railpack prepare` on that copy; read by a strict schema of the pinned version's format, a key it does not know refused (CO15); each image tag rewritten to its pinned digest; written in one form (sorted keys, no spaces); at most 256 KiB |
+| The pin | `apps/cli/src/railpack/railpack-release.json`: the version; for `darwin-arm64`, `darwin-x64`, `linux-arm64`, `linux-x64` the archive's name, size and SHA-256, and the SHA-256 of the `railpack` program inside; the download hosts; the frontend by digest; each plan image's tag and digest; and `downloads.mise`, the program `railpack prepare` downloads (R16): its version (2026.11.12 for Railpack 0.44.0) and, for the same four systems, its archive's name, size and SHA-256, the entry `mise/bin/mise` and that program's SHA-256 and size (pick 1; contracts/cli.md CL10 gives the shape). Established by M3 (item 1), each checksum and digest fetched on two networks and compared, read by a strict schema, never from the download |
+| The kept copies | `~/.zekno/tools/railpack/<version>/<system>/railpack`, and beside it `mise-<mise version>`, each mode 700, hashed again before each use |
+| mise's folder | `/tmp/railpack/mise`, fixed by Railpack whatever `HOME` it is given. Before each run zekno makes sure it and `/tmp/railpack` are folders of the user's own, not links, mode 700 (else it stops before running anything), clears every entry but `mise-<mise version>`, and places the checked mise there; after the run it checks that file's hash again and clears the folder again, so no run reads what another left (pick 1) |
+| The lock | `~/.zekno/railpack.lock`, `<pid>:<token>`, held by one zekno while it uses mise's folder; a second waits (pick 1) |
+| A run | on a copy of the packed files in the run's own `~/.zekno/tmp/<random>/railpack/`, with a `HOME`, `XDG_*` and `TMPDIR` of its own there, deleted after; given the build's plain variables as `--env NAME=value` |
+| The plan | made by `railpack prepare` on that copy; read by a strict schema of the pinned version's format, a key it does not know refused (CO15); each image tag in its four image fields (`steps[i].inputs[j].image`, `steps[i].commands[j].image`, `deploy.base.image`, `deploy.inputs[j].image`; R5, pick 4) rewritten to its pinned digest; written in one form (sorted keys, no spaces); at most 256 KiB |
 | Signed | `version`, `frontend`, `images` (1 to 8, sorted, unique, by digest), and the plan's fingerprint `hash("zekno/v1/plan", plan bytes)`, size and sealed piece |
 | Travels | as its own sealed piece, compressed and sealed like a code piece, at most one per build |
-| On the server | checked before the number (fingerprint, images by digest); written to the work folder's `plan/plan.json`, outside the code folder |
+| On the server | checked before the number (fingerprint, images by digest); built only where Docker uses the containerd image store, else refused `no_containerd_store` before the number (pick 7: on overlay2 every Railpack build failed in the checks of 2026-12-01); written to the work folder's `plan/plan.json`, outside the code folder |
 | Kept on this machine | the last plan of each service in `~/.zekno/plans/<server id>/<app>.json`, to say why it changed |
 
 ### The summary (FR-017, FR-072 to FR-072c)

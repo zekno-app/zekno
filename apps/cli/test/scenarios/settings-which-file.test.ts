@@ -142,7 +142,12 @@ describe("A: a sub-folder under a linked root", () => {
     const empty = join(sub, "empty")
     mkdirSync(empty)
     m.deps.cwd = empty
-    const asking = answering(m, [{ type: SUB }, { type: "web" }])
+    // Step 2 (I29): no to the first Railpack question goes on to the image.
+    const asking = answering(m, [
+      { yes: false },
+      { type: SUB },
+      { type: "web" },
+    ])
     m.err.length = 0
     expect(await m.zekno("settings", "init")).toBe(0)
     expect(asking.unanswered()).toBe(0)
@@ -224,7 +229,8 @@ describe("C: a link naming deploy/zekno.app.json, with a zekno.app.json in the f
     const { m, ownFile } = await linkedElsewhere()
     // The folder's own file is not there yet.
     Bun.spawnSync(["rm", ownFile])
-    answering(m, [{ type: VISIBLE }, { type: "web" }])
+    // Step 2 (I29): no to the first Railpack question goes on to the image.
+    answering(m, [{ yes: false }, { type: VISIBLE }, { type: "web" }])
     m.err.length = 0
     expect(await m.zekno("settings", "init")).toBe(0)
     expect(m.err).toEqual([SH3("deploy/zekno.app.json")])

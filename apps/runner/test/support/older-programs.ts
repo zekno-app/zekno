@@ -27,6 +27,12 @@ export const DEPLOY_V2 = "92788251a92a8b89c9b631dfb39f11ce3d3d0b81"
  * routes and domains, and no build.
  */
 export const RELEASED = "runner-v0.1.1"
+/**
+ * Runner 0.1.2-dev.1, the runner of steps 1 and 1b of specs/016-build-from-
+ * source (T199, T234): protocol 6, Dockerfile builds with and without named
+ * secrets, and no Railpack build.
+ */
+export const STEP_ONE = "runner-v0.1.2-dev.1"
 
 const ROOT = join(import.meta.dir, "../../../..")
 /** What is taken from git: the core library and the two programs. */

@@ -15,11 +15,12 @@
  * - this runner, of step 1b, stages the same deploy's piece.
  *
  * Step 1b ships with step 1, in runner 0.1.2-dev.1 and protocol 6, so the
- * runner of step 1 was never released: both answer `version` alike, and
- * the only released runner without builds is 0.1.1, which refuses every
- * build as `malformed` (pairing-builds.test.ts). Were step 1b to wait for
- * 0.1.2-dev.2, the runner of step 1 would be the tag `runner-v0.1.2-dev.1`,
- * named in `older-programs.ts` (T199's second part, not built).
+ * runner of step 1 was never released: it answers `version` with
+ * protocol 6, this runner of step 2 with protocol 7 (CO17), and the only
+ * released runner without builds is 0.1.1, which refuses every build as
+ * `malformed` (pairing-builds.test.ts). The runner of step 1 as released is
+ * the tag `runner-v0.1.2-dev.1` (`STEP_ONE` in `older-programs.ts`, T234),
+ * which pairing-builds.test.ts hands a Railpack build.
  */
 import { describe, expect, test } from "bun:test"
 import {
@@ -165,11 +166,12 @@ describe("the runner of step 1 handed a build that reads a secret (RB18, CO18)",
       expect(CARRIED_OUT.build_secrets).toEqual({ refused: false })
 
       const w = await serverBy(STEP_ONE_RUNNER)
-      // Both runners answer the same version: step 1b adds no number (CO17).
+      // Step 1b added no number (CO17): the runner of step 1 speaks 6; this one, of step 2, 7.
+      const version = (await ask(THIS_RUNNER, w, { command: "version" })).result
       expect(
         (await ask(STEP_ONE_RUNNER, w, { command: "version" })).result
-      ).toEqual((await ask(THIS_RUNNER, w, { command: "version" })).result)
-      expect(RUNNER_PROTOCOL).toBe(6)
+      ).toEqual({ ...version, protocol: 6 })
+      expect(RUNNER_PROTOCOL).toBe(7)
 
       const { built, pieces } = await readingGreeting(w)
       const before = leftAsItWas(w)

@@ -11,7 +11,9 @@
  * committed pin (`src/railpack/railpack-release.json`, read by the strict
  * reader of `src/railpack/release.ts`) before it is opened, and the program's
  * own SHA-256 after: a downloaded file is data until both match. Nothing in
- * the folder is run; the caller writes the bytes where it runs them.
+ * the folder is run; the caller writes the bytes where it runs them. The
+ * folder also holds mise's four archives, which keptMise takes the same way
+ * (research/step2-decisions.md, pick 1).
  */
 import { closeSync, fstatSync, openSync, readSync } from "node:fs"
 import { join } from "node:path"
@@ -21,7 +23,7 @@ import {
   type RailpackRelease,
   type RailpackSystem,
 } from "../../../src/railpack/release"
-import { railpackProgram } from "./archive"
+import { miseProgram, railpackProgram } from "./archive"
 
 /** The variable that names the folder of kept archives. */
 export const ARCHIVES_VARIABLE = "ZEKNO_RAILPACK_ARCHIVES"
@@ -111,10 +113,24 @@ export async function keptProgram(
   pin: RailpackRelease = committedPin()
 ): Promise<KeptProgram> {
   const file = pin.files[system]
-  const path = join(folder, file.name)
+  const archive = keptArchive(folder, file)
+  const bytes = await railpackProgram(file.name, archive, UNPACKED_LIMIT)
+  const hash = sha256(bytes)
+  if (hash !== file.program)
+    throw new Error(
+      `the railpack program in ${file.name} has SHA-256 ${hash}; the pin says ${file.program}`
+    )
+  return { system, archive: file.name, bytes, sha256: hash }
+}
+
+/** The archive `file` names in `folder`, read to the pin's size and checked against its SHA-256 before anything opens it. */
+function keptArchive(
+  folder: string,
+  file: { name: string; size: number; sha256: string }
+): Uint8Array {
   let archive: Uint8Array
   try {
-    archive = readBounded(path, file.size)
+    archive = readBounded(join(folder, file.name), file.size)
   } catch (error) {
     throw new Error(
       `the kept archive ${file.name} cannot be read in ${folder} (${ARCHIVES_VARIABLE}): ${(error as Error).message}`,
@@ -125,11 +141,35 @@ export async function keptProgram(
     throw new Error(
       `the kept archive ${file.name} is not the pinned one: ${archive.length} bytes, SHA-256 ${sha256(archive)}; the pin says ${file.size} bytes, ${file.sha256}`
     )
-  const bytes = await railpackProgram(file.name, archive, UNPACKED_LIMIT)
+  return archive
+}
+
+export type KeptMise = KeptProgram & {
+  /** mise's version, the `<version>` of the name Railpack looks for, `mise-<version>`. */
+  readonly version: string
+}
+
+/**
+ * The mise program of `system` from the kept mise archive in `folder`
+ * (research/step2-decisions.md, pick 1), checked against `pin` as
+ * keptProgram checks Railpack's: the archive before it is opened, then
+ * `mise/bin/mise`, there once and a file, by its SHA-256 and size. A check
+ * that places it where Railpack looks writes the bytes itself; nothing here
+ * is run.
+ */
+export async function keptMise(
+  folder: string,
+  system: RailpackSystem,
+  pin: RailpackRelease = committedPin()
+): Promise<KeptMise> {
+  const { version, files } = pin.downloads.mise
+  const file = files[system]
+  const archive = keptArchive(folder, file)
+  const { bytes } = await miseProgram(file.name, archive, UNPACKED_LIMIT)
   const hash = sha256(bytes)
-  if (hash !== file.program)
+  if (hash !== file.program || bytes.length !== file.programSize)
     throw new Error(
-      `the railpack program in ${file.name} has SHA-256 ${hash}; the pin says ${file.program}`
+      `the mise program in ${file.name} has SHA-256 ${hash} and ${bytes.length} bytes; the pin says ${file.program} and ${file.programSize} bytes`
     )
-  return { system, archive: file.name, bytes, sha256: hash }
+  return { system, archive: file.name, version, bytes, sha256: hash }
 }

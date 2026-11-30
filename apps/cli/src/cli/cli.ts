@@ -20,6 +20,7 @@ import {
 import { serverAdd, serverList, serverUpdate } from "../commands/server"
 import {
   settingsCompose,
+  settingsPlan,
   settingsInit,
   settingsSet,
   settingsShow,
@@ -324,6 +325,10 @@ export async function run(argv: string[], given: Deps): Promise<number> {
         return 0
       case "settings init":
         return await settingsInit(deps)
+      case "settings plan":
+        // Railpack's plan, as a deploy from here signs it; it fetches and runs Railpack, never a server (specs/016-build-from-source, T241).
+        await settingsPlan(deps)
+        return 0
       case "domain":
         // The folder's app and server come from its zekno.json, the only place it takes them from (specs/015-domains-https, CL4).
         return await domainList(deps, await project(["app", "server"]), {

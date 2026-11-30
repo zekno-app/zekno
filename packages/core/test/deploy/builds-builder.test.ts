@@ -199,6 +199,27 @@ describe("CO1: the Railpack builder", () => {
         withBuilds([railpackBuild({ args: [{ name, value: "x" }] })])
       ).toBe("malformed")
   })
+
+  test("a RAILPACK_ or MISE_ name is never a Railpack build's argument, and a Dockerfile build's may be one (CO6, pick 3)", () => {
+    for (const name of ["RAILPACK_X", "railpack_x", "MISE_ENV", "Mise_x"]) {
+      const args = [{ name, value: "x" }]
+      expect([name, withBuilds([keyed({ ...railpackBuild(), args })])]).toEqual(
+        [name, "malformed"]
+      )
+      expect([name, withBuilds([keyed({ ...build(), args })])]).toEqual([
+        name,
+        DOCKERFILE_PASSES,
+      ])
+    }
+    // A name near them is a Railpack build's argument like any other.
+    for (const name of ["RAILPACK", "MISE", "MY_RAILPACK_X"])
+      expect([
+        name,
+        withBuilds([
+          keyed({ ...railpackBuild(), args: [{ name, value: "x" }] }),
+        ]),
+      ]).toEqual([name, RAILPACK_PASSES])
+  })
 })
 
 describe("CO1: one builder, by its name", () => {

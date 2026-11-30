@@ -28,6 +28,12 @@
  * refused: the limit holds while the runner lives (RB10), and a client whose
  * runner died is stopped by the next request that reads the state (RB15).
  *
+ * A Railpack build (step 2, RB8): after K17 only, its code and plan are
+ * written into the work folder (`pack/unpack.ts`), beside the source
+ * policy; the client gets RB8's list (`railpackArgs`), the context the code
+ * folder, each plain variable's value only in its environment under the
+ * runner's name, and no standard input.
+ *
  * The handle goes to the watch (`watch.ts`, RB10): the process, when it
  * started, its work folder, when it must end, its exit status, and how to
  * signal and stop it, so that under `timeout` nothing of the build is left.
@@ -48,13 +54,16 @@ import { join } from "node:path"
 import { stopChild } from "../docker/inspect"
 import { unpackedDir, workFolder } from "../home/home"
 import { streamPack, type Streamed } from "../pack/stream"
+import { unpackBuild } from "../pack/unpack"
 import {
   buildEnv,
   clientCommand,
   dockerfileArgs,
   KILL_AFTER_SECONDS,
+  railpackArgs,
   secretValues,
   timeoutProgram,
+  varValues,
 } from "./args"
 import type { DockerFacts } from "./facts"
 import { newHider } from "./hide"
@@ -69,7 +78,7 @@ export type ClientInput = {
   /** The deploy as `verifyDeployV2` gave it: its pieces open only for it. */
   readonly verified: VerifiedDeployV2
   readonly serverSecretKey: ServerSecretKey
-  /** The signed build: a Dockerfile build not kept. */
+  /** The signed build not kept: a Dockerfile build, or from step 2 a Railpack build. */
   readonly build: Build
   /** The state's `building` K17 wrote: the deploy's number, its limit from `since`, and the run token. */
   readonly building: Pick<Building, "sequence" | "since" | "limit" | "run">
@@ -107,8 +116,8 @@ export type ClientEnded = {
 
 /** A build's client, as the watch needs it (RB10). */
 export type Client = {
-  /** The process started: `/usr/bin/timeout` on a server that has it, else `docker`. */
-  readonly child: Bun.Subprocess<"pipe", "pipe", "pipe">
+  /** The process started: `/usr/bin/timeout` on a server that has it, else `docker`; a Railpack build's has no standard input. */
+  readonly child: Bun.Subprocess<"pipe" | "ignore", "pipe", "pipe">
   /** When it started, in milliseconds since 1970; each file's time is its whole seconds. */
   readonly startedAt: number
   /** The build's own work folder: it holds the source policy and receives `meta.json`. */
@@ -220,13 +229,13 @@ async function stopClient(
   if (!stopped) signalClient(child, true, "SIGKILL")
 }
 
-/** Writes `bytes` to the client's standard input and waits until they left; false once the client is gone. */
+/** Writes `bytes` to the client's standard input `sink` and waits until they left; false once the client is gone. */
 async function put(
-  child: Bun.Subprocess<"pipe", "pipe", "pipe">,
+  child: Bun.Subprocess,
+  sink: Bun.FileSink,
   bytes: Uint8Array
 ): Promise<boolean> {
   if (child.exitCode !== null || child.signalCode !== null) return false
-  const sink = child.stdin
   try {
     const written: unknown = sink.write(bytes)
     if (written instanceof Promise) written.catch(() => undefined)
@@ -245,12 +254,13 @@ async function put(
   }
 }
 
-/** Closes the client's standard input once the whole pack is written, so it knows the pack ended. */
+/** Closes the client's standard input `sink` once the whole pack is written, so it knows the pack ended. */
 async function closeInput(
-  child: Bun.Subprocess<"pipe", "pipe", "pipe">
+  child: Bun.Subprocess,
+  sink: Bun.FileSink
 ): Promise<void> {
   try {
-    const ended: unknown = child.stdin.end()
+    const ended: unknown = sink.end()
     if (ended instanceof Promise)
       await Promise.race([ended.catch(() => undefined), child.exited])
   } catch {
@@ -325,22 +335,10 @@ async function drain(reader: { read(): Promise<{ done: boolean }> }) {
   }
 }
 
-/**
- * Starts the client of one Dockerfile build, after K17 (above), and gives
- * its handle at once; the pack is streamed to it from then on. Throws, with
- * nothing started, for a build `args.ts` refuses, and when the client cannot
- * be started; the work folder is then left for B2's cleaning.
- */
-export function startClient(
-  input: ClientInput,
-  options: ClientOptions = {}
-): Client {
-  const { dir, app, build, building, facts } = input
-  const now = options.now ?? Date.now
-  clearUnpacked()
-  const work = workFolder()
-  const policy = writeSourcePolicy(work)
-  const args = dockerfileArgs({
+/** The list, and the values its environment carries, of `input.build` in the work folder `work` (RB7, RB8). */
+function commandOf(input: ClientInput, work: string) {
+  const { app, build, building, facts } = input
+  const list = {
     app,
     build,
     sequence: building.sequence,
@@ -348,9 +346,50 @@ export function startClient(
     policyReset: facts.policy,
     work,
     listed: input.verified.deploy.secrets,
+  }
+  if (build.builder.name === "dockerfile")
+    return {
+      args: dockerfileArgs(list),
+      secrets: secretValues(build, input.secrets),
+      vars: [],
+    }
+  // Step 2, after K17 only: the code and the plan written out, each piece checked again (unpack.ts).
+  unpackBuild(
+    work,
+    input.dir,
+    app,
+    input.verified,
+    build,
+    input.serverSecretKey
+  )
+  return { args: railpackArgs(list), secrets: [], vars: varValues(build) }
+}
+
+/**
+ * Starts the client of one build, after K17 (above), and gives its handle
+ * at once: a Dockerfile build's pack is streamed to it from then on; a
+ * Railpack build's code and plan are written before it starts, and it gets
+ * no standard input. Throws, with nothing started, for a build `args.ts`
+ * refuses, one `unpack.ts` cannot write, and when the client cannot be
+ * started; the work folder is then left for B2's cleaning.
+ */
+export function startClient(
+  input: ClientInput,
+  options: ClientOptions = {}
+): Client {
+  const { dir, app, build, building } = input
+  const now = options.now ?? Date.now
+  clearUnpacked()
+  const work = workFolder()
+  const policy = writeSourcePolicy(work)
+  const { args, secrets: values, vars } = commandOf(input, work)
+  const env = buildEnv({
+    dir,
+    run: building.run,
+    policy,
+    secrets: values,
+    vars,
   })
-  const values = secretValues(build, input.secrets)
-  const env = buildEnv({ dir, run: building.run, policy, secrets: values })
   // In memory only: each value is replaced in what is read of the output (S2-2 (a)).
   const hider = newHider(build.secrets.map((name, at) => [name, values[at]!]))
   const program =
@@ -363,7 +402,7 @@ export function startClient(
   const child = Bun.spawn(clientCommand(args, { timeout: program, seconds }), {
     cwd: work,
     env,
-    stdin: "pipe",
+    stdin: build.builder.name === "dockerfile" ? "pipe" : "ignore",
     stdout: "pipe",
     stderr: "pipe",
   })
@@ -383,28 +422,32 @@ export function startClient(
     input.onLine,
     hider
   )
-  const feeding = streamPack(
-    {
-      dir,
-      app,
-      verified: input.verified,
-      build,
-      serverSecretKey: input.serverSecretKey,
-      time: Math.floor(startedAt / 1000),
-    },
-    (bytes) => put(child, bytes)
-  ).then(
-    async (fed) => {
-      if (fed === "all") await closeInput(child)
-      // Before any byte of the piece that no longer matches reaches it.
-      if (fed === "mismatch") await stop()
-      return fed
-    },
-    async (error: unknown) => {
-      await stop()
-      throw error
-    }
-  )
+  const sink = child.stdin
+  // A Railpack build's client reads its code from the folder: nothing is fed.
+  const feeding: Promise<Streamed> =
+    sink === undefined
+      ? Promise.resolve("all")
+      : streamPack(
+          {
+            dir,
+            app,
+            verified: input.verified,
+            build,
+            serverSecretKey: input.serverSecretKey,
+            time: Math.floor(startedAt / 1000),
+          },
+          (bytes) => put(child, sink, bytes)
+        ).then(feed, failed)
+  async function feed(fed: Streamed): Promise<Streamed> {
+    if (fed === "all") await closeInput(child, sink!)
+    // Before any byte of the piece that no longer matches reaches it.
+    if (fed === "mismatch") await stop()
+    return fed
+  }
+  async function failed(error: unknown): Promise<never> {
+    await stop()
+    throw error
+  }
   const ended = (async (): Promise<ClientEnded> => {
     try {
       const fed = await feeding

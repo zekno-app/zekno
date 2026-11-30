@@ -16,8 +16,13 @@ import type { BuildFault, BuildSettingName } from "./build-faults"
  * "The settings' Build section"; CL1). Absent: not set, so the default.
  */
 export type BuildSettings = {
-  /** `dockerfile` in step 1; a file naming `railpack` is F5 (FR-008). */
-  builder: "dockerfile"
+  /**
+   * `dockerfile`, or from step 2 `railpack` (FR-008; F5 goes). A Railpack
+   * build reads no Dockerfile, stage, secret or `network: none`: the file
+   * may still hold them, and a deploy stops (I36, H15), as `set` refuses
+   * them (G49, G21, H16; contracts/cli.md CL1, CL10).
+   */
+  builder: "dockerfile" | "railpack"
   /** Relative to the folder sent; `Dockerfile` when left out. */
   dockerfile?: string
   /** The stage built; the last one when left out. */

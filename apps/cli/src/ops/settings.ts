@@ -79,6 +79,8 @@ import {
 import { createSettings, writeSettings } from "../settings/write"
 import type { LineOf } from "../shared/build-lines"
 import { lastDeployedSettings } from "../shared/views"
+import type { PlanSay } from "../railpack/prepare"
+import { railpackPlans } from "./settings-plan"
 import { builtCompose } from "./settings-build"
 
 /**
@@ -428,6 +430,23 @@ export function createFromAnswers(
  * each built service, said on standard error. Asynchronous, since it packs
  * the folder and may open the team to read this machine's history.
  */
+/**
+ * `zekno settings plan` (specs/016-build-from-source, step 2; T241): Railpack's
+ * plan of each Railpack build of this folder's settings, as a deploy from here
+ * signs it (`ops/settings-plan.ts`); G24 with none.
+ */
+export async function planForFolder(
+  deps: Pick<
+    OpDeps,
+    "cwd" | "home" | "keyStore" | "team" | "fetch" | "railpack"
+  >,
+  say?: PlanSay
+): Promise<Uint8Array[]> {
+  const { place, read } = readPlaced(deps)
+  const link = place.source.kind === "project" ? place.source.link : undefined
+  return railpackPlans(deps, read, link, say)
+}
+
 export async function composeForFolder(
   deps: Pick<OpDeps, "cwd" | "home" | "keyStore" | "team">
 ): Promise<{ text: string; note?: string; lines: LineOf<"G22">[] }> {

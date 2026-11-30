@@ -177,7 +177,7 @@ describe("dockerfileArgs (RB7)", () => {
     for (const each of bad) expect(() => dockerfileArgs(each)).toThrow()
   })
 
-  test("a Railpack build is step 2's: it throws (a build with secrets is args-secrets.test.ts's)", () => {
+  test("a Railpack build has a list of its own (args-railpack.test.ts): this one throws for it (a build with secrets is args-secrets.test.ts's)", () => {
     const railpack = {
       ...input({}),
       build: {

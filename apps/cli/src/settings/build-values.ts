@@ -8,7 +8,10 @@
  * change concerns a build.
  *
  * A value refused is exit status 2: G20 in its form, H11 and H14 for build
- * secrets (step 1b, T200), or an id of its own (build-faults.ts), said by
+ * secrets (step 1b, T200), and on a Railpack build (step 2, T239) G21 for
+ * no network, G49 for a Dockerfile or a stage, H16 for a build secret and
+ * I38 for a plain variable named `RAILPACK_…` or `MISE_…` (pick 3); or an
+ * id of its own (build-faults.ts), said by
  * its row since the approval of 2026-11-30 (C39 to C42, H22, H23 in
  * build-fault-words.ts; T156). Whether a build secret is a secret of the app
  * is the deploy's to check (H12, H13).
@@ -18,13 +21,14 @@
  */
 import { isCredentialName } from "@workspace/core"
 
+import { builtFrom, railpackLine } from "./build-railpack"
+
 import { sanitize } from "../server/sanitize"
 import { lineText, type LineOf } from "../shared/build-lines"
 import { ownRefusedText, readBackText } from "./build-fault-words"
 import type { BuildSettingName, OwnRefusedLine } from "./build-faults"
 import { rootReach } from "./build-reach"
 import {
-  DEFAULT_DOCKERFILE,
   isBuildSecretName,
   isDockerfilePath,
   isIncludePath,
@@ -58,8 +62,11 @@ import { CS16, CS17, CS8 } from "./words"
 export type BuildPath = { service: string; key: BuildSettingName }
 
 /** The line a refused change says, for the Build section. */
-export type RefusedLine =
-  LineOf<"G16" | "G17" | "G20" | "H11" | "H14"> | OwnRefusedLine
+export type RefusedLine = LineOf<RowId> | OwnRefusedLine
+
+/** The rows of design/lines.md among the refused lines, which build-lines.ts says. */
+type RowId =
+  "G16" | "G17" | "G20" | "H11" | "H14" | "G21" | "G49" | "H16" | "I38"
 
 /** A change refused or with nothing to write: its text, its exit status, and for the Build section the line said. */
 export type Refusal = {
@@ -81,16 +88,19 @@ export const buildSettingWords = (
 }
 
 /** The rows of design/lines.md among the refused lines that build-lines.ts says; the others are ids of their own (build-faults.ts). */
-const ROWS = new Set<RefusedLine["id"]>(["G16", "G17", "G20", "H11", "H14"])
+const ROWS = new Set<RefusedLine["id"]>([
+  ...["G16", "G17", "G20", "H11", "H14"],
+  ...["G21", "G49", "H16", "I38"],
+] as const)
 
 /** What a refused line says: a row's words, by `lineText`, or by build-fault-words.ts for an id of its own (C39 to C42, H22, H23; T156). */
 const refusedText = (line: RefusedLine): string =>
   ROWS.has(line.id)
-    ? lineText(line as LineOf<"G16" | "G17" | "G20" | "H11" | "H14">)
+    ? lineText(line as LineOf<RowId>)
     : ownRefusedText(line as OwnRefusedLine)
 
 /** A refusal saying `line`, exit status 2. */
-const refuse = (line: RefusedLine): Refusal => ({
+export const refuse = (line: RefusedLine): Refusal => ({
   refused: refusedText(line),
   status: 2,
   line,
@@ -351,24 +361,31 @@ export function buildChange(
     )
   }
   if (path.key === "builder") {
-    if (value === "railpack") return g20("railpack")
-    if (value !== "dockerfile") return g20("builder")
-    if (service.build !== undefined)
+    if (value !== "dockerfile" && value !== "railpack") return g20("builder")
+    if (service.build?.builder === value)
       return { refused: CS8(svc, label, now), status: 0 }
+    // Step 2: the builder changes, and the rest of the section stays; what Railpack cannot take stops its deploy (I36).
+    if (service.build !== undefined)
+      return done(
+        { ...service, build: { ...service.build, builder: value } },
+        value
+      )
     // G12: the image goes, in the same change (FR-011).
     const next: ServiceSettings = {
       ...without(service, ["image"]),
-      build: { builder: "dockerfile" },
+      build: { builder: value },
     }
     return done(next, value, {
       id: "G12",
       service: svc,
       image: sanitize(service.image ?? ""),
-      dockerfile: DEFAULT_DOCKERFILE,
+      dockerfile: builtFrom({ builder: value }),
     })
   }
   if (service.build === undefined)
     return refuse({ id: "needs_build", service: svc, setting: path.key })
+  const railpack = railpackLine(svc, service.build, path.key, value)
+  if (railpack !== undefined) return refuse(railpack)
   let typed: string | number | readonly string[]
   if (path.key === "include" || path.key === "build-secrets") {
     const read =
@@ -414,7 +431,7 @@ export function imageChange(
   const line: LineOf<"G13"> = {
     id: "G13",
     service: svc,
-    dockerfile: sanitize(service.build.dockerfile ?? DEFAULT_DOCKERFILE),
+    dockerfile: builtFrom(service.build),
     image: sanitize(value),
   }
   const next = {

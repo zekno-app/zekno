@@ -22,6 +22,7 @@ import { pin, type PinDeps } from "./pin"
 import {
   archiveOf,
   checksumsOf,
+  MISE_OF_STAND_IN,
   NAMES,
   newWorld,
   PLAN,
@@ -54,6 +55,7 @@ async function stopped(extra: Partial<PinDeps> = {}, argv = [VERSION]) {
   const status = await pin(argv, {
     fetch: server.fetch,
     plans: () => [{ file: "node-railpack/plan.macos.json", text: PLAN }],
+    miseVersions: MISE_OF_STAND_IN,
     out: (text) => out.push(text),
     err: (text) => err.push(text),
     ...extra,
@@ -270,6 +272,8 @@ describe("nothing written outside --keep, nothing run (T214)", () => {
       "archive.ts",
       "registry.ts",
       "plans.ts",
+      "mise.ts",
+      "tar-entries.ts",
     ]) {
       const source = readFileSync(join(import.meta.dir, file), "utf8")
       for (const word of [

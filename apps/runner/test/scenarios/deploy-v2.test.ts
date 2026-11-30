@@ -193,9 +193,11 @@ describe("Docker Compose's working folder", () => {
 /*
  * Routes and the health check are carried out since feature 015 (specs/
  * 015-domains-https, contracts/core.md, "Carried out"; their scenarios are in
- * routes*.test.ts and health.test.ts). At step 1 of feature 016 (specs/
- * 016-build-from-source, contracts/core.md CO7), a Railpack build, a build
- * with secrets and the pre-deploy command are still refused.
+ * routes*.test.ts and health.test.ts). At step 2 of feature 016 (specs/
+ * 016-build-from-source, contracts/core.md CO7's step 2 column), a Railpack
+ * build is carried out (build-railpack.test.ts), and a Railpack build with
+ * secrets, a fresh one, one with no network and the pre-deploy command are
+ * still refused.
  */
 describe("what this runner does not carry out yet (FR-036, FR-083, SC-003)", () => {
   const route = { domain: "demo.example.com", service: "web", port: 3000 }
@@ -221,13 +223,17 @@ describe("what this runner does not carry out yet (FR-036, FR-083, SC-003)", () 
   }
   // Since step 1b a Dockerfile build that reads a secret is carried out; a Railpack build with secrets is not (FR-037h).
   const withSecrets: BuildRecipeInput = { ...railpack, secrets: ["GREETING"] }
+  // Against 1 the deploy is number 2: a Railpack build fresh at it, or with no network (point 18), stays refused.
+  const fresh: BuildRecipeInput = { ...railpack, fresh: 2 }
+  const noNetwork: BuildRecipeInput = { ...railpack, network: "none" }
   const predeploy = { service: "web", command: ["bin/migrate"], timeout: 600 }
 
-  test("a deploy with a Railpack build, a Railpack build with secrets or a pre-deploy command, each alone, is unsupported_version: no number used, Docker not called", async () => {
+  test("a deploy with a Railpack build with secrets, a fresh one, one with no network or a pre-deploy command, each alone, is unsupported_version: no number used, Docker not called", async () => {
     const w = await ready()
     for (const change of [
-      { builds: [railpack] },
       { builds: [withSecrets] },
+      { builds: [fresh] },
+      { builds: [noNetwork] },
       { later: { predeploy } },
     ])
       await refused(

@@ -11,9 +11,10 @@
  * table gives them (contracts/cli.md CL11, CL1).
  *
  * Step 1b's rows are here since T200 to T202 (part H, B19, C31, F3, F4b,
- * R12b, G45, G46), and say their words since T203 and T204. Left out, each
- * to be added beside its part by the task that needs it: rows of step 2
- * (part I, F2, G21, G23, G24, G31, G40, H15, H16); rows removed on
+ * R12b, G45, G46), and say their words since T203 and T204. Step 2's are
+ * build-lines-step2.ts's (T239 to T241), Railpack's own run railpack/lines.ts's.
+ * Left out, each to be added beside its part by the task that needs it: rows
+ * of step 2 drawn by the screens (G23, G31, G40, G50); rows removed on
  * 2026-11-27 (C30, E14, R15); rows kept as today's lines, said where today's
  * code says them (H6 is B25's); H1, the change line of `build-secrets`,
  * drawn as every change line is; and a line's plain form, which is the same
@@ -29,6 +30,7 @@ import type {
 } from "@workspace/core"
 
 import { CliError, WrongInput } from "../cli/errors"
+import type { StepTwoLineValues } from "./build-lines-step2"
 import { sentenceOf } from "./build-text"
 
 /** A line with no value: its sentence is fixed. */
@@ -37,8 +39,10 @@ type Fixed = Record<never, never>
 /** A top-level folder of the folder sent, with the bytes it holds (B4, B12, C1). */
 export type FolderBytes = { folder: string; bytes: number }
 
-/** Services built from one recipe, which share one build (B9, B28, D12). */
-export type BuildGroup = { services: string[]; dockerfile: string }
+/** Services built from one recipe, which share one build (B9, B28, D12); step 2's by Railpack at its version. */
+export type BuildGroup =
+  | { services: string[]; dockerfile: string }
+  | { services: string[]; railpack: string }
 
 /** Why a path was left out of the pack (B5; contracts/cli.md CL2, "Entries"). */
 export type LeftOutRule =
@@ -78,9 +82,9 @@ type Failed = {
  * passed their rule; `deploy`, `running`, `signed` deploy numbers; `file`
  * the settings file or the Compose file as zekno shows it; `path` a path in
  * the folder sent, `/` between folders; sizes in bytes; times and limits in
- * seconds, as the runner gives them.
+ * seconds, as the runner gives them. Step 2's are build-lines-step2.ts's.
  */
-interface BuildLineValues {
+interface BuildLineValues extends StepTwoLineValues {
   // A. The first deploy in a folder with a Dockerfile (contracts/cli.md CL6).
   A1: Fixed
   A2: Fixed
@@ -132,8 +136,8 @@ interface BuildLineValues {
   B16: { service: string; name: string }
   B17: { service: string; name: string }
   B18: { service: string; name: string; app: string }
-  /** The names that reach only the running app. */
-  B20: { service: string; names: string[] }
+  /** The names that reach only the running app; `railpack`: a Railpack build's form, its secrets only (step 2). */
+  B20: { service: string; names: string[]; railpack?: boolean }
   B21: Fixed
   B22: { service: string }
   B23: { service: string; name: string }
@@ -287,7 +291,7 @@ interface BuildLineValues {
   G22: {
     service: string
     server: string
-    made: "from_code" | "fresh" | "secrets" | "no_zekno_json"
+    made: "from_code" | "fresh" | "secrets" | "no_zekno_json" | "railpack"
   }
   G25: { ignore: boolean }
   /** `built`: the record's time. */
@@ -415,6 +419,8 @@ const STOPS = [
   "R12b",
   // `pack_missing` to a rollback or a deploy that sends no code (approved on 2026-11-30).
   "G47",
+  // Step 2: its stops before signing (CL10) and the runner's `no_containerd_store` (pick 7).
+  ...["F2", "H15", "I23", "I26", "I27", "I36", "I37", "I39", "R12c", "G24"],
   // A fault of the settings file, said when it is read (lines.md part C).
   ...["C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29"],
   // `build_failed`: the lead of each reason.
@@ -441,6 +447,8 @@ const REFUSED_SETTINGS = [
   // Step 1b: a credential name and more than 32 build secrets (CL1).
   "H11",
   "H14",
+  // Step 2: a value a Railpack build refuses (CL1).
+  ...["G21", "G49", "H16", "I38"],
 ] as const satisfies readonly BuildLineId[]
 
 /** The ids a `BuildStop` holds. */

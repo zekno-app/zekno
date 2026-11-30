@@ -13,7 +13,10 @@
  *    a secret stops with F4b when the engine or the build plugin is newer
  *    than the versions `builder` says its runner was checked with
  *    (`covered`, plan item 12 (i)); a runner that does not say them leaves
- *    it to its own refusal (R12b).
+ *    it to its own refusal (R12b). Step 2: a deploy with a Railpack build,
+ *    after F4 and F4a, stops with I39 when `docker.store` is `other` (pick
+ *    7); `null`, or left out, is left to the runner (`no_containerd_store`,
+ *    R12c). A deploy whose builds all have a Dockerfile never reads it.
  * 9. `builds` with `apps: [app]`. Each build signs, for its base key, the
  *    newer fresh generation of the one `builds` reports and the newest this
  *    machine's history holds for that server, app and base key, or null when
@@ -183,6 +186,14 @@ export async function buildsInSession(input: {
         ? { id: "F4a", server: server.name, buildx: builder.docker.buildx! }
         : { id: "F4", server: server.name, engine: builder.docker.engine ?? "" }
     )
+  // Step 2 (pick 7): a Railpack build needs the containerd image store.
+  const railpack = build.builds.find((each) => each.builder.name === "railpack")
+  if (railpack !== undefined && builder.docker.store === "other")
+    throw new BuildStop({
+      id: "I39",
+      server: server.name,
+      service: railpack.services[0]!,
+    })
   checkCovered(builder, build.builds, server.name)
 
   // Step 9: what the runner keeps of this app, the server's word, never signed.
@@ -228,11 +239,8 @@ export async function buildsInSession(input: {
       const removed = removedOf(team, server, app, removals)
       checkListed(build.builds, listed, removed, { server: server.name, app })
       const builds = build.builds.map((each, at): Build => {
-        const builder = {
-          name: "dockerfile" as const,
-          dockerfile: each.dockerfile,
-          target: each.target,
-        }
+        // A Dockerfile, or (step 2) Railpack with its plan, as prepared before the session.
+        const { builder } = each
         const args = each.args.map(({ name, value }) => ({ name, value }))
         // Step 1b: the build secrets by name, sorted; their listed fingerprints go into the key (FR-037e).
         const secrets = [...each.secrets]

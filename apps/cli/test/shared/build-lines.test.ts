@@ -33,6 +33,10 @@ const STATUS_ONE = {
     ...["B15", "F4a"],
     // Step 1b (T200 to T202): F3 and F4b, G45 and G46, H9, H10, H12, H13, and H20 for a `# syntax=` line.
     ...["F3", "F4b", "G45", "G46", "H9", "H10", "H12", "H13", "H20"],
+    // Step 2 (contracts/cli.md CL10, CL11; T239): F2, H15, I23, I26, I27, I36, I37 and I39 (pick 7).
+    ...["F2", "H15", "I23", "I26", "I27", "I36", "I37", "I39"],
+    // `zekno settings plan` for a service with no Railpack build (CL11, T241).
+    "G24",
   ],
   // design/lines.md part C: said when the file is read, "Exit status 1, as a fault in the settings"; C31 is step 1b's.
   "a fault of the settings file": [
@@ -57,6 +61,8 @@ const STATUS_ONE = {
     "R12b",
     // `pack_missing` to a rollback that names no build it signed, or to a deploy that signed none (approved 2026-11-30).
     "G47",
+    // Step 2: `no_containerd_store` (pick 7).
+    "R12c",
   ],
   "zekno logs --build with nothing saved": ["E17"],
   // Decided on 2026-11-28: D14 (Ctrl-C or a dropped connection during the upload or the wait) and D16 (a drop during the
@@ -70,7 +76,11 @@ const STATUS_ONE = {
  * CS6 and CS15 are status 2 today, `ops/settings.ts`), an unset it refuses
  * (G16, G17) and a setting it does not know (G18, G19).
  */
-const STATUS_TWO = ["G16", "G17", "G18", "G19", "G20", "H11", "H14"] as const
+const STATUS_TWO = [
+  ...["G16", "G17", "G18", "G19", "G20", "H11", "H14"],
+  // Step 2 (CL1, CL11): G21, G49, H16 and I38 (pick 3).
+  ...["G21", "G49", "H16", "I38"],
+] as const
 
 /** Every other id the logic says: notes, warnings, rows, questions, live lines and the parts of a failed build's panel. No exit status of their own. */
 const NO_STATUS = [
@@ -89,6 +99,10 @@ const NO_STATUS = [
   // Step 1b: B19 in place of B18, H2 of B10, H3 of B14, the question H4 with H4a and H5, and the note H7.
   ...["B19", "H2", "H3", "H4", "H4a", "H5", "H7"],
   ...["J10", "J19"],
+  // Step 2: I15's note and I16's warning, in a Railpack build's summary; doctor's G40 and G50 (T241).
+  ...["I15", "I16", "G40", "G50"],
+  // Step 2's first questions (T240): I1 or I2, I3 under it, and the second question I8.
+  ...["I1", "I2", "I3", "I8"],
 ] as const
 
 const ALL = [
@@ -104,15 +118,16 @@ type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
 const listsEveryId: Same<(typeof ALL)[number], BuildLineId> = true
 
 /**
- * Rows the union leaves out, each with why: step 2 adds its own when it is
- * built (step 1b's are in since T200 to T202); rows of step 1b said as other
+ * Rows the union leaves out, each with why: step 2's drawn by the screens,
+ * and Railpack's own run's (railpack/lines.ts; step 1b's are in since T200
+ * to T202, step 2's stops since T239 to T241); rows of step 1b said as other
  * rows; rows removed on 2026-11-27; and rows kept as today's lines, said
  * where today's code says them. The rows checks L2 and L9
  * settled on 2026-11-28 are in the union since T139.
  */
 const LEFT_OUT = {
-  "step 2": ["F2", "G21", "G23", "G24", "G31", "G40", "I1", "I24", "I26"],
-  "step 2, of part H": ["H15", "H16"],
+  // Step 2's rows the screens draw, and Railpack's own run (railpack/lines.ts).
+  "step 2": ["G23", "G31", "I24", "I25", "I32"],
   // H1 is the change line, H6 is B25's, H8 says nothing more, and H17 to H19 and H21 name other rows.
   "step 1b, said as other rows": ["H1", "H6", "H8", "H17", "H18", "H19", "H21"],
   removed: ["C30", "E14", "R15"],

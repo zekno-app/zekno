@@ -2,8 +2,8 @@
  * The reader of Railpack's pin (specs/016-build-from-source, contracts/cli.md
  * CL10, "The pin"; data-model.md, "The Railpack plan and pins"; FR-051,
  * FR-057; T215), with a test pin: every rule of the strict schema, and I23
- * for a system the pin has no file for. No `railpack-release.json` exists
- * yet (T216 writes it after M3), so nothing here reads one.
+ * for a system the pin has no file for. mise's part of the pin is
+ * release-mise.test.ts; release-file.test.ts reads the committed pin.
  */
 import { describe, expect, test } from "bun:test"
 
@@ -17,71 +17,7 @@ import {
   railpackFileFor,
   readRailpackRelease,
 } from "../../src/railpack/release"
-
-const hex = (c: string) => c.repeat(64)
-const digest = (c: string) => `sha256:${hex(c)}`
-
-/** A pin as T216 would write it, with made-up checksums and digests. */
-function testPin(): Record<string, unknown> {
-  return {
-    version: "1.2.3",
-    files: {
-      "darwin-arm64": {
-        name: "railpack-v1.2.3-arm64-apple-darwin.tar.gz",
-        size: 15_000_000,
-        sha256: hex("a"),
-        program: hex("b"),
-      },
-      "darwin-x64": {
-        name: "railpack-v1.2.3-x86_64-apple-darwin.tar.gz",
-        size: 16_000_000,
-        sha256: hex("c"),
-        program: hex("d"),
-      },
-      "linux-arm64": {
-        name: "railpack-v1.2.3-arm64-unknown-linux-musl.tar.gz",
-        size: 14_000_000,
-        sha256: hex("e"),
-        program: hex("f"),
-      },
-      "linux-x64": {
-        name: "railpack-v1.2.3-x86_64-unknown-linux-musl.tar.gz",
-        size: 15_500_000,
-        sha256: hex("1"),
-        program: hex("2"),
-      },
-    },
-    hosts: ["github.com", "release-assets.githubusercontent.com"],
-    frontend: {
-      tag: "ghcr.io/railwayapp/railpack-frontend:v1.2.3",
-      digest: digest("3"),
-    },
-    images: [
-      {
-        tag: "ghcr.io/railwayapp/railpack-builder:mise-2026.11.12",
-        digest: digest("4"),
-      },
-      {
-        tag: "ghcr.io/railwayapp/railpack-runtime:mise-2026.11.12",
-        digest: digest("5"),
-      },
-    ],
-    downloads: [],
-  }
-}
-
-type Pin = ReturnType<typeof testPin> & {
-  files: Record<string, Record<string, unknown>>
-  frontend: Record<string, unknown>
-  images: Record<string, unknown>[]
-}
-
-/** Whether the schema reads the test pin once `change` has altered a copy of it. */
-function reads(change: (pin: Pin) => void): boolean {
-  const pin = structuredClone(testPin()) as Pin
-  change(pin)
-  return RailpackReleaseSchema.safeParse(pin).success
-}
+import { digest, hex, reads, testPin } from "./test-pin"
 
 describe("the pin's strict schema (T215)", () => {
   test("reads the test pin", () => {
@@ -271,44 +207,6 @@ describe("the pin's strict schema (T215)", () => {
           ])
       )
     ).toBe(true)
-  })
-
-  test("the programs railpack prepare downloads: HTTPS addresses with a size and a checksum, sorted, each once", () => {
-    const download = (url: string) => ({
-      url,
-      size: 1000,
-      sha256: hex("7"),
-    })
-    expect(
-      reads(
-        (pin) =>
-          (pin.downloads = [
-            download("https://example.com/a.tar.gz"),
-            download("https://example.com/b.tar.gz"),
-          ])
-      )
-    ).toBe(true)
-    for (const downloads of [
-      [download("http://example.com/a.tar.gz")],
-      [download("https://user:pass@example.com/a.tar.gz")],
-      [download("https://example.com:8443/a.tar.gz")],
-      [download("not an address")],
-      [
-        download("https://example.com/b.tar.gz"),
-        download("https://example.com/a.tar.gz"),
-      ],
-      [
-        download("https://example.com/a.tar.gz"),
-        download("https://example.com/a.tar.gz"),
-      ],
-      [{ ...download("https://example.com/a.tar.gz"), size: 0 }],
-      [{ ...download("https://example.com/a.tar.gz"), sha256: "7" }],
-      [{ ...download("https://example.com/a.tar.gz"), name: "node" }],
-    ])
-      expect({
-        downloads,
-        read: reads((pin) => (pin.downloads = downloads)),
-      }).toEqual({ downloads, read: false })
   })
 
   test("readRailpackRelease never throws, and gives nothing for what the schema refuses", () => {

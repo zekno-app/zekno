@@ -37,6 +37,7 @@ import type {
 import { type BuildLine, type LineOf, lineText } from "./build-lines"
 import {
   andList,
+  builtWith,
   buildsRow,
   readsRows,
   sendsRow,
@@ -145,10 +146,10 @@ function readsPlain(read: {
 function deployPlain(lines: readonly BuildLine[]): string[] {
   return lines.flatMap((line) => {
     if (line.id === "B9")
-      return line.builds.map(({ services, dockerfile }) =>
-        services.length === 1
-          ? `${services[0]!} is built with ${dockerfile}.`
-          : `${andList(services)} are built once, with ${dockerfile}.`
+      return line.builds.map((group) =>
+        group.services.length === 1
+          ? `${group.services[0]!} is built with ${builtWith(group)}.`
+          : `${andList(group.services)} are built once, with ${builtWith(group)}.`
       )
     if (line.id === "B10" || line.id === "H2") {
       const reads: readonly Parameters<typeof readsPlain>[0][] = line.reads

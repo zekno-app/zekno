@@ -41,6 +41,7 @@ import { lstatSync, readdirSync, realpathSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 
+import type { OpDeps } from "../cli/context"
 import { CliError, Left } from "../cli/errors"
 import { dockerfilePort, targetStage } from "../dockerfile/images"
 import {
@@ -79,6 +80,7 @@ import { createSettings } from "../settings/write"
 import { BuildStop, lineText } from "../shared/build-lines"
 import type { ListRow, Ui } from "../ui/types"
 import { ignoreBlock, sendsBlock } from "./first-build-blocks"
+import { askFirstRailpack, firstRailpackHere } from "./first-railpack"
 
 /** The service the first deploy writes (lines.md A3, the boards approved on 2026-11-27). */
 export const FIRST_SERVICE = "web"
@@ -90,7 +92,8 @@ const DOCKERFILE = "Dockerfile"
 export type FirstBuild =
   | {
       kind: "build"
-      dockerfile: string
+      /** Null for a Railpack build (step 2; asking/first-railpack.ts). */
+      dockerfile: string | null
       port: number | null
       proposal: Proposal | undefined
     }
@@ -148,6 +151,11 @@ export function firstBuildHere(folder: string): boolean {
     dockerfilesAtTop(folder) !== undefined
   )
 }
+
+/** Whether a first deploy asks here: CL6's question in a folder with a Dockerfile, or (step 2) CL10's in one with none. */
+export const firstAskHere = (folder: string): boolean =>
+  firstBuildHere(folder) ||
+  firstRailpackHere(folder, dockerfilesAtTop(folder) !== undefined)
 
 /** The bytes of a Dockerfile, read once (C5, C6); one past the lexer's bound is that bound's stop, never read. */
 function dockerfileBytes(path: string, name: string, seen: Seen): Uint8Array {
@@ -436,7 +444,10 @@ export function writeFirstBuild(
       [
         service,
         {
-          build: { builder: "dockerfile", dockerfile: choice.dockerfile },
+          build:
+            choice.dockerfile === null
+              ? { builder: "railpack" }
+              : { builder: "dockerfile", dockerfile: choice.dockerfile },
           ...(choice.port === null ? {} : { port: choice.port }),
         },
       ],
@@ -460,9 +471,13 @@ export function writeFirstBuild(
  */
 export async function firstBuild(
   ui: Ui,
-  deps: { cwd: string; home: string }
+  deps: Pick<OpDeps, "cwd" | "home" | "fetch" | "railpack">
 ): Promise<void> {
-  const choice = await askFirstBuild(ui, deps, "deploy")
+  // Step 2: in a folder with no Dockerfile, CL10's first questions (asking/first-railpack.ts).
+  const choice =
+    dockerfilesAtTop(deps.cwd) === undefined
+      ? await askFirstRailpack(ui, deps, "deploy")
+      : await askFirstBuild(ui, deps, "deploy")
   if (choice.kind !== "build") throw new Left()
   writeFirstBuild(deps.cwd, choice, FIRST_SERVICE)
   ui.success(A12({ id: "A12", ignore: choice.proposal !== undefined }))

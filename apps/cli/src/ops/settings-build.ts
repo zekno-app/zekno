@@ -16,7 +16,9 @@
  * - A build that reads secrets (step 1b): its key takes their listed
  *   fingerprints, which only the server's listing gives, so the name holds
  *   `MADE_AT_DEPLOY` and its folder is not packed. G22 says why (`secrets`).
- *   Step 2 adds Railpack's placeholder.
+ * - A Railpack build (step 2; T239): its key takes the plan Railpack makes
+ *   at deploy, so the name holds `MADE_AT_DEPLOY`; nothing is fetched or run
+ *   and its folder is not packed. G22 says why (`railpack`).
  *
  * The stops of a deploy apply as they do there, before anything is packed:
  * C21c for the app's name, C21b, pass 1 and its limits (C1 to C4), C20,
@@ -78,7 +80,7 @@ type Where = {
  * No server is known: the ADD check is given one name of its own that C13
  * refuses anyway (a host with no dot), so it adds no address to C13's set.
  */
-const NO_SERVER: Server = {
+export const NO_SERVER: Server = {
   name: "localhost",
   serverId: `srv_${"0".repeat(32)}`,
   target: { kind: "local", home: "/" },
@@ -89,7 +91,7 @@ const NO_SERVER: Server = {
  * reader reads the store inside a guard and keeps the settings' names when
  * it cannot be read (`ops/deploy-build-read.ts`, `appSecretNames`).
  */
-const NO_TEAM: Reader = {
+export const NO_TEAM: Reader = {
   get trust(): Reader["trust"] {
     throw new Error("No team is opened for `zekno settings compose`.")
   },
@@ -105,7 +107,7 @@ const NO_TEAM: Reader = {
  * servers are read from its file first, so the keychain is read only when
  * the profile names that server (D7).
  */
-async function whereOf(
+export async function whereOf(
   deps: Pick<OpDeps, "home" | "keyStore" | "team">,
   link: ProjectLink | undefined
 ): Promise<Where> {
@@ -203,9 +205,11 @@ export async function builtCompose(
   const made = new Map<string, Made>()
   for (const group of groups) {
     const image =
-      group.first.reads.secrets.length > 0
-        ? madeAtDeploy(where, "secrets")
-        : imageOf(where, group, (await packs.pack(group.first.walk)).hash)
+      group.first.builder === "railpack"
+        ? madeAtDeploy(where, "railpack")
+        : group.first.reads.secrets.length > 0
+          ? madeAtDeploy(where, "secrets")
+          : imageOf(where, group, (await packs.pack(group.first.walk)).hash)
     for (const { service } of group.members) {
       images.set(service, image.name)
       made.set(service, image.made)

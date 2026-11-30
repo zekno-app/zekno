@@ -88,6 +88,8 @@ import {
 
 // Moved to doctor-words.ts, and re-exported so that what imports them from here is unchanged.
 export { freeText, sessionSentence } from "./doctor-words"
+import { railpackRows } from "./doctor-builds"
+import { railpackOf } from "./deploy-railpack"
 
 /**
  * Which check a line is. The build rows of specs/016-build-from-source
@@ -109,6 +111,10 @@ export type CheckId =
   | "memory"
   | "build_records"
   | "disk"
+  // specs/016-build-from-source, step 2: this machine's Railpack and mise (G40), and a server's image store (G50).
+  | "railpack"
+  | "mise"
+  | "image_store"
 
 /** How a check ended: a warning does not fail the command, a problem does. */
 export type CheckResult = "good" | "warning" | "problem" | "not checked"
@@ -393,6 +399,8 @@ export async function runDoctor(
     key.line,
     profile.line,
     ...(folder ? [folder] : []),
+    // specs/016-build-from-source, step 2 (CL9): G40 once this machine fetched Railpack, or with `--builds`.
+    ...railpackRows(deps.home, railpackOf(deps).pin, builds),
   ]
   const all = [...machine, ...servers.flatMap((server) => server.checks)]
   return {

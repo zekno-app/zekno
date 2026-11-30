@@ -6,7 +6,8 @@
  * asked, what images and the build cache take. Versions and numbers only,
  * every field held to a pattern or a list, within a frame of 16 KiB. Step 1b
  * adds `covered`, the versions the runner was checked with (item 12 (i)),
- * optional, so a step-1 runner's answer still reads.
+ * optional, so a step-1 runner's answer still reads. Step 2 adds
+ * `docker.store`, the image store (pick 7 of 2026-12-01), optional too.
  */
 import { describe, expect, test } from "bun:test"
 
@@ -307,6 +308,92 @@ describe("the answer", () => {
         covered,
         reads(RunnerBuilderSchema, answer({ covered })),
       ]).toEqual([covered, false])
+  })
+
+  test("docker.store (step 2, pick 7): containerd, other, null or left out", () => {
+    // Left out: a runner of step 1, whose answer still reads.
+    expect(reads(RunnerBuilderSchema, answer())).toBe(true)
+    for (const store of ["containerd", "other", null])
+      expect([
+        store,
+        reads(RunnerBuilderSchema, answer(docker({ store }))),
+      ]).toEqual([store, true])
+    // Beside a server with no Docker: Docker did not say.
+    expect(
+      reads(
+        RunnerBuilderSchema,
+        answer({
+          docker: {
+            engine: null,
+            buildx: null,
+            buildkit: null,
+            driver: null,
+            store: null,
+          },
+          can: "no_docker",
+        })
+      )
+    ).toBe(true)
+    for (const store of [
+      "overlay2",
+      "Containerd",
+      "containerd ",
+      "io.containerd.snapshotter.v1",
+      "classic",
+      "",
+      true,
+      0,
+      ["containerd"],
+      { name: "containerd" },
+    ])
+      expect([
+        store,
+        reads(RunnerBuilderSchema, answer(docker({ store }))),
+      ]).toEqual([store, false])
+    // Only under docker.
+    expect(reads(RunnerBuilderSchema, answer({ store: "containerd" }))).toBe(
+      false
+    )
+  })
+
+  test("can does not change with the store: a Dockerfile build is the same on both", () => {
+    for (const can of ["yes", "no_docker", "docker_too_old", "no_build_plugin"])
+      expect(
+        reads(
+          RunnerBuilderSchema,
+          answer({ ...docker({ store: "other" }), can })
+        )
+      ).toBe(true)
+    expect(
+      reads(RunnerBuilderSchema, answer({ can: "no_containerd_store" }))
+    ).toBe(false)
+  })
+
+  test("the longest answer with covered and the store, times 1.5, still fits 16 KiB", () => {
+    const version = `9999.9999.999999-${"x".repeat(64)}`
+    const longest = {
+      docker: {
+        engine: version,
+        buildx: version,
+        buildkit: version,
+        driver: `d${"a".repeat(31)}`,
+        store: "containerd",
+      },
+      arch: "amd64",
+      memory: Number.MAX_SAFE_INTEGER,
+      disk: { free: Number.MAX_SAFE_INTEGER, floor: Number.MAX_SAFE_INTEGER },
+      can: "no_build_plugin",
+      stale: Number.MAX_SAFE_INTEGER,
+      usage: {
+        images: Number.MAX_SAFE_INTEGER,
+        cache: Number.MAX_SAFE_INTEGER,
+      },
+      covered: { engine: version, buildx: version },
+    }
+    expect(reads(RunnerBuilderSchema, longest)).toBe(true)
+    expect(written({ result: longest }) * 1.5).toBeLessThan(
+      SESSION_FRAME_BYTES.builder
+    )
   })
 
   test("the longest answer with covered, times 1.5, still fits 16 KiB", () => {

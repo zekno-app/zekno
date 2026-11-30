@@ -282,10 +282,10 @@ describe("G12 and G13: one change line from an image to a build, and back", () =
 })
 
 describe("refused values, exit status 2, each by its line and words", () => {
+  // Step 2 (T239): railpack is a builder, so G20's `railpack` form is no longer said (build-railpack.test.ts).
   test("G20's forms of step 1", () => {
     for (const [name, value, refused] of [
       ["web.builder", "nixpacks", "builder"],
-      ["web.builder", "railpack", "railpack"],
       ["web.dockerfile", "../Dockerfile", "dockerfile"],
       ["web.dockerfile", "/srv/Dockerfile", "dockerfile"],
       ["web.dockerfile", "x".repeat(256), "dockerfile"],
@@ -421,9 +421,9 @@ describe("nothing is written on a refusal", () => {
     for (const [name, value, unset, id] of [
       [
         "web.builder",
-        "railpack",
+        "nixpacks",
         false,
-        "This version of zekno does not know the builder railpack. Update zekno to use it.",
+        lineText({ id: "G20", refused: "builder" }),
       ],
       // A root beyond its reach, checked against the file the command reads (build-reach.ts).
       ["web.root", "..", false, lineText({ id: "G20", refused: "root" })],

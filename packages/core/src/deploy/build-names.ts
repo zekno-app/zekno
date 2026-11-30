@@ -6,8 +6,11 @@
  * zekno never signs a name or a line the runner refuses.
  *
  * Railpack's own build arguments `cache-key` and `secrets-hash` hold a
- * hyphen, which no variable name can, so they need no entry here. Whether
- * `RAILPACK_*` and `MISE_*` join the list waits for check R7 (T224).
+ * hyphen, which no variable name can, so they need no entry here. Names
+ * starting `RAILPACK_` or `MISE_` are never given to a Railpack build (T224,
+ * pick 3 of 2026-12-01): check R7 did not look at them, so this rests on
+ * what is remembered of Railpack and mise, not on what a check showed, and
+ * takes the safe direction.
  */
 import { isReservedSecretName } from "../secrets/secrets"
 
@@ -17,6 +20,13 @@ export type BuilderName = "dockerfile" | "railpack"
 /** Names the builder sets for itself: a build argument of one of them would change how it builds (CO6). */
 const BUILDER_OWN =
   /^(?:SOURCE_DATE_EPOCH|TARGETPLATFORM|TARGETOS|TARGETARCH|TARGETVARIANT|BUILDPLATFORM|BUILDOS|BUILDARCH|BUILDVARIANT)$/i
+
+/**
+ * Names Railpack and mise read as instructions to themselves, in any case
+ * (CO6; pick 3 of 2026-12-01, the safe direction: remembered, not shown by a
+ * check, since R7 did not look). Never a Railpack build's argument.
+ */
+const RAILPACK_OWN = /^(?:RAILPACK_|MISE_)/i
 
 /** The credentials the builder hands to a fetch of git or HTTP sources (CO6, FR-037b). */
 const CREDENTIAL =
@@ -35,13 +45,18 @@ export function isCredentialName(name: string): boolean {
  * True for a name a build is never given as an argument (CO6, FR-036):
  * today's reserved names (`isReservedSecretName`), the names the builder
  * reads as its own, in any case, and for a Railpack build also every
- * credential name, since its variables reach the build as build secrets.
+ * credential name, since its variables reach the build as build secrets,
+ * and every name starting `RAILPACK_` or `MISE_`, in any case (pick 3). A
+ * Dockerfile build may still be given those. zekno stops a Railpack build
+ * whose service has such a variable before signing (I37), and the signed
+ * schema refuses one in a Railpack build's `args`.
  */
 export function isNeverGivenArg(name: string, builder: BuilderName): boolean {
   return (
     isReservedSecretName(name) ||
     BUILDER_OWN.test(name) ||
-    (builder === "railpack" && isCredentialName(name))
+    (builder === "railpack" &&
+      (isCredentialName(name) || RAILPACK_OWN.test(name)))
   )
 }
 

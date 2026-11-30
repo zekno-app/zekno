@@ -27,14 +27,10 @@ import {
   CS14,
   CS2,
   CS6,
-  IN1_RULE,
-  IN4,
-  IN5,
-  IN6,
   SH1,
   SH2,
 } from "../../src/settings/words"
-import { answering, COMPOSE_V1, machine, ready } from "../support/helpers"
+import { COMPOSE_V1, machine, ready } from "../support/helpers"
 import {
   DESIGN_FILE,
   DESIGN_SETTINGS,
@@ -775,83 +771,4 @@ describe("zekno settings set and unset (T051)", () => {
     ).toBe(0)
     expect(m.docker.calls()).toEqual([])
   }, 60_000)
-})
-
-describe("zekno settings init (T053)", () => {
-  const IMAGE = "ghcr.io/acme/demo-web:1.4.2"
-  const CREATED: Settings = {
-    version: 1,
-    services: [["web", { image: IMAGE }]],
-  }
-
-  test("at a terminal: the image, Enter keeps web; the lines of the contract; the file is settingsText of the answers and reads back", async () => {
-    const m = machine()
-    const t = terminal(100, 30)
-    m.deps.ui = t.ui
-    const init = m.zekno("settings", "init")
-    await shows(t, "? Image ›")
-    t.keys(`${IMAGE}\r`)
-    await shows(t, "? Service name › web")
-    t.keys("\r")
-    expect(await init).toBe(0)
-    await t.ui.close()
-    expect(t.lines()).toEqual([
-      `? Image › ${IMAGE}`,
-      "? Service name › web",
-      "✔ Written zekno.app.json  Run zekno deploy to use it.",
-    ])
-    expect(fileOf(m)).toBe(settingsText(CREATED))
-    expect(checkSettings(fileOf(m), "zekno.app.json")).toEqual(CREATED)
-  })
-
-  test("a refused image keeps the question open with its reason; IN6 with compose.yaml here, a warning as everywhere it is said", async () => {
-    const m = machine()
-    m.compose(COMPOSE_V1)
-    const t = terminal(100, 30)
-    m.deps.ui = t.ui
-    const init = m.zekno("settings", "init")
-    await shows(t, "? Image ›")
-    t.keys("Not Valid\r")
-    await shows(t, `  ${IN1_RULE}`)
-    t.keys(`${"\x7f".repeat(9)}${IMAGE}\r`)
-    await shows(t, "? Service name › web")
-    t.keys("\r")
-    expect(await init).toBe(0)
-    await t.ui.close()
-    expect(t.lines()).toEqual([
-      `? Image › ${IMAGE}`,
-      "? Service name › web",
-      "✔ Written zekno.app.json  Run zekno deploy to use it.",
-      `! ${IN6}`,
-    ])
-  })
-
-  test("IN4 before any question when zekno.app.json is here; with no terminal, IN5; neither writes", async () => {
-    const here = settingsHere()
-    const asking = answering(here, [])
-    here.err.length = 0
-    expect(await here.zekno("settings", "init")).toBe(1)
-    expect(asking.asked).toEqual([])
-    expect(here.err).toEqual([IN4])
-    expect(fileOf(here)).toBe(DESIGN_FILE)
-
-    const m = machine()
-    expect(await piped(m, "settings", "init")).toEqual({
-      code: 1,
-      out: [],
-      err: [IN5],
-    })
-    expect(readdirSync(m.project)).toEqual([])
-  })
-
-  test("Esc at each question: Nothing was done., status 1, no file", async () => {
-    for (const answers of [["leave"], [{ type: IMAGE }, "leave"]] as const) {
-      const m = machine()
-      answering(m, [...answers])
-      m.err.length = 0
-      expect(await m.zekno("settings", "init")).toBe(1)
-      expect(m.err).toEqual(["Nothing was done."])
-      expect(readdirSync(m.project)).toEqual([])
-    }
-  })
 })

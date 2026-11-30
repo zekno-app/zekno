@@ -13,6 +13,7 @@ import { join } from "node:path"
 import { cleaned } from "./fetching"
 import { pin } from "./pin"
 import {
+  MISE_OF_STAND_IN,
   newWorld,
   PLAN,
   standIn,
@@ -45,6 +46,7 @@ async function run(argv: string[]) {
   const status = await pin(argv, {
     fetch: server.fetch,
     plans: () => [{ file: "node-railpack/plan.macos.json", text: PLAN }],
+    miseVersions: MISE_OF_STAND_IN,
     out: (text) => out.push(text),
     err: (text) => err.push(text),
   })
@@ -93,7 +95,7 @@ describe("pin.ts --against a committed pin (R6, T216)", () => {
     expect(ran.err).toBe(
       `${cleaned(file)}: images[1].digest differs: the committed pin has "${changed}", this network's record "${fetched}"\n`
     )
-    expect(readdirSync(keep)).toHaveLength(4)
+    expect(readdirSync(keep)).toHaveLength(8)
   })
 
   test("an archive that changed on the release: its SHA-256 is the field named", async () => {

@@ -44,5 +44,43 @@
       "digest": "sha256:ebba6b09dc4ab069333b26696c8e78477d68f381b7806a594e4a37cc8937bf44"
     }
   ],
-  "downloads": []
+  "downloads": {
+    "mise": {
+      "version": "2026.11.12",
+      "files": {
+        "darwin-arm64": {
+          "name": "mise-v2026.11.12-macos-arm64.tar.gz",
+          "size": 50190338,
+          "sha256": "f7bd19aa4e6b7a58d7296f98e2c6af68b2e2643dfd608b0bc46c2b5fdbc8749b",
+          "entry": "mise/bin/mise",
+          "program": "87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412",
+          "programSize": 145004064
+        },
+        "darwin-x64": {
+          "name": "mise-v2026.11.12-macos-x64.tar.gz",
+          "size": 65915819,
+          "sha256": "19c0e3dff9eddaab7a3519e9556be35580ade53b2bffb550f307343cb6b678ef",
+          "entry": "mise/bin/mise",
+          "program": "14954fb2f451636a53a04c025e1bf896f5f47f3fd19aaac9f6ff792fdfdbc18d",
+          "programSize": 175891504
+        },
+        "linux-arm64": {
+          "name": "mise-v2026.11.12-linux-arm64-musl.tar.gz",
+          "size": 62040295,
+          "sha256": "bd5adc3eaaaa886eac1be7a9f68c722c691ed05177b0169fe1ac944d0b47d177",
+          "entry": "mise/bin/mise",
+          "program": "aab2e24388543a9bd7d804585d0f129708afe68a3c6bc1020c0c90d3214c6eac",
+          "programSize": 163880160
+        },
+        "linux-x64": {
+          "name": "mise-v2026.11.12-linux-x64-musl.tar.gz",
+          "size": 55862156,
+          "sha256": "4c15d9027d11e85c03c10341cc56d70d8ef31f03db6f82737d7117aec30edb05",
+          "entry": "mise/bin/mise",
+          "program": "0c4c697240b178ac8bf4f5e25824fc25d04a47a700f79721cfd1b1fd83c1c905",
+          "programSize": 173954712
+        }
+      }
+    }
+  }
 }

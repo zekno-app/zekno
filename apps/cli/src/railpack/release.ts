@@ -14,6 +14,10 @@ import { z } from "zod"
  * refused. It reads only what it is handed and never throws, so a system the
  * pin has no file for stops a Railpack build before signing (I23) and leaves
  * a folder with a Dockerfile to deploy.
+ *
+ * `downloads.mise` pins the mise Railpack asks for, for each of the same four
+ * systems (research/step2-decisions.md, pick 1): its archive's name, size and
+ * SHA-256, the entry taken from it, and that program's size and SHA-256.
  */
 
 /** The systems a pin names, each with its archive. */
@@ -68,6 +72,57 @@ export function frontendTag(version: string): string {
   return `ghcr.io/railwayapp/railpack-frontend:v${version}`
 }
 
+/*
+ * mise, the program `railpack prepare` runs, which Railpack would download
+ * itself with no checksum (R16; research/step2-decisions.md, pick 1). zekno
+ * fetches and checks it instead, and places it where Railpack looks first.
+ * The platforms, the address, the entry, the folder and the program's name
+ * below are as Railpack 0.44.0's source forms them (`core/mise/install.go`
+ * and `core/mise/mise.go`, read on 2026-12-01); the bounds are zekno's.
+ */
+
+/** mise's name for each system's build: Railpack takes the musl build on Linux. */
+export const MISE_PLATFORMS: Readonly<Record<RailpackSystem, string>> = {
+  "darwin-arm64": "macos-arm64",
+  "darwin-x64": "macos-x64",
+  "linux-arm64": "linux-arm64-musl",
+  "linux-x64": "linux-x64-musl",
+}
+
+/** A version as mise tags its releases, without the `v`: year, month, then a number. */
+export const MISE_VERSION =
+  /^20[0-9]{2}\.(?:[1-9]|1[0-2])\.(?:0|[1-9][0-9]{0,2})$/
+
+/** Where mise's release files are downloaded from: `<this>/v<version>/<name>`. */
+export const MISE_RELEASES = "https://github.com/jdx/mise/releases/download"
+
+/** The one entry of mise's archive Railpack takes as the program, by its exact name. */
+export const MISE_ENTRY = "mise/bin/mise"
+
+/** The largest mise program a pin may name. */
+export const MISE_PROGRAM_LIMIT = 512 * 1024 * 1024
+
+/** The fixed folder Railpack runs mise from, whatever `HOME` and `TMPDIR` it is given. */
+export const MISE_FOLDER = "/tmp/railpack/mise"
+
+/** mise's archive for `system` at `version`: `mise-v<version>-<platform>.tar.gz`. */
+export function miseArchiveName(
+  system: RailpackSystem,
+  version: string
+): string {
+  return `mise-v${version}-${MISE_PLATFORMS[system]}.tar.gz`
+}
+
+/** The address of mise's release file `name` at `version`. */
+export function miseArchiveUrl(version: string, name: string): string {
+  return `${MISE_RELEASES}/v${version}/${name}`
+}
+
+/** The program's name in MISE_FOLDER, `mise-<version>`: a file there is run with no check. */
+export function miseProgramName(version: string): string {
+  return `mise-${version}`
+}
+
 const SHA256 = z.string().regex(/^[0-9a-f]{64}$/)
 const DIGEST = z.string().regex(/^sha256:[0-9a-f]{64}$/)
 const SIZE = z.number().int().min(1).max(RAILPACK_ARCHIVE_LIMIT)
@@ -94,24 +149,27 @@ const FileSchema = z.strictObject({
   program: SHA256,
 })
 
-/** A program `railpack prepare` downloads, as check R16 finds it (T218): its address, size and checksum. */
-const DownloadSchema = z.strictObject({
-  url: z
-    .string()
-    .max(2048)
-    .refine((text) => {
-      if (!URL.canParse(text)) return false
-      const url = new URL(text)
-      return (
-        url.protocol === "https:" &&
-        url.port === "" &&
-        url.username === "" &&
-        url.password === "" &&
-        HOST.test(url.hostname)
-      )
-    }, "not an HTTPS address"),
+/** mise's archive for one system, and the program zekno takes from it. */
+const MiseFileSchema = z.strictObject({
+  name: z.string(),
   size: SIZE,
   sha256: SHA256,
+  entry: z.literal(MISE_ENTRY),
+  program: SHA256,
+  programSize: z.number().int().min(1).max(MISE_PROGRAM_LIMIT),
+})
+
+/** The programs `railpack prepare` would download (R16): mise only, at the version Railpack asks for. */
+const DownloadsSchema = z.strictObject({
+  mise: z.strictObject({
+    version: z.string().regex(MISE_VERSION),
+    files: z.strictObject({
+      "darwin-arm64": MiseFileSchema,
+      "darwin-x64": MiseFileSchema,
+      "linux-arm64": MiseFileSchema,
+      "linux-x64": MiseFileSchema,
+    }),
+  }),
 })
 
 /** True when `items` are in order by `key` with none twice. */
@@ -130,7 +188,7 @@ export const RailpackReleaseSchema = z
     hosts: z.array(z.string().regex(HOST)).max(8),
     frontend: ImageSchema,
     images: z.array(ImageSchema).min(1).max(16),
-    downloads: z.array(DownloadSchema).max(16),
+    downloads: DownloadsSchema,
   })
   .superRefine((pin, context) => {
     const fault = (message: string, path: (string | number)[]) =>
@@ -147,13 +205,24 @@ export const RailpackReleaseSchema = z
       fault("not this version's frontend", ["frontend", "tag"])
     if (!sortedOnce(pin.images, (image) => image.tag))
       fault("not sorted by tag, or a tag twice", ["images"])
-    if (!sortedOnce(pin.downloads, (download) => download.url))
-      fault("not sorted by address, or one twice", ["downloads"])
+    const mise = pin.downloads.mise
+    for (const system of RAILPACK_SYSTEMS)
+      if (mise.files[system].name !== miseArchiveName(system, mise.version))
+        fault("not this system's archive of mise", [
+          "downloads",
+          "mise",
+          "files",
+          system,
+          "name",
+        ])
   })
 
 /** Railpack's pin, as the strict schema reads it. */
 export type RailpackRelease = z.infer<typeof RailpackReleaseSchema>
 export type RailpackFile = RailpackRelease["files"][RailpackSystem]
+/** mise as the pin holds it: its version and its archive for each system. */
+export type MiseRelease = RailpackRelease["downloads"]["mise"]
+export type MiseFile = MiseRelease["files"][RailpackSystem]
 
 /** The pin `value` holds, or undefined when the schema refuses it. Never throws. */
 export function readRailpackRelease(

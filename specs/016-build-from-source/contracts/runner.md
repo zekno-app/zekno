@@ -1,6 +1,6 @@
 # Contract: the runner (`apps/runner`)
 
-For FR-021a to FR-050, FR-061 to FR-069, FR-076, FR-078 to FR-080, FR-083, FR-085. The facts about Docker behind each rule, with where they ran: [research/map-runner.md](../research/map-runner.md) (E01 to E12, Docker Desktop) and [research/map-checks.md](../research/map-checks.md) (T1 to T11, nested engines). Every such fact is run again on Linux by the check before the rule relies on it ([quickstart.md](../quickstart.md)). Shapes: [core.md](./core.md). "Item N" is an item of the plan's "Needs the maintainer", decided on 2026-11-27 as recommended; where a check settles an item's branch, the rule names the check. The checks settled items 11, 12, 14, 17 and 27 on 2026-11-28 (plan.md, each item quoting its records), and each rule below names the branch that shipped.
+For FR-021a to FR-050, FR-061 to FR-069, FR-076, FR-078 to FR-080, FR-083, FR-085. The facts about Docker behind each rule, with where they ran: [research/map-runner.md](../research/map-runner.md) (E01 to E12, Docker Desktop) and [research/map-checks.md](../research/map-checks.md) (T1 to T11, nested engines). Every such fact is run again on Linux by the check before the rule relies on it ([quickstart.md](../quickstart.md)). Shapes: [core.md](./core.md). "Item N" is an item of the plan's "Needs the maintainer", decided on 2026-11-27 as recommended; where a check settles an item's branch, the rule names the check. The checks settled items 11, 12, 14, 17 and 27 on 2026-11-28 (plan.md, each item quoting its records), and each rule below names the branch that shipped. Step 2's rules (RB5's image store, RB8) rest on the Railpack checks R1 to R10 and R16, run in the Mac's ARM64 stand-in on 2026-12-01 ([results/step2-mac.md](../results/step2-mac.md)), and on the picks made from them that night ([research/step2-decisions.md](../research/step2-decisions.md)), which the maintainer may overturn; GitHub's x86-64 records come with the next push.
 
 ## Names and paths the runner uses
 
@@ -56,7 +56,7 @@ A refusal before K17 changes nothing but the team lists of K3, uses no number, a
 | K3 | Take S; read the state; team lists followed and saved, as today | D, S | roster reasons |
 | K4 to K14 | `verifyDeployV2`, with CO7's table of what this runner carries out; then S is released | D, S | core reasons, `unsupported_version` |
 | K14a | For each build: kept when the state records its key for this app, in `images` or in `drop` (CO13), and `docker image inspect` of its name gives an `.Id` equal to its manifest or config digest (FR-061, FR-062) | D | none |
-| K14b | Only when a build is not kept: RB5 | D | `docker_too_old`, `no_build_plugin`; `docker_unchecked` for a build with secrets (item 12 (i)) |
+| K14b | Only when a build is not kept: RB5 | D | `docker_too_old`, `no_build_plugin`; `docker_unchecked` for a build with secrets (item 12 (i)); `no_containerd_store` for a Railpack build (step 2, pick 7) |
 | K14c | Only when a build is not kept: RB6, before the number | D | `low_disk` |
 | K15 | Today's limits | D | `too_large` |
 | K16 | Every listed secret opens, a build's named secrets among them | D | `secrets_mismatch` |
@@ -92,8 +92,9 @@ Each through `runDocker` with its time limit (`CALL_MS`, 60 seconds), holding D,
 - `docker buildx version`: missing or failing: `no_build_plugin`. Below the buildx floor, 0.34.1 (item 11 (a), as check L2 settled it on 2026-11-28: the build plugin the floor engine was checked with): `docker_too_old` with `docker.buildx`.
 - `docker context show`, then `docker buildx inspect --builder <that name>`: its driver must be `docker`. Else `no_build_plugin`. So a `docker buildx use` of the server's user, or a container builder, never takes a build.
 - Item 12 (i), for a build whose `secrets` is not empty: an engine or buildx newer than the newest the check covered (`builder/covered.ts`, raised only with a passing check) is `docker_unchecked` with `docker: { engine, buildx }`.
+- **The image store** (step 2, pick 7): `docker info --format '{{json .DriverStatus}}'`. `store` is `containerd` when the output is a JSON array that holds the pair `["driver-type","io.containerd.snapshotter.v1"]`; `other` when Docker answered with exit status 0 and the output is a JSON array of pairs without it, or the JSON `null`; `null` when the call failed, was cut at its limit, or its output does not read so. For a Railpack build not kept, a `store` other than `containerd` is `no_containerd_store`, before the number, after `no_build_plugin` and `docker_too_old`. A Dockerfile build never asks for it. Why: on the overlay2 store every Railpack build in R1 to R10 failed at once with `requested experimental feature mergeop has been disabled on the build server: only enabled with containerd image store backend` (the floor, the Mac's stand-in, 2026-12-01), while on the containerd store they built. How Docker names its store in `DriverStatus` is remembered, not shown by a check, so the reading takes the safe direction: anything Docker does not name as the containerd snapshotter refuses a Railpack build and changes nothing else. T246's R1, through the runner on both stores, shows it: the containerd leg builds, the overlay2 leg answers `no_containerd_store`. The stand-in for Docker learns the call (Tests, below). The runner never changes Docker's settings to meet it; the docs say how Docker is set to the containerd image store, as Docker's own docs give it.
 
-The same facts answer `builder` (RB17).
+The same facts answer `builder` (RB17), the store as `docker.store`.
 
 ## RB6. Free disk (K14c and during the build; FR-040)
 
@@ -140,6 +141,8 @@ docker buildx build
 
 ## RB8. The build command, Railpack (step 2; FR-046 to FR-050)
 
+**Before the number** (K14b, K14d), for a Railpack build not kept: RB5, the image store among it, so a server whose Docker does not use the containerd image store answers `no_containerd_store` with no number used (pick 7; a Dockerfile build is unchanged on both stores); and RB4's Railpack bullet, the plan against its signed fingerprint and images.
+
 After K17 only. The work folder gets `code/`, written by the checker's entries in their one order: folders with mode 0755; files opened exclusive (`wx`, never replacing, never following a link), then `fchmod` to 0644 or 0755, never a set-user or set-group bit; stop at the signed size and at 50,000 entries. No link is ever made. The plan goes to `plan/plan.json`, with an empty `plan/plan.json.dockerignore` beside it (FR-049).
 
 ```text
@@ -149,9 +152,9 @@ docker buildx build
   --file <work>/plan/plan.json
   --build-arg BUILDKIT_SYNTAX=<signed frontend reference with its digest>
   --build-arg cache-key=zekno-<app>
-  --build-arg secrets-hash=<secretsHash>
-  [--secret id=<NAME>,env=ZEKNO_BUILD_VAR_<i> ...]     # the signed args, as check R7 shows the frontend takes them
-  --build-arg HTTP_PROXY= ... --build-arg all_proxy=  # the ten names of RB7
+  --build-arg secrets-hash=<secretsHash(build, listed)>  # always, also with no args (CO4)
+  [--secret id=<NAME>,env=ZEKNO_BUILD_VAR_<i> ...]     # each signed arg, i from 0, in the build's signed order
+  --build-arg HTTP_PROXY= ... --build-arg all_proxy=  # the ten names of RB7, both cases, in RB7's order
   --network default
   [--policy reset=true]                                # when the server's buildx has it
   --provenance=false --sbom=false
@@ -161,7 +164,9 @@ docker buildx build
   <work>/code
 ```
 
-- **Environment**: as RB7, with `ZEKNO_BUILD_VAR_<i>` in place of the secrets, and the source policy of RB7 in the work folder, beside `code/` and `plan/`, never inside them. `BUILDX_GIT_INFO=0` and `BUILDX_GIT_LABELS=0` matter most here: by default buildx runs `git` on the host in a local context and its parents (for a runner that is not root, its home folder among them) to record source-control facts. Check R5 builds a folder holding a `.git`, and parents holding one, whose configuration would run a program, and shows no `git` runs. If R5 shows that buildx or the frontend still reads `.git` outside the sandbox, `.git` is refused for a Railpack build: by zekno before signing, and by RB4 before the number (`pack_mismatch`, a pack zekno never makes).
+- **The plain variables, as build secrets** (FR-036d; R7, R8; pick 3). For the signed `args` in their signed order (sorted by name, CO1), the i-th, counted from 0, is passed as the two arguments `--secret` and `id=<its name>,env=ZEKNO_BUILD_VAR_<i>`, right after `secrets-hash` and before the ten proxy names, and its value is in the client's environment under `ZEKNO_BUILD_VAR_<i>` only. A build with no args passes no `--secret`. A signed arg is never passed as `--build-arg <NAME>=<value>`, and a value is never in an argument. `secrets-hash` is core's `secretsHash(build, listed)`, the listing empty, since a Railpack build has no secrets. Why: R7 (2026-12-01) showed a Railpack step reading a plain variable only when the plan names it under `secrets` (which `railpack prepare` writes when it is given the variable, cli.md CL10) and the build gives it as a build secret, then in the step's environment, not under `/run/secrets/`; given as `--build-arg`, or from a plan that does not name it, the step read nothing. R8 showed `secrets-hash` is what runs the step again when a value changes. The R checks ran this list in this order, before `args.ts` existed (`apps/runner/test/support/linux-server/railpack-inputs/rb8-args.ts`).
+- **Environment**: as RB7, with `ZEKNO_BUILD_VAR_<i>` in place of `ZEKNO_BUILD_SECRET_<i>` (a Railpack build has no secrets), and the source policy of RB7 in the work folder, beside `code/` and `plan/`, never inside them. `BUILDX_GIT_INFO=0` and `BUILDX_GIT_LABELS=0` matter most here: by default buildx runs `git` on the host in a local context and its parents (for a runner that is not root, its home folder among them) to record source-control facts. Check R5 (2026-12-01, both stores) built a code folder holding a `.git`, under a work folder and a parent each holding one, each configuration naming `core.fsmonitor` and `core.hooksPath` programs that write a mark: with this environment the client started `env`, `timeout`, `docker` and `docker-buildx`, `git` never, and no program of a `.git` ran; with buildx's defaults `git` ran 7 times and still no program of a `.git` ran. So nothing more is refused for `.git` in a Railpack build (pick 5; T231 changes nothing), and these two names stay in the environment.
+- **What the frontend applies from the code folder**: neither a `.dockerignore` nor a `.rego` (R1, 2026-12-01, the containerd store: a code folder holding a `.dockerignore` that names `server.js`, and deny-all `Dockerfile.rego` and `plan.json.rego`, built with `server.js` in the image). So what zekno packs is what is built (pick 6); the empty `plan/plan.json.dockerignore` stays beside the plan.
 - The work folder is deleted when the build ends, whatever the result; everything left in `zekno-unpacked/` is deleted before each build (FR-050).
 
 ## RB9. Output, events and the failing step (FR-031a, FR-070, FR-071)
@@ -255,7 +260,7 @@ The builder's text may help choose among them; it is never kept, and never becom
 No lock for their own work (RB15's bounded part first, as RB1 says), each Docker call through `runDocker` with its limit.
 
 - `builds` with no input: the apps that have an entry in the state's `builds`, sorted. With `apps` (1 to 8): CO12's `AppBuildsAnswer` for each, from the state and `kept/`, its `building.phase` from the state. `check` inspects each named key's image (`kept`, `gone`, `changed`), for a rollback before signing. For an app the request's schema reads but no built image can be named for (a name ending with a hyphen, CO2), each key is `gone`, and Docker is not asked.
-- `builder`: RB5's facts, `docker info` (`MemTotal`), RB6's free space and the floor, the count of refs whose records could not be removed (`stale`, item 28), and with `usage` the size of the runner's kept images (`docker image inspect --format '{{.Size}}'`) and of the build cache (`docker buildx du`, which every app on the server shares). `can` is the first of `no_docker`, `docker_too_old`, `no_build_plugin`, else `yes`.
+- `builder`: RB5's facts (the image store as `docker.store`, from step 2), `docker info` (`MemTotal`), RB6's free space and the floor, the count of refs whose records could not be removed (`stale`, item 28), and with `usage` the size of the runner's kept images (`docker image inspect --format '{{.Size}}'`) and of the build cache (`docker buildx du`, which every app on the server shares). `can` is the first of `no_docker`, `docker_too_old`, `no_build_plugin`, else `yes`.
 
 ## RB18. What older programs do
 
@@ -265,7 +270,8 @@ No lock for their own work (RB15's bounded part first, as RB1 says), each Docker
 
 ## Tests
 
-- The stand-in for Docker (`test/support/docker/fake.ts`, `model.ts`, and the new `stand-in-buildx.ts`, since `fake.ts` is 319 lines) learns `buildx build` (reads standard input, writes `meta.json` and `rawjson`, can fail a step, hang, ignore a stop, print without pause, use the cache, record its environment), `buildx history ls/inspect/rm` (a record that stays `Running`), `buildx inspect`, `buildx version`, `buildx prune`, `buildx du`, `image inspect`, `image rm` (a removal that fails while a container uses the image), `version`, `info`, `context show`, and `compose up --no-build`. A call it is not told about still behaves as today.
+- The stand-in for Docker (`test/support/docker/fake.ts`, `model.ts`, and the new `stand-in-buildx.ts`, since `fake.ts` is 319 lines) learns `buildx build` (reads standard input, writes `meta.json` and `rawjson`, can fail a step, hang, ignore a stop, print without pause, use the cache, record its environment), `buildx history ls/inspect/rm` (a record that stays `Running`), `buildx inspect`, `buildx version`, `buildx prune`, `buildx du`, `image inspect`, `image rm` (a removal that fails while a container uses the image), `version`, `info` (from step 2 also `--format '{{json .DriverStatus}}'`, which a test sets to the containerd store's pair, to an array without it, to `null`, to text that does not read, or to a failure), `context show`, and `compose up --no-build`. A call it is not told about still behaves as today.
+- Step 2: a Railpack build on a server whose store is not `containerd` answers `no_containerd_store` with no number used and no work folder written, while a Dockerfile build on the same server builds; a Railpack build whose image is kept is reused on it. RB8's list for 0, 1 and 32 args: each `--secret id=<NAME>,env=ZEKNO_BUILD_VAR_<i>` in the signed order, right after `secrets-hash`, no `--build-arg` naming an arg, no value in any argument, and the environment exactly RB7's with `ZEKNO_BUILD_VAR_0…n` holding the values.
 - Every rule above has a scenario against the real runner program: the calls and their order, the files written and removed, the state before and after, the outcome. A deploy without a build makes exactly today's calls.
 - The two locks: `sync` and `pack` answered during a build; a deploy told `busy` with `building` and its phase; a stale lock taken over. With Docker hanging at each call in turn, and a deploy sent again after `pack_mismatch`, a `sync` still lands within 120 seconds.
 - The team list: a `sync` during a build that removes the signer stops the client within 10 seconds (`team_changed`, no `up`, the running app untouched); a `sync` that removes the setter of a secret the deploy lists ends the same way, during a build and after it, before U.

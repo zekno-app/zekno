@@ -206,6 +206,46 @@ describe("buildx build", () => {
       { name: "sub/", kind: "folder", mode: 0o755 },
       { name: "sub/run", kind: "file", mode: 0o700 },
     ])
+    // The `--file` rb7 names is a path inside the pack: nothing of it is read.
+    expect(run!.file).toBeUndefined()
+  })
+
+  test("a folder context with a --file of its own, as a Railpack build names its plan: its SHA-256 and the .dockerignore beside it (step 2)", async () => {
+    const w = setUp()
+    const code = join(w.work, "code")
+    const plan = join(w.work, "plan", "plan.json")
+    mkdirSync(code)
+    mkdirSync(join(w.work, "plan"))
+    writeFileSync(join(code, "server.js"), "x")
+    writeFileSync(plan, '{"steps":[]}')
+    const withFile = (path: string) => {
+      const args = [...rb7(w.work).slice(0, -1), code]
+      args[args.indexOf("--file") + 1] = path
+      return args
+    }
+    expect(
+      (
+        await finished(
+          start(w, { args: withFile(plan), input: new Uint8Array() })
+        )
+      ).code
+    ).toBe(0)
+    writeFileSync(`${plan}.dockerignore`, "")
+    expect(
+      (
+        await finished(
+          start(w, { args: withFile(plan), input: new Uint8Array() })
+        )
+      ).code
+    ).toBe(0)
+    const sha256 = createHash("sha256").update('{"steps":[]}').digest("hex")
+    expect(w.docker.model().builds.map((run) => run.file)).toEqual([
+      { sha256, ignore: null },
+      { sha256, ignore: "" },
+    ])
+    expect(w.docker.model().builds[0]!.entries.map((e) => e.name)).toEqual([
+      "server.js",
+    ])
   })
 
   test("each tar entry says whether its header's checksum holds (T080)", async () => {

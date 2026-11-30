@@ -78,8 +78,8 @@ const BEFORE_THE_LIMIT = 4
 
 describe("this zekno and a runner of protocol 4 (released before the limit)", () => {
   test("deploys with a domain and without, saying nothing of the protocol; it is only said to be older", async () => {
-    // Protocol 6 (specs/016-build-from-source, contracts/core.md CO17): the runner of this repository is two above it.
-    expect(RUNNER_PROTOCOL).toBe(6)
+    // Protocol 7 (specs/016-build-from-source, step 2, contracts/core.md CO17): the runner of this repository is three above it.
+    expect(RUNNER_PROTOCOL).toBe(7)
     expect(BEFORE_THE_LIMIT).toBe(ROUTES_PROTOCOL)
     const m = await ready()
     rmSync(join(m.project, "compose.yaml"))

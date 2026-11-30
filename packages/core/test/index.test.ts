@@ -38,6 +38,7 @@ import * as buildsFile from "../src/deploy/builds"
 import * as carriedOutFile from "../src/deploy/carried-out"
 import * as gateFile from "../src/deploy/gate"
 import * as keptBuildsFile from "../src/deploy/kept-builds"
+import * as railpackPlanFile from "../src/deploy/railpack-plan"
 import type * as stateFile from "../src/deploy/state"
 import * as checkFile from "../src/pack/check"
 import * as piecesFile from "../src/pack/pieces"
@@ -74,6 +75,7 @@ const VALUES: readonly [string, Record<string, unknown>, readonly string[]][] =
       ],
     ],
     ["deploy/carried-out.ts", carriedOutFile, ["CARRIED_OUT"]],
+    ["deploy/railpack-plan.ts", railpackPlanFile, ["railpackPlanImages"]],
     ["deploy/gate.ts", gateFile, ["admitPiece", "stillAllowed"]],
     [
       "deploy/kept-builds.ts",
@@ -135,6 +137,7 @@ const VALUES: readonly [string, Record<string, unknown>, readonly string[]][] =
         "BuildEventSchema",
         "BuildLineEventSchema",
         "BuildErrorEventSchema",
+        "DOCKER_STORES",
         "RunnerPackRequestSchema",
         "RunnerBuildsRequestSchema",
         "AppBuildsAnswerSchema",
@@ -173,6 +176,17 @@ describe("the public names of feature 016, steps 1, 1b and 2", () => {
     // the runner gives each file the build's start time.
     expect(typeof core.withTime).toBe("function")
     expect(core.withTime).toBe(tarFile.withTime)
+  })
+
+  test("the names step 2 adds: railpackPlanImages, secretsHash, planHash and openPlanPiece (T228)", () => {
+    expect([
+      core.railpackPlanImages === railpackPlanFile.railpackPlanImages,
+      core.secretsHash === buildsFile.secretsHash,
+      core.planHash === piecesFile.planHash,
+      core.openPlanPiece === piecesFile.openPlanPiece,
+    ]).toEqual([true, true, true, true])
+    // pick 7: the runner's refusal for a store other than containerd.
+    expect(core.RUNNER_REFUSALS).toContain("no_containerd_store")
   })
 
   test("every type is exported too, each the one its own file holds", () => {

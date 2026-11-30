@@ -37,6 +37,8 @@ export type World = Awaited<ReturnType<typeof deployed>>
 export const APP = "web"
 export const FLOOR = LIMITS.diskFloorBytes
 
+/** K14b's look at the image store, for a Railpack build not kept only (step 2, RB5, pick 7). */
+export const STORE_CALL = "info --format {{json .DriverStatus}}"
 /** What the runner may ask Docker before the number: it only reads (K14a, K14b, K14c). */
 export const READS = [
   "image inspect --format {{.Id}} zekno.invalid/",
@@ -46,6 +48,7 @@ export const READS = [
   "buildx inspect --builder ",
   "buildx build --help",
   "buildx prune --help",
+  STORE_CALL,
   "info --format {{.DockerRootDir}}",
 ]
 /** K14b and K14c's calls for a build not kept, in order, with the stand-in's builder `default`. */

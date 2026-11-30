@@ -46,13 +46,18 @@ export type SettingsWordsRow = { section: string; label: string; value: string }
  */
 export function A3(
   service: string,
-  dockerfile: string,
+  dockerfile: string | null,
   port: number | null
 ): { title: string; service: string; rows: SettingsWordsRow[] } {
+  // Step 2 (I8): a Railpack build's Build rows read `builder  Railpack`, with no Dockerfile.
   const rows: SettingsWordsRow[] = [
     { section: "Source", label: "root", value: "." },
-    { section: "Build", label: "builder", value: "Dockerfile" },
-    { section: "", label: "dockerfile", value: dockerfile },
+    ...(dockerfile === null
+      ? [{ section: "Build", label: "builder", value: "Railpack" } as const]
+      : [
+          { section: "Build", label: "builder", value: "Dockerfile" } as const,
+          { section: "", label: "dockerfile", value: dockerfile } as const,
+        ]),
   ]
   if (port !== null)
     rows.push({ section: "Networking", label: "port", value: portShown(port) })
@@ -252,7 +257,7 @@ export const F5 = ({ file, service }: LineOf<"F5">): string =>
 
 /** G10: a builder as a row reads it; step 1 has one. */
 export const builderShown = (builder: BuildSettings["builder"]): string =>
-  ({ dockerfile: "Dockerfile" })[builder]
+  ({ dockerfile: "Dockerfile", railpack: "Railpack" })[builder]
 
 /** G10: a time limit in minutes when whole, else in seconds, as 015's B20 words a limit. */
 export const timeLimitShown = (seconds: number): string => limitWords(seconds)
@@ -398,5 +403,8 @@ export function G22({ service, server, made }: LineOf<"G22">): string {
       return `${service}'s image name is made at deploy, from the versions of its build secrets on ${server === "" ? "the server" : server}.`
     case "no_zekno_json":
       return `${service}'s image name takes the app's name at deploy, since no zekno.json here names the app.`
+    // Step 2 (T239; G22's Railpack note, approved on 2026-11-28, T244): the key holds the plan made at deploy.
+    case "railpack":
+      return `${service}'s image name is made at deploy, from Railpack's plan.`
   }
 }

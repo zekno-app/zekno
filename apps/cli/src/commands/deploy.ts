@@ -1,4 +1,5 @@
 import { remoteThroughUi, type Deps } from "../cli/context"
+import { railpackSay } from "../asking/railpack-say"
 import {
   prepareDeploy,
   prepareRollback,
@@ -262,7 +263,11 @@ export async function deploy(
   options: Options & { file?: string; skipDnsCheck?: boolean; fresh?: boolean }
 ): Promise<number> {
   const plan = {
-    ...(await prepareDeploy(deps, options)),
+    // Step 2: Railpack's fetch and run are said as they happen (I5 to I7, I34).
+    ...(await prepareDeploy(deps, {
+      ...options,
+      railpack: railpackSay(deps.ui),
+    })),
     skipDnsCheck: options.skipDnsCheck === true,
     fresh: options.fresh === true,
   }

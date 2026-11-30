@@ -186,6 +186,13 @@ export const RUNNER_REFUSALS = [
   // secrets on a Docker Engine or buildx newer than the newest the runner
   // was checked with (`docker`), refused before the number.
   "docker_unchecked",
+  // Step 2, protocol 7 (contracts/core.md CO10; pick 7 of 2026-12-01): a
+  // Railpack build not kept, on a server whose Docker does not use the
+  // containerd image store (the `builder` answer's `docker.store` anything
+  // but `containerd`), refused before the number. Carries nothing. On the
+  // overlay2 store every Railpack build failed at once in the checks R1 to
+  // R10. A Dockerfile build never gets it.
+  "no_containerd_store",
 ] as const
 
 export const RUNNER_OUTCOMES = [

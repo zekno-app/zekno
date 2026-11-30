@@ -20,6 +20,7 @@ import {
   type Profile,
   type ProfileStore,
 } from "../profile/profile"
+import type { RailpackRelease } from "../railpack/release"
 import type { RunnerRelease } from "../version/runner-release"
 import type { ConnectOptions, Target, Transport } from "../server/transport"
 import type { Ui } from "../ui/types"
@@ -53,9 +54,11 @@ export type Deps = {
   team?: () => Promise<Team>
   /**
    * How `zekno version` and `zekno doctor` ask GitHub whether a newer release
-   * exists (version/newest.ts, research R14), and nothing else. Only main.ts sets it.
-   * Undefined: nothing is ever requested, so no test and no other code path
-   * can reach the network by mistake.
+   * exists (version/newest.ts, research R14), and, from step 2 of
+   * specs/016-build-from-source (CL10), how a deploy that needs Railpack
+   * fetches Railpack's and mise's pinned releases (railpack/fetch.ts), and
+   * nothing else. Only main.ts sets it. Undefined: nothing is ever requested,
+   * so no test and no other code path can reach the network by mistake.
    */
   fetch?: Fetch
   /**
@@ -73,6 +76,14 @@ export type Deps = {
   resolveDomain?: ResolveDomain
   /** `probeHttps`: what HTTPS answers for a domain (domains/https.ts). Undefined: not looked up, no connection made. */
   probeHttps?: ProbeHttps
+  /**
+   * Railpack on this machine (specs/016-build-from-source, contracts/cli.md
+   * CL10): the pin, and the folder Railpack runs mise from. Undefined: the
+   * pin this zekno carries (railpack/pin.ts) and `/tmp/railpack`, as main.ts
+   * leaves it. Tests pass a stand-in release's pin and a temporary folder, so
+   * no test touches `/tmp/railpack`; what is fetched goes through `fetch`.
+   */
+  railpack?: { pin: RailpackRelease; folder?: string }
 }
 
 /**

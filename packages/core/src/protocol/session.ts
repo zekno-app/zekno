@@ -33,7 +33,9 @@ import { RUNNER_VERSION_PATTERN } from "./version"
  * with its version. 7 (specs/016-build-from-source, contracts/core.md CO7
  * and CO17; FR-081, step 2): the runner also builds with Railpack, a build
  * with no secrets, network `default` and `fresh` null or below the deploy's
- * `sequence`; each later lift of a row CO7 still refuses takes a number of
+ * `sequence`; it may answer `no_containerd_store` to a `deploy` with a
+ * Railpack build, and its `builder` answer carries `docker.store` (pick 7 of
+ * 2026-12-01); each later lift of a row CO7 still refuses takes a number of
  * its own. The `version` answer stays `{ version, protocol }`; zekno's
  * `RAILPACK_PROTOCOL = 7` is the CLI's.
  * 6 (specs/016-build-from-source, contracts/core.md CO17;

@@ -14,7 +14,15 @@
  *   stopped build's record still runs (`stale` is not 0);
  * - the Disk line says G38, in place of today's, when the free disk the
  *   runner reports is below the floor a build needs;
- * - a runner below protocol 6, with `--builds`: G36.
+ * - a runner below protocol 6, with `--builds`: G36;
+ * - step 2, with `--builds` only, a server whose runner reports its image
+ *   store: G50 after Builds, good for `containerd`, a warning for `other`,
+ *   since a Dockerfile build still works there (pick 7); none when the
+ *   runner says nothing of it;
+ * - step 2, this machine (`railpackRows`): G40 for Railpack, then for mise
+ *   (pick 1), each from its kept copy (verified, changed since it was
+ *   fetched, not fetched), once this machine fetched Railpack, or with
+ *   `--builds`. Their words are T243's: until then each row says its id.
  *
  * A server with no built app and no `--builds` is asked nothing more than
  * `builds` with no input, and shows exactly today's lines; a runner below
@@ -34,6 +42,8 @@ import {
 } from "@workspace/core"
 
 import type { Server } from "../profile/profile"
+import { keptState } from "../railpack/kept"
+import { railpackFileFor, type RailpackRelease } from "../railpack/release"
 import type { Session } from "../server/session"
 import { type BuildLine, lineText } from "../shared/build-lines"
 import { tooOld } from "../shared/docker-floors"
@@ -178,13 +188,63 @@ function buildsRow(server: string, builder: RunnerBuilder): CheckLine {
   }
 }
 
+/** G50 (step 2, pick 7), with `--builds` only: the image store the runner reports; none when it says nothing of it. */
+function storeRows(
+  server: string,
+  builder: RunnerBuilder,
+  builds: boolean
+): CheckLine[] {
+  const { store } = builder.docker
+  if (!builds || store === undefined || store === null) return []
+  return [
+    row("image_store", store === "containerd" ? "good" : "warning", {
+      id: "G50",
+      server,
+      store,
+    }),
+  ]
+}
+
+/**
+ * G40 (step 2): this machine's kept Railpack, then mise (pick 1), each from
+ * its kept copy, once this machine fetched Railpack, or with `--builds`;
+ * none on a system the pin has no file for. Reads only.
+ */
+export function railpackRows(
+  home: string,
+  pin: RailpackRelease,
+  builds: boolean
+): CheckLine[] {
+  const found = railpackFileFor(pin, process.platform, process.arch)
+  if ("id" in found) return []
+  const state = keptState(home, pin, found.system)
+  if (state.railpack === "missing" && !builds) return []
+  const versions = { railpack: pin.version, mise: pin.downloads.mise.version }
+  return (["railpack", "mise"] as const).map((program) => {
+    const line = {
+      id: "G40",
+      program,
+      version: versions[program],
+      state: state[program],
+    } as const
+    if (state[program] === "verified") return row(program, "good", line)
+    if (state[program] === "changed") return row(program, "warning", line)
+    return { ...notChecked(program), detail: lineText(line), line }
+  })
+}
+
 /** The rows `builder`'s answer gives, in the board's order. What the runner did not say is not checked. */
-export function rowsOf(server: string, builder: RunnerBuilder): BuildRows {
+export function rowsOf(
+  server: string,
+  builder: RunnerBuilder,
+  builds = false
+): BuildRows {
   const { usage, memory, stale } = builder
   const { free, floor } = builder.disk
   return {
     rows: [
       buildsRow(server, builder),
+      ...storeRows(server, builder, builds),
       usage === undefined || usage === null
         ? notChecked("build_disk")
         : row("build_disk", "good", {
@@ -243,5 +303,5 @@ export async function buildRows(
   const builder = await session.request("builder", RunnerBuilderSchema, {
     input: { usage: true },
   })
-  return rowsOf(server.name, builder)
+  return rowsOf(server.name, builder, options.builds)
 }

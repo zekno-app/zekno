@@ -60,7 +60,8 @@ import type { Walk } from "./walk"
  */
 export type NotGiven = {
   readonly name: string
-  readonly why: "builder" | "reserved" | "secret"
+  /** `railpack`: a name core keeps from a Railpack build (I16, step 2). */
+  readonly why: "builder" | "reserved" | "secret" | "railpack"
   readonly listed?: readonly string[]
 }
 
@@ -84,8 +85,10 @@ export type FactsBuild = {
   readonly folder: number
   /** Its key as known before signing, core's `baseKey`: the folders sent are grouped in the order of their builds' keys (D5). */
   readonly key: string
-  /** `build.dockerfile`, as the deploy signs it. */
+  /** `build.dockerfile`, as the deploy signs it; empty for a Railpack build. */
   readonly dockerfile: string
+  /** Step 2: the version of Railpack that plans it (B9's Railpack row, B20's form, I15). */
+  readonly railpack?: string
   /** `build.network`. */
   readonly network: "internet" | "none"
   /** The plain variables the build is given, by name and value (FR-036a). */
@@ -173,10 +176,10 @@ const isEnvFile = (path: string): boolean => {
   return name === ".env" || name.startsWith(".env.")
 }
 
-const groupOf = (build: FactsBuild): BuildGroup => ({
-  services: [...build.services],
-  dockerfile: build.dockerfile,
-})
+const groupOf = (build: FactsBuild): BuildGroup =>
+  build.railpack === undefined
+    ? { services: [...build.services], dockerfile: build.dockerfile }
+    : { services: [...build.services], railpack: build.railpack }
 
 /** The service that names a build in a line. */
 const leadOf = (build: FactsBuild): string => build.services[0]!
@@ -310,7 +313,12 @@ export function factsOf(input: FactsInput): Facts {
       .filter(({ names }) => names.length > 0)
       .map(({ service, names }) => ({
         root: input.folders[build.folder]!.root,
-        line: { id: "B20", service, names: [...names] } as LineOf<"B20">,
+        line: {
+          id: "B20",
+          service,
+          names: [...names],
+          ...(build.railpack === undefined ? {} : { railpack: true }),
+        } as LineOf<"B20">,
       }))
   )
 
@@ -360,17 +368,19 @@ export function factsOf(input: FactsInput): Facts {
   for (const build of builds)
     for (const { name, why, listed } of build.notGiven)
       warnings.push(
-        why === "builder"
-          ? { id: "B16", service: leadOf(build), name }
-          : why === "reserved"
-            ? { id: "B17", service: leadOf(build), name }
-            : {
-                id: "B19",
-                service: leadOf(build),
-                name,
-                app: input.app,
-                secrets: [...(listed ?? secretsOf(build))],
-              }
+        why === "railpack"
+          ? { id: "I16", service: leadOf(build), name }
+          : why === "builder"
+            ? { id: "B16", service: leadOf(build), name }
+            : why === "reserved"
+              ? { id: "B17", service: leadOf(build), name }
+              : {
+                  id: "B19",
+                  service: leadOf(build),
+                  name,
+                  app: input.app,
+                  secrets: [...(listed ?? secretsOf(build))],
+                }
       )
   for (const older of input.older ?? [])
     warnings.push({ id: "B30", server: input.server, ...older })
@@ -379,8 +389,13 @@ export function factsOf(input: FactsInput): Facts {
   for (const { service: name, port } of input.port)
     notes.push({ id: "B11", service: name, port })
   for (const { root, line } of onlyApp) if (changed.has(root)) notes.push(line)
-  if (builds.length > 0 && said.some(({ folder }) => !input.kept.has(folder)))
-    notes.push({ id: "B21" })
+  // B21 for a Dockerfile build, I15 for a Railpack build (step 2): each said while no entry holds the folder yet.
+  if (said.some(({ folder }) => !input.kept.has(folder))) {
+    if (builds.some((build) => build.railpack === undefined))
+      notes.push({ id: "B21" })
+    if (builds.some((build) => build.railpack !== undefined))
+      notes.push({ id: "I15" })
+  }
   for (const build of builds)
     if (build.network === "none")
       notes.push({ id: "B22", service: leadOf(build) })

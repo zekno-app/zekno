@@ -20,6 +20,8 @@ export const WITHOUT_TEAM = new Set([
   "settings unset",
   "settings compose",
   "settings init",
+  // specs/016-build-from-source, step 2: Railpack's plan of this folder, from this machine alone.
+  "settings plan",
   // specs/012-templates: with no server it says AD1 (contracts/commands.md).
   "add",
   // specs/015-domains-https, CL2: they only change the settings file, as `zekno settings set` does.
@@ -38,6 +40,7 @@ export const OWN_OPTIONS: Record<string, readonly string[]> = {
   "settings unset": ["yes"],
   "settings compose": [],
   "settings init": [],
+  "settings plan": [],
   // specs/015-domains-https, CL2: `--json` gives the change, and the record when known.
   "domain add": ["service", "yes", "json"],
   "domain rm": ["yes", "json"],

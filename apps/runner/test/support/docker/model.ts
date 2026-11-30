@@ -145,6 +145,8 @@ export type FakeBuildRun = {
   input: { bytes: number; sha256: string }
   /** The tar's entries, or the folder's files, in order, with their modes. */
   entries: ContextEntry[]
+  /** With a folder context, the `--file` named (a Railpack build's plan): its SHA-256, and its `.dockerignore` beside it, or null. */
+  file?: { sha256: string; ignore: string | null }
   /** How it ended; undefined while it runs, and after a SIGKILL. */
   ended?: "built" | "failed" | "stopped"
 }
@@ -220,6 +222,8 @@ export type ScriptedDocker = {
   policy: boolean
   /** Whether `docker buildx prune --help` lists `--max-used-space`. */
   maxUsedSpace: boolean
+  /** The image store `docker info`'s `DriverStatus` names (RB5, step 2): containerd's snapshotter, overlay2's, `null`, or text. */
+  store: "containerd" | "overlay2" | "null" | "unreadable"
 }
 
 /** A Docker that can build, as on a server with Docker Engine 29 and its buildx. */
@@ -234,6 +238,7 @@ export const DOCKER_DEFAULTS: ScriptedDocker = {
   memTotal: 8_324_206_592,
   policy: true,
   maxUsedSpace: true,
+  store: "containerd",
 }
 
 /** What Docker says of itself now: the defaults, with what the test scripted. */

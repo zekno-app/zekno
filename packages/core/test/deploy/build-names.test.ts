@@ -73,6 +73,38 @@ const NEAR = [
   "API_URL",
 ]
 
+/**
+ * Names Railpack and mise read as instructions to themselves (pick 3 of
+ * 2026-12-01, T224 in the safe direction): every name starting `RAILPACK_`
+ * or `MISE_`, the bare prefixes among them.
+ */
+const RAILPACK_OWN = [
+  "RAILPACK_X",
+  "RAILPACK_BUILD_CMD",
+  "RAILPACK_START_CMD",
+  "RAILPACK_PACKAGES",
+  "RAILPACK_",
+  "MISE_ENV",
+  "MISE_X",
+  "MISE_DATA_DIR",
+  "MISE_",
+]
+
+/** Names close to those that stay allowed for both builders. */
+const RAILPACK_NEAR = [
+  "RAILPACK",
+  "MISE",
+  "RAILPACKX",
+  "RAILPACKS_X",
+  "MISEX",
+  "MISES_X",
+  "MY_RAILPACK_X",
+  "MY_MISE_ENV",
+  "_RAILPACK_X",
+  "_MISE_ENV",
+  "RAIL_PACK_X",
+]
+
 /** Every letter's case flipped in turn, starting with upper. */
 const mixed = (name: string) =>
   [...name]
@@ -133,6 +165,38 @@ describe("the names a build is never given (CO6)", () => {
   test("near names stay allowed, in any case, for both builders", () => {
     const wrong: string[] = []
     for (const name of NEAR)
+      for (const spelled of cases(name))
+        for (const builder of BUILDERS)
+          if (isNeverGivenArg(spelled, builder))
+            wrong.push(`${builder} ${spelled}`)
+    expect(wrong).toEqual([])
+  })
+
+  test("RAILPACK_ and MISE_ names, in any case: never a Railpack build's argument, allowed as a Dockerfile build's (pick 3)", () => {
+    // R7 (2026-12-01) did not look at these names; Railpack and mise reading
+    // them as instructions is remembered, not shown, so the safe direction.
+    const wrong: string[] = []
+    for (const name of RAILPACK_OWN)
+      for (const spelled of cases(name)) {
+        if (!isNeverGivenArg(spelled, "railpack"))
+          wrong.push(`railpack ${spelled}`)
+        if (isNeverGivenArg(spelled, "dockerfile"))
+          wrong.push(`dockerfile ${spelled}`)
+        if (isCredentialName(spelled)) wrong.push(`credential ${spelled}`)
+      }
+    expect(wrong).toEqual([])
+    // The four CO19 names, as written there.
+    for (const name of ["RAILPACK_X", "railpack_x", "MISE_ENV", "Mise_x"])
+      expect([
+        name,
+        isNeverGivenArg(name, "railpack"),
+        isNeverGivenArg(name, "dockerfile"),
+      ]).toEqual([name, true, false])
+  })
+
+  test("names near RAILPACK_ and MISE_ stay allowed, in any case, for both builders", () => {
+    const wrong: string[] = []
+    for (const name of RAILPACK_NEAR)
       for (const spelled of cases(name))
         for (const builder of BUILDERS)
           if (isNeverGivenArg(spelled, builder))

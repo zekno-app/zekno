@@ -8,7 +8,7 @@
  * `buildPartsOf`.
  *
  * Each issue carries an id as its message, as shape.ts's do: a row of
- * design/lines.md (C24 to C29, C31, F5), or one of build-faults.ts's own ids.
+ * design/lines.md (C24 to C29, C31), or one of build-faults.ts's own ids.
  * The reach of `source.root` needs the disk, so build-reach.ts checks it
  * after this schema (C22, C23). `build.secrets` is step 1b's (T200): secret
  * names, each once, at most 32. A credential name reads, and stops the
@@ -158,21 +158,18 @@ export const BuildSecretsSchema = z
   })
 
 /**
- * The Build section (data-model.md; CL1): a builder, `dockerfile` alone in
- * step 1, F5 for `railpack`, which this zekno does not build; the
- * Dockerfile's path (C24), its stage, the time limit (C27), the network
- * (C28) and the build secrets (step 1b), each optional. Anything else, or
- * not an object, is SV5.
+ * The Build section (data-model.md; CL1): a builder, `dockerfile` or, from
+ * step 2, `railpack` (F5 goes; contracts/cli.md CL1); the Dockerfile's path
+ * (C24), its stage, the time limit (C27), the network (C28) and the build
+ * secrets (step 1b), each optional. A Railpack build reads them as written:
+ * what it cannot take stops its deploy (I36, H15). Anything else, or not an
+ * object, is SV5.
  */
 export const BuildSchema = z.strictObject(
   {
-    builder: z.enum(["dockerfile"], {
+    builder: z.enum(["dockerfile", "railpack"], {
       error: (issue) =>
-        issue.input === undefined
-          ? "builder_missing"
-          : issue.input === "railpack"
-            ? "F5"
-            : "builder_unknown",
+        issue.input === undefined ? "builder_missing" : "builder_unknown",
     }),
     dockerfile: checkedText("C24", isDockerfilePath).optional(),
     stage: checkedText("stage_form", (stage) => STAGE.test(stage)).optional(),
@@ -264,7 +261,7 @@ export function buildFaultOf(id: string, svc: string): BuildFault | undefined {
 type ParsedParts = {
   source?: { image?: string; root?: string; include?: string[] }
   build?: {
-    builder: "dockerfile"
+    builder: "dockerfile" | "railpack"
     dockerfile?: string
     stage?: string
     timeout?: JsonNumber

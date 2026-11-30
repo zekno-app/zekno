@@ -67,6 +67,8 @@ export const WORDS: Record<string, number> = {
   "settings unset": 3,
   "settings compose": 2,
   "settings init": 2,
+  // specs/016-build-from-source, step 2 (T241); its help line is T242's.
+  "settings plan": 2,
   // specs/015-domains-https, contracts/cli.md, CL2 and CL4.
   domain: 1,
   "domain add": 3,

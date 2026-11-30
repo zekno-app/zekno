@@ -148,16 +148,19 @@ function gitignoreLines(root: string): string[] {
 /**
  * The `.dockerignore` proposed for `root`, or undefined when the folder
  * already has an ignore file BuildKit would use for this Dockerfile (CL2):
- * a proposal there would be read by no one.
+ * a proposal there would be read by no one. `railpack` (step 2, I8): a build
+ * with no Dockerfile, whose ignore file is only the root's, and which copies
+ * nothing by name, so no line is dropped.
  */
 export function proposeIgnore(
   root: string,
-  build: ProposeFor
+  build: ProposeFor | "railpack"
 ): Proposal | undefined {
-  const names = ignoreFileNames({
-    builder: "dockerfile",
-    dockerfile: build.dockerfile,
-  })
+  const names = ignoreFileNames(
+    build === "railpack"
+      ? { builder: "railpack" }
+      : { builder: "dockerfile", dockerfile: build.dockerfile }
+  )
   if (names.some((name) => present(root, name))) return undefined
   const lines: string[] = []
   const unread: string[] = []
@@ -173,7 +176,8 @@ export function proposeIgnore(
     if (probes.every((probe) => matchPath(rules, probe).excluded)) continue
     lines.push(line)
   }
-  const copied = copiedByName(build.reading, build.stage)
+  const copied =
+    build === "railpack" ? [] : copiedByName(build.reading, build.stage)
   const kept: string[] = []
   const dropped: { line: string; path: string }[] = []
   for (const line of lines) {

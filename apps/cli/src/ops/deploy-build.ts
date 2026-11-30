@@ -16,7 +16,10 @@
  *    (C1a, decided 2026-11-28, D9), the uncommitted-changes fact (CL4) and
  *    pass 2 (`pack/chunks.ts`), whose pieces are sealed into this run's own
  *    folder for the server's key from the signed team list (CL7 step 11
- *    reads them from there); then each build's base key, core's `baseKey`.
+ *    reads them from there); step 2: each Railpack build's plan made on this
+ *    machine and sealed as its own piece there (`ops/deploy-railpack.ts`,
+ *    I23 and I26 after pass 1, before anything is packed, fetched or run);
+ *    then each build's base key, core's `baseKey`.
  *
  * A deploy with no built service takes none of these steps. The summary's
  * facts are made with them (`ops/deploy-build-facts.ts`), said before the
@@ -32,12 +35,12 @@
  */
 import { realpathSync } from "node:fs"
 
-import { baseKey, type ServerPublicKey } from "@workspace/core"
+import { baseKey, type Build, type ServerPublicKey } from "@workspace/core"
 
 import type { OpDeps, Team } from "../cli/context"
 import { healthOf, routesOf } from "../domains/routes"
 import { checkChanges, type ChangesCheck } from "../git/changes"
-import { createPacks, type Pack } from "../pack/chunks"
+import { createPacks, type Pack, type SealedPiece } from "../pack/chunks"
 import type { Facts } from "../pack/facts"
 import { checkLimits, checkPieces, limitsOf } from "../pack/limits"
 import type { NamedSecret, Walk } from "../pack/walk"
@@ -58,9 +61,16 @@ import {
   type SecretKind,
   type TakenImage,
 } from "../shared/build-lines"
+import type { PlanSay } from "../railpack/prepare"
 import type { BuildArg } from "./build-reads"
 import { buildFacts } from "./deploy-build-facts"
 import { type Group, packKeyOf, readBuilds } from "./deploy-build-read"
+import {
+  planRailpack,
+  railpackOf,
+  railpackSystem,
+  type RailpackBuilder,
+} from "./deploy-railpack"
 import { notSigned } from "./deploy-send"
 
 /**
@@ -76,6 +86,11 @@ export type SourceRead = DeployText & { built?: SettingsRead }
 export type PreparedBuild = {
   /** The services it serves, in the file's order: the first names it in a line. */
   readonly services: readonly string[]
+  /** Its builder as the entry signs it (CO1): a Dockerfile, or (step 2) Railpack with its plan. */
+  readonly builder: Build["builder"]
+  /** Step 2: a Railpack build's plan, sealed as its own piece in this run's folder (CL7 step 11). */
+  readonly plan?: SealedPiece
+  /** Empty for a Railpack build. */
   readonly dockerfile: string
   /** `build.stage`, null for the last stage. */
   readonly target: string | null
@@ -257,13 +272,15 @@ async function packGroups(
  * anything stops it here; else when the deploy ends (`sendDeploy`).
  */
 export async function prepareBuild(
-  deps: Pick<OpDeps, "home" | "cwd">,
+  deps: Pick<OpDeps, "home" | "cwd" | "fetch" | "railpack">,
   input: {
     team: Pick<Team, "trust" | "store">
     server: Server
     app: string
     read: SettingsRead
     fresh: boolean
+    /** Step 2: how Railpack's steps are said (I5 to I7, I34; railpack/prepare.ts). */
+    railpack?: PlanSay
   }
 ): Promise<BuildPlan> {
   const { team, server, app, read } = input
@@ -273,6 +290,12 @@ export async function prepareBuild(
     cwd: deps.cwd,
     ...input,
   })
+  // Step 2: `--fresh` with a Railpack build is I26, and a system the pin has no file for I23, before anything is packed.
+  const railpack = groups.find(({ first }) => first.builder === "railpack")
+  if (railpack !== undefined && input.fresh)
+    throw new BuildStop({ id: "I26", service: railpack.first.service })
+  const { pin } = railpackOf(deps)
+  const system = railpack === undefined ? undefined : railpackSystem(pin)
   // CL7 step 4: pass 1's limits for each pack, then the pieces of them all (C1a, D9), before anything is read or sealed.
   const packed = [
     ...new Map(
@@ -287,7 +310,30 @@ export async function prepareBuild(
     const { packs, uncommitted } = await packGroups(team, server, run, groups)
     const settings = realpathSync(read.path)
     const roots = [...new Set(walks.map((walk) => walk.root))]
-    const builds = groups.map((group, at) => preparedOf(group, packs[at]!))
+    const seal = { serverKey: serverKeyOf(team, server), folder: run.path }
+    // Step 2: each Railpack build's plan, from the files packed, sealed in this run's folder (CL10).
+    const planned: (
+      { builder: RailpackBuilder; piece: SealedPiece } | undefined
+    )[] = []
+    for (const { first } of groups)
+      planned.push(
+        first.builder !== "railpack" || system === undefined
+          ? undefined
+          : await planRailpack(deps, {
+              group: {
+                service: first.service,
+                settings: first.settings,
+                entries: first.walk.entries,
+                args: first.reads.args,
+              },
+              system,
+              seal,
+              ...(input.railpack === undefined ? {} : { say: input.railpack }),
+            })
+      )
+    const builds = groups.map((group, at) =>
+      preparedOf(group, packs[at]!, planned[at])
+    )
     const bases = builds.map(({ base }) => base)
     const unagreedSecrets = () =>
       secretAsks(read.settings, groups).filter(
@@ -305,6 +351,7 @@ export async function prepareBuild(
       groups,
       bases,
       uncommitted,
+      railpack: pin.version,
     })
     return {
       settings: read.settings,
@@ -326,10 +373,14 @@ export async function prepareBuild(
   }
 }
 
-/** One build as the session signs it, but its key and `fresh`: its pack, and its base key, core's `baseKey` (CO4). */
-function preparedOf(group: Group, pack: Pack): PreparedBuild {
+/** One build as the session signs it, but its key and `fresh`: its pack, its plan for Railpack, and its base key, core's `baseKey` (CO4). */
+function preparedOf(
+  group: Group,
+  pack: Pack,
+  planned: { builder: RailpackBuilder; piece: SealedPiece } | undefined
+): PreparedBuild {
   const { first } = group
-  const builder = {
+  const builder: Build["builder"] = planned?.builder ?? {
     name: "dockerfile" as const,
     dockerfile: first.dockerfile,
     target: first.target,
@@ -343,6 +394,8 @@ function preparedOf(group: Group, pack: Pack): PreparedBuild {
   }
   return {
     services: group.members.map(({ service }) => service),
+    builder,
+    ...(planned === undefined ? {} : { plan: planned.piece }),
     dockerfile: first.dockerfile,
     target: first.target,
     args: first.reads.args,

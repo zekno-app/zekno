@@ -54,7 +54,11 @@ import { waitHealthy } from "../health/wait"
 import { writeState } from "../home/home"
 import { removeDeployImages } from "../kept/leftovers"
 import { tidyAfterDeploy } from "../kept/prune"
-import { recordOf, writeRecord as writeBuildRecord } from "../kept/records"
+import {
+  readerOf,
+  recordOf,
+  writeRecord as writeBuildRecord,
+} from "../kept/records"
 import { putRoutesInForce } from "../routes/apply"
 import { retryReleased } from "../routes/released"
 import { composeStart, isReport, load, withState } from "./commands"
@@ -234,8 +238,7 @@ async function recordBuilt(
       const record = recordOf({
         key: image.key,
         digests: image,
-        reader: { kind: "dockerfile" },
-        railpack: null,
+        ...readerOf(image.build),
         facts: plan.facts!,
         cache: image.cache,
         bases: image.bases,

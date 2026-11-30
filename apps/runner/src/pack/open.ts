@@ -27,15 +27,27 @@
  * name, so the line cannot be made harmless and is refused, here as zekno
  * refuses it before signing (B15).
  *
+ * A Railpack build (step 2, RB4 Railpack bullet, FR-049a): its plan piece
+ * opens to exactly `plan.size` and hashes to `plan.hash` (core's
+ * `openPlanPiece`), and core's `railpackPlanImages`, a strict schema of the
+ * pinned plan format (CO15, pick 4), gives exactly the signed `images`;
+ * `"unreadable"` or any difference is `pack_mismatch`. Its code is checked
+ * as a Dockerfile build's is, with no Dockerfile named. Nothing more is
+ * refused for `.git` (check R5, pick 5 of 2026-12-01: T231 changes
+ * nothing).
+ *
  * Nothing opened is ever written (FR-031): the opened bytes are held only
- * as long as the checker needs them, and the Dockerfile, at most 1 MiB, in
- * memory for the `# syntax=` rule.
+ * as long as the checker needs them, the Dockerfile, at most 1 MiB, in
+ * memory for the `# syntax=` rule, and a plan, at most 256 KiB, for its
+ * images.
  */
 import {
   createPackChecker,
   LIMITS,
   openPiece,
+  openPlanPiece,
   pieceLength,
+  railpackPlanImages,
   syntaxLinesOf,
   type Build,
   type Envelope,
@@ -209,6 +221,37 @@ export function readPiece(path: string): Uint8Array | undefined {
   }
 }
 
+/**
+ * A Railpack build's plan piece, from `folder`, against what the build
+ * signed (RB4, CO15): it opens to exactly `plan.size`, hashes to
+ * `plan.hash`, and names exactly the signed `images` (both sorted, each
+ * once). False for anything else, a plan core cannot read among them; true
+ * for a Dockerfile build, which has none.
+ */
+function planMatches(
+  folder: string,
+  verified: VerifiedDeployV2,
+  build: Build,
+  serverSecretKey: ServerSecretKey
+): boolean {
+  if (build.builder.name !== "railpack") return true
+  const { plan, images } = build.builder
+  const sealed = readPiece(join(folder, plan.piece))
+  if (sealed === undefined) return false
+  const opened = openPlanPiece(verified, sealed, plan, serverSecretKey)
+  if (!opened.ok) {
+    if (opened.error.code === "not_verified")
+      throw new Error("A plan is opened only for a verified deploy.")
+    return false
+  }
+  const named = railpackPlanImages(opened.value)
+  return (
+    named !== "unreadable" &&
+    named.length === images.length &&
+    named.every((image, index) => image === images[index])
+  )
+}
+
 /** The check itself; undefined for `pack_mismatch`. */
 function checkPieces(
   folder: string,
@@ -273,7 +316,8 @@ function checkPieces(
  * does not open, opens to another length or was sealed for another server's
  * key (FR-026); a pack not in the one form or whose fingerprint differs;
  * and a Dockerfile build without a regular file under exactly its signed
- * name, or with one past 1 MiB. Then a Dockerfile with a `# syntax=` line
+ * name, or with one past 1 MiB; and a Railpack build whose plan is not the
+ * one signed or names other images (`planMatches`). Then a Dockerfile with a `# syntax=` line
  * is `unsupported_version` (item 11 (a)), before the number, in every
  * build. On either refusal, and when anything throws, `building/<app>/` is
  * deleted. Nothing is written.
@@ -291,7 +335,10 @@ export function checkBuild(
   const folder = paths(dir).building(app)
   let checked: CheckedBuild | undefined
   try {
-    checked = checkPieces(folder, verified, build, serverSecretKey)
+    // A Railpack build's plan first: at most 256 KiB, before up to 512 MiB of code.
+    checked = planMatches(folder, verified, build, serverSecretKey)
+      ? checkPieces(folder, verified, build, serverSecretKey)
+      : undefined
   } catch (error) {
     rmSync(folder, { recursive: true, force: true })
     throw error

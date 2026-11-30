@@ -361,6 +361,14 @@ export const BUILDER_CAN = [
 const DRIVER = /^[a-z][a-z0-9-]{0,31}$/
 
 /**
+ * Docker's image store, as the runner reads it (contracts/runner.md RB5;
+ * core.md CO12; pick 7 of 2026-12-01): `containerd` when Docker says it uses
+ * the containerd image store, `other` when it answered and says another.
+ * `null` in the answer when Docker did not say.
+ */
+export const DOCKER_STORES = ["containerd", "other"] as const
+
+/**
  * Runner to CLI: what the server can build with (CO12's `BuilderAnswer`;
  * FR-034a, FR-078, FR-079). Docker Engine's, buildx's and BuildKit's
  * versions and buildx's driver, each null when not found; the processor;
@@ -373,7 +381,12 @@ const DRIVER = /^[a-z][a-z0-9-]{0,31}$/
  * runner's own value, whatever the server has, so zekno can stop before
  * signing a build with secrets on a newer Docker. It is optional: a runner
  * that carries step 1b sends it, a runner of step 1 does not, and its answer
- * still reads. Versions and numbers only.
+ * still reads. `docker.store` (step 2, protocol 7; pick 7 of 2026-12-01) is
+ * the one field that tells the containerd image store from another, since
+ * buildx's driver is the same on both: optional as `covered` is, always sent
+ * by a runner of protocol 7, and `can` does not change with it, since a
+ * Dockerfile build is the same on both stores. zekno reads it only for a
+ * Railpack build and in `zekno doctor`. Versions and numbers only.
  */
 export const RunnerBuilderSchema = z.strictObject({
   docker: z.strictObject({
@@ -381,6 +394,7 @@ export const RunnerBuilderSchema = z.strictObject({
     buildx: dockerVersion.nullable(),
     buildkit: dockerVersion.nullable(),
     driver: z.string().regex(DRIVER).nullable(),
+    store: z.enum(DOCKER_STORES).nullable().optional(),
   }),
   arch: z.enum(ARCHES),
   memory: bytes.nullable(),

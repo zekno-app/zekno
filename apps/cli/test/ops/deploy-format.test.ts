@@ -4,7 +4,9 @@
  * the answer to the session's first request, before anything is read or
  * signed. A runner that speaks a newer protocol stops the deploy with C7.
  * A deploy that builds, to a runner below protocol 6, stops with F1
- * (specs/016-build-from-source, contracts/cli.md CL7 step 6; tasks T104).
+ * (specs/016-build-from-source, contracts/cli.md CL7 step 6; tasks T104);
+ * one with a Railpack build, to a runner below protocol 7, with F2 (step 2,
+ * T239).
  */
 import { describe, expect, test } from "bun:test"
 import {
@@ -27,7 +29,9 @@ import {
   BUILD_PROTOCOL,
   BUILD_SECRETS_PROTOCOL,
   chooseFormat,
+  RAILPACK_PROTOCOL,
   ROUTES_PROTOCOL,
+  signsRailpack,
 } from "../../src/ops/deploy-format"
 import { BuildStop, exitStatusOf } from "../../src/shared/build-lines"
 import { C7 } from "../../src/shared/deploy-words"
@@ -75,8 +79,8 @@ describe("chooseFormat (contracts/cli.md, the format)", () => {
     })
   })
 
-  test("protocol 3 to 6 (RUNNER_PROTOCOL): version 2, nothing said", () => {
-    expect(RUNNER_PROTOCOL).toBe(6)
+  test("protocol 3 to 7 (RUNNER_PROTOCOL): version 2, nothing said", () => {
+    expect(RUNNER_PROTOCOL).toBe(7)
     expect(chooseFormat(at("0.1.0", 3))).toEqual({ format: 2 })
     expect(chooseFormat(at("0.1.1", 3))).toEqual({ format: 2 })
     expect(chooseFormat(at("0.1.1", 4))).toEqual({ format: 2 })
@@ -278,16 +282,18 @@ describe("F1: a deploy that builds, to a runner below protocol 6 (specs/016-buil
 const STANDS_FOR: Record<string, CarriedOutRow | null> = {
   BUILD_PROTOCOL: null,
   BUILD_SECRETS_PROTOCOL: "build_secrets",
+  RAILPACK_PROTOCOL: "railpack",
 }
 
 describe("each threshold and the row of CO7 it stands for (core.md CO8)", () => {
-  test("the thresholds of ops/deploy-format.ts are BUILD_PROTOCOL, step 1b's BUILD_SECRETS_PROTOCOL and 015's ROUTES_PROTOCOL, each paired here", () => {
+  test("the thresholds of ops/deploy-format.ts are BUILD_PROTOCOL, step 1b's BUILD_SECRETS_PROTOCOL, step 2's RAILPACK_PROTOCOL and 015's ROUTES_PROTOCOL, each paired here", () => {
     const thresholds = Object.keys(format).filter((name) =>
       name.endsWith("_PROTOCOL")
     )
     expect(thresholds.sort()).toEqual([
       "BUILD_PROTOCOL",
       "BUILD_SECRETS_PROTOCOL",
+      "RAILPACK_PROTOCOL",
       "ROUTES_PROTOCOL",
     ])
     expect(Object.keys(STANDS_FOR)).toEqual(
@@ -298,8 +304,8 @@ describe("each threshold and the row of CO7 it stands for (core.md CO8)", () => 
 
   test("BUILD_PROTOCOL (6): a Dockerfile build with no secret asks for no row, and is signed for a runner of 6", () => {
     expect(BUILD_PROTOCOL).toBe(6)
-    // Step 1: the core of this zekno is the first that builds.
-    expect(RUNNER_PROTOCOL).toBe(BUILD_PROTOCOL)
+    // Step 2: the core of this zekno is the first that builds with Railpack (CO17).
+    expect(RUNNER_PROTOCOL).toBe(RAILPACK_PROTOCOL)
     const read = readDeployV2Payload(payload({ builds: [build()] }))
     if (!read.ok) throw new Error(read.error.code)
     expect(rowsAskedFor(read.value)).toEqual([])
@@ -333,17 +339,109 @@ describe("each threshold and the row of CO7 it stands for (core.md CO8)", () => 
     ).toEqual({ format: 2 })
   })
 
+  test("RAILPACK_PROTOCOL (7): railpack, which this core carries out since step 2; F2 below it", () => {
+    expect(RAILPACK_PROTOCOL).toBe(7)
+    expect(CARRIED_OUT.railpack.refused).toBe(false)
+    const read = readDeployV2Payload(payload({ builds: [railpackBuild()] }))
+    if (!read.ok) throw new Error(read.error.code)
+    expect(rowsAskedFor(read.value)).toEqual(["railpack"])
+    expect(
+      chooseFormat({
+        ...at("0.1.2-dev.2", RAILPACK_PROTOCOL),
+        builds: true,
+        railpack: true,
+      })
+    ).toEqual({ format: 2 })
+    expect(() =>
+      chooseFormat({
+        ...at("0.1.2-dev.1", RAILPACK_PROTOCOL - 1),
+        builds: true,
+        railpack: true,
+      })
+    ).toThrow(BuildStop)
+  })
+
   test("every other row this core's table refuses has no threshold yet, and a build that asks for one is refused by this core", () => {
     for (const row of CARRIED_OUT_ROWS)
       expect([row, CARRIED_OUT[row].refused]).toEqual([
         row,
-        row !== "build_secrets",
+        row !== "build_secrets" && row !== "railpack",
       ])
     expect(Object.values(STANDS_FOR).filter((row) => row !== null)).toEqual([
       "build_secrets",
+      "railpack",
     ])
     expect(
-      readDeployV2Payload(payload({ builds: [railpackBuild()] }))
+      readDeployV2Payload(
+        // `railpack_fresh` stays refused at protocol 7 (pick 8): a fresh Railpack build, of this deploy's number.
+        payload({ builds: [railpackBuild({ fresh: 42 })] })
+      )
     ).toMatchObject({ ok: false, error: { code: "unsupported_version" } })
+  })
+})
+
+describe("F2: a Railpack build, to a runner of step 1 (step 2; contracts/cli.md CL7 step 6; T239)", () => {
+  const thrown = (run: () => unknown): unknown => {
+    try {
+      run()
+    } catch (error) {
+      return error
+    }
+    return undefined
+  }
+  const railpack = (version: string, protocol: number) => ({
+    ...at(version, protocol),
+    builds: true,
+    railpack: true,
+  })
+
+  test("protocol 6: F2 with the runner's version, a stop of exit status 1, nothing signed", () => {
+    const error = thrown(() => chooseFormat(railpack("0.1.2-dev.1", 6)))
+    expect(error).toBeInstanceOf(BuildStop)
+    expect((error as BuildStop).line).toEqual({
+      id: "F2",
+      server: "prod-1",
+      version: "0.1.2-dev.1",
+    })
+    expect(exitStatusOf("F2")).toBe(1)
+  })
+
+  test("below protocol 6, F1 comes first; a one-shot runner is F1 too", () => {
+    expect(
+      (thrown(() => chooseFormat(railpack("0.1.1", 5))) as BuildStop).line.id
+    ).toBe("F1")
+    const oneShot = thrown(() =>
+      chooseFormat({
+        server: "prod-1",
+        mode: "one-shot",
+        runner: undefined,
+        carried: "0.1.1",
+        builds: true,
+        railpack: true,
+      })
+    )
+    expect((oneShot as BuildStop).line.id).toBe("F1")
+  })
+
+  test("a Dockerfile build to protocol 6 is not affected", () => {
+    expect(
+      chooseFormat({ ...at("0.1.2-dev.1", 6), builds: true, railpack: false })
+    ).toEqual({ format: 2 })
+  })
+
+  test("signsRailpack: a deploy's prepared builds, or a rollback's builds from the history", () => {
+    const dockerfile = { builder: { name: "dockerfile" } }
+    const railpackOne = { builder: { name: "railpack" } }
+    expect(signsRailpack({})).toBe(false)
+    expect(signsRailpack({ build: { builds: [dockerfile] } })).toBe(false)
+    expect(
+      signsRailpack({ build: { builds: [dockerfile, railpackOne] } })
+    ).toBe(true)
+    expect(signsRailpack({ rollbackBuilds: [{ build: railpackOne }] })).toBe(
+      true
+    )
+    expect(signsRailpack({ rollbackBuilds: [{ build: dockerfile }] })).toBe(
+      false
+    )
   })
 })
