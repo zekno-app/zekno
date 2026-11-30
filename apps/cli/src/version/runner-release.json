@@ -1,11 +1,11 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2-dev.1",
   "files": {
     "linux-x64": {
-      "sha256": "717f041499890b387084bb1371ec601a4490e482496c8af23a261f9096191613"
+      "sha256": "6d570ac94a53d0b98bea8057eed716933006ececc95a7575eab6141a0ee84174"
     },
     "linux-arm64": {
-      "sha256": "984f60c1c046465d85aeb47a3e49a4c84721ef1f12c892d3c01f1df9de47efc3"
+      "sha256": "ed456f203fe460bdd54142642da8315e24ac3a31a1e2a4988d90ccf90ac849ca"
     }
   }
 }
