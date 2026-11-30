@@ -320,3 +320,40 @@ describe("the deploy summary's from row (specs/010-app-settings, board `Settings
     expect(without).toHaveLength(5)
   })
 })
+
+describe("the deploy panel of a deploy that builds (specs/016-build-from-source, B28, D12; board `BuildSummary`)", () => {
+  test("builds and sends after from, B9's words; today's rows keep their order", () => {
+    const deploy: DeployProgress = {
+      server: "prod-1",
+      app: "shop",
+      sequence: 7,
+      secrets: 2,
+      lines: [],
+      running: true,
+      since: 0,
+      from: "zekno.app.json",
+      fromDetail: "2 services: web, worker",
+      replaces: 6,
+      buildRows: [
+        { label: "builds", value: "web and worker, one build with Dockerfile" },
+        { label: "sends", value: "1,204 files, 18 MB" },
+      ],
+    }
+    const out = lines(
+      draw(<Summary deploy={deploy} width={64} tone="plain" />)
+    ).map((line) => line.trimEnd())
+    expect(out.slice(1, 8)).toEqual([
+      expect.stringMatching(/^│ app {7}shop +│$/),
+      expect.stringMatching(/^│ server {4}prod-1 +│$/),
+      expect.stringMatching(
+        /^│ from {6}zekno\.app\.json {2}2 services: web, worker +│$/
+      ),
+      expect.stringMatching(
+        /^│ builds {4}web and worker, one build with Dockerfile +│$/
+      ),
+      expect.stringMatching(/^│ sends {5}1,204 files, 18 MB +│$/),
+      expect.stringMatching(/^│ secrets {3}2 +│$/),
+      expect.stringMatching(/^│ replaces {2}deploy 6 +│$/),
+    ])
+  })
+})

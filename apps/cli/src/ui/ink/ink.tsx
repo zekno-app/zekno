@@ -163,6 +163,7 @@ export function inkUi(
     gap: () => add({ kind: "gap" }),
     doctorReport: (report) => add({ kind: "doctor", report }),
     settingChange: (change) => add({ kind: "change", change }),
+    buildSummary: (summary) => add({ kind: "build-summary", summary }),
     addition: (report) => add({ kind: "addition", report }),
     added(done) {
       if (done.file !== undefined)
@@ -190,8 +191,9 @@ export function inkUi(
     asks: Boolean(input.isTTY),
     field: (label, value) => add({ kind: "field", label, value }),
     table: (rows) => add({ kind: "table", rows }),
-    line: (_plain, cells) => {
-      if (cells !== undefined && cells.length > 0) add({ kind: "line", cells })
+    line: (_plain, cells, setIn) => {
+      if (cells !== undefined && cells.length > 0)
+        add({ kind: "line", cells, ...(setIn ? { setIn } : {}) })
     },
     deploy(start) {
       release()
@@ -267,18 +269,20 @@ export function inkUi(
     },
     async confirm(question, refusal, options) {
       if (!input.isTTY) throw new CliError(refusal)
+      const under = options?.under
       return asking<boolean>((resolve, reject) =>
         showQuestion({
           question: {
             question,
             leave: options?.leave === true,
+            ...(under === undefined ? {} : { under }),
             settle(answer) {
               store.set({ question: undefined })
               if (answer === "left") {
-                add(LEFT_BEHIND.left(question, "yes-or-no"))
+                add(LEFT_BEHIND.left(question, "yes-or-no", undefined, under))
                 return reject(new Left())
               }
-              add(LEFT_BEHIND.confirm(question, answer))
+              add(LEFT_BEHIND.confirm(question, answer, under))
               resolve(answer)
             },
           },
@@ -302,7 +306,12 @@ export function inkUi(
               const row = question.rows[result.answer]!
               // A row that asks a question of its own, such as `+ a new app`, leaves no line: that question takes its place (mock-up 2).
               if (row.asksNext !== true)
-                add(LEFT_BEHIND.choose(question.collapsed, row.label))
+                add(
+                  LEFT_BEHIND.choose(
+                    question.collapsed,
+                    row.leaves ?? row.label
+                  )
+                )
               resolve(row.value)
             },
           },
@@ -358,7 +367,12 @@ export function inkUi(
                 )
                 return reject(new Left())
               }
-              add(LEFT_BEHIND.ask(question.question, result.answer))
+              const leaves = question.leaves?.(result.answer)
+              add(
+                leaves === undefined
+                  ? LEFT_BEHIND.ask(question.question, result.answer)
+                  : LEFT_BEHIND.choose(leaves.collapsed, leaves.label)
+              )
               resolve(result.answer)
             },
           },

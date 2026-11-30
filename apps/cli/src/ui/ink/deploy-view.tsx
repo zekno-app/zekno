@@ -4,12 +4,14 @@
  * result line with what to run next; when the app did not start, what Docker
  * reported. The panel, the stage row and the words are the app's own
  * (ui/parts/deploy-summary.tsx), so the single command and the app look the same.
+ * A deploy that builds draws its build stage, its live line and a failed
+ * build as the boards of specs/016-build-from-source draw them
+ * (deploy-build-view.tsx).
  */
 import { Box, Text, useAnimation } from "ink"
-import type { ReactNode } from "react"
 
 import { B4, B5, B6, C2 } from "../../domains/words"
-import { seconds } from "../../shared/time"
+import { deployTime } from "../../shared/build-words"
 import {
   earlierLeftOut,
   failedNext,
@@ -19,10 +21,19 @@ import {
   type HttpsShown,
 } from "../../shared/deploy"
 import { stoppedWaiting } from "../../shared/start-limit"
-import { numberUsed, stagesOf, Summary } from "../parts/deploy-summary"
+import { stagesOf, Summary } from "../parts/deploy-summary"
 import { Panel } from "../parts/panel"
 import { Spinner, Stages } from "../parts/stages"
 import { useTheme } from "../terminal/theme"
+import {
+  After,
+  buildLive,
+  FailedBuild,
+  Lead,
+  Note,
+  NumberUsed,
+  reusedLines,
+} from "./deploy-build-view"
 import { ErrorLine, MARK, MarkedLine, withoutBackticks } from "./marks"
 import { wrapPieces, type Piece } from "./wrap"
 
@@ -41,6 +52,10 @@ export type DeployShown = {
   problem?: string
   /** For `start_failed`: the limit in whole seconds at which the runner stopped waiting for the start, when it did (B20). */
   startLimit?: number
+  /** After a start: D9 for each built service nothing outside the server reaches yet, dim under what to run next (specs/016-build-from-source). */
+  unreached?: readonly string[]
+  /** D15: Ctrl-C while it builds does not stop the deploy; the block is drawn as it stood, with D15 under it. */
+  goingOn?: string
 }
 
 /** The whole seconds since `since`, dim, two spaces after the words: B4's and C2's count, redrawn as it goes. */
@@ -133,35 +148,6 @@ export function HealthWait({
 export const healthWaitShown = (deploy: DeployProgress): boolean =>
   deploy.running && deploy.waitingFor?.path !== undefined
 
-/** A sentence that leads a result: its mark, and the sentence in bold. */
-function Lead({
-  mark,
-  color,
-  children,
-}: {
-  mark: string
-  color: string
-  children: ReactNode
-}) {
-  return (
-    <Box>
-      <Box flexShrink={0} marginRight={1}>
-        <Text color={color}>{mark}</Text>
-      </Box>
-      <Text>{children}</Text>
-    </Box>
-  )
-}
-
-/** A faint line under a result, in line with its sentence. */
-function After({ children }: { children: ReactNode }) {
-  return (
-    <Box paddingLeft={2}>
-      <Text dimColor>{children}</Text>
-    </Box>
-  )
-}
-
 /**
  * The deploy, drawn at `columns` wide. While it runs: the panel, the stage
  * row and the latest of Docker's lines. Once it ended: the result, and for a
@@ -184,9 +170,19 @@ export function DeployBlock({
   const { start, deploy } = shown
   const width = Math.max(4, Math.min(columns, DEPLOY_PANEL_WIDTH))
   const failed = !deploy.running && deploy.outcome === "start_failed"
+  // specs/016-build-from-source, part E: a build that failed, with its lead, panel and line of what to do.
+  const buildFailure =
+    !deploy.running && deploy.outcome === "build_failed"
+      ? deploy.build?.failure
+      : undefined
   // The app started and new domains are waited for (B4): drawn as started while it lasts (board `DomainsDeploy`).
   const waiting = deploy.running && deploy.https !== undefined
   const live = waiting || (!deploy.running && deploy.outcome === "started")
+  // D6, dim under the stage row once the deploy ended (choice D-b (a)); none after a failed build, as the app draws it.
+  const reused =
+    deploy.running || deploy.build?.failure !== undefined
+      ? []
+      : reusedLines(deploy.build)
   return (
     // A line's space before it, as on the board below the command typed, and once it ended, after it.
     <Box
@@ -201,30 +197,54 @@ export function DeployBlock({
       {deploy.running && !waiting ? (
         // Docker's words, not zekno's: dim, and set in by two columns, so nothing a server says
         // starts at the left edge, where zekno's own lines start. C2 while a service's health is waited for.
+        // A deploy that builds says what is sent, what the builder does and what it waits for (D2 to D6, D19).
         <Box paddingLeft={LIVE_LINE_INDENT}>
           {healthWaitShown(deploy) ? (
             <HealthWait deploy={deploy} seconds />
           ) : (
             <Text dimColor wrap="truncate-end">
-              {deploy.lines.at(-1)?.trimStart() || " "}
+              {buildLive(deploy) ?? (deploy.lines.at(-1)?.trimStart() || " ")}
             </Text>
           )}
         </Box>
       ) : null}
+      {reused.length > 0 ? (
+        <Box flexDirection="column" paddingLeft={LIVE_LINE_INDENT}>
+          {reused.map((line) => (
+            <Text key={line} dimColor wrap="truncate-end">
+              {line}
+            </Text>
+          ))}
+        </Box>
+      ) : null}
+      {shown.goingOn === undefined ? null : (
+        <MarkedLine
+          mark={MARK.warn}
+          color={theme.warning}
+          pieces={[{ text: withoutBackticks(shown.goingOn) }]}
+          columns={columns}
+        />
+      )}
       {live ? (
         <Box flexDirection="column">
           <Lead mark="✔" color={theme.success}>
             <Text bold>
               {deploy.app} is live on {deploy.server}
             </Text>
+            {/* D8: past one minute in minutes and seconds (choice D-d (b)). */}
             {shown.ms === undefined ? null : (
-              <Text dimColor> in {seconds(shown.ms)}</Text>
+              <Text dimColor> in {deployTime(shown.ms)}</Text>
             )}
           </Lead>
           {(deploy.https ?? []).map((each) => (
             <HttpsLine key={each.domain} shown={each} columns={columns} />
           ))}
           {waiting ? null : <After>{startedNext(start.flags)}</After>}
+          {waiting
+            ? null
+            : (shown.unreached ?? []).map((line) => (
+                <Note key={line} text={line} columns={columns} />
+              ))}
         </Box>
       ) : null}
       {!deploy.running && shown.problem !== undefined ? (
@@ -249,12 +269,7 @@ export function DeployBlock({
               )}
             </Text>
           </Lead>
-          {numberUsed(deploy) ? (
-            <After>
-              Number {deploy.sequence} is used, so the next deploy will be{" "}
-              {deploy.sequence! + 1}.
-            </After>
-          ) : null}
+          <NumberUsed deploy={deploy} />
         </Box>
       ) : null}
       {failed && deploy.lines.length > 0 ? (
@@ -268,6 +283,14 @@ export function DeployBlock({
         </Panel>
       ) : null}
       {failed ? <Text dimColor>{failedNext(start)}</Text> : null}
+      {buildFailure === undefined ? null : (
+        <FailedBuild
+          deploy={deploy}
+          failure={buildFailure}
+          width={width}
+          columns={columns}
+        />
+      )}
     </Box>
   )
 }

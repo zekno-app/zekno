@@ -5,7 +5,8 @@
  * run against a ready machine with a fetch that counts its calls, and the
  * source read for who may fetch. Moved out of version.test.ts, unchanged but
  * for `zekno add`'s three forms (specs/012-templates, contracts/commands.md,
- * "Usage, and the changes to HELP").
+ * "Usage, and the changes to HELP"), and `zekno deploy --fresh` and `zekno
+ * logs --build` (specs/016-build-from-source, CL12; tasks T155).
  */
 import { describe, expect, test } from "bun:test"
 import { readFileSync, writeFileSync } from "node:fs"
@@ -37,10 +38,18 @@ const NEVER_FETCHES: { [command: string]: string[][] } = {
     ["secret", "rm", "GREETING", "--app", "web", "--server", "dev"],
   ],
   "secret ls": [["secret", "ls", "--app", "web", "--server", "dev"]],
-  deploy: [["deploy", "--app", "web", "--server", "dev"]],
+  // specs/016-build-from-source, CL12: `--fresh` and `--build` are forms of their own (G26). `zekno doctor --builds` is
+  // doctor's, which asks GitHub once per run, as below.
+  deploy: [
+    ["deploy", "--app", "web", "--server", "dev"],
+    ["deploy", "--fresh", "--app", "web", "--server", "dev"],
+  ],
   rollback: [["rollback", "--app", "web", "--server", "dev"]],
   status: [["status", "--server", "dev"]],
-  logs: [["logs", "--app", "web", "--server", "dev", "--no-follow"]],
+  logs: [
+    ["logs", "--app", "web", "--server", "dev", "--no-follow"],
+    ["logs", "--build", "--app", "web", "--server", "dev"],
+  ],
   link: [["link", "--app", "web", "--server", "dev"]],
   settings: [["settings"]],
   "settings set": [["settings", "set", "web.memory", "1g", "--yes"]],

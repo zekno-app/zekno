@@ -23,14 +23,28 @@
  *
  * Like the rest of what `cli.ts` loads, this module loads neither Ink nor
  * React (main.ts loads the interface only once DEV is out of the environment).
+ *
+ * Its words are in first-deploy-words.ts, and adding the server, with the
+ * server questions' words, in connect-server.ts (specs/016-build-from-source,
+ * contracts/cli.md CL14).
+ *
+ * A deploy that builds (specs/016-build-from-source, contracts/cli.md CL5
+ * and CL6): in a folder with a Dockerfile and neither file, the first
+ * question comes first (first-build.ts); the questions before signing come
+ * once the deploy is prepared, before its session opens (build-yes.ts).
  */
 import { acceptedLinks } from "../project/accepted"
-import { flagsAgain, fromRow, send, shownFile } from "../commands/deploy"
-import { SSH_IDENTITY } from "../commands/server"
+import { panelRowsOf } from "../shared/build-summary"
+import {
+  buildSummary,
+  flagsAgain,
+  fromRow,
+  send,
+  shownFile,
+} from "../commands/deploy"
 import { expectedValues } from "../project/compose-file"
 import {
   openTeam,
-  remoteThroughUi,
   reopenTeam,
   type Deps,
   type Team,
@@ -43,7 +57,6 @@ import {
   NOTHING_DONE,
   UsageError,
 } from "../cli/errors"
-import type { InstallEvent } from "../server/install/lines"
 import { AppTaken, checkApp, prepareDeploy, type Where } from "../ops/deploy"
 import { createTeam } from "../ops/init"
 import {
@@ -54,12 +67,6 @@ import {
 } from "../ops/link"
 import { listSecrets, prepareSecretSet, setSecret } from "../ops/secret"
 import {
-  addServer,
-  foundDetail,
-  prepareServerAdd,
-  runnerWarning,
-} from "../ops/server"
-import {
   findServer,
   isMemberName,
   NAME,
@@ -69,58 +76,46 @@ import {
 import { findProject } from "../project/file"
 import { withProject, type Details, type FromProject } from "../project/project"
 import { notSignedHere } from "../project/signed"
-import { RUNNER_RELEASE } from "../version/runner-release"
 import { sanitize } from "../server/sanitize"
+import { readDeploySource } from "../ops/deploy-build"
 import { SETTINGS_FILE } from "../settings/file"
-import { chooseSource, readSource } from "../settings/source"
+import { chooseSource } from "../settings/source"
 import { SSH_DESTINATION } from "../server/transport"
-import { megabytes } from "../shared/sizes"
 import type { ListQuestion, Ui } from "../ui/types"
 import { whichApp, whichFile, whichServer, type How } from "./asking"
+import { askBuildYes } from "./build-yes"
+import { firstBuild, firstBuildHere } from "./first-build"
+import {
+  connectServer,
+  DESTINATION_RULE,
+  SERVER_NAME_RULE,
+  serverTaken,
+} from "./connect-server"
+import {
+  expectsValues,
+  KEPT_SO_FAR,
+  KEY_CREATED,
+  MEMBER_NAME_RULE,
+  NOTHING_MORE,
+  rememberFolder,
+  TEAM_CODE_ABOUT,
+} from "./first-deploy-words"
 
-/** F2: what the team code is for (mock-up 3, the app's words). */
-export const TEAM_CODE_ABOUT =
-  "Identifies your team. A server checks it before it agrees to obey your team."
+// Moved beside this file, and re-exported so that what imports them from here is unchanged.
+export {
+  DESTINATION_RULE,
+  SERVER_CODE_ABOUT,
+  SERVER_NAME_RULE,
+  serverTaken,
+} from "./connect-server"
+export * from "./first-deploy-words"
 
-/** F3: what the server code is for (mock-up 3, the app's words). */
-export const SERVER_CODE_ABOUT =
-  "Identifies this server's key. Teammates compare it before they trust the server."
-
-/** Said once the key is in the keychain (mock-up 3). */
-export const KEY_CREATED = "Key created. It is in your system keychain."
-
-/** F5: whether to remember the folder (mock-up 3). */
-export const rememberFolder = (app: string, server: string): string =>
-  `Remember this folder? It writes zekno.json, so it always deploys ${app} to ${server}.`
-
-/** F6: how many values the Compose file expects that have no secret (mock-up 3). `file` as the deploy panel names it. */
-export const expectsValues = (file: string, count: number): string =>
-  `${file} expects ${count} ${count === 1 ? "value" : "values"} that ${count === 1 ? "has" : "have"} no secret yet.`
-
-/** F8: leaving a question once something was made in this run (research Q3). */
-export const NOTHING_MORE =
-  "Nothing more was done. What was set up so far is kept: run `zekno deploy` again to carry on."
-
-/** F9: after a failure's own sentence, once something was made in this run (research Q3). */
-export const KEPT_SO_FAR =
-  "What was set up so far is kept: run `zekno deploy` again to carry on."
-
-/** A6: why a name for the team list is refused. Needs approval (research Q4). */
-export const MEMBER_NAME_RULE =
-  "A name is 1 to 64 characters, with no control character and no space at either end."
-
-/** A7: why an SSH destination is refused, as `prepareServerAdd` says it. */
-export const DESTINATION_RULE =
-  "That SSH destination is not valid. Use the form user@host."
-
-/** A8: why a server's name is refused, as `prepareServerAdd` says it. */
-export const SERVER_NAME_RULE =
-  "Give the server a name of lowercase letters, digits and hyphens."
-export const serverTaken = (name: string): string =>
-  `A server named "${name}" is already connected.`
-
-/** What `zekno deploy` was typed with, `--skip-dns-check` too (specs/015-domains-https, CL3). */
-export type DeployFlags = Where & { file?: string; skipDnsCheck?: boolean }
+/** What `zekno deploy` was typed with, `--skip-dns-check` too (specs/015-domains-https, CL3), and `--fresh` (specs/016-build-from-source, CL7). */
+export type DeployFlags = Where & {
+  file?: string
+  skipDnsCheck?: boolean
+  fresh?: boolean
+}
 
 /**
  * F1: the opening line, only when the key or a server is missing. It counts
@@ -183,6 +178,7 @@ function inBlocks(ui: Ui): { ui: Ui; next(): void } {
       line: drawing(ui.line),
       code: drawing(ui.code),
       groups: drawing(ui.groups),
+      buildSummary: drawing(ui.buildSummary),
       deploy,
       remote: drawing(ui.remote),
       confirm: drawing(ui.confirm),
@@ -203,17 +199,6 @@ function projectFileFound(cwd: string): boolean {
     return findProject(cwd) !== undefined
   } catch {
     return true
-  }
-}
-
-/** Whether the profile now names a server `name`: an `addServer` that failed after it wrote the profile has made it. */
-function inProfile(home: string, name: string): boolean {
-  try {
-    return profileStore(home)
-      .load()
-      .servers.some((server) => server.name === name)
-  } catch {
-    return false
   }
 }
 
@@ -275,8 +260,21 @@ export async function deployAtTerminal(
         ? { kind: "settings", source: here }
         : { kind: "compose", source: here }
   }
+  // specs/016-build-from-source, CL6: a folder with a Dockerfile and neither file, with no `-f` and no link, is asked the
+  // first question here, before the opening line, with no keychain; its yes writes the settings file read next, and D9
+  // follows the deploy (FR-002c).
+  const wroteSettings =
+    flags.file === undefined &&
+    details.project === undefined &&
+    source.kind === "compose" &&
+    source.source.kind === "default" &&
+    firstBuildHere(deps.cwd)
+  if (wroteSettings) {
+    await firstBuild(ui, deps)
+    source = { kind: "settings", source: { kind: "default", folder: deps.cwd } }
+  }
   // Read once: a fault of a settings file is said here, before any question but those two.
-  const read = readSource(source, deps.cwd)
+  const read = readDeploySource(source, deps.cwd)
   if (source.kind === "settings" && source.source.kind === "default")
     named = SETTINGS_FILE
   if (read.text.trim() === "")
@@ -300,7 +298,7 @@ export async function deployAtTerminal(
   let wrote: WrittenLink | undefined
   let server: Server
   let app: string
-  let fresh: boolean
+  let newApp: boolean
   try {
     // 3. The key.
     if (current === undefined) {
@@ -372,7 +370,7 @@ export async function deployAtTerminal(
       { offerNew: true, folder: deps.cwd }
     )
     app = chosen.app
-    fresh = chosen.fresh
+    newApp = chosen.fresh
     if (
       (serverHow === "asked" ||
         serverHow === "made" ||
@@ -439,19 +437,42 @@ export async function deployAtTerminal(
   // deploy onto it without asking: it is taken back, with its record of first use. The key, a server and the values
   // made in this run are kept, and F9 says so; when zekno.json could not be taken back (it changed since), A12 is said
   // alone, since running again would deploy the app it names.
-  const plan = await prepareDeploy(ops(), { app, server: server.name, read })
+  const prepare = () =>
+    prepareDeploy(ops(), {
+      app,
+      server: server.name,
+      read,
+      fresh: flags.fresh === true,
+    })
+  let plan = await prepare()
+  // specs/016-build-from-source, CL5: the summary's block, then B24 and B26, before the session opens. A file agreed to
+  // changes what is sent, so the deploy is prepared again. Leaving a question once something was made says F8, as every
+  // question here does.
+  buildSummary(ui, plan)
+  try {
+    if (await askBuildYes(ui, deps.home, plan)) {
+      plan.build?.run.remove()
+      plan = await prepare()
+    }
+  } catch (error) {
+    plan.build?.run.remove()
+    throw keptSoFar(error, made)
+  }
   const typed = { app: flags.app, server: flags.server }
   try {
     return await send(
       ops(),
-      { ...plan, fresh, skipDnsCheck: flags.skipDnsCheck === true },
-      { typed },
+      { ...plan, newApp, skipDnsCheck: flags.skipDnsCheck === true },
+      { typed, wroteSettings },
       {
         app: plan.app,
         server: plan.server.name,
         file: shownFile(deps.cwd, plan.from),
         flags: flagsAgain(typed),
         ...fromRow(deps.cwd, plan),
+        ...(plan.build === undefined
+          ? {}
+          : { buildRows: panelRowsOf(plan.build.facts) }),
       }
     )
   } catch (error) {
@@ -459,70 +480,6 @@ export async function deployAtTerminal(
     const undone = wrote === undefined || unlinkWritten(deps.home, wrote)
     throw keptSoFar(error, undone && kept)
   }
-}
-
-/**
- * Adds the server as `zekno server add --ssh` does (FR-012): the same plan,
- * the same installer and checks, inside a quiet step so SSH can ask for a
- * password or a host key on the terminal. The installer's steps are drawn as
- * they arrive, then the server code, where the server's identity rests, and a
- * runner of another version, as `server add` says them. `madeIt` is called
- * once the profile names the server, also when what follows then fails.
- */
-async function connectServer(
-  deps: Deps,
-  name: string,
-  destination: string,
-  madeIt: () => void
-): Promise<void> {
-  const { ui } = deps
-  const plan = await prepareServerAdd(deps, name, { ssh: destination })
-  const carried = (deps.release ?? RUNNER_RELEASE).version
-  let bytes: number | undefined
-  const installed = (event: InstallEvent) => {
-    if (event.kind === "connected") ui.success("Connected over SSH")
-    else if (event.kind === "docker") ui.success("Docker with Compose found")
-    else if (event.kind === "runner")
-      ui.success("Runner found", foundDetail(event.version, carried))
-    else if (event.kind === "download") bytes = event.bytes
-    else if (event.kind === "install")
-      ui.success(
-        "Runner installed",
-        `${bytes === undefined ? "" : `${megabytes(bytes)}, `}checksum verified`
-      )
-  }
-  let result
-  try {
-    result = await ui.step(
-      `Connecting ${plan.name}`,
-      () =>
-        addServer(remoteThroughUi(deps), plan, {
-          install: installed,
-          stage: (stage) => {
-            if (stage === "added")
-              ui.success(`Added ${plan.name} to the signed team list`)
-          },
-          resumed: () =>
-            ui.info(
-              "The runner was already set up for your team by an earlier attempt. Carrying on from there."
-            ),
-          detail: (line) => ui.remote(line),
-        }),
-      { quiet: true }
-    )
-  } catch (error) {
-    // Setup done and the team list written, then the runner did not take it (`sync`): the server is in the profile, as `server add` leaves it.
-    if (inProfile(deps.home, plan.name)) madeIt()
-    throw error
-  }
-  madeIt()
-  ui.code("Server code", result.code, SERVER_CODE_ABOUT)
-  ui.note(SSH_IDENTITY)
-  // A runner of another version than this zekno's is said once, as `server add` says it.
-  const warning =
-    result.relation &&
-    runnerWarning(result.name, result.runner?.version, result.relation, carried)
-  if (warning) ui.warn(warning)
 }
 
 /**

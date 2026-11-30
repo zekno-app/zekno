@@ -14,7 +14,7 @@ description: Exit status, and what zekno prints with and without a terminal.
 | Status | Means |
 | --- | --- |
 | `0` | Success. Also the app when you quit, and `zekno logs` stopped with Ctrl-C or a closed pipe |
-| `1` | Refused or failed, including a deploy whose app did not start, a deploy whose domains the server could not put in force or that was not healthy in time, a deploy stopped by its DNS check, and a question left with Esc or Ctrl-C |
+| `1` | Refused or failed, including a deploy whose build failed or that the runner refused to build, a deploy whose app did not start, a deploy whose domains the server could not put in force or that was not healthy in time, a deploy stopped by its DNS check, and a question left with Esc or Ctrl-C |
 | `2` | Wrong usage, including a `zekno.json` not signed by your team, one not used here yet when there is no terminal to ask on, `zekno` with no arguments and no terminal, a folder with both `zekno.app.json` and `compose.yaml` and nothing to say which when there is no terminal to ask on, a setting value not allowed, a domain `zekno domain add` or `rm` refuses, and `zekno domain` in a folder that deploys a Compose file written by hand |
 
 ## Output
@@ -49,7 +49,20 @@ from the first version:
 | `settings set`, `settings unset` | `<service> · <label>  <old> → <new>`, then `Written  Run zekno deploy to use it.` | New |
 | `settings compose` | The Compose text, byte for byte | New |
 
-Docker's output is not printed during a deploy. On a failed start in plain
+A deploy whose build failed has the outcome `build_failed`, with the build's
+key and its reason: `step_failed`, `out_of_memory`, `out_of_disk`,
+`time_limit`, `wrong_processor`, `cache_used`, `team_changed` or
+`reserved_image`. Its number is used, and standard output holds only the
+object:
+
+```text
+$ zekno deploy --json 2>/dev/null
+{"outcome":"build_failed","build":{"key":"3f9a1c2b7d4e…","reason":"step_failed"},"app":"shop","sequence":7,"server":"prod-1"}
+```
+
+Docker's output is not printed during a deploy, except the builder's: with no
+terminal, each line the builder prints is written to standard error as it
+comes, after the mark `remote:`. On a failed start in plain
 mode, the lines Docker reported are written to standard error after the
 failure sentence.
 

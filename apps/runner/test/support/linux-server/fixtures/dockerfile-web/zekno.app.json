@@ -1,0 +1,9 @@
+{
+  "zekno": 1,
+  "services": {
+    "web": {
+      "build": { "builder": "dockerfile", "dockerfile": "Dockerfile" },
+      "networking": { "port": 8080 }
+    }
+  }
+}

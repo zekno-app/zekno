@@ -31,16 +31,15 @@ opens no port.
 Each command but `session` prints one JSON line on standard output. `setup`, `sync` and `apply`
 read one JSON message from standard input, of at most 32 MiB. During a one-shot `apply`, Docker's
 own output goes to standard error. Any other word, or more than one, prints the usage on standard
-error. `deploy`, `records` and `proxy`, like `state` and `logs`, are requests of a session only:
-`zekno-runner deploy`, `zekno-runner records` and `zekno-runner proxy` print the usage, with exit
-status 2.
+error. `deploy`, `records`, `proxy`, `pack`, `builds` and `builder`, like `state` and `logs`, are
+requests of a session only: given as a command, each prints the usage, with exit status 2.
 
 ### Protocol 3
 
 Runner 0.1.0 speaks protocol 2. Runner 0.1.1, the first release that speaks protocol 3 or later,
-speaks protocol 5 and answers `version` with `{"version":"0.1.1","protocol":5}`, as a runner
-built from this repository does. Protocol 5 adds a limit of 30 minutes
-on `docker compose up` ([RN3](../../specs/015-domains-https/contracts/runner.md)).
+speaks protocol 5 and answers `version` with `{"version":"0.1.1","protocol":5}`. A runner built
+from this repository is version 0.1.2-dev.1 and speaks protocol 6. Protocol 5 adds a limit of 30
+minutes on `docker compose up` ([RN3](../../specs/015-domains-https/contracts/runner.md)).
 
 Protocol 3 means the runner carries out deploy format 2, `zekno.deploy.v2`: each deploy names the
 deploy of the app it was made after (`previous`), may carry an expiry (`expiresAt`), and lists each
@@ -48,11 +47,11 @@ secret by its version. The runner keeps each secret's latest record, so a deploy
 records it lacks. It answers two more requests in a session, `deploy` and `records`. It still opens
 no network port and makes no connection of its own.
 
-Deploy format 2 also has fields for builds from source and a command to run before a deploy. The
-runner carries out neither, and refuses a deploy that uses one. It takes a deploy in deploy format
-1, through `apply`, only for the apps it held before it was updated that have had no deploy in
-format 2 since (see [What it refuses](#what-it-refuses)). The checks of format 2, in their order,
-are [`specs/014-deploy-v2/contracts/runner-checks.md`](../../specs/014-deploy-v2/contracts/runner-checks.md).
+Deploy format 2 also has fields for a command to run before a deploy. The runner does not carry it
+out, and refuses a deploy that uses it. It builds from source from protocol 6 (with a Dockerfile).
+It takes a deploy in deploy format 1, through `apply`, only for the apps it held before it was
+updated that have had no deploy in format 2 since (see [What it refuses](#what-it-refuses)). The
+checks of format 2, in their order, are [`specs/014-deploy-v2/contracts/runner-checks.md`](../../specs/014-deploy-v2/contracts/runner-checks.md).
 
 ### Protocol 4
 
@@ -81,6 +80,14 @@ certificates, and Docker fetches the proxy's pinned image the first time it is n
 are [`specs/015-domains-https/contracts/runner.md`](../../specs/015-domains-https/contracts/runner.md)
 and [`contracts/core.md`](../../specs/015-domains-https/contracts/core.md).
 
+### Protocol 6
+
+Protocol 6 means the runner also builds an app from source with a Dockerfile: it checks the sealed
+code against the signature, then builds the image with the server's own Docker (see
+[Building from source](https://www.zekno.dev/docs/building)). A deploy can end with one more
+outcome, after its number is used: `build_failed`, with its reason. It also gives a build the
+secrets its settings name.
+
 ### `session`
 
 `zekno-runner session` lets the CLI make several requests over one connection, so one SSH login
@@ -106,13 +113,17 @@ CLI    closes its side
 | `apply` | `progress`: Docker's output, one line each | as the `apply` command |
 | `state` | none | what is running for each app, or a refusal |
 | `logs` | `log`: one line of an app's logs | `{"outcome":"ok"}` once Docker's log command ends |
-| `deploy` | `progress`: Docker's output, one line each; `health`: the service it waits for | `started`, `start_failed`, `routes_failed`, `unhealthy` or a refusal |
+| `deploy` | `progress`: Docker's output, one line each; `health`: the service it waits for; `build`: a build reached a state; `build_line`: one line the builder printed; `build_error`: the step that failed and its error | `started`, `start_failed`, `routes_failed`, `unhealthy`, `build_failed` or a refusal |
 | `records` | none | the statements of the secret records it keeps for an app, or a refusal |
 | `proxy` | none | the proxy's state, `none` or `running`; `routes_failed` with `port_taken` or `not_loaded`; or a refusal |
+| `pack` | none | the fingerprint of the piece it staged, `{"staged":"<fingerprint>"}`, or a refusal |
+| `builds` | none | the apps that have builds; with `{"apps":[…]}`, what it keeps of each; with `check`, whether each kept image is still the one recorded; or a refusal |
+| `builder` | none | Docker Engine's, its build plugin's and BuildKit's versions, the processor, memory, free disk and its floor, whether the server can build, and the records of stopped builds Docker still runs; with `{"usage":true}`, also what images and the build cache take |
 
-`state`, `logs`, `deploy`, `records` and `proxy` exist only inside a session. `deploy` and
-`records` need protocol 3, and `proxy` protocol 4: a runner from before it answers with
-`invalid_request` before it runs anything.
+`state`, `logs`, `deploy`, `records`, `proxy`, `pack`, `builds` and `builder` exist only inside a
+session. `deploy` and `records` need protocol 3, `proxy` protocol 4, and `pack`, `builds` and
+`builder` protocol 6: a runner from before it answers with `invalid_request` before it runs
+anything.
 
 - Requests are handled one at a time, in order. Each is answered by zero or more events, then
   exactly one result.
@@ -176,12 +187,20 @@ that folder exists and belongs to them (a server set up by an earlier version); 
 |------|------|
 | `server.key` | This server's secret key. Mode `0600`. It never leaves the server. |
 | `server.pub` | This server's public key. |
-| `state.json` | The team list it trusts, the last deploy number per app, the latest version of each secret, and a version mark: `"v": 4`, each app's deploy format under `formats`, under `routes` the routes and the health check in force of each app that has a domain or a health check, both from the deploy that put them in force, with the names it gave their containers, and under `released` the released domains whose certificate is not yet known to be deleted. |
+| `state.json` | The team list it trusts, the last deploy number per app, the latest version of each secret, and a version mark: `"v": 5`, each app's deploy format under `formats`, under `routes` the routes and the health check in force of each app that has a domain or a health check, both from the deploy that put them in force, with the names it gave their containers, under `released` the released domains whose certificate is not yet known to be deleted, under `builds` each app's kept images, the deploys they belong to, those still to remove, its fresh builds and how its last build ended, and under `building` the deploy that is building, if any. |
 | `records/<app>/<hash>.json` | The latest record of each secret of an app deployed in format 2, named by the hash of its sealed value. Mode `0600`. |
 | `apps/<app>/compose.yaml` | The Compose file of the last accepted deploy. |
 | `proxy/etc/caddy.json` | The proxy's configuration, written whole by the runner. The proxy reads the folder read-only. |
 | `proxy/etc/caddy.next.json` | A new configuration while Caddy checks it. It replaces `caddy.json` only when it is valid, and is removed when it is not. |
 | `lock` | Present while a `setup`, `sync`, `apply`, `deploy` or `proxy` is at work, so two runs never overlap. |
+
+For an app built on the server, the runner's folder also holds `packs/`, the code of a deploy
+waiting to be built, at most 2 GiB and none older than 24 hours; `building/`, the code of the build
+under way; `kept/`, a record of each image it keeps, as the server's word; and `buildx/`, a note of
+each build until Docker's record of it is removed. Each build has a work folder of its own outside
+the runner's folder, in `zekno-unpacked/`, deleted when the build ends. Docker's own storage holds
+the images, the build cache, Docker's record of each build until the runner removes it, and a file
+of what each build's steps printed, which stays after that record is removed.
 
 Decrypted secrets are never written here. They are handed to Docker Compose through its
 environment. Docker itself keeps a container's environment in its own configuration. App state
@@ -197,7 +216,7 @@ format 1 leave no record.
 Runner 0.1.0 writes `state.json` without the mark. A runner that speaks protocol 4 or later reads
 such a state and writes nothing until its first change (`sync`, `apply` or `deploy`), which writes it
 whole with the mark; `setup` writes the mark from the start. A state marked `"v": 2`, which a
-runner of protocol 3 writes, is read as holding no routes, and one marked 3 as holding no released domain. Each app it held when it first read
+runner of protocol 3 writes, is read as holding no routes, one marked 3 as holding no released domain, and one marked 4, as runner 0.1.1 writes it, as holding no builds. Each app it held when it first read
 the state is at format 1 until its first deploy in format 2, and stays at format 2 from then on. An
 app it never held is at format 2 from its first deploy. Once the state has the mark, runner 0.1.0
 cannot read it (see [What to know before you rely on it](#what-to-know-before-you-rely-on-it)).
@@ -235,9 +254,21 @@ or other detail of the server.
   on the clock.
 - **A domain another app holds**: a deploy in format 2 with a route for a domain that another app
   on the server holds is refused with `domain_taken`, before anything runs.
-- **What it does not carry out yet**: a deploy in format 2 that asks for a build or a command
-  before the deploy is refused with `unsupported_version`, once its format has been checked. One whose field breaks its own rule, with a field the format does not have, with a
+- **What it does not carry out yet**: a deploy in format 2 that asks for a command before the
+  deploy, or for a build with Railpack, is refused with `unsupported_version`, once its format has
+  been checked. One whose field breaks its own rule, with a field the format does not have, with a
   `v` other than 2, or written in any other spelling than the one zekno signs, is `malformed`.
+- **A Dockerfile that asks for another reader**: a build whose Dockerfile has a `# syntax=` or
+  `// syntax=` line anywhere, or is a JSON object, is refused with `unsupported_version`, before
+  its number is used.
+- **A build it cannot make**: before its number is used, a deploy that builds is refused with
+  `pack_missing` when it lacks a piece of the code, naming the pieces and any kept image that is
+  gone or changed; `pack_mismatch` when what was sent does not match what was signed; `low_disk`,
+  with the free disk and the floor, when free disk is below the floor a build needs;
+  `docker_too_old`, with the versions, when Docker Engine is older than 29.5 or its build plugin
+  older than 0.34.1; `no_build_plugin`; and `docker_unchecked`, for a build that reads a secret on
+  a Docker newer than the runner was checked with. While another app builds, `busy` says which
+  app, how long it has built, its limit and its phase.
 - **Format 1, for an app that has moved on**: a deploy in format 1 (`apply`) is taken only for an
   app the runner held when it first read a state without the mark, and that has had no deploy in
   format 2 since. Any other is refused with `unsupported_version`, a word every older zekno can
@@ -363,53 +394,6 @@ installer would. A runner already on the server is used as it is.
 
 ### Releases
 
-A runner release is a GitHub Release of this repository, started by pushing a tag
-`runner-v<version>`. There are two kinds, called environments:
-
-| | dev | prod |
-|---|---|---|
-| Tag | `runner-v<x.y.z>-dev.<n>`, such as `runner-v0.1.0-dev.1` | `runner-v<x.y.z>`, such as `runner-v0.1.0` |
-| Cut from | a commit on `dev` | a commit on `main` |
-| On GitHub | a pre-release, never shown as the latest | a release |
-| Approval | none | waits for the maintainer in the GitHub Environment `prod` before anything is published |
-| Installed by | a zekno built from `dev` | a zekno built from `main` |
-
-`.github/workflows/runner-release.yml` runs on such a tag. Its first job, `check`, runs
-`scripts/release.ts check`, which stops the release when the tag is not a version, when the
-tagged commit is not on the branch for its kind, when `package.json` here says another version,
-when the root `package.json` pins no Bun version, or, for prod, when
-`apps/cli/src/version/runner-release.json` names a development version. Then `build-dev` or `build-prod`
-builds the runner for Linux on x86-64 and ARM64 with the pinned Bun, checks that the x86-64 runner
-answers with the tag's version, and hands four files on to `publish-dev` or `publish-prod`, which
-publishes them:
-
-- `zekno-runner-linux-x64.gz` and `zekno-runner-linux-arm64.gz`: the two runners, compressed with
-  gzip;
-- `SHA256SUMS`: the SHA-256 of each unpacked runner;
-- `RELEASE-NOTES.md`, which is also the release's text: the commit, the Bun version, what the
-  runner is built for, the checksums, and the second build's record once it is made.
-
-A tag that already has a release gets no second one. The actions are pinned to full commits. Every
-install skips the packages' own install scripts, and each job after `check` checks the tag itself
-before it does anything else. The workflow uses no secret beyond the token GitHub gives every
-workflow, and that token can write only in the two publish jobs. They check out nothing, install
-nothing and run nothing of the repository, of its packages or of what the build handed on: they
-check that exactly the four files are there, within their sizes, and that the two runners unpack to
-what `SHA256SUMS` says, then publish them with `gh`. The packages and the built runner run only in
-the build jobs, which can read and not write (RV1 in
-[`specs/005-runner-release/security-review.md`](../../specs/005-runner-release/security-review.md)).
-For a prod release, the build runs at once and the publish job waits for the maintainer's approval,
-so the approval guards the token that can publish. A build can still hand on files other than its
-source makes: that is what the second build catches, and no zekno installs a release before it.
-
-Another workflow, `.github/workflows/main-versions.yml`, fails on a push to `main`, or a pull
-request into it, that carries a development version. It reports; it holds a push back only where
-`main`'s branch rule makes it a required check.
-
-The workflow does not record checksums in zekno. Only the maintainer's second build does, once a
-build of the same commit on their own machine gave the same files
-([docs](https://www.zekno.dev/docs/servers#how-a-release-is-trusted)).
-
 How to cut a release, from start to end, and how to withdraw one: [RELEASING.md](./RELEASING.md).
 
 ## What to know before you rely on it
@@ -425,7 +409,7 @@ How to cut a release, from start to end, and how to withdraw one: [RELEASING.md]
   for the maintainer's decision. `records` needs no signature either: it gives the statements of
   each app's secrets, their names, versions and who set them, never a value. The design accepts
   that (T17 in [`specs/010-app-settings/deploy-v2.md`](../../specs/010-app-settings/deploy-v2.md)).
-- **Updating it is one way.** Once a runner that speaks protocol 3 or 4 has written its state,
+- **Updating it is one way.** Once a runner that speaks protocol 3 or later has written its state,
   runner 0.1.0 cannot read it. Put back by hand, it refuses `status`, `sync`, `apply`, `state` and `logs`
   with `invalid_state`, and `setup` with `already_set_up`, and never reads the state as empty. A
   zekno from before deploy format 2 can then deploy only the apps that have had no deploy in
@@ -475,7 +459,7 @@ The reviews these come from are
 ## Develop
 
 ```bash
-bun test            # runs the runner as a real process against a stand-in docker, and a real proxy when Docker and the pinned image are present
+bun test            # runs the runner as a real process against a stand-in docker; with ZEKNO_REAL_DOCKER=1, also a real proxy when Docker and the pinned image are present
 bun run typecheck
 bun run lint        # ESLint with typescript-eslint; any finding fails
 bun run format      # Prettier, the repository's settings
@@ -489,12 +473,16 @@ bun run compile     # dist/zekno-runner, for the machine you are on
 command does), `session/` (several requests over one connection), `docker/` (starting apps with
 Docker Compose and reading what runs), `home/` (the runner's folder on the server), `routes/` (an
 app's containers, its route network and their names), `proxy/` (the pinned image, the
-configuration, the container, loading it, and released certificates) and `health/` (the health
-check and the wait). Tests sit in folders of the same names under `test/`, and the scenarios in
-`test/scenarios/`.
+configuration, the container, loading it, and released certificates), `health/` (the health check
+and the wait), `pack/` (a deploy's sealed code: staged, checked against the signature, and
+streamed to the builder), `builder/` (what the server can build with, the build's client and its
+source policy, its output with each secret's value hidden, Docker's record of each build, and a
+restart during one), `kept/` (the images it keeps of each app, their records, and the build cache)
+and `disk/` (the free disk a build needs). Tests sit in folders of the same names under `test/`,
+and the scenarios in `test/scenarios/`.
 
 `test/scenarios/real-proxy.test.ts` runs the real runner with real Docker, the pinned image,
-Caddy's internal authority and the test switch's ports 18080 and 18443 on 127.0.0.1. It never
-pulls: without Docker, without the image, with something named as the runner names its proxy
-already there, or with either port taken, it skips and prints one line that says why. It removes
-everything it made.
+Caddy's internal authority and the test switch's ports 18080 and 18443 on 127.0.0.1, only with
+`ZEKNO_REAL_DOCKER=1`; without it, no Docker command starts. It never pulls: without Docker,
+without the image, with something named as the runner names its proxy already there, or with either
+port taken, it skips and prints one line that says why. It removes everything it made.

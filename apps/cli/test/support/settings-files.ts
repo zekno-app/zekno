@@ -518,7 +518,6 @@ function faulty(): SettingsCase[] {
     json({ zekno: 2, [S]: 1, services: { [S]: S } }),
     later("is written for a later version of zekno.", "Update zekno to use it.")
   )
-
   // Keys this zekno does not know (SV6), and later settings (SL1 to SL5).
   const unknownSection = web({ deploy: { [S]: 1 } })
   add(
@@ -548,15 +547,16 @@ function faulty(): SettingsCase[] {
       `A setting this zekno does not know (line ${lineOf(include, "include")}).`
     )
   )
+  // specs/016-build-from-source, CL1: a build is a section of its own; under source it is a key not known (C30 went).
+  const sourceBuild = web({}).replace(
+    `"image": "${IMAGE}"`,
+    `"image": "${IMAGE}",\n        "build": { "context": "../.." }`
+  )
   add(
-    '"build": {"context": "../.."}',
-    web({}).replace(
-      `"image": "${IMAGE}"`,
-      `"image": "${IMAGE}",\n        "build": { "context": "../.." }`
-    ),
-    later(
-      "sets a build for web.",
-      "Building from source is not in this version of zekno yet."
+    '"build": {"context": "../.."} in source',
+    sourceBuild,
+    form(
+      `web, source: a setting this zekno does not know (line ${lineOf(sourceBuild, '"build"')}).`
     )
   )
   add(
@@ -630,10 +630,10 @@ function faulty(): SettingsCase[] {
     form("web, deploy: use an object.")
   )
   add(
-    "a service with no image",
+    "a service with no image: C26, SV7 changed (specs/016-build-from-source)",
     json({ zekno: 1, services: { web: { deploy: { start: S } } } }),
     form(
-      "web, source.image: a service needs an image, such as ghcr.io/acme/web:1.4.2."
+      `web, source.image: a service needs an image or a build, such as ${IMAGE}.`
     )
   )
   add(

@@ -12,19 +12,16 @@
  * the SHA-256 of the file the change was opened on, and the effect refuses
  * the write when the file is no longer those bytes.
  */
+import { buildRaw, isBuildPath } from "../../settings/build-values"
 import { applyChange, shownValue } from "../../settings/change"
 import type { ServiceSettings, SettingPath } from "../../settings/types"
 import { MAX_SECRETS, MAX_TEXT, readTyped } from "../../settings/values"
-import {
-  CS17,
-  IMAGE_NEEDED,
-  settingWords,
-  startRule,
-} from "../../settings/words"
+import { CS17, settingWords, startRule } from "../../settings/words"
 import { applyConfirmKey, type Choice } from "../../ui/parts/confirm"
 import { applySelectKey } from "../../ui/parts/select"
 import { applyTextInput } from "../../ui/parts/text-input"
 import { TYPED_AHEAD_MS } from "../../ui/terminal/type-ahead"
+import { J19 } from "../build-words"
 import type { AppKey } from "../keys"
 import type { Step } from "./events"
 import { inputOf, listKey, type InputFlags } from "./input"
@@ -100,6 +97,8 @@ const limitOf = (path: SettingPath): number =>
 /** A setting's value as it is written in the file, to be filled in: empty when it is not set. */
 function rawValue(service: ServiceSettings | undefined, path: SettingPath) {
   if (service === undefined) return ""
+  // specs/016-build-from-source, J18: a Build row's value as `zekno settings set` takes it.
+  if (isBuildPath(path)) return buildRaw(service, path.key)
   switch (path.key) {
     case "plain":
       return service.plain?.find(([name]) => name === path.name)?.[1] ?? ""
@@ -174,8 +173,10 @@ function checked(
   const refuse = (reason: string) =>
     stay(withChange(state, screen, { ...change, typed, reason }))
   const { path } = change
-  if (typed === "" && path.key === "image") return refuse(IMAGE_NEEDED)
-  if (typed !== "") {
+  // J19 (specs/016-build-from-source): only a service with no build has an image row, so its image is never emptied.
+  if (typed === "" && path.key === "image") return refuse(J19)
+  // A Build row's value is held to its rules by `applyChange`, as `zekno settings set` holds it (build-values.ts).
+  if (typed !== "" && !isBuildPath(path)) {
     const value = readTyped(path, typed)
     if ("refused" in value) return refuse(value.refused)
   }

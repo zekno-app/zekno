@@ -22,9 +22,11 @@ export const HELP = `zekno: deploy to your own servers. Secrets are encrypted an
   zekno secret ls [--app <app>] [--server <name>]
   zekno deploy [--app <app>] [--server <name>] [-f <compose file>] [--json]
   zekno deploy --skip-dns-check
+  zekno deploy --fresh
   zekno rollback [--app <app>] [--server <name>] [--to <number>] [--json]
   zekno status [--server <name>] [--json]
   zekno logs [--app <app>] [--server <name>] [--tail <n>] [--no-follow]
+  zekno logs --build [--app <app>] [--server <name>]
   zekno link [--app <app>] [--server <name>] [-f <compose file>] [--force] [--yes]
   zekno settings [--json]
   zekno settings set <service>.<setting> <value> [--yes]
@@ -38,6 +40,7 @@ export const HELP = `zekno: deploy to your own servers. Secrets are encrypted an
   zekno add --list [--json]
   zekno add <template> --show [--json]
   zekno doctor [--server <name>] [--json]
+  zekno doctor --builds
   zekno version [--json]
   zekno --version [--json]
 

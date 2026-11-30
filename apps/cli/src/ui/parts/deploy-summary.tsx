@@ -9,20 +9,66 @@ import type { ReactNode } from "react"
 
 import { B2_LABEL, B3, C1_STAGE, PANEL_DOMAINS } from "../../domains/words"
 import type { DeployProgress, DeployStage } from "../../shared/deploy"
+import { BUILD_STAGES } from "../../shared/deploy-build"
 import { Fields } from "./fields"
 import { Panel, type PanelTone } from "./panel"
 import type { Stage, StageState } from "./stages"
 
 const LABELS = ["Checked", "Signed", "Sent", "Starting"] as const
-/** How many stages are done once each stage has been reached. */
+/** How many stages are done once each stage has been reached, for a deploy that does not build. */
 const DONE: Record<DeployStage, number> = {
   checked: 1,
   signed: 2,
   sent: 3,
+  building: 3,
+  built: 3,
+  reused: 3,
+  build_failed: 3,
   starting: 3,
   started: 4,
   failed: 3,
 }
+
+/**
+ * The build stage's labels (specs/016-build-from-source, D1, D7; choices
+ * D-a (a), D-e (B)): `Building` while it runs, when it failed and before it
+ * is reached; `Built` once done, as Starting becomes Started; `Reused` when
+ * every build of the deploy was reused.
+ */
+export const BUILD_LABELS = {
+  building: "Building",
+  built: "Built",
+  reused: "Reused",
+} as const
+
+/**
+ * How many stages of a deploy that builds are done once each stage has been
+ * reached: Checked, Signed, Sent, the build stage, Starting (D1). While the
+ * code is sent, the stage is `sent` and Sent is in progress (D2, D3).
+ */
+const BUILD_DONE: Record<DeployStage, number> = {
+  checked: 1,
+  signed: 2,
+  sent: 2,
+  building: 3,
+  built: 4,
+  reused: 4,
+  build_failed: 3,
+  starting: 4,
+  started: 5,
+  failed: 4,
+}
+
+/**
+ * Whether a deploy builds, and so draws the build stage: it signed builds
+ * (`build`), reached a stage of the build, or failed its build. A deploy that
+ * does not build draws the four stages it always drew.
+ */
+export const buildsHere = (deploy: DeployProgress): boolean =>
+  deploy.build !== undefined ||
+  deploy.outcome === "build_failed" ||
+  (deploy.stage !== undefined &&
+    (BUILD_STAGES as readonly string[]).includes(deploy.stage))
 
 /**
  * Whether the app of a deploy that ended started: `started`, and protocol
@@ -40,9 +86,12 @@ const appStarted = (deploy: DeployProgress): boolean =>
  * deploy that started ends with ✔ Started; one that did not start, or was
  * refused, marks the stage it stopped at with ✖ (data-model.md, "Stages of
  * a deploy"). A deploy with a health check has a fifth stage
- * (`healthStagesOf`); one without draws the four stages it always drew.
+ * (`healthStagesOf`); one without draws the four stages it always drew. A
+ * deploy that builds has the build stage between Sent and Starting
+ * (`buildStagesOf`).
  */
 export function stagesOf(deploy: DeployProgress): Stage[] {
+  if (buildsHere(deploy)) return buildStagesOf(deploy)
   if (deploy.health !== undefined) return healthStagesOf(deploy)
   const done = deploy.stage === undefined ? 0 : DONE[deploy.stage]
   return LABELS.map((label, index): Stage => {
@@ -73,24 +122,92 @@ export function stagesOf(deploy: DeployProgress): Stage[] {
  * after a start that failed or a deploy that stopped before.
  */
 function healthStagesOf(deploy: DeployProgress): Stage[] {
-  let done = deploy.stage === undefined ? 0 : DONE[deploy.stage]
-  if (deploy.stage === "starting" && deploy.waitingFor !== undefined) done = 4
+  const done = healthDone(deploy, DONE, 3)
+  return [...LABELS, C1_STAGE].map((label, index): Stage => {
+    let state: StageState = "pending"
+    if (index < done) state = "done"
+    else if (index === done) state = endedAt(deploy)
+    return { label: index === 3 && done >= 4 ? "Started" : label, state }
+  })
+}
+
+/** The stages done of a deploy with a health check, its Starting stage at `starting`: Started once the runner waits for health, Healthy once it was healthy. */
+function healthDone(
+  deploy: DeployProgress,
+  table: Record<DeployStage, number>,
+  starting: number
+): number {
+  let done = deploy.stage === undefined ? 0 : table[deploy.stage]
+  if (deploy.stage === "starting" && deploy.waitingFor !== undefined)
+    done = starting + 1
   if (deploy.stage === "started") {
     const healthy = deploy.running
       ? deploy.https !== undefined
       : deploy.outcome === "started"
-    done = healthy ? 5 : 4
+    done = healthy ? starting + 2 : starting + 1
   }
-  return [...LABELS, C1_STAGE].map((label, index): Stage => {
+  return done
+}
+
+/** The state of the stage a deploy with a health check is at: in progress, not reached after `routes_failed`, else failed. */
+const endedAt = (deploy: DeployProgress): StageState =>
+  deploy.running
+    ? "active"
+    : deploy.outcome === "routes_failed"
+      ? "pending"
+      : "failed"
+
+/** How the build stage of a deploy that builds settled: as the deploy kept it, or as its stage says. */
+const settledOf = (deploy: DeployProgress): "built" | "reused" =>
+  deploy.build?.settled ?? (deploy.stage === "reused" ? "reused" : "built")
+
+/**
+ * The stage row of a deploy that builds (specs/016-build-from-source, D1,
+ * D7; board `BuildDeploy`): Checked, Signed, Sent, the build stage, Starting,
+ * and Healthy with a health check, six stages. `⠹ Sent` while the code is
+ * sent; `⠹ Building` while it builds or zekno waits for another app's build
+ * (D19); `✔ Built`, or `✔ Reused` when every build was reused; `✖ Building`
+ * when the build failed or the runner refused the deploy once sent (board
+ * `BuildRunner`), `✖ Sent` when it stopped before its code was all sent (D14,
+ * D20). A build that ended well and a team list that no longer lets the
+ * signer start it end at `✔ Built  ✖ Starting` (E13).
+ */
+function buildStagesOf(deploy: DeployProgress): Stage[] {
+  const health = deploy.health !== undefined
+  let done = health
+    ? healthDone(deploy, BUILD_DONE, 4)
+    : deploy.stage === undefined
+      ? 0
+      : BUILD_DONE[deploy.stage]
+  if (!deploy.running && deploy.stage === "sent" && !deploy.build?.unsent)
+    done = 3
+  if (
+    deploy.stage === "build_failed" &&
+    deploy.build?.failure?.reason === "team_changed"
+  )
+    done = 4
+  const labels = [
+    "Checked",
+    "Signed",
+    "Sent",
+    done > 3 ? BUILD_LABELS[settledOf(deploy)] : "Building",
+    done > 4 || appStarted(deploy) || deploy.stage === "started"
+      ? "Started"
+      : "Starting",
+    ...(health ? [C1_STAGE] : []),
+  ]
+  return labels.map((label, index): Stage => {
     let state: StageState = "pending"
     if (index < done) state = "done"
     else if (index === done)
-      state = deploy.running
-        ? "active"
-        : deploy.outcome === "routes_failed"
-          ? "pending"
-          : "failed"
-    return { label: index === 3 && done >= 4 ? "Started" : label, state }
+      state = health
+        ? endedAt(deploy)
+        : deploy.running
+          ? "active"
+          : appStarted(deploy)
+            ? "done"
+            : "failed"
+    return { label, state }
   })
 }
 
@@ -160,6 +277,8 @@ export function Summary({
         </Text>
       ),
     ])
+  // specs/016-build-from-source, B28 (choices B-b (a), B-c (A)): a deploy that builds says what it builds and sends after `from`.
+  for (const row of deploy.buildRows ?? []) rows.push([row.label, row.value])
   rows.push(["secrets", secrets])
   rows.push(...domainRows(deploy.domains ?? [], domainsRoom))
   if (deploy.replaces !== undefined)

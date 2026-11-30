@@ -133,6 +133,8 @@ export function plainUi(
       out(
         `${change.service} · ${change.label}  ${change.now} → ${change.next}`
       ),
+    // specs/016-build-from-source, CL5: the facts as sentences on standard error, before anything is signed (B29).
+    buildSummary: (summary) => summary.plain.forEach((line) => err(line)),
     // specs/012-templates, contracts/commands.md, "With no terminal": nothing before, AD23's lines once done.
     addition: () => {},
     added(done) {

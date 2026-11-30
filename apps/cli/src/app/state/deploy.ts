@@ -8,8 +8,8 @@ import type { EventOf, Step } from "./events"
 import { isText } from "./input"
 import { go, keep, push, replaceTop, stay } from "./steps"
 import { withAppRows } from "./team"
-import type { DeployProgress } from "../../shared/deploy"
-import { DEPLOY_LINES, type Screen, type State } from "./types"
+import { buildAtEnd, buildAtStage } from "./deploy-build"
+import { DEPLOY_LINES, type AppDeploy, type Screen, type State } from "./types"
 
 /** The deploy screen's one key of its own: `o` shows or hides Docker's output. */
 export const onDeploy = (
@@ -25,7 +25,7 @@ export function deployStarted(
   state: State,
   event: EventOf<"deploy-started">
 ): Step {
-  const deploy: DeployProgress = {
+  const deploy: AppDeploy = {
     server: event.server,
     app: event.app,
     lines: [],
@@ -34,6 +34,9 @@ export function deployStarted(
     from: event.from,
     replaces: event.replaces,
     secretNames: event.secretNames,
+    // specs/016-build-from-source (J1, J4): a deploy that builds, its panel's two rows and the summary above it.
+    ...(event.buildRows === undefined ? {} : { buildRows: event.buildRows }),
+    ...(event.summary === undefined ? {} : { summary: event.summary }),
   }
   return push({ ...state, deploy }, { name: "deploy", output: false })
 }
@@ -55,6 +58,8 @@ export function deployStage(
       secretNames: event.secretNames ?? state.deploy.secretNames,
       ...(event.domains === undefined ? {} : { domains: event.domains }),
       ...(event.health === undefined ? {} : { health: event.health }),
+      // specs/016-build-from-source (J3): the sending and the wait end with the stages after them.
+      ...buildAtStage(state.deploy, event.stage, event.builds === true),
     },
   })
 }
@@ -128,12 +133,20 @@ export function deployEnded(
 ): Step {
   if (!state.deploy) return stay(state)
   const { server, app, sequence } = state.deploy
+  // A build that failed (J6, J7): its failure, for the panel "Docker said".
+  const build =
+    event.failure === undefined
+      ? state.deploy.build
+      : { reused: [], ...state.deploy.build, failure: event.failure }
   const deploy = {
     ...state.deploy,
     running: false,
     outcome: event.outcome,
     endedAt: event.at,
     result: event.notice,
+    ...(build === undefined ? {} : { build }),
+    // specs/016-build-from-source (J2): stopped before its code was all sent, its stage row ends at ✖ Sent.
+    ...buildAtEnd(state.deploy, event.unsent === true),
   }
   // The runner just said it accepted this deploy, whether or not the app started, its routes are in force or it was healthy.
   const accepted =

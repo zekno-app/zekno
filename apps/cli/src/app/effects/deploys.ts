@@ -9,10 +9,8 @@ import { openTeam } from "../../cli/context"
 import {
   prepareDeploy,
   prepareRollback,
-  sendDeploy,
   type DeployPlan,
 } from "../../ops/deploy"
-import { httpsAfter } from "../../ops/deploy-https"
 import { writeLink } from "../../ops/link"
 import { profileStore, type Server } from "../../profile/profile"
 import { expectedValues } from "../../project/compose-file"
@@ -21,16 +19,24 @@ import { notSignedHere, standingOf, type Standing } from "../../project/signed"
 import { shownPath } from "../../project/shown"
 import { sanitize } from "../../server/sanitize"
 import { SETTINGS_FILE } from "../../settings/file"
-import { chooseSource, present, readSource } from "../../settings/source"
-import type { DeploySource, DeployText } from "../../settings/types"
+import type { SourceRead } from "../../ops/deploy-build"
+import { chooseSource, present } from "../../settings/source"
+import type { DeploySource } from "../../settings/types"
 import { DP5, DP6 } from "../../settings/words"
-import { stoppedWaiting } from "../../shared/start-limit"
-import { seconds } from "../../shared/time"
-import { appNames, latestAccepted, secretNamesOf } from "../../shared/views"
+import { appNames, secretNamesOf } from "../../shared/views"
+import { J10 } from "../build-words"
 import type { Effect } from "../state/events"
-import { DEPLOY_LINES } from "../state/types"
-import { batcher } from "./batcher"
-import { reasonOf, type Context } from "./context"
+import type { Context } from "./context"
+import {
+  agreeTo,
+  type BuildQuestion,
+  buildFolderHere,
+  nextBuildQuestion,
+  readForApp,
+  stoppedBeforeSigning,
+  summaryOf,
+} from "./deploy-build"
+import { sendAsEvents } from "./deploy-events"
 import { linkedElsewhere, notConnected, NOT_IN_USE } from "./links"
 
 /** The Compose file a deploy from the app uses when no zekno.json names another and no zekno.app.json is beside it, in the folder the app was started from. */
@@ -46,7 +52,7 @@ export const COMPOSE_FILE = DEFAULT_COMPOSE
  * asked first.
  */
 type Source = {
-  read: DeployText
+  read: SourceRead
   named: string
   app: string
   linked: boolean
@@ -55,7 +61,7 @@ type Source = {
 
 /** Deploys and rollbacks, one at a time, and the deploy that waits on a question. */
 export function createDeploys(context: Context) {
-  const { deps, dispatch, fail, ops, trustKnown, notice, refresh } = context
+  const { deps, dispatch, ops, trustKnown, notice } = context
 
   /**
    * One deploy at a time. The reducer already ignores `d` and `r` while a
@@ -78,8 +84,10 @@ export function createDeploys(context: Context) {
     | {
         server: string
         app: string
-        on: "link" | "values" | "elsewhere"
+        on: "link" | "values" | "elsewhere" | "build"
         source: Source
+        /** With `build`: the first-time question of a deploy that builds that was asked (deploy-build.ts). */
+        question?: BuildQuestion
       }
     | undefined
   /** "n" to "remember this folder?": it is not asked again while the app is open. */
@@ -114,12 +122,13 @@ export function createDeploys(context: Context) {
    * comes from one; were it to, DP5 is said and nothing is read, as for a
    * folder that is not linked: neither file is ever picked silently.
    */
-  function readChosen(chosen: DeploySource): DeployText | undefined {
+  function readChosen(chosen: DeploySource): SourceRead | undefined {
     if (chosen.kind === "both") {
       notice("error", DP5)
       return undefined
     }
-    return readSource(chosen, ops.cwd)
+    // A settings file with a built service is kept whole, so its build is prepared as `zekno deploy` prepares it (deploy-build.ts).
+    return readForApp(chosen, ops.cwd)
   }
 
   /**
@@ -204,6 +213,11 @@ export function createDeploys(context: Context) {
       notice("error", DP5)
       return undefined
     }
+    // specs/016-build-from-source, J10: a folder with a Dockerfile and no settings file is set up by `zekno deploy` (choice J-a (a)).
+    if (buildFolderHere(ops.cwd) !== undefined) {
+      notice("error", J10)
+      return undefined
+    }
     if (chosen.kind === "compose" && !present(ops.cwd, COMPOSE_FILE)) {
       notice(
         "error",
@@ -219,7 +233,7 @@ export function createDeploys(context: Context) {
       return undefined
     }
     return {
-      read: readSource(chosen, ops.cwd),
+      read: readForApp(chosen, ops.cwd),
       named: chosen.kind === "settings" ? SETTINGS_FILE : COMPOSE_FILE,
       app: selected,
       linked: false,
@@ -302,11 +316,45 @@ export function createDeploys(context: Context) {
       })
       return undefined
     }
+    // specs/016-build-from-source, lines.md part C: a build's stop before signing is drawn in the panel, with `✖ Checked`.
+    const where = {
+      server: effect.server,
+      app,
+      from: shownPath(source.read.path),
+    }
     const planned = await prepareDeploy(ops, {
       app,
       server: effect.server,
       read: source.read,
+    }).catch((error: unknown) => {
+      const stopped = stoppedBeforeSigning(where, error)
+      if (stopped === undefined) throw error
+      for (const event of stopped) dispatch(event)
     })
+    if (planned === undefined) return undefined
+    // specs/016-build-from-source, J12: B24, B26 and H4, one at a time, before anything is signed; each yes is kept, so the
+    // deploy is prepared again with it and the next one is asked. Its sealed pieces go: the next plan seals again.
+    const question = nextBuildQuestion(planned)
+    if (question !== undefined) {
+      planned.build?.run.remove()
+      waiting = {
+        server: planned.server.name,
+        app,
+        on: "build",
+        source,
+        question,
+      }
+      // Its body is the summary's blocks and warnings (J12); H4's is its own block (screens/deploy-questions.tsx).
+      const { summary } = summaryOf(planned)
+      dispatch({
+        type: "ask-build-yes",
+        server: planned.server.name,
+        app,
+        line: question.line,
+        ...(summary === undefined ? {} : { summary }),
+      })
+      return undefined
+    }
     if (after?.on !== "values") {
       // Names only: the secrets' values are never opened here.
       const set = new Set(secretNamesOf(planned.team, planned.server, app))
@@ -314,6 +362,7 @@ export function createDeploys(context: Context) {
         (name) => !set.has(name)
       )
       if (missing.length > 0) {
+        planned.build?.run.remove()
         waiting = { server: planned.server.name, app, on: "values", source }
         dispatch({
           type: "missing-values",
@@ -346,9 +395,14 @@ export function createDeploys(context: Context) {
         ? "link"
         : effect.answer === "deploy-elsewhere"
           ? "elsewhere"
-          : "values"
+          : effect.answer === "build-yes"
+            ? "build"
+            : "values"
     if (asked.on !== about) return
     waiting = undefined
+    // Only a yes typed here writes agreed.json, as at a terminal (CL5, "Kept answers").
+    if (effect.answer === "build-yes" && asked.question !== undefined)
+      agreeTo(deps.home, asked.question)
     if (effect.answer === "write-link") {
       // Written by a "yes" here: signed with this member's key, and recorded as used here (accepted.ts).
       // It names the file this deploy uses, compose.yaml or zekno.app.json, as the question said.
@@ -383,85 +437,7 @@ export function createDeploys(context: Context) {
     try {
       const planned = await plan(effect, after)
       if (!planned) return
-      const { team, server, app } = planned
-      const started = Date.now()
-      dispatch({
-        type: "deploy-started",
-        server: server.name,
-        app,
-        at: started,
-        from: planned.from,
-        replaces: latestAccepted(team, server, app),
-        secretNames: secretNamesOf(team, server, app),
-      })
-      // Docker's lines are drawn in batches, and past `DEPLOY_LINES` waiting the runner is read no further until they are.
-      const lines = batcher<string>(DEPLOY_LINES, (taken) =>
-        dispatch({ type: "deploy-progress", lines: taken })
-      )
-      let result
-      try {
-        result = await sendDeploy(ops, planned, {
-          stage: (stage, info) =>
-            dispatch({
-              type: "deploy-stage",
-              stage,
-              sequence: info.sequence,
-              secrets: info.secrets,
-              format: info.format,
-              secretNames: info.secretNames,
-              ...(info.domains === undefined ? {} : { domains: info.domains }),
-              ...(info.health === undefined ? {} : { health: info.health }),
-            }),
-          progress: (line) => lines.add(line),
-          warning: (text) => notice("warning", text),
-          // C2: only a deploy with a health check is told (specs/015-domains-https, CL7).
-          health: (service) =>
-            dispatch({ type: "deploy-health", service, at: Date.now() }),
-          // B1: only a deploy with a domain new to the app is told.
-          pointed: (domain, address) =>
-            dispatch({ type: "deploy-pointed", domain, address }),
-        })
-      } catch (error) {
-        lines.flush()
-        const reason = reasonOf(error)
-        if (reason === undefined) return fail(error)
-        dispatch({
-          type: "deploy-ended",
-          outcome: "error",
-          notice: { tone: "error", text: reason },
-          at: Date.now(),
-        })
-        return refresh(team, server, app)
-      }
-      lines.flush()
-      const ended = Date.now()
-      // A start with domains new to the app waits for HTTPS first, each domain's state an event (specs/015-domains-https,
-      // CL3; B4 to B6). `routes_failed` and `unhealthy` end with their sentence (B16 to B19, C3, C4).
-      await httpsAfter(ops, result, (shown) =>
-        dispatch({ type: "deploy-https", shown })
-      )
-      const { outcome } = result
-      const { startLimit } = result.report
-      const text =
-        result.problem ??
-        (outcome === "start_failed"
-          ? startLimit === undefined
-            ? `${server.name} accepted deploy ${result.sequence}, but the app did not start.`
-            : // B20: the runner stopped waiting for the start at its limit (protocol 5).
-              stoppedWaiting(server.name, result.sequence, app, startLimit)
-          : `${app} is live on ${server.name} in ${seconds(ended - started)}`)
-      dispatch({
-        type: "deploy-ended",
-        outcome,
-        notice: {
-          tone: outcome === "started" ? "success" : "error",
-          text,
-        },
-        at: ended,
-      })
-      dispatch({ type: "server-reached", server: server.name, reachable: true })
-      refresh(team, server, app)
-      context.readDomains?.(team, server, app)
+      await sendAsEvents(context, planned)
     } finally {
       deploying = false
     }

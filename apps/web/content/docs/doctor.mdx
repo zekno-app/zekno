@@ -100,6 +100,45 @@ $ zekno doctor
 zekno doctor --server prod
 ```
 
+### zekno doctor --builds
+
+<Screen name="doctor-builds" />
+
+For a server whose runner builds and holds an app built from source, and for
+every server with `zekno doctor --builds`, the doctor adds rows after the
+Runner line: whether the server can build, what built images and the build
+cache take, its memory, and Docker's records of stopped builds that still run.
+When free disk is below what a build needs, the Disk line says so.
+
+```text
+✔ Builds         Docker 29.8.2 with its build plugin, x86-64
+✖ Builds         no Docker found
+                 Install Docker Engine 29.5 or later on prod-1
+✖ Builds         Docker 28.5, older than the 29.5 building needs
+                 Update Docker on prod-1
+✖ Builds         build plugin 0.30.1, older than the 0.34.1 building needs
+                 Update Docker's build plugin (docker-buildx-plugin) on prod-1
+✖ Builds         Docker has no build plugin
+                 Install Docker's build plugin (docker-buildx-plugin) on prod-1
+✖ Builds         runner 0.1.1 does not build
+                 Run zekno server update prod-1
+✔ Build disk     6 GB in built images and build cache
+! Disk           1 GB free, below the 3 GB a build needs
+                 Free some space on prod-1 before the next build
+✔ Memory         4 GB
+! Memory         1 GB, less than 2 GB
+                 Give prod-1 more memory or swap space before it builds
+! Build records  1 still runs in Docker after its build was stopped
+                 The runner tries again to remove it at each deploy
+```
+
+Piped, each of these rows is one line, as today's rows are, named `builds`,
+`build_disk`, `memory` and `build_records`:
+
+```text
+prod-1\tbuilds\tgood\tDocker 29.8.2 with its build plugin, x86-64
+```
+
 ## zekno version
 
 Prints the version of this zekno and of the runner release it installs.

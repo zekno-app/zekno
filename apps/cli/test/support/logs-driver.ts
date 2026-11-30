@@ -50,6 +50,7 @@ const deps: Deps = {
     "env",
     `ZEKNO_DOCKER=${flooding}`,
     process.execPath,
+    "--no-env-file",
     RUNNER_MAIN,
   ],
 }

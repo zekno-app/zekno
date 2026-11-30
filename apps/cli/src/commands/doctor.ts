@@ -57,14 +57,17 @@ function stepLabel(home: string, server: string | undefined): string {
  * `zekno doctor` (mock-up 5): every check of this machine and of each server,
  * or of `--server` only, then the report, or one JSON object with `--json`.
  * It never asks anything and changes nothing. Exit status 0 when no check is
- * a problem, 1 otherwise: a warning does not fail it.
+ * a problem, 1 otherwise: a warning does not fail it. `builds`: `--builds`,
+ * the build rows of every server (specs/016-build-from-source, CL9;
+ * ops/doctor-builds.ts), which a server that holds a built app shows
+ * without it.
  */
 export async function doctor(
   deps: Deps,
-  options: { server?: string; json?: boolean }
+  options: { server?: string; json?: boolean; builds?: boolean }
 ): Promise<number> {
   const report = await deps.ui.step(stepLabel(deps.home, options.server), () =>
-    runDoctor(deps, { server: options.server })
+    runDoctor(deps, { server: options.server, builds: options.builds === true })
   )
   if (options.json) deps.ui.json(doctorJson(report))
   else deps.ui.doctorReport(report)

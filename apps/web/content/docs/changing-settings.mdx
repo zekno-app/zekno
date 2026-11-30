@@ -45,6 +45,8 @@ $ zekno settings
   value that differs from your machine's last deploy of that app made from
   settings is marked: `! changed, not deployed (was 512m)`. Otherwise the
   first line is the file's name alone and nothing is marked.
+- `root` and `include` choose what is sent, which no signature records, so
+  neither is marked changed, not deployed.
 - What that deploy had and the file no longer has is shown and marked too,
   since the next deploy drops it. A setting no longer set reads as one left
   out, dim: `memory    no limit  ! changed, not deployed (was 512m)`. A plain
@@ -97,6 +99,14 @@ one, named as `<service>.<setting>`:
 | Setting | Also written | The value |
 | --- | --- | --- |
 | `image` | `source.image` | An image reference |
+| `root` | `source.root` | A folder inside this git repository, such as `.` or `apps/web` |
+| `builder` | `build.builder` | `dockerfile` |
+| `dockerfile` | `build.dockerfile` | A path inside the folder sent, such as `Dockerfile` or `docker/web.Dockerfile` |
+| `stage` | `build.stage` | The name after `AS` in a `FROM` line of the Dockerfile |
+| `build-timeout` | `build.timeout` | A number of seconds from `1` to `7200` |
+| `build-network` | `build.network` | `internet` or `none` |
+| `build-secrets` | `build.secrets` | Names separated by `,` |
+| `include` | `source.include` | Files to send although they look like secrets |
 | `start` | `deploy.start` | The start command, as one argument in quotes |
 | `restart` | `deploy.restart` | `no`, `on-failure` or `always` |
 | `memory` | `deploy.memory` | A size such as `512m` or `1g` |
@@ -215,6 +225,49 @@ volumes:
 - The start command is the list of its words. `port` alone is `expose`; with
   `publish` it is `ports`, such as `ports: ["8080:3000"]`.
 
+For a service built from source, the image line names the image a deploy
+would build, `zekno.invalid/<app>:<key>`, with `pull_policy` `never`, and
+`PORT` given to match its port. For a Dockerfile build that reads no build
+secret, zekno packs the folder to make the name, with no network and no
+server, and a note on standard error says where the name comes from:
+
+```text
+$ zekno settings compose
+services:
+  "web":
+    image: "zekno.invalid/shop:3f9a1c2b7d4e…"
+    pull_policy: "never"
+    expose: ["3000"]
+    environment:
+      "DATABASE_URL": "${DATABASE_URL}"
+      "SESSION_KEY": "${SESSION_KEY}"
+      "API_URL": "https://api.shop.example.com"
+      "NODE_ENV": "production"
+      "PORT": "3000"
+  "worker":
+    image: "zekno.invalid/shop:3f9a1c2b7d4e…"
+    pull_policy: "never"
+    command: ["bun", "run", "worker"]
+  web's image name comes from the code in this folder. A fresh build, made from any machine, changes it.
+```
+
+When the name can be made only at deploy, the line holds a placeholder, and
+the note says why: for a build that reads build secrets, whose versions on the
+server make the name, and after a fresh build the server reported:
+
+```text
+$ zekno settings compose
+services:
+  "web":
+    image: "zekno.invalid/shop:<made at deploy>"
+    pull_policy: "never"
+  web's image name is made at deploy, from the versions of its build secrets on prod-1.
+```
+
+```text
+  web's image name is made at deploy, since web had a fresh build that prod-1 reports.
+```
+
 ## Starting a file: zekno settings init
 
 At a terminal, it asks for the image and the service's name:
@@ -240,6 +293,44 @@ $ zekno settings init
 - Esc or Ctrl-C at a question: `Nothing was done.`, exit status 1. With no
   terminal it writes nothing and ends with exit status 1.
 
+In a folder with a Dockerfile and no settings file, `zekno settings init` asks
+the first deploy's question, with `Run an image instead` as its last answer,
+which goes on to the image question:
+
+```text
+$ zekno settings init
+? Build this folder on your server? This writes zekno.app.json.
+  ❯ Build, port 3000      the port the Dockerfile names
+    Build, another port
+    Build, no port        for a worker that nothing reaches
+    Run an image instead  asks for its name
+  ↑↓ move   enter choose   esc leave
+```
+
+When the folder has no `.dockerignore`, it proposes one first, drawn from
+`.gitignore` with dependency folders added, as the first deploy does:
+
+```text
+$ zekno settings init
+Writes .dockerignore  drawn from .gitignore, plus dependency folders
+  ╭───────────────────────────────────────────────────────────────────────────╮
+  │ # Written by zekno deploy. What is listed here is not sent to the server. │
+  │ **/node_modules                                                           │
+  │ .next                                                                     │
+  │ **/.venv                                                                  │
+  ╰───────────────────────────────────────────────────────────────────────────╯
+? Build this folder on your server? This writes zekno.app.json and .dockerignore.
+```
+
+Then it asks the service's name, and writes what its question said it would:
+
+```text
+$ zekno settings init
+✔ Build  port 3000
+? Service name › web
+✔ Written zekno.app.json and .dockerignore  Run zekno deploy to use it.
+```
+
 ## Exit status of zekno settings
 
 | Status | When |
@@ -262,10 +353,13 @@ the file.
 />
 
 - The left pane lists the file's services. The right one shows one service in
-  five sections: Source, Deploy, Networking, Variables, Volumes. Every setting
-  has a row, set or not. One not set reads dim: `the image's own` for the
-  start command, `no` for restart, `no limit`, `not set` for the health
-  check, `none`, or `not published`. Secrets are shown by name only.
+  its sections: Source, Build, Deploy, Networking, Variables and Volumes. Only
+  a service built from source has Build. Every setting has a row, set or not.
+  One not set reads dim: `the image's own` for the start command, `no` for
+  restart, `no limit`, `not set` for the health check, `none`, or
+  `not published`. For a service built from source, a stage, time limit or
+  network not set reads `the last stage`, `30 minutes` or `internet`. Secrets
+  are shown by name only.
 - `health` is under Deploy, after `cpus`, and reads as `zekno settings` shows
   it: `GET /health, within 60s` or `stays up, within 60s`. `domains` is under
   Networking, after `published`, one domain a row, or `none`.

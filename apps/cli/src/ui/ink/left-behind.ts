@@ -2,6 +2,7 @@
  * What a question of single commands leaves on the screen at a terminal, as
  * the lines `Line` draws (lines.tsx).
  */
+import type { UnderLine } from "../types"
 import type { Item } from "./lines"
 
 /**
@@ -18,7 +19,8 @@ import type { Item } from "./lines"
  * `? Your name › ada`; a yes-or-no question as `? <question> (y/N) yes`, the
  * questions that existed before included; the skippable hidden prompt as its
  * line ending `(hidden)` or `skipped`. The hidden prompt of `zekno secret set`
- * leaves nothing, as before.
+ * leaves nothing, as before. The lines under a yes-or-no question stay under
+ * it, answered or left (board `BuildSecrets`, H4's block).
  */
 export const LEFT_BEHIND = {
   choose: (collapsed: string, label: string) => ({
@@ -34,22 +36,25 @@ export const LEFT_BEHIND = {
   left: (
     question: string,
     form: "list" | "typed" | "yes-or-no" | "hidden",
-    answer?: string
+    answer?: string,
+    under?: readonly UnderLine[]
   ) => ({
     kind: "left",
     question,
     form,
     ...(answer === undefined ? {} : { answer }),
+    ...(under === undefined ? {} : { under }),
   }),
   ask: (question: string, answer: string) => ({
     kind: "asked",
     question,
     answer,
   }),
-  confirm: (question: string, yes: boolean) => ({
+  confirm: (question: string, yes: boolean, under?: readonly UnderLine[]) => ({
     kind: "answered",
     question,
     yes,
+    ...(under === undefined ? {} : { under }),
   }),
   askValue: (question: string, skipped: boolean) => ({
     kind: "hidden",

@@ -10,6 +10,8 @@
  * writes them, every key agreeing with its lines but the port the board
  * leaves out. Last, when Docker Compose is here, the lines inside a file are
  * read by `docker compose config`, which contacts nothing and starts nothing.
+ * That check runs only with ZEKNO_REAL_DOCKER=1
+ * (test/support/real-docker-switch.ts); without it no Docker command starts.
  */
 import { describe, expect, test } from "bun:test"
 import { writeFileSync } from "node:fs"
@@ -21,6 +23,7 @@ import { servicesInApp } from "../../src/templates/addition"
 import { handLines } from "../../src/templates/hand"
 import { isTemplate, readTemplate } from "../../src/templates/read"
 import type { Template } from "../../src/templates/types"
+import { realDocker } from "../support/real-docker-switch"
 import { FIRST_SET, FIRST_TEMPLATES } from "../support/template-files"
 
 const postgres = FIRST_TEMPLATES.postgres!
@@ -302,11 +305,17 @@ function composeAnswers(): boolean {
   }
 }
 
+/** Whether the check below runs: the switch is on and Docker Compose answers. As before, no line says when it does not answer. */
+const compose = await realDocker(
+  "the lines read by Docker Compose",
+  composeAnswers
+)
+
 /** A value nobody would type, given to Compose as each secret's value. */
 const SENTINEL = "zkSENTINELhand7c3e"
 
 describe("read by Docker Compose (contacts nothing, starts nothing)", () => {
-  test.skipIf(!composeAnswers())(
+  test.skipIf(!compose)(
     "each template's lines in a file with a service that reads the connection secret: Redis's command keeps $$REDIS_PASSWORD and no value, no port, the volume named, the limits read",
     () => {
       for (const template of [...Object.values(FIRST_TEMPLATES), limited]) {

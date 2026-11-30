@@ -9,13 +9,17 @@ import type {
   DeployStage,
   HttpsShown,
 } from "../../shared/deploy"
-import type { AppRow, DeployRow, RunState, SecretRow } from "../../shared/views"
+import type { BuildLine, LineOf } from "../../shared/build-lines"
+import type { BuildFailure } from "../../shared/deploy-build"
+import type { AppRow, RunState, SecretRow } from "../../shared/views"
 import type { SettingPath } from "../../settings/types"
 import type { AppKey } from "../keys"
 import type { Notice } from "../../shared/notice"
 import type {
   AddStepName,
+  AppDeployRow,
   AppDomainRow,
+  DeployBlock,
   Linked,
   LogLine,
   RunnerRow,
@@ -53,6 +57,8 @@ export type Effect =
         | "values-set"
         | "skip-values"
         | "deploy-elsewhere"
+        // specs/016-build-from-source (J12): a yes to B24, B26 or H4, kept in agreed.json before the deploy goes on.
+        | "build-yes"
     }
   /** `to` undefined: the deploy before the latest. */
   | { kind: "rollback"; server: string; app: string; to?: number }
@@ -114,7 +120,7 @@ export type AppEvent =
       type: "app-view"
       server: string
       app: string
-      deploys: DeployRow[]
+      deploys: AppDeployRow[]
       secrets: SecretRow[]
     }
   /** The Domains box of an app's screen, as just read (E7): no rows for an app without a domain. */
@@ -151,6 +157,11 @@ export type AppEvent =
   | { type: "add-line"; line: string }
   /** One server's apps, read again from this machine's history. */
   | { type: "server-apps"; server: string; apps: AppRow[] }
+  /**
+   * A deploy that builds (specs/016-build-from-source, J1, J4) also gives
+   * the panel's `builds` and `sends` rows (B28, D12) and the summary drawn
+   * above the panel.
+   */
   | {
       type: "deploy-started"
       server: string
@@ -159,6 +170,8 @@ export type AppEvent =
       from?: string
       replaces?: number
       secretNames?: string[]
+      buildRows?: readonly { label: string; value: string }[]
+      summary?: DeployBlock
     }
   /**
    * `format` and `secretNames`: the message format and the names of the
@@ -176,6 +189,8 @@ export type AppEvent =
       /** The domains and the health check it signs, when it signs any (specs/015-domains-https, B2, C1). */
       domains?: string[]
       health?: DeployHealth
+      /** It signs builds (specs/016-build-from-source, D1): its stage row has the build stage from the first. */
+      builds?: true
     }
   /** The runner began to wait for `service` to be healthy (C2), at `at`. Only a deploy with a health check. */
   | { type: "deploy-health"; service: string; at: number }
@@ -185,11 +200,34 @@ export type AppEvent =
   | { type: "deploy-pointed"; domain: string; address: string }
   /** Docker's lines during the deploy, cleaned, in the order it printed them. */
   | { type: "deploy-progress"; lines: readonly string[] }
+  /**
+   * A deploy that builds (specs/016-build-from-source, CL7 steps 9, 12 and
+   * 13; J2 to J4): the lines said while it runs, in order: the code sent
+   * (D2, D3), the wait for another app's build (D19), the builder's latest
+   * line (D4, D5, D17), a build reused (D6), and B30, a warning of the
+   * summary. The builder's text, already cleaned, comes with Docker's lines
+   * too (`deploy-progress`). Only a deploy that builds.
+   * `services`: those of its one build, which D4 is said for. `at`: when the
+   * lines were handed on.
+   */
+  | {
+      type: "deploy-build"
+      lines: readonly BuildLine[]
+      services?: readonly string[]
+      at?: number
+    }
+  /**
+   * `failure`: a build that failed (J6, J7), only with `build_failed`.
+   * `unsent`: stopped by D14 or D20 before its code was all sent
+   * (specs/016-build-from-source, J2).
+   */
   | {
       type: "deploy-ended"
       outcome: DeployOutcome | "error"
       notice: Notice
       at?: number
+      failure?: BuildFailure
+      unsent?: true
     }
   /** Before a deploy: names the Compose file `file` expects that have no secret. */
   | {
@@ -205,6 +243,14 @@ export type AppEvent =
       server: string
       app: string
       compose: string
+    }
+  /** A deploy that builds needs a first-time yes (specs/016-build-from-source, CL5; J12): B24, B26 or H4, in the panel of "Remember this folder?". */
+  | {
+      type: "ask-build-yes"
+      server: string
+      app: string
+      line: LineOf<"B24" | "B26" | "H4">
+      summary?: DeployBlock
     }
   /** `d` in a linked folder with another app selected than the folder's own (`linked`). */
   | {

@@ -89,7 +89,7 @@ esac
 
 /** The real runner from this repository, with the stand-in Docker of the runner's tests: what a release would be, as a shell script. */
 export function realRunner(docker: string): string {
-  return `#!/bin/sh\nexec env ZEKNO_DOCKER="${docker}" "${process.execPath}" "${RUNNER_MAIN}" "$@"\n`
+  return `#!/bin/sh\nexec env ZEKNO_DOCKER="${docker}" "${process.execPath}" --no-env-file "${RUNNER_MAIN}" "$@"\n`
 }
 
 /**
@@ -100,7 +100,7 @@ export function realRunner(docker: string): string {
 export function releasedRunner(docker: string, version: string): string {
   return `#!/bin/sh
 if [ "$1" = version ]; then printf '%s\\n' '{"version":"${version}","protocol":${RUNNER_PROTOCOL}}'; exit 0; fi
-exec env ZEKNO_DOCKER="${docker}" "${process.execPath}" "${RUNNER_MAIN}" "$@"
+exec env ZEKNO_DOCKER="${docker}" "${process.execPath}" --no-env-file "${RUNNER_MAIN}" "$@"
 `
 }
 
@@ -122,7 +122,7 @@ if [ "$1" = session ]; then
   IFS= read -r request || exit 1
   printf '%s\\n' '{"result":${answer}}'
 fi
-exec env ZEKNO_DOCKER="${docker}" "${process.execPath}" "${RUNNER_MAIN}" "$@"
+exec env ZEKNO_DOCKER="${docker}" "${process.execPath}" --no-env-file "${RUNNER_MAIN}" "$@"
 `
 }
 
@@ -132,7 +132,7 @@ export function olderRunner(docker: string): string {
 case $1 in
   version|session) echo 'Usage: zekno-runner <setup|sync|apply|status>' >&2; exit 2 ;;
 esac
-exec env ZEKNO_DOCKER="${docker}" "${process.execPath}" "${RUNNER_MAIN}" "$@"
+exec env ZEKNO_DOCKER="${docker}" "${process.execPath}" --no-env-file "${RUNNER_MAIN}" "$@"
 `
 }
 

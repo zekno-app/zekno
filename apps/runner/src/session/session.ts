@@ -4,7 +4,9 @@
  * same lock and passes the same checks as its one-shot command. `deploy`,
  * `records` and `proxy` have no one-shot command: they exist only here
  * (contracts/protocol.md, P2; specs/015-domains-https, contracts/runner.md,
- * RN13). Nor does `status` with routes: the one-shot `status` reads no input.
+ * RN13), nor do `pack`, `builds` and `builder` (specs/016-build-from-source,
+ * contracts/core.md CO12). Nor does `status` with routes: the one-shot
+ * `status` reads no input.
  */
 import {
   LIMITS,
@@ -17,8 +19,17 @@ import {
 } from "@workspace/core"
 
 import { version as runnerVersion } from "../../package.json"
-import { apply, refused, setup, status, sync } from "../commands/commands"
+import { builder } from "../commands/builder"
+import { builds } from "../commands/builds"
+import {
+  apply,
+  refused,
+  setupRequest,
+  statusRequest,
+  sync,
+} from "../commands/commands"
 import { deploy } from "../commands/deploy"
+import { pack } from "../commands/pack"
 import { proxy, statusWithRoutes } from "../commands/proxy"
 import { records } from "../commands/records"
 import { appStates, followLogs } from "../docker/inspect"
@@ -43,12 +54,21 @@ const QUEUE_LINES = 1024
 
 /**
  * Bytes of frames written but not yet taken by the reader, past which a
- * frame that does not wait for the reader (Docker's progress during a deploy)
- * is dropped. Bun holds what standard output cannot take yet, with no limit
- * of its own. Results are never dropped: after each one the session waits
- * until it has left.
+ * frame that does not wait for the reader (Docker's progress during a deploy,
+ * a builder's `build_line`) is dropped. Bun holds what standard output cannot
+ * take yet, with no limit of its own. Results are never dropped: after each
+ * one the session waits until it has left.
  */
-const UNSENT_BYTES = 8 * 1024 * 1024
+export const UNSENT_BYTES = 8 * 1024 * 1024
+
+/**
+ * Frames never dropped, however far behind the reader is: a result, and
+ * during a deploy that builds the failed step (`build_error`, CO11: "never
+ * dropped") and each build's state (`build`, said once per state). Each is
+ * small, and one per build at most.
+ */
+const isKept = (frame: SessionFrame) =>
+  "result" in frame || frame.event === "build_error" || frame.event === "build"
 
 /** Where the frames of a session go. */
 export type FrameSink = {
@@ -60,11 +80,19 @@ export type FrameSink = {
   gone: AbortSignal
 }
 
+/** What `stdoutSink` writes to: standard output, or a stand-in in tests. */
+export type FrameOutput = {
+  write(line: string): boolean
+  on(event: "drain" | "error", listener: () => void): unknown
+}
+
 /**
  * Frames on standard output, one line each. Once the reader has gone, frames
  * are dropped quietly: a deploy in progress still finishes.
  */
-export function stdoutSink(): FrameSink {
+export function stdoutSink(
+  out: FrameOutput = process.stdout as FrameOutput
+): FrameSink {
   const waiting: (() => void)[] = []
   const gone = new AbortController()
   let backedUp = false
@@ -79,22 +107,22 @@ export function stdoutSink(): FrameSink {
     gone.abort()
     release()
   }
-  process.stdout.on("drain", release)
+  out.on("drain", release)
   // Without this, a write to a closed connection would end the process in the middle of a deploy.
   // Bun reports a reader that went away (EPIPE) here, and from then on takes every write without a word.
-  process.stdout.on("error", lost)
+  out.on("error", lost)
   return {
     write(frame) {
       if (gone.signal.aborted) return
       const line = `${JSON.stringify(frame)}\n`
       if (
         backedUp &&
-        !("result" in frame) &&
+        !isKept(frame) &&
         unsent + Buffer.byteLength(line) > UNSENT_BYTES
       )
         return
       try {
-        if (!process.stdout.write(line)) backedUp = true
+        if (!out.write(line)) backedUp = true
         if (backedUp) unsent += Buffer.byteLength(line)
       } catch {
         lost()
@@ -171,9 +199,13 @@ async function handle(
         return version()
       case "status":
         // With an input, only `{ "routes": true }`, and the answer has the routes in force.
-        return text === "" ? status(dir) : await statusWithRoutes(dir, text)
+        // RB15's bounded part comes first when the state's `building` is set (specs/016-build-from-source, RB1).
+        return text === ""
+          ? await statusRequest(dir)
+          : await statusWithRoutes(dir, text)
       case "setup":
-        return setup(dir, text)
+        // Takes the deploy lock on a server set up, so RB15 runs first when `building` is set (RB1).
+        return await setupRequest(dir, text)
       case "sync":
         return await sync(dir, text)
       case "apply":
@@ -184,16 +216,29 @@ async function handle(
       case "deploy":
         // A deploy of version 2: Docker's lines as `apply` sends them, and
         // each service whose health the deploy waits for as the wait begins.
+        // Since protocol 6, each build's state, the builder's lines and the
+        // step that failed (CO11), none after the answer.
         return await deploy(
           dir,
           text,
           (line) => sink.write({ event: "progress", line }),
-          (service) => sink.write({ event: "health", service })
+          (service) => sink.write({ event: "health", service }),
+          undefined,
+          { onBuild: (event) => sink.write(event) }
         )
       case "records":
         return records(dir, text)
       case "proxy":
         return await proxy(dir, text)
+      // Protocol 6 (specs/016-build-from-source, contracts/core.md CO12): a
+      // sealed piece staged before its deploy, what the runner keeps of each
+      // app's builds, and what the server can build with.
+      case "pack":
+        return await pack(dir, text)
+      case "builds":
+        return await builds(dir, text)
+      case "builder":
+        return await builder(dir, text)
       case "state":
         return await appStates(dir, closed)
       case "logs": {
@@ -209,6 +254,11 @@ async function handle(
           closed
         )
       }
+      default:
+        // A command of the session's list this runner has no case for, as one
+        // a later protocol could add: refused as an unknown one, never left
+        // with no result.
+        return refused("invalid_request")
     }
   } catch {
     // Details stay out of the answer: they could describe the server's files.

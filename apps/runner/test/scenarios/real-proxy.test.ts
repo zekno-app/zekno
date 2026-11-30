@@ -7,10 +7,12 @@
  * pinned image answering with `caddy respond`, named after this process so
  * they cannot clash with anything real.
  *
- * It runs only when Docker answers, the pinned image is on this machine (it
- * never pulls), nothing the runner would make exists already and both ports
- * are free; otherwise it skips and prints one line that says why. It removes
- * everything it made, also when a test fails, and checks that at the end.
+ * It runs only with ZEKNO_REAL_DOCKER=1 (support/real-docker-switch.ts), and
+ * starts no Docker command without it. Even then it runs only when Docker
+ * answers, the pinned image is on this machine (it never pulls), nothing the
+ * runner would make exists already and both ports are free; otherwise it
+ * skips and prints one line that says why. It removes everything it made,
+ * also when a test fails, and checks that at the end.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { existsSync } from "node:fs"
@@ -35,6 +37,7 @@ import {
   WEB_A,
   WEB_B,
 } from "../support/real-docker"
+import { realDocker } from "../support/real-docker-switch"
 import {
   ask,
   configText,
@@ -44,8 +47,11 @@ import {
   type World,
 } from "../support/routes"
 
-const skip = gate()
-if (skip) console.log(`Skipping the real-proxy tests: ${skip}.`)
+const ready = await realDocker("the real-proxy tests", () => {
+  const skip = gate()
+  if (skip) console.log(`Skipping the real-proxy tests: ${skip}.`)
+  return skip === undefined
+})
 
 const ID = `rp${process.pid}`
 const [A, B, C] = [`${ID}a`, `${ID}b`, `${ID}c`]
@@ -99,7 +105,7 @@ function cleanUp() {
   docker("volume", "rm", ...RUNNER_NAMES.volumes)
 }
 
-describe.skipIf(skip !== undefined)("a real proxy (T033)", () => {
+describe.skipIf(!ready)("a real proxy (T033)", () => {
   beforeAll(async () => {
     before = everything()
     // The checks this test makes in its own process go to real Docker.

@@ -38,6 +38,10 @@ const ADDED_TO_HELP = [
   "  zekno domain rm <domain> [--yes]",
   "  zekno deploy --skip-dns-check",
   "  zekno domain [--json]",
+  // feature 016
+  "  zekno deploy --fresh",
+  "  zekno logs --build [--app <app>] [--server <name>]",
+  "  zekno doctor --builds",
 ]
 
 describe("with no terminal, every command does what it did before feature 006 (FR-028)", () => {

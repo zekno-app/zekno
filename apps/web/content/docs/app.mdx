@@ -25,7 +25,7 @@ is left as it was, also after an error.
 | --- | --- | --- |
 | Home | Start, when a team exists | Servers; the selected server's apps with deploy number, state and when; the selected app's details and actions; whether this folder is linked |
 | App | `enter` on an app | Deploy history; secrets by name and version; the selected deploy's details; a note when a secret is newer than the running deploy; for an app with a domain, a Domains box under the secrets |
-| Deploy | `d`, or `r` | Summary panel, with a `domains` row for a deploy with a domain; stage row, with a fifth stage for a health check; one live line; Docker's output on `o` and on failure |
+| Deploy | `d`, or `r` | Summary panel, with a `domains` row for a deploy with a domain; stage row, with a stage for a build and one for a health check; one live line; Docker's output on `o` and on failure |
 | Logs | `l` | Time, service, text; following or paused |
 | First run | Start, when no team exists | The logo, the three steps (your key, a server, a first deploy), the name question |
 | Add a server | `a` on Home, or step 2 of first run | The destination and name, each step as it completes, the team code and the server code with what each is for. Once done it stays, every step ticked and the server code shown, until `enter` goes to Home |
@@ -45,6 +45,21 @@ of Home. Only `q` and `ctrl-c` work there.
   name="app-detail"
   caption="The App screen for shop, opened with enter on it: its two deploys, the latest selected with its details, and its secrets by name and version, never a value."
 />
+
+On the App screen, a deploy whose build failed reads `build failed` in the
+list, and the selected deploy's `services` row says which services were built
+from source:
+
+```text
+  no.   result                             when
+❯ 7     ✖ build failed                     today 10:41
+  6     ● running now                      today 10:28
+  5     ✔ started                          today 09:12
+
+deploy 7  signed by Ada, from team list v2
+services  web, worker (built with Dockerfile)
+secrets   DATABASE_URL v1, SESSION_KEY v1
+```
 
 For an app with a domain, the App screen has a Domains box under Secrets:
 each domain, and under it its state after a mark, as
@@ -159,10 +174,21 @@ question is open, letter keys type into it.
   With both there and no `zekno.json`, `d` deploys nothing and says
   `This folder has zekno.app.json and compose.yaml. Run zekno link -f <file> here to say which.`
   Neither is ever picked over the other without you saying so.
+
+  In a folder with a Dockerfile and no settings file, `d` deploys nothing: the
+  first deploy's questions are asked by `zekno deploy` at a terminal.
+
+  ```text
+  ✖ This folder has a Dockerfile and no settings file.
+    Run zekno deploy here once to set it up.
+  ```
 - A folder with no `zekno.json` deploys its file to the selected app. Before
   the first deploy, the app asks whether to remember the folder; yes writes
   `zekno.json` naming that file, signed with your key, and records it as used
   here. With no app selected, it points you to `zekno link`.
+- The questions zekno asks once on this machine, such as whether to send a
+  folder and build it there, the app asks in the panel it uses for "Remember
+  this folder?".
 - A folder whose `zekno.json` is not signed by your team deploys nothing, and
   Home says why. One signed by your team that was not used here before is
   asked about when the app opens; until you say yes, `d` deploys nothing and
@@ -179,8 +205,26 @@ question is open, letter keys type into it.
 - `esc` during a deploy returns to the screen before; the result arrives there
   as a line. `q` waits for the deploy to finish, then closes.
 - The deploy screen shows a summary panel, a row of stages (checked, signed,
-  sent, starting, then started or failed) and one live line. Docker's full
-  output is shown on `o`, and on a failed start.
+  sent, building for a deploy that builds, starting, then started or failed)
+  and one live line. Docker's full output, the builder's among it, is shown on
+  `o`, and on a failed start or build.
+
+  ```text
+  ✔ Checked   ✔ Signed   ⠹ Sent   ○ Building   ○ Starting
+  sending the code  6 of 18 MB
+  ✔ Checked   ✔ Signed   ⠹ Sent   ○ Building   ○ Starting
+  sending what prod-1 lacks  6 of 12 MB
+  ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
+  waiting for prod-1 to finish building blog  4 of 30 minutes
+  ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
+  #9 [build 4/7] RUN npm ci
+  ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
+  web  #9 [build 4/7] RUN npm ci
+  ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
+  web  reused the build of deploy 6, nothing sent
+  ✔ Checked   ✔ Signed   ✔ Sent   ✔ Built   ✔ Started   ⠹ Healthy
+  waiting for web to answer GET /health
+  ```
 - A deploy with a domain is checked as `zekno deploy` checks it (see
   [The check before a deploy](/docs/domains#the-check-before-a-deploy)). Each
   new domain that points to the server has its line above the panel, and the
@@ -189,7 +233,7 @@ question is open, letter keys type into it.
   HTTPS, the live line is the wait for the certificate; once it ended, the
   address live, or not ready yet, is under the result. The app cannot skip
   the DNS check: only `zekno deploy --skip-dns-check` does.
-- A deploy with a health check has a fifth stage, healthy, after started
+- A deploy with a health check has one more stage, healthy, after started
   (see [Health checks](/docs/health-checks#what-a-deploy-does)). While a
   service with a path is waited for, the live line says
   `waiting for web to answer GET /health`, without the seconds: the header

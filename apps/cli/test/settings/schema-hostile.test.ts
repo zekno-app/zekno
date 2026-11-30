@@ -163,11 +163,12 @@ describe("hostile files", () => {
     expect(
       sentence(json({ zekno: 1, services: { web: { source: "x" } } }))
     ).toBe(form("web, source: use an object."))
+    // specs/016-build-from-source, CL1: neither an image nor a build is C26, SV7 changed (plan item 21 (a)).
     expect(
       sentence(json({ zekno: 1, services: { web: { source: {} } } }))
     ).toBe(
       form(
-        "web, source.image: a service needs an image, such as ghcr.io/acme/web:1.4.2."
+        "web, source.image: a service needs an image or a build, such as ghcr.io/acme/web:1.4.2."
       )
     )
   })

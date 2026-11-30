@@ -41,8 +41,38 @@ export async function atTerminal(
   } finally {
     world.m.deps.ui = saved
   }
-  const rows = rowsOf(t.raw())
+  return [promptRow(["zekno", ...args].join(" ")), ...trimmed(t.raw())]
+}
+
+/** The rows of what a terminal received, the empty rows at either end left out. */
+function trimmed(raw: string): Row[] {
+  const rows = rowsOf(raw)
   while (rows.length > 0 && rows.at(-1)!.length === 0) rows.pop()
   while (rows.length > 0 && rows[0]!.length === 0) rows.shift()
-  return [promptRow(["zekno", ...args].join(" ")), ...rows]
+  return rows
+}
+
+/**
+ * The screen of `zekno <args>` as it stood while a question was open: `ask`
+ * waits for the question and gives back the keys that leave it, typed once
+ * the screen is kept. The command must then end with `status`.
+ */
+export async function whileAsked(
+  world: World,
+  args: string[],
+  ask: (t: Terminal) => Promise<string>,
+  status: number
+): Promise<Row[]> {
+  let shown: Row[] = []
+  await atTerminal(
+    world,
+    args,
+    async (t) => {
+      const keys = await ask(t)
+      shown = trimmed(t.raw())
+      t.keys(keys)
+    },
+    { status }
+  )
+  return [promptRow(["zekno", ...args].join(" ")), ...shown]
 }

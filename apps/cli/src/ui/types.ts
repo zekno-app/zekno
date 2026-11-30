@@ -47,6 +47,14 @@ export type StyledCell = {
 }
 export type Cell = string | MarkedCell | StyledCell
 
+/**
+ * A line under a yes-or-no question (`Ui.confirm`), set in by two, in the
+ * text colour or dim: the block of a question that says more than its own
+ * line, such as H4's base images (H4a) and H5 (specs/016-build-from-source,
+ * board `BuildSecrets`). The words are drawn as they are given.
+ */
+export type UnderLine = { text: string; dim?: boolean }
+
 /** The words of a cell, as plain output prints them. */
 export const cellText = (cell: Cell): string =>
   typeof cell === "string" ? cell : cell.text
@@ -81,6 +89,12 @@ export type ListRow<T> = {
   column?: string
   detail?: string
   asksNext?: boolean
+  /**
+   * The words the line left behind says in place of the label, such as
+   * `✔ Build  port 3000` for the row `Build, port 3000`
+   * (specs/016-build-from-source, design/lines.md A10).
+   */
+  leaves?: string
 }
 
 /**
@@ -122,6 +136,63 @@ export type TypedQuestion = {
   fill?: string
   check(answer: string): string | undefined
   missing: Error
+  /**
+   * What the answer leaves behind, a list's line `✔ <collapsed>  <label>`,
+   * in place of the question and its answer: the port asked after a list
+   * leaves `✔ Build  port 8080`, so the list and the port leave one line
+   * (specs/016-build-from-source, design/lines.md A10, A11).
+   */
+  leaves?(answer: string): { collapsed: string; label: string }
+}
+
+/**
+ * One row of a block of the summary before signing a deploy that builds
+ * (specs/016-build-from-source, design/lines.md parts A and B): its label in
+ * a column as wide as the summary's longest label and two spaces, its value,
+ * and a reason drawn dim after it. A row with no label goes on under the one
+ * before, its value in the value column.
+ */
+export type BuildSummaryRow = { label: string; value: string; reason?: string }
+
+/**
+ * A block of the summary: its title, bold, with dim words after it, or no
+ * title line when it is empty (the rows said once for a deploy that sends
+ * several folders); its rows set in by two; for the settings file a first
+ * deploy writes (A3), a service and its rows as `zekno settings` draws them,
+ * each row's section bold on the section's first row and its label dim; for
+ * the `.dockerignore` a first deploy proposes (A5), the file's lines, drawn
+ * dim in a box; and the warnings and notes of that block alone (A4 under the
+ * settings file, A5a under the box), as for a deploy that sends several
+ * folders (one group for each, decided on 2026-11-28).
+ */
+export type BuildSummaryBlock = {
+  title: string
+  detail?: string
+  rows: readonly BuildSummaryRow[]
+  service?: {
+    name: string
+    rows: readonly { section: string; label: string; value: string }[]
+  }
+  box?: readonly string[]
+  warnings?: readonly { text: string; dim?: string }[]
+  notes?: readonly string[]
+}
+
+/**
+ * The summary before signing a deploy that builds (CL5, CL6): notes before
+ * the blocks (A1), the blocks, each warning after `!` with a dim line under
+ * it when it has one (B14), then the notes, dim and set in by two. `plain`:
+ * the same facts as sentences, one a line on standard error with no terminal
+ * and with `--json` (B29). Every value is a name that passed its rule, a
+ * path already cleaned, a number or fixed words; commands keep their
+ * backticks here, and a terminal drops them.
+ */
+export type BuildSummary = {
+  lead: readonly string[]
+  blocks: readonly BuildSummaryBlock[]
+  warnings: readonly { text: string; dim?: string }[]
+  notes: readonly string[]
+  plain: readonly string[]
 }
 
 /**
@@ -204,9 +275,12 @@ export interface Ui {
    * `zekno status` (board "Status, lists, errors and piped output"). Plain
    * output prints `plain` on standard output; a terminal draws `cells`, a
    * space apart, in their looks. Either may be left out, for a line that only
-   * one of them has.
+   * one of them has. `setIn`: at a terminal the cells are set in by that
+   * many columns, and a line too long for the window goes on under its first
+   * word, as a note does (specs/016-build-from-source, board `BuildStatus`:
+   * the lines under a built app). Plain output has no use for it.
    */
-  line(plain: string | undefined, cells?: readonly Cell[]): void
+  line(plain: string | undefined, cells?: readonly Cell[], setIn?: number): void
   /**
    * Shows a deploy as it happens: `zekno deploy` and `zekno rollback`. At a
    * terminal the summary panel, the stage row and the result line of the
@@ -257,11 +331,13 @@ export interface Ui {
    * is the default. Without a terminal it throws `refusal`: a command never
    * asks where nobody can answer, and never takes yes for granted. Esc and
    * Ctrl-C answer no, unless `leave` is given: then they throw `Left`.
+   * `under`: lines drawn under the question, set in by two, while it is
+   * asked and after it is answered or left (`UnderLine`).
    */
   confirm(
     question: string,
     refusal: string,
-    options?: { leave?: boolean }
+    options?: { leave?: boolean; under?: readonly UnderLine[] }
   ): Promise<boolean>
   /**
    * Whether this interface can ask a person anything: true only at a
@@ -328,6 +404,15 @@ export interface Ui {
    * prints `<svc> · <label>  <old> → <new>` on standard output.
    */
   settingChange(change: SettingChangeShown): void
+  /**
+   * The summary before signing a deploy that builds, and the block of the
+   * first deploy in a folder with a Dockerfile (specs/016-build-from-source,
+   * contracts/cli.md CL5, CL6; choices A-a (a) and B-b (a)): at a terminal
+   * drawn by ui/ink/build-summary.tsx above the deploy panel; plain output
+   * prints `summary.plain`, one sentence a line on standard error, so
+   * standard output keeps only the result line or the one JSON object (B29).
+   */
+  buildSummary(summary: BuildSummary): void
   /**
    * What `zekno add` is about to add, before it asks (specs/012-templates,
    * contracts/commands.md, "a settings file, at a terminal"; board

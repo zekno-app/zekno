@@ -18,9 +18,11 @@ import { answerPieces, QuestionLine, questionPieces } from "./questions"
 import { BRAND } from "../terminal/theme"
 import {
   REMOTE_MARK,
+  type BuildSummary,
   type Cell,
   type LogOutput,
   type SettingChangeShown,
+  type UnderLine,
 } from "../types"
 import { CellText, drawnCell, linePieces } from "./cells"
 import { DoctorBlock } from "./doctor-report"
@@ -33,10 +35,11 @@ import type {
   TemplateView,
 } from "../../templates/types"
 import { AdditionBlock, HandBlock } from "./addition-report"
+import { BuildSummaryBlock } from "./build-summary"
 import { TemplateListBlock, TemplateViewBlock } from "./templates"
 import { hiddenPieces } from "./hidden-prompts"
 import { COLOR, ErrorLine, MARK, MarkedLine } from "./marks"
-import { yesOrNoPieces } from "./yes-or-no"
+import { QuestionBlock, yesOrNoPieces } from "./yes-or-no"
 import { Wrapped, type Piece } from "./wrap"
 
 /** The error line, drawn by `Line` below and by the app (app/notice.tsx). */
@@ -60,8 +63,11 @@ export type Item =
   | { id: number; kind: "field"; label: string; value: string }
   | { id: number; kind: "table"; rows: Cell[][] }
   | { id: number; kind: "log"; line: LogOutput; serviceWidth: number }
-  | { id: number; kind: "line"; cells: readonly Cell[] }
+  /** `setIn`: the columns the line is set in by, a line too long going on under its first word (`Ui.line`). */
+  | { id: number; kind: "line"; cells: readonly Cell[]; setIn?: number }
   | { id: number; kind: "deploy"; shown: DeployShown }
+  /** specs/016-build-from-source, CL5 and CL6: the summary before signing a deploy that builds (build-summary.tsx). */
+  | { id: number; kind: "build-summary"; summary: BuildSummary }
   | { id: number; kind: "chosen"; collapsed: string; label: string }
   | { id: number; kind: "asked"; question: string; answer: string }
   /**
@@ -76,8 +82,16 @@ export type Item =
       question: string
       form: "list" | "typed" | "yes-or-no" | "hidden"
       answer?: string
+      /** A yes-or-no question's lines under it, kept as they were drawn (yes-or-no.tsx). */
+      under?: readonly UnderLine[]
     }
-  | { id: number; kind: "answered"; question: string; yes: boolean }
+  | {
+      id: number
+      kind: "answered"
+      question: string
+      yes: boolean
+      under?: readonly UnderLine[]
+    }
   | { id: number; kind: "hidden"; question: string; skipped: boolean }
   | { id: number; kind: "code"; label: string; value: string; about: string }
   | { id: number; kind: "groups"; rows: readonly (readonly [string, string])[] }
@@ -154,7 +168,16 @@ export function Line({ item, columns }: { item: Item; columns: number }) {
     )
   }
   if (item.kind === "line")
-    return <Wrapped pieces={linePieces(item.cells)} columns={columns} />
+    return item.setIn === undefined ? (
+      <Wrapped pieces={linePieces(item.cells)} columns={columns} />
+    ) : (
+      <Box paddingLeft={item.setIn} width={columns}>
+        <Wrapped
+          pieces={linePieces(item.cells)}
+          columns={columns - item.setIn}
+        />
+      </Box>
+    )
   if (item.kind === "log")
     return (
       <LogItem
@@ -196,20 +219,22 @@ export function Line({ item, columns }: { item: Item; columns: number }) {
             ? hiddenPieces
             : []
     return (
-      <QuestionLine
+      <QuestionBlock
         pieces={[...questionPieces(item.question), ...end]}
+        under={item.under}
         columns={columns}
       />
     )
   }
   if (item.kind === "answered") {
     return (
-      <QuestionLine
+      <QuestionBlock
         pieces={[
           ...questionPieces(item.question),
           ...yesOrNoPieces,
           { text: ` ${item.yes ? "yes" : "no"}` },
         ]}
+        under={item.under}
         columns={columns}
       />
     )
@@ -272,6 +297,8 @@ export function Line({ item, columns }: { item: Item; columns: number }) {
     return <SettingsBlock report={item.report} columns={columns} />
   if (item.kind === "change")
     return <ChangeLine change={item.change} columns={columns} />
+  if (item.kind === "build-summary")
+    return <BuildSummaryBlock summary={item.summary} columns={columns} />
   if (item.kind === "addition")
     return <AdditionBlock report={item.report} columns={columns} />
   if (item.kind === "hand")

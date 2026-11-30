@@ -11,21 +11,50 @@
  */
 import { dnsPlain, httpsLivePlain, httpsWaitingPlain } from "../domains/words"
 import type { Ui } from "../ui/types"
+import {
+  ERROR_LABEL,
+  failedPlain,
+  panelRow,
+  STEP_LABEL,
+} from "./build-failed-words"
+import { type BuildLine, type LineOf, lineText } from "./build-lines"
+import type {
+  BuildFailure,
+  BuildStage,
+  DeployBuildInfo,
+  DeployBuildProgress,
+} from "./deploy-build"
+import {
+  HELD_LINES,
+  heldLines,
+  keptLines,
+  LAST_LINES_MS,
+  quietly,
+} from "./held-lines"
 import type { Notice } from "./notice"
 import { stoppedWaitingPlain } from "./start-limit"
 
-/** data-model.md, "Stages of a deploy". A refusal ends a deploy at whatever stage it had reached. */
+/** Kept where callers look for them; they live in held-lines.ts. */
+export { HELD_LINES, heldLines, keptLines, LAST_LINES_MS }
+
+/**
+ * data-model.md, "Stages of a deploy". A refusal ends a deploy at whatever
+ * stage it had reached. A deploy that builds reaches the build stage's
+ * states between `sent` and `starting` (specs/016-build-from-source, D1, D7;
+ * shared/deploy-build.ts); one that does not build never does.
+ */
 export type DeployStage =
-  "checked" | "signed" | "sent" | "starting" | "started" | "failed"
+  "checked" | "signed" | "sent" | BuildStage | "starting" | "started" | "failed"
 
 /**
  * How a deploy the runner answered ended. `routes_failed` and `unhealthy`
  * (specs/015-domains-https, contracts/cli.md, CL3): it was accepted, its app
  * started and it is the app's current one, but its routes are not in force,
- * or it was not healthy in time.
+ * or it was not healthy in time. `build_failed` (specs/016-build-from-source,
+ * CL7, "The answer"): its number is used, and nothing of the app changed.
  */
 export type DeployOutcome =
-  "started" | "start_failed" | "routes_failed" | "unhealthy"
+  "started" | "start_failed" | "routes_failed" | "unhealthy" | "build_failed"
 
 /**
  * The health check a deploy signed, as it is shown (specs/015-domains-https,
@@ -66,6 +95,12 @@ export type DeployInfo = {
   domains?: string[]
   /** The health check it signs, for the fifth stage (C1, C2). Left out for a deploy with none. */
   health?: DeployHealth
+  /**
+   * The builds it signs (specs/016-build-from-source, CL7), and on the
+   * result of a build that failed, the failure (shared/deploy-build.ts).
+   * Left out for a deploy that does not build.
+   */
+  build?: DeployBuildInfo
 }
 
 /** What a deploy view is told before anything is sent. */
@@ -92,6 +127,13 @@ export type DeployStart = {
    * file and a rollback, whose summary has no `from` row.
    */
   from?: { file: string; detail: string }
+  /**
+   * A deploy that builds (specs/016-build-from-source, B28, D12; choices B-b
+   * (a) and B-c (A)): the panel's `builds` and `sends` rows, drawn after
+   * `from`. Undefined for a deploy that does not build, whose panel is as
+   * before.
+   */
+  buildRows?: readonly { label: string; value: string }[]
 }
 
 /**
@@ -103,6 +145,13 @@ export type DeployStart = {
  * was no wait. `startLimit`: for `start_failed`, the limit in whole seconds
  * at which the runner stopped waiting for the start, as its report gave it
  * (B20; shared/start-limit.ts); left out for a start that failed otherwise.
+ *
+ * A deploy that builds (specs/016-build-from-source): `failure`, for
+ * `build_failed`, its lead, step, error and last lines (E1 to E13, E20);
+ * `unreached`, after a start, D9 for each built service nothing outside the
+ * server reaches yet; and for `error`, `line`, the line of feature 016 that
+ * ended it: D14 or D20 end the stage row at `✖ Sent`, and D15, said at a
+ * terminal while the build goes on, keeps the deploy drawn as it stood.
  */
 export type DeployEnding =
   | {
@@ -115,8 +164,10 @@ export type DeployEnding =
       problem?: string
       https?: HttpsShown[]
       startLimit?: number
+      failure?: BuildFailure
+      unreached?: readonly LineOf<"D9">[]
     }
-  | { outcome: "error" }
+  | { outcome: "error"; line?: BuildLine }
 
 /**
  * A deploy as it happens, shown by a `Ui`. The three optional methods are
@@ -137,6 +188,14 @@ export type DeployView = {
   health?(service: string): void
   /** The wait for HTTPS after the start: a domain is waited for (B4), or its wait is over (B5, B6). */
   https?(shown: HttpsShown): void
+  /**
+   * A line of specs/016-build-from-source said while the deploy runs: at a
+   * terminal the live line under the stage row (D2 to D6, D19); with no
+   * terminal D17 as a line from the server and D6 and D19 on standard
+   * error; any other line, such as B30, as a warning. Never called for a
+   * deploy that does not build.
+   */
+  build?(line: BuildLine): void
 }
 
 /**
@@ -177,108 +236,21 @@ export type DeployProgress = {
   from?: string
   /** Drawn dim after `from`, two spaces apart: a settings file's services (DP3). The app leaves it out. */
   fromDetail?: string
+  /** A deploy that builds: the panel's `builds` and `sends` rows after `from` (B28, D12). */
+  buildRows?: readonly { label: string; value: string }[]
   /** The deploy it takes over from, when there was one. */
   replaces?: number
   /** The names of the secrets it carries. */
   secretNames?: string[]
   /** The line that says how it ended. */
   result?: Notice
-}
-
-/** The most of Docker's lines kept during a deploy (research R5): the last ones, where it says what went wrong. */
-export const HELD_LINES = 500
-
-/** How long, once a deploy has its answer, Docker's lines may take to be written after a failed start. */
-export const LAST_LINES_MS = 1000
-
-/** The last `limit` lines handed over, and how many came before them. Nothing else is held. */
-export function keptLines(limit = HELD_LINES) {
-  const lines: string[] = []
-  let dropped = 0
-  return {
-    push(line: string): void {
-      if (lines.length >= limit) {
-        lines.shift()
-        dropped++
-      }
-      lines.push(line)
-    },
-    get lines(): readonly string[] {
-      return lines
-    },
-    /** How many lines came before the ones kept. */
-    get dropped(): number {
-      return dropped
-    },
-  }
-}
-
-/** Runs `work`, and lets a line that could not be written be lost: the command goes on. */
-async function quietly(work: () => unknown): Promise<void> {
-  try {
-    await work()
-  } catch {
-    // Lost, like a line nobody reads.
-  }
-}
-
-/**
- * Draws lines one at a time, in order. While `draw` is still busy with one,
- * at most `limit` newer lines are held; past that the oldest held line is
- * dropped and counted. A terminal or pipe slower than the lines must not fill
- * memory instead. `dropped` hears how many were left out before the next line
- * is drawn.
- */
-export function heldLines(
-  draw: (line: string) => unknown,
-  dropped: (count: number) => unknown,
-  limit = HELD_LINES
-) {
-  const held: string[] = []
-  let lost = 0
-  let pumping: Promise<void> | undefined
-
-  const report = async () => {
-    if (lost === 0) return
-    const count = lost
-    lost = 0
-    await quietly(() => dropped(count))
-  }
-
-  async function pump(): Promise<void> {
-    for (let line = held.shift(); line !== undefined; line = held.shift()) {
-      // Whatever was dropped came before this line.
-      await report()
-      const next = line
-      await quietly(() => draw(next))
-    }
-    pumping = undefined
-  }
-
-  return {
-    push(line: string): void {
-      if (held.length >= limit) {
-        held.shift()
-        lost++
-      }
-      held.push(line)
-      pumping ??= pump()
-    },
-    /** Waits until every held line is drawn, for `ms` at most. Lines still held then are left out and counted. */
-    async finish(ms: number): Promise<void> {
-      if (pumping) {
-        let timer: ReturnType<typeof setTimeout> | undefined
-        await Promise.race([
-          pumping,
-          new Promise((resolve) => (timer = setTimeout(resolve, ms))),
-        ])
-        clearTimeout(timer)
-      }
-      lost += held.length
-      held.length = 0
-      await report()
-    },
-  }
+  /**
+   * A deploy that builds (specs/016-build-from-source, CL7 steps 12 and 13):
+   * the bytes sent, the service building and its line, the builds reused,
+   * the wait for another app's build and a failed build
+   * (shared/deploy-build.ts). Left out for a deploy that does not build.
+   */
+  build?: DeployBuildProgress
 }
 
 const plural = (count: number, one: string) =>
@@ -353,12 +325,26 @@ export const failedNext = (
  * after the result line, B5 as `https<TAB>…<TAB>live<TAB>2027-02-17` and B6
  * as `https<TAB>…<TAB>waiting`; `routes_failed` and `unhealthy` say their
  * sentence on standard error, in place of the result line.
+ *
+ * A deploy that builds (specs/016-build-from-source, D10, D17, E18): the
+ * builder's lines on standard error as they come, after the server's mark,
+ * held as Docker's are when standard error is slower than they come; D6 and
+ * D19 on standard error; the live lines (D2 to D5) are a terminal's. A failed
+ * build says its lead on standard error, with the row's own line of what to
+ * do (E7 to E13, E20), then the failing step and its error as the server's
+ * lines, and nothing on standard output. D9 follows the result line on
+ * standard error.
  */
 export function plainDeployView(
   ui: Pick<Ui, "success" | "error" | "warn" | "remote" | "info">,
   say: boolean
 ): DeployView {
   const kept = keptLines()
+  // The builder's lines, written as they come (D17), as fast as standard error takes them.
+  const builder = heldLines(
+    (line) => ui.remote(line),
+    (count) => ui.warn(leftOut(count))
+  )
   let ended = false
   return {
     stage: () => {},
@@ -366,17 +352,32 @@ export function plainDeployView(
     pointed: (domain, address) => {
       if (say) ui.info(dnsPlain(domain, address))
     },
+    build(line) {
+      if (ended) return
+      if (line.id === "D17") builder.push(line.line)
+      else if (!LIVE_ONLY.has(line.id)) ui.warn(lineText(line))
+    },
     async end(ending) {
       if (ended) return
       ended = true
+      // Every line the builder wrote comes before what ends the deploy, for a second at most.
+      await builder.finish(LAST_LINES_MS)
+      if (ending.outcome === "error") {
+        // D15, said before the run ends while the build goes on (a terminal's only).
+        if (ending.line?.id === "D15") ui.warn(lineText(ending.line))
+        return
+      }
       if (ending.outcome === "started") {
-        if (!say) return
-        ui.success(startedSentence(ending))
-        for (const shown of ending.https ?? [])
-          if (shown.state === "live")
-            ui.info(httpsLivePlain(shown.domain, shown.until))
-          else if (shown.state === "not_ready")
-            ui.info(httpsWaitingPlain(shown.domain))
+        if (say) {
+          ui.success(startedSentence(ending))
+          for (const shown of ending.https ?? [])
+            if (shown.state === "live")
+              ui.info(httpsLivePlain(shown.domain, shown.until))
+            else if (shown.state === "not_ready")
+              ui.info(httpsWaitingPlain(shown.domain))
+        }
+        // D10: D9 on standard error, after the result line.
+        for (const line of ending.unreached ?? []) ui.warn(lineText(line))
         return
       }
       if (
@@ -384,6 +385,11 @@ export function plainDeployView(
         ending.outcome === "unhealthy"
       ) {
         if (say && ending.problem !== undefined) ui.error(ending.problem)
+        return
+      }
+      if (ending.outcome === "build_failed") {
+        if (ending.failure !== undefined)
+          await failedBuildPlain(ui, ending.failure, say)
         return
       }
       if (ending.outcome !== "start_failed") return
@@ -398,4 +404,26 @@ export function plainDeployView(
       await lines.finish(LAST_LINES_MS)
     },
   }
+}
+
+/** The lines of a deploy that builds that only a terminal draws, as its live line (D2 to D5). */
+const LIVE_ONLY: ReadonlySet<string> = new Set(["D2", "D3", "D4", "D5"])
+
+/**
+ * E18: a failed build with no terminal. Its lead on standard error, with the
+ * row's own line of what to do (not with `--json`); then the failing step
+ * and its error as lines from the server, as Docker's lines are written with
+ * `--json` too. The builder's lines were written as they came (D17).
+ */
+async function failedBuildPlain(
+  ui: Pick<Ui, "error" | "remote">,
+  failure: BuildFailure,
+  say: boolean
+): Promise<void> {
+  if (say) ui.error(failedPlain(failure.lead))
+  for (const [label, value] of [
+    [STEP_LABEL, failure.step],
+    [ERROR_LABEL, failure.error],
+  ] as const)
+    if (value !== null) await quietly(() => ui.remote(panelRow(label, value)))
 }

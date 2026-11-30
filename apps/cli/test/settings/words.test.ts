@@ -178,7 +178,7 @@ describe("contracts/settings-file.md", () => {
       [SV6(9), "A setting this zekno does not know (line 9)."],
       [
         SV7("web"),
-        "web, source.image: a service needs an image, such as ghcr.io/acme/web:1.4.2.",
+        "web, source.image: a service needs an image or a build, such as ghcr.io/acme/web:1.4.2.",
       ],
       [
         SV8("web"),

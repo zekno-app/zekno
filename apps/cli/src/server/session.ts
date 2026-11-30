@@ -7,7 +7,7 @@
  * each result must match the message the caller expects, a refusal becomes
  * `RunnerRefused`, and the caller still checks which server answered and what
  * it says it did. Text in events comes from the server and is cleaned before
- * anyone sees it.
+ * anyone sees it (session-events.ts).
  *
  * A runner from before sessions (feature 003) exits with status 2 when asked
  * for one; something that answers in some other way does not speak sessions
@@ -27,7 +27,9 @@ import {
 import type { z } from "zod"
 
 import { CliError, RunnerRefused } from "../cli/errors"
-import { sanitize } from "./sanitize"
+import { sendInPieces } from "./line-pieces"
+import { Refused } from "./refused"
+import { clean, EVENTS } from "./session-events"
 import { ask, type RunnerProcess, type Transport } from "./transport"
 
 /** `session`: one runner process carries every request. `one-shot`: one process per request, for an older runner. */
@@ -43,6 +45,13 @@ export type RequestOptions = {
    * down instead of this process holding what it cannot show yet.
    */
   onEvent?: (event: SessionEvent) => unknown
+  /**
+   * The request's line is sent in 64 KiB pieces, each once the last has
+   * left, and this is told the bytes written so far and the line's length
+   * after each (line-pieces.ts): for `pack`, whose line holds a piece of up
+   * to 8 MiB (specs/016-build-from-source, CL7 step 12).
+   */
+  written?: (bytes: number, total: number) => void
 }
 
 export type Session = {
@@ -100,17 +109,6 @@ export function namedUnreachable(error: unknown, server: string): unknown {
   return error instanceof SshUnreachable
     ? new CliError(sshUnreachable(server, error.destination))
     : error
-}
-
-/** The kinds of event each request may send before its result. */
-const EVENTS: Partial<
-  Record<SessionCommand, readonly SessionEvent["event"][]>
-> = {
-  apply: ["progress"],
-  // A version-2 deploy sends Docker's lines as `apply` does (specs/014-deploy-v2, contracts/protocol.md P9); `records` sends none.
-  // On protocol 4 it also says which service's health it waits for (specs/015-domains-https, contracts/core.md, "Event").
-  deploy: ["progress", "health"],
-  logs: ["log"],
 }
 
 /** How long a runner has to exit once its session is closed, before it is stopped. */
@@ -292,20 +290,6 @@ async function start(
   }
 }
 
-/** Removes terminal control sequences from the text of an event. Service names and times are held to patterns already. */
-function clean(event: SessionEvent): SessionEvent {
-  if (event.event === "progress")
-    return { event: "progress", line: sanitize(event.line) }
-  if (event.event === "health")
-    return { event: "health", service: sanitize(event.service) }
-  return {
-    event: "log",
-    service: sanitize(event.service),
-    time: event.time,
-    line: sanitize(event.line),
-  }
-}
-
 /** A session over one runner process. `signal` stops it at once, as `stop` does. */
 function live(
   started: Extract<Started, { kind: "session" }>,
@@ -353,8 +337,9 @@ function live(
           continue
         }
         const report = parseMessage(RunnerReportSchema, value.result)
+        // With every field it carried: `missing` and `building` are read by a deploy that builds (refused.ts).
         if (report.ok && report.value.outcome === "refused")
-          throw new RunnerRefused(report.value.reason!)
+          throw new Refused({ ...report.value, reason: report.value.reason! })
         const parsed = parseMessage(schema, value.result)
         if (!parsed.ok) throw new CliError(UNEXPECTED)
         return parsed.value as z.infer<Schema>
@@ -383,7 +368,9 @@ function live(
         options.input === undefined
           ? { command }
           : { command, input: options.input }
-      child.write(`${JSON.stringify(request)}\n`)
+      const line = `${JSON.stringify(request)}\n`
+      if (options.written === undefined) child.write(line)
+      else void sendInPieces(child, line, options.written, () => !ended)
       return answer(command, schema, options.onEvent).finally(
         () => (busy = false)
       )

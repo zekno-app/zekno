@@ -1,0 +1,4 @@
+# zekno sends the settings file with the code unless it is left out here. It
+# holds the plain variables, so with it in the pack a change to NODE_ENV alone
+# would change the code sent and build again (T170, SC-020).
+zekno.app.json

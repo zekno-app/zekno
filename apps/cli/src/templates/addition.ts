@@ -17,13 +17,10 @@
  * is read, so the file zekno writes is one its reader reads (AD15
  * otherwise).
  */
+import { faultSaid } from "../settings/build-fault-words"
 import { checkSettings, isSettings } from "../settings/schema"
 import { settingsText } from "../settings/text"
-import type {
-  ServiceSettings,
-  Settings,
-  SettingsFault,
-} from "../settings/types"
+import type { Settings, SettingsFault } from "../settings/types"
 import { checkServiceName, SETTINGS_BYTES } from "../settings/values"
 import { laterSentences } from "../settings/words"
 import * as words from "./add-words"
@@ -32,6 +29,7 @@ import type {
   AdditionRefused,
   ReadersQuestion,
   Template,
+  TemplateService,
 } from "./types"
 
 /** What an addition is planned from. */
@@ -65,7 +63,7 @@ const refuse = (
 export function servicesInApp(
   template: Template,
   name: string | undefined
-): (readonly [string, ServiceSettings])[] {
+): (readonly [string, TemplateService])[] {
   return template.services.map(([own, service], index) => {
     const named = index === 0 ? (name ?? own) : own
     const volumes = service.volumes?.map(
@@ -90,6 +88,9 @@ function broken(
       }
     case "read":
       return { place: "", rule: fault.sentence }
+    case "build":
+      // specs/016-build-from-source, CL1: a fault of a service's build settings, said by its row (approved on 2026-11-30; review of that day).
+      return faultSaid(fault.fault, file)
   }
 }
 

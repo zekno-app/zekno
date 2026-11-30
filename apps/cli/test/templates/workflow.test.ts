@@ -6,7 +6,10 @@
  * change that loosens one fails here. It is the contract's file, byte for
  * byte, with the one addition of specs/014-deploy-v2 (N2, decided yes; tasks
  * T082): the checkout fetches the whole history, which the pairing tests
- * read. The contract stays as that feature's record.
+ * read; and the one of specs/016-build-from-source (tasks.md, "Tests that
+ * reach the Mac's Docker", decided 2026-11-28): the two steps that run tests
+ * set ZEKNO_REAL_DOCKER to 1, so the tests that reach a real Docker run here
+ * as they did before that switch. The contract stays as that feature's record.
  */
 import { describe, expect, test } from "bun:test"
 import { existsSync, readFileSync } from "node:fs"
@@ -47,6 +50,19 @@ const WHOLE_HISTORY = [
   "          # (specs/014-deploy-v2) read runner-v0.1.0 and e7b0146 from it.\n",
   "          fetch-depth: 0\n",
 ].join("")
+/** Feature 016's addition: the switch of the tests that reach a real Docker, on the two steps that run tests. */
+const TEST_STEP = "      - name: Test\n"
+const SWITCH_NOTE = [
+  "      # The tests that reach a real Docker run only with ZEKNO_REAL_DOCKER set to 1\n",
+  '      # (specs/016-build-from-source, tasks.md, "Tests that reach the Mac\'s Docker").\n',
+].join("")
+const SWITCH = '        env:\n          ZEKNO_REAL_DOCKER: "1"\n'
+const RUNS = [
+  "        run: bun run test\n",
+  "        run: bun run test:templates\n",
+]
+/** The steps that carry the switch, and the only steps with an environment of their own. */
+const SWITCHED_STEPS = ["Test", "Template tests"]
 
 const text = existsSync(FILE) ? readFileSync(FILE, "utf8") : ""
 const workflow = (text === "" ? { jobs: {} } : Bun.YAML.parse(text)) as Workflow
@@ -64,15 +80,23 @@ const PINNED = new Map(
 )
 
 describe("the check on GitHub (contracts/contributing.md, CW1 to CW8)", () => {
-  test("the file is there, and is the contract's file byte for byte, with feature 014's addition only", () => {
+  test("the file is there, and is the contract's file byte for byte, with the additions of features 014 and 016 only", () => {
     expect(existsSync(FILE)).toBe(true)
     const contract = readFileSync(CONTRACT, "utf8")
     const block = /## The check[^\n]*\n[\s\S]*?```yaml\n([\s\S]*?)```/.exec(
       contract
     )?.[1]
     expect(block).toBeDefined()
-    expect(block!.split(CREDENTIALS)).toHaveLength(2)
-    expect(text).toBe(block!.replace(CREDENTIALS, CREDENTIALS + WHOLE_HISTORY))
+    for (const anchor of [CREDENTIALS, TEST_STEP, ...RUNS])
+      expect([anchor, block!.split(anchor).length]).toEqual([anchor, 2])
+    expect(text).toBe(
+      RUNS.reduce(
+        (file, run) => file.replace(run, SWITCH + run),
+        block!
+          .replace(CREDENTIALS, CREDENTIALS + WHOLE_HISTORY)
+          .replace(TEST_STEP, SWITCH_NOTE + TEST_STEP)
+      )
+    )
   })
 
   test("CW1: it runs on pull_request only, never pull_request_target", () => {
@@ -124,7 +148,7 @@ describe("the check on GitHub (contracts/contributing.md, CW1 to CW8)", () => {
     })
   })
 
-  test("CW5: no secret, and nothing of the event but the pull request's number, which no shell reads", () => {
+  test("CW5: no secret, and nothing of the event but the pull request's number, which no shell reads; no step's environment but feature 016's switch", () => {
     expect(text).not.toContain("secrets.")
     expect(text).not.toContain("secrets[")
     const event = [...text.matchAll(/github\.event\.[A-Za-z0-9_.]+/g)].map(
@@ -139,8 +163,16 @@ describe("the check on GitHub (contracts/contributing.md, CW1 to CW8)", () => {
         step: step.name,
         expression: (step.run ?? "").includes("${{"),
       }).toEqual({ step: step.name, expression: false })
-      expect(step.env).toBeUndefined()
+      expect({ step: step.name, env: step.env }).toEqual({
+        step: step.name,
+        env: SWITCHED_STEPS.includes(step.name ?? "")
+          ? { ZEKNO_REAL_DOCKER: "1" }
+          : undefined,
+      })
     }
+    expect(steps.filter((step) => step.env !== undefined)).toHaveLength(
+      SWITCHED_STEPS.length
+    )
     expect(jobs[0]!.env).toEqual({
       TURBO_TELEMETRY_DISABLED: "1",
       DO_NOT_TRACK: "1",

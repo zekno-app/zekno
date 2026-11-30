@@ -21,6 +21,7 @@ import {
 } from "../server/session"
 import type { RunState } from "../shared/views"
 import { ROUTES_PROTOCOL } from "./deploy-format"
+import { readBuilds, type ServerBuilds } from "./status-builds"
 
 /** A server of the verified team, found by name. Nothing has been asked of it yet. */
 export type Located = { team: Team; server: Server }
@@ -164,6 +165,12 @@ export type StatusResult = {
   states?: AppStates
   /** The routes in force and the proxy's state, when they were asked and the runner answers them (`askStatus`). */
   held?: HeldRoutes
+  /**
+   * What the runner keeps of each app that has builds, when they were asked
+   * and some app has any (specs/016-build-from-source, CL9;
+   * ops/status-builds.ts). Left out for a server with no built app.
+   */
+  builds?: ServerBuilds
 }
 
 /**
@@ -195,15 +202,21 @@ async function readStates(
  * team. The app keeps one session per server for this (app/effects/servers.ts); see
  * `readStates` for `whole`. `routes`: the routes in force too, from a runner
  * that answers them (`zekno status`, specs/015-domains-https, CL6).
+ * `builds`: what the runner keeps of each built app too, from a runner of
+ * protocol 6 or more (`zekno status`, specs/016-build-from-source, CL9).
  */
 export async function readOver(
   session: Session,
   { team, server }: Checked,
-  options: { whole?: boolean; routes?: boolean } = {}
+  options: { whole?: boolean; routes?: boolean; builds?: boolean } = {}
 ): Promise<StatusResult> {
   const { status, held } = await askStatus(session, options.routes === true)
   checkIdentity(team, server, status)
   const states = await readStates(session, options.whole === true)
+  const builds =
+    options.builds === true
+      ? await readBuilds(session, options.whole === true)
+      : undefined
   return {
     server: server.name,
     status,
@@ -212,6 +225,9 @@ export async function readOver(
     runner: session.runner,
     ...(states === undefined ? {} : { states }),
     ...(held === undefined ? {} : { held }),
+    ...(builds === undefined || Object.keys(builds).length === 0
+      ? {}
+      : { builds }),
   }
 }
 
@@ -219,7 +235,7 @@ export async function readOver(
 export async function readStatus(
   deps: OpDeps,
   checked: Checked,
-  options: { routes?: boolean } = {}
+  options: { routes?: boolean; builds?: boolean } = {}
 ): Promise<StatusResult> {
   return withSession(reach(deps, checked.server.target), (session) =>
     readOver(session, checked, options)

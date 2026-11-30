@@ -3,7 +3,12 @@
  * contracts/cli.md, "Every line", R1 to R8; research R15; tasks T028): every
  * reason a `deploy` or `apply` check can give has a sentence of its own, the
  * version-2 sentences only for a deploy signed as version 2, and today's
- * sentences for everything else, word for word as at e7b0146.
+ * sentences for everything else, word for word as at e7b0146. Protocol 6's
+ * refusals (specs/016-build-from-source, contracts/core.md CO10;
+ * contracts/cli.md CL7, "The answer") say R11 to R13 of that feature's
+ * design/lines.md (tasks T143), and step 1b's `docker_unchecked` R12b
+ * (T204); `low_disk` and `pack_missing` keep their ids here, as `BUILDING`
+ * says why.
  */
 import { describe, expect, test } from "bun:test"
 import {
@@ -69,8 +74,40 @@ const R8 =
 const R9 =
   "A domain of this deploy belongs to another app on that server. Nothing of it ran. Run zekno domain to see which."
 
-/** Every reason a `deploy` check can give (research R15): the 15 of version 1, the 3 new, protocol 4's `domain_taken` and the 5 of every request. */
+/**
+ * Every reason a `deploy` check can give (research R15): the 15 of version
+ * 1, the 3 new, protocol 4's `domain_taken`, protocol 6's `pack_missing` and
+ * `pack_mismatch`, and the 9 of every request, protocol 6's `low_disk`,
+ * `docker_too_old` and `no_build_plugin` among them, and step 1b's
+ * `docker_unchecked`.
+ */
 const EVERY = [...DEPLOY_REFUSALS, ...DEPLOY_V2_REFUSALS, ...RUNNER_REFUSALS]
+
+/**
+ * Protocol 6's refusals and what specs/016-build-from-source/design/lines.md
+ * says for each (contracts/cli.md CL7, "The answer"): R11 to R13 word for
+ * word (tasks T143; test/shared/build-runner-words.test.ts pins them against
+ * the rows). R14 needs the server's name, which `explain` does not know, so
+ * `low_disk` keeps its id here and is said in its words by the deploy that
+ * builds (ops/deploy-send-build.ts, `buildRefusal`); `pack_missing` keeps
+ * G47's id, since G47 names the server too: a deploy or a rollback says it
+ * in its words (ops/deploy-answer.ts; a rollback G43 or G44 when it names a
+ * build the rollback signed, and a deploy that builds D20 once the rounds of
+ * CL7 step 12 are spent).
+ */
+const BUILDING: Record<string, string> = {
+  pack_mismatch:
+    "What this deploy sent to build does not match what it signed. Nothing of it ran. Run zekno deploy again.",
+  docker_too_old:
+    "The server's Docker is older than 29.5, too old to build. Nothing of this deploy ran. Update Docker on that server; zekno doctor shows its version.",
+  no_build_plugin:
+    "The server's Docker has no build plugin, so it cannot build. Nothing of this deploy ran. Run zekno doctor to see what to install.",
+  low_disk: "R14",
+  pack_missing: "G47",
+  // Step 1b (T204): R12b, a build with secrets on a Docker newer than the runner was checked with.
+  docker_unchecked:
+    "The server's Docker is newer than this runner was checked with for build secrets. Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once a newer one is out.",
+}
 
 /** What a refusal of a version-2 deploy says, reason by reason. */
 const VERSION_TWO: Record<string, string> = {
@@ -85,6 +122,7 @@ const VERSION_TWO: Record<string, string> = {
   malformed: R8,
   wrong_payload_type: R8,
   domain_taken: R9,
+  ...BUILDING,
 }
 
 /** What a refusal of a version-1 deploy says: today's, with the reasons today said only by their word. */
@@ -97,12 +135,13 @@ const VERSION_ONE: Record<string, string> = {
   malformed: R8,
   wrong_payload_type: R8,
   domain_taken: R9,
+  ...BUILDING,
 }
 
 describe("explainDeploy (SC-011)", () => {
-  test("24 reasons, each named once", () => {
-    expect(EVERY).toHaveLength(24)
-    expect(new Set(EVERY).size).toBe(24)
+  test("30 reasons, each named once", () => {
+    expect(EVERY).toHaveLength(30)
+    expect(new Set(EVERY).size).toBe(30)
   })
 
   test("version 2: every reason has its own sentence, R1 to R8 where they apply, never the general one", () => {
@@ -157,6 +196,20 @@ describe("explain and RunnerRefused, as before", () => {
     expect(explain("secret_missing")).toBe(R4)
     expect(explain("untrusted_secret")).toBe(R5)
     expect(explain("expired")).toBe(R6)
+  })
+
+  test("explain gives protocol 6's refusals R11 to R13, to any request: `pack` is refused pack_mismatch too (CO10); low_disk and pack_missing keep their ids", () => {
+    for (const [reason, said] of Object.entries(BUILDING))
+      expect({ reason, said: explain(reason) }).toEqual({ reason, said })
+    expect(new RunnerRefused("low_disk").message).toBe("R14")
+    for (const line of [
+      BUILDING.pack_mismatch!,
+      BUILDING.docker_too_old!,
+      BUILDING.no_build_plugin!,
+    ]) {
+      fitsOneLine(line)
+      keepsTheHabits(line)
+    }
   })
 
   test("RunnerRefused keeps its reason; its sentence is explain's unless one is given", () => {

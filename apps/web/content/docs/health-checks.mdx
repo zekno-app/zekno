@@ -73,11 +73,11 @@ written by hand has no health check of `zekno`'s, and never waits.
 
 ## What a deploy does
 
-At a terminal, the stage row of a deploy with a health check has a fifth
+At a terminal, the stage row of a deploy with a health check has one more
 stage, `Healthy`, after `Started`. While the deploy waits for a service with
 a path, a line under the stage row says
 `waiting for web to answer GET /health`, and for how long. A deploy with no
-health check keeps the four stages.
+health check ends at `Started`.
 
 <Screen
   name="deploy-healthy"

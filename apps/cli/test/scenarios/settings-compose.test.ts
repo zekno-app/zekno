@@ -5,6 +5,8 @@
  * of `zekno settings compose` is, byte for byte, the Compose text inside the
  * deploy `zekno deploy` signs for the same folder, as `readDeployEntry`
  * reads it from this machine's history; and a second run prints the same.
+ * A built service (specs/016-build-from-source) has its own file,
+ * `settings-compose-build.test.ts`.
  */
 import { describe, expect, test } from "bun:test"
 import { readFileSync, rmSync, writeFileSync } from "node:fs"

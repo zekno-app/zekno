@@ -8,6 +8,7 @@
  * session, chooses the format and reads `status` first.
  */
 import {
+  type Build,
   CoreError,
   createDeploy,
   createDeployV2,
@@ -19,20 +20,31 @@ import {
   type Envelope,
   type RunnerReport,
   type RunnerStatus,
+  type SessionEvent,
   type Signer,
 } from "@workspace/core"
 
-import { CliError, explainDeploy, RunnerRefused } from "../cli/errors"
+import { CliError, RunnerRefused } from "../cli/errors"
 import { problemOf } from "../domains/outcome"
 import type { Held, History } from "../profile/profile"
 import type { Session } from "../server/session"
 import type { DeployInfo } from "../shared/deploy"
 import { C6 } from "../shared/deploy-words"
-import { sameEnvelope } from "../shared/history"
 import type { DeployCallbacks, DeployPlan, DeployResult } from "./deploy"
-import { deployAnswer } from "./deploy-answer"
+import { deployAnswer, versionOneRefusal } from "./deploy-answer"
+import type { SessionBuilds } from "./deploy-build-session"
 import type { Domained } from "./deploy-domains"
+import { type Link, linkOf } from "./deploy-drops"
+import { answered, recordSent } from "./deploy-history"
+import {
+  type BuildCallbacks,
+  buildRefusal,
+  builtOf,
+  shownBuilds,
+  watchBuilds,
+} from "./deploy-send-build"
 import { listForDeploy, type Listing } from "./deploy-secrets"
+import { carryDeploy } from "./deploy-upload"
 
 /**
  * What a deploy of either format starts from, once the session is open and
@@ -49,6 +61,21 @@ export type Going = {
   callbacks: DeployCallbacks
   /** What the checks before signing found of the deploy's domains (ops/deploy-domains.ts); the plan carries what is signed. */
   domained?: Pick<Domained, "newDomains" | "overDomains">
+  /**
+   * A deploy that builds (specs/016-build-from-source, contracts/cli.md CL7
+   * steps 8 to 10; ops/deploy-build-session.ts): its builds and the Compose
+   * text that runs their images, made once the listing is. Left out, a
+   * deploy signs what it always signed.
+   */
+  building?: Pick<SessionBuilds, "sign">
+  /**
+   * A deploy that builds (CL7 step 12; deploy-drops.ts): opens the session
+   * again once the connection dropped during the upload, checked as at the
+   * start, stopped at once when `signal` is (Ctrl-C); and the link the
+   * deploy then runs on, set by `deployVersionTwo`.
+   */
+  reopen?: (signal: AbortSignal) => Promise<Session>
+  link?: Link
 }
 
 /**
@@ -60,63 +87,19 @@ export type Going = {
  */
 const MAX_AHEAD = 1000
 
+/** A deploy the core library would not sign, as today's one sentence says it (CL7), by the library's code. */
+export const notSigned = (code: string): CliError =>
+  new CliError(`The deploy could not be signed (${code}).`)
+
 /** Signs with the member's key. A refusal of the core library is said as one sentence (CL7). */
 function sign<T>(
   plan: DeployPlan,
   work: (signer: Signer) => Promise<T>
 ): Promise<T> {
   return plan.team.withSigner(work).catch((error: unknown) => {
-    if (error instanceof CoreError)
-      throw new CliError(`The deploy could not be signed (${error.code}).`)
+    if (error instanceof CoreError) throw notSigned(error.code)
     throw error
   })
-}
-
-/**
- * The history as it is on disk now, or the copy read once `status` answered
- * when it cannot be read again. Another terminal of this machine may have
- * written since: a deploy it recorded, or the entry of a refused deploy it
- * took out (deploy-answer.ts), which that copy does not know of.
- */
-function historyNow(going: Going): History {
-  const { team, server, app } = going.plan
-  try {
-    return team.store.history(server.serverId, app)
-  } catch {
-    return going.history
-  }
-}
-
-/**
- * CL8: the history with this deploy's entry `sent`, saved before it leaves:
- * once signed, it may run, whatever comes back. The history is read again
- * right before, in either format, so a deploy another terminal recorded
- * while this one listed and signed is kept (security review S4). Gives the
- * entry's time.
- */
-function recordSent(going: Going, envelope: Envelope): string {
-  const { team, server, app } = going.plan
-  const at = new Date().toISOString()
-  team.store.saveHistory(server.serverId, app, [
-    ...historyNow(going),
-    { envelope, at, outcome: "sent" },
-  ])
-  return at
-}
-
-/**
- * The history with a deploy's answer in place of its `sent` entry, as the
- * history is on disk now (`historyNow`), in either format: the `sent` entry
- * read again, never the copy from before signing, so what another terminal
- * wrote meanwhile stays.
- */
-function answered(going: Going, entry: History[number]): History {
-  const now = historyNow(going)
-  const index = now.findIndex((kept) =>
-    sameEnvelope(kept.envelope, entry.envelope)
-  )
-  if (index === -1) return [...now, entry]
-  return now.map((kept, at) => (at === index ? entry : kept))
 }
 
 /**
@@ -124,6 +107,14 @@ function answered(going: Going, entry: History[number]): History {
  * stage, and reads the answer through `wait`, which says what a refusal
  * means for the format. Only an answer for this app and this number counts;
  * it is recorded in the history in place of the `sent` entry.
+ *
+ * A deploy that builds (`signed`, its builds; specs/016-build-from-source,
+ * CL7 step 13 and "The answer") hands its build events to
+ * `deploy-send-build.ts`: the build stage, the builder's lines and a failed
+ * build. `build_failed` is recorded as itself, its stage `build_failed`, and
+ * the result carries the failure in `build`. Its `deploy`, and a rollback's,
+ * is carried by deploy-upload.ts: the pieces the runner lacks, the wait
+ * while another app builds, a dropped connection and Ctrl-C (CL7 step 12).
  */
 async function deliver(
   going: Going,
@@ -134,6 +125,7 @@ async function deliver(
     envelope: Envelope
     at: string
     wait: (answer: Promise<RunnerReport>) => Promise<RunnerReport>
+    signed?: readonly Build[]
   }
 ): Promise<DeployResult> {
   const { session, plan, callbacks } = going
@@ -143,40 +135,79 @@ async function deliver(
     starting = true
     callbacks.stage?.("starting", info)
   }
-  const answer = session.request(sending.command, RunnerReportSchema, {
-    input: sending.input,
-    onEvent: (event) => {
-      // The wait for a service's health begins after `up` (specs/015-domains-https, contracts/core.md, "Event"): C2.
-      if (event.event === "health") {
-        start()
-        return callbacks.health?.(event.service)
-      }
-      if (event.event !== "progress") return
+  // A rollback to a deploy that built is watched too, for its reused builds (D6, D7; ops/rollback-build.ts).
+  const watch =
+    sending.signed === undefined || builtOf(plan) === undefined
+      ? undefined
+      : watchBuilds({
+          plan,
+          info,
+          signed: sending.signed,
+          at: sending.at,
+          // `savedOutput` is the build's own callback (deploy-send-build.ts), carried with the deploy's.
+          callbacks: callbacks as DeployCallbacks & BuildCallbacks,
+        })
+  const onEvent = (event: SessionEvent) => {
+    if (watch?.event(event) === true) return
+    // The wait for a service's health begins after `up` (specs/015-domains-https, contracts/core.md, "Event"): C2.
+    if (event.event === "health") {
       start()
-      return callbacks.progress?.(event.line)
-    },
-  })
+      return callbacks.health?.(event.service)
+    }
+    if (event.event !== "progress") return
+    start()
+    return callbacks.progress?.(event.line)
+  }
+  const { input, envelope, signed } = sending
+  const answer =
+    sending.command === "deploy" &&
+    (signed !== undefined || plan.rollback === true)
+      ? carryDeploy({ going, info, envelope, input, onEvent, signed })
+      : session.request(sending.command, RunnerReportSchema, { input, onEvent })
   callbacks.stage?.("sent", info)
-  const report = await sending.wait(answer)
+  // specs/016-build-from-source (D4): signed and sent, so what B8 and B20 said is kept.
+  if (watch !== undefined) plan.build?.keepNotes()
+  const report = await sending.wait(answer).catch((error: unknown) => {
+    watch?.discard()
+    throw error
+  })
 
   const outcome = report.outcome
   if (
     !ANSWERED.has(outcome) ||
     report.app !== plan.app ||
-    report.sequence !== info.sequence
+    report.sequence !== info.sequence ||
+    // A build that failed is one this deploy signed; a deploy that builds nothing never answers it.
+    (outcome === "build_failed" &&
+      (watch === undefined || !watch.signs(report.build!.key)))
   ) {
+    watch?.discard()
     throw new CliError(
       "The runner did not answer as expected, so it is not known whether the deploy was accepted."
     )
   }
   const ran = outcome as DeployResult["outcome"]
-  start()
+  // A build that failed never started the app: the stage row ends at the build (CL7, "The answer").
+  if (ran !== "build_failed") start()
   const entry = { envelope: sending.envelope, at: sending.at, outcome: ran }
   plan.team.store.saveHistory(
     plan.server.serverId,
     plan.app,
     answered(going, entry)
   )
+  watch?.answered()
+  if (ran === "build_failed") {
+    const failure = await watch!.failure(report, session)
+    callbacks.stage?.("build_failed", info)
+    return {
+      ...info,
+      build: { builds: info.build?.builds ?? [], failure },
+      outcome: ran,
+      report,
+      mode: session.mode,
+      newDomains: going.domained?.newDomains ?? [],
+    }
+  }
   // `routes_failed` and `unhealthy`: the app started (specs/015-domains-https, CL3), and the stage row says so; their
   // sentence (B16 to B19, C3, C4) is the result's.
   callbacks.stage?.(ran === "start_failed" ? "failed" : "started", info)
@@ -206,6 +237,8 @@ const ANSWERED: ReadonlySet<string> = new Set<DeployResult["outcome"]>([
   "start_failed",
   "routes_failed",
   "unhealthy",
+  // Protocol 6 (specs/016-build-from-source, CL7, "The answer"): the number is used, and the app is as it was.
+  "build_failed",
 ])
 
 /**
@@ -342,7 +375,7 @@ export async function deployVersionOne(
     wait: (answer) =>
       answer.catch((error: unknown) => {
         if (error instanceof RunnerRefused)
-          throw new RunnerRefused(error.reason, explainDeploy(error.reason, 1))
+          throw versionOneRefusal(error, server.name, plan.rollback === true)
         throw error
       }),
   })
@@ -355,9 +388,21 @@ export async function deployVersionOne(
  * "Signing"; none when the plan has none) and no other later field; sent
  * with `deploy` and the records the runner lacks. A refusal used no number:
  * the entry leaves the history, and `replayed` says C1, C2 or R1
- * (deploy-answer.ts).
+ * (deploy-answer.ts). A deploy that builds runs on a link
+ * (deploy-drops.ts): the session it began on, or the one opened again after
+ * a dropped connection, which is closed when the deploy ends.
  */
 export async function deployVersionTwo(going: Going): Promise<DeployResult> {
+  if (going.building === undefined) return versionTwo(going)
+  const link = linkOf(going.session)
+  try {
+    return await versionTwo({ ...going, session: link.session, link })
+  } finally {
+    await link.close()
+  }
+}
+
+async function versionTwo(going: Going): Promise<DeployResult> {
   const { session, plan, accepted, callbacks } = going
   const { team, server, app, compose } = plan
   // CL3. What the server holds for the app: the statement of each record it keeps, never a value.
@@ -370,7 +415,18 @@ export async function deployVersionTwo(going: Going): Promise<DeployResult> {
   // CL5. Made after the runner's number, read on this connection; no bound (FR-010).
   const previous = accepted
   const sequence = previous + 1
-  const info = infoOf(going, sequence, listed, 2)
+  // specs/016-build-from-source, CL7 step 10: each build's key from the listing, and the text that runs their images.
+  const built = going.building?.sign(
+    listed.statements,
+    sequence,
+    listed.removals
+  )
+  const info: DeployInfo = {
+    ...infoOf(going, sequence, listed, 2),
+    ...(built === undefined || builtOf(plan) === undefined
+      ? {}
+      : { build: { builds: shownBuilds(builtOf(plan)!, built.builds) } }),
+  }
   callbacks.stage?.("checked", info)
 
   const envelope = await sign(plan, (signer) =>
@@ -379,12 +435,13 @@ export async function deployVersionTwo(going: Going): Promise<DeployResult> {
       serverId: server.serverId,
       app,
       previous,
-      compose,
+      compose: built?.compose ?? compose,
       statements: listed.statements,
       removals: listed.removals,
       expiresAt: null,
       routes: plan.routes ?? [],
       health: plan.health ?? null,
+      ...(built === undefined ? {} : { builds: built.builds }),
       signer,
     })
   )
@@ -410,6 +467,12 @@ export async function deployVersionTwo(going: Going): Promise<DeployResult> {
         envelope,
         rollback: plan.rollback === true,
         overDomains: going.domained?.overDomains === true,
+      }).catch((error: unknown) => {
+        // A deploy that builds: F11 from a runner that cannot read it (deploy-send-build.ts).
+        throw built === undefined
+          ? error
+          : buildRefusal(error, session.runner, server.name)
       }),
+    ...(built === undefined ? {} : { signed: built.builds }),
   })
 }

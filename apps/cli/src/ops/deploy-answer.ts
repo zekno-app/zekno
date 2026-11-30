@@ -23,6 +23,7 @@ import { CliError, explainDeploy, RunnerRefused } from "../cli/errors"
 import { R10 } from "../domains/words"
 import type { History, Server } from "../profile/profile"
 import type { Session } from "../server/session"
+import { BuildStop } from "../shared/build-lines"
 import { C1, C2 } from "../shared/deploy-words"
 import { readDeployEntry, sameEnvelope } from "../shared/history"
 import { checkIdentity } from "./status"
@@ -115,9 +116,12 @@ async function afterReplayed(
  * Waits for the runner's answer to a version-2 deploy, `answer` being the
  * `deploy` request already handed to it. An answer is given back as it came,
  * for the caller to check and record. A refusal takes the deploy's entry out
- * of the history, then throws: C1, C2 or R1 for `replayed`, and the reason's
- * version-2 sentence for any other. Anything else is thrown as it came, and
- * the entry stays `sent`.
+ * of the history, then throws: C1, C2 or R1 for `replayed`; G47 for
+ * `pack_missing` that reaches here, to a deploy that signed no build or to a
+ * rollback that named none of the builds it signed (specs/016-build-from-
+ * source, approved on 2026-11-30; a deploy that builds sends what is missing
+ * in deploy-upload.ts); and the reason's version-2 sentence for any other.
+ * Anything else is thrown as it came, and the entry stays `sent`.
  */
 export async function deployAnswer(
   answer: Promise<RunnerReport>,
@@ -133,6 +137,37 @@ export async function deployAnswer(
     // `too_large` is one fixed word for every limit; it is said as R10 when the domains are what is over.
     if (error.reason === "too_large" && answering.overDomains === true)
       throw new RunnerRefused(error.reason, R10)
-    throw new RunnerRefused(error.reason, explainDeploy(error.reason, 2))
+    if (error.reason === "pack_missing")
+      throw new BuildStop({
+        id: "G47",
+        server: answering.server.name,
+        to: answering.rollback ? "rollback" : "deploy",
+      })
+    throw new RunnerRefused(
+      error.reason,
+      explainDeploy(error.reason, 2),
+      error.disk,
+      error.docker
+    )
   }
+}
+
+/**
+ * A refusal of a version-1 deploy: its version-1 sentence (today's, R7 or
+ * R8), as before. `pack_missing` is G47's form, never its id: a version-1
+ * deploy signs no build, so only a runner that should not could say it
+ * (specs/016-build-from-source, approved on 2026-11-30; review of that day).
+ */
+export function versionOneRefusal(
+  error: RunnerRefused,
+  server: string,
+  rollback: boolean
+): CliError {
+  if (error.reason === "pack_missing")
+    return new BuildStop({
+      id: "G47",
+      server,
+      to: rollback ? "rollback" : "deploy",
+    })
+  return new RunnerRefused(error.reason, explainDeploy(error.reason, 1))
 }

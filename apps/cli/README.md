@@ -47,12 +47,17 @@ A walk-through, with a runner on this machine, is in
 ## Develop
 
 ```bash
-bun test            # includes a run with a real container when Docker and caddy:2.11.9 are present
+bun test            # with ZEKNO_REAL_DOCKER=1, also a run with a real container when Docker and caddy:2.11.9 are present
 bun run typecheck
 bun run lint        # ESLint with typescript-eslint; any finding fails
 bun run format      # Prettier, the repository's settings
 bun run compile     # dist/zekno, a single file (build.ts)
 ```
+
+A plain `bun test` starts no Docker command, not even `docker info`. The tests that reach this
+machine's Docker (a real container, the templates deployed with real Docker, and `docker compose
+config` reading the files zekno writes) run only with `ZEKNO_REAL_DOCKER=1`, and otherwise skip with
+one line that names it. GitHub's check sets it.
 
 Commands never print. They call the `Ui` they are given (`src/ui/types.ts`): `src/ui/ink/ink.tsx` at
 a terminal, `src/ui/plain/plain.ts` everywhere else. What a command does lives in `src/ops/`, which the
@@ -83,6 +88,10 @@ make no DNS lookup and no connection to a domain.
 | `server/` | Reaching a server: transport, session, cleaning what a server says, the check script, and `install/`, the installer |
 | `project/` | `zekno.json`, the record of first use, reading the Compose file |
 | `settings/` | An app's `zekno.app.json`: its reader, its writer, the Compose text it turns into, and which file a deploy uses |
+| `pack/` | What a deploy sends: the ignore file, the walk of the folder, the secret-looking list, zekno's own files, the proposed `.dockerignore`, the sealed pieces, and their words |
+| `dockerfile/` | Reading a Dockerfile as Docker's builder reads it: its lines, its variables, the images and stages it names, its `ADD` lines, and their words |
+| `git/` | Reading a git repository's files, without running git, to tell whether the folder sent has changes not committed |
+| `railpack/` | Railpack, which builds a folder with no Dockerfile: the release zekno pins, read strictly |
 | `domains/` | Domains and HTTPS: the domain rule as typed, the routes and health check a deploy signs, the server's public address, the DNS lookup, the HTTPS probe, the state `zekno domain` shows, and their words |
 | `templates/` | The templates `zekno add` adds: one file each in `files/` and the index that names them, their reader, the passwords made, what adding one changes, and the lines for a Compose file written by hand |
 | `profile/` | The profile folder and the keychain |

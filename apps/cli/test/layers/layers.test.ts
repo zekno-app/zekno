@@ -5,11 +5,12 @@
  * plan.md, "Which way imports point", rules 1 to 4 and 6 (FR-007), with the
  * folder settings/ placed among them by specs/010-app-settings/plan.md,
  * "Which way imports point", the folder templates/ by
- * specs/012-templates/plan.md, "Which way imports point", and the folder
- * domains/ by specs/015-domains-https/plan.md, "Structure Decision". Rule 5,
+ * specs/012-templates/plan.md, "Which way imports point", the folder
+ * domains/ by specs/015-domains-https/plan.md, "Structure Decision", and the
+ * folders git/, pack/, dockerfile/ and railpack/ by
+ * specs/016-build-from-source, contracts/cli.md CL14. Rule 5,
  * nothing cli/cli.ts imports statically loads Ink or React, is the walk of
  * main.ts's static imports in test/asking/asking.test.ts.
- *
  * Imports are read with Bun's own parser (`Bun.Transpiler`, `scanImports`)
  * from every .ts and .tsx file of apps/cli/src. Nothing is run or imported.
  * What would let a breach pass unseen is refused too (review R1): a file of
@@ -60,10 +61,14 @@ const LAYOUT = [
   "asking",
   "cli",
   "commands",
+  "dockerfile",
   "domains",
+  "git",
   "ops",
+  "pack",
   "profile",
   "project",
+  "railpack",
   "secrets",
   "server",
   "settings",
@@ -290,6 +295,11 @@ const BASE = [
   "version",
   // specs/015-domains-https: its rules, words and routes load no screen.
   "domains",
+  // specs/016-build-from-source (contracts/cli.md CL14): readers of files, with no screen.
+  "git",
+  "pack",
+  "dockerfile",
+  "railpack",
 ]
 
 /**
@@ -339,7 +349,7 @@ const RULES: { rule: string; breaks(edge: Edge): boolean }[] = [
       ["ui", "app", "asking", "commands"].includes(folderOf(edge.to)),
   },
   {
-    rule: "3. shared/, server/, project/, profile/, secrets/, settings/, templates/, version/ and domains/ import nothing from app/, commands/, asking/ or ops/, and from ui/ only ui/types.ts.",
+    rule: "3. shared/, server/, project/, profile/, secrets/, settings/, templates/, version/, domains/, git/, pack/, dockerfile/ and railpack/ import nothing from app/, commands/, asking/ or ops/, and from ui/ only ui/types.ts.",
     breaks: (edge) =>
       BASE.includes(folderOf(edge.from)) &&
       (["app", "commands", "asking", "ops"].includes(folderOf(edge.to)) ||
@@ -399,7 +409,6 @@ const strayTargets = (edges: readonly Edge[]): string[] =>
  * through by loosening a rule.
  */
 const EXCEPTIONS: readonly { from: string; to: string; why: string }[] = []
-
 const excepted = (edge: Edge): boolean =>
   EXCEPTIONS.some(
     (exception) => exception.from === edge.from && exception.to === edge.to

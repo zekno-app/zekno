@@ -66,11 +66,17 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      # The tests that reach a real Docker run only with ZEKNO_REAL_DOCKER set to 1
+      # (specs/016-build-from-source, tasks.md, "Tests that reach the Mac's Docker").
       - name: Test
+        env:
+          ZEKNO_REAL_DOCKER: "1"
         run: bun run test
 
       # Every template file, with Docker, which GitHub's Ubuntu machine has. Each template's image
       # is pulled from Docker Hub by the digest its file names.
       - name: Template tests
         working-directory: apps/cli
+        env:
+          ZEKNO_REAL_DOCKER: "1"
         run: bun run test:templates

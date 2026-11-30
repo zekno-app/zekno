@@ -3,7 +3,8 @@
  * contracts/runner.md, "Tests"; research R25): the gate, Docker run from the
  * test itself, and a request over HTTPS and over plain HTTP to the proxy's
  * ports on 127.0.0.1, read by hand so the test sees the certificate and the
- * redirect exactly as a client gets them.
+ * redirect exactly as a client gets them. A test calls them only once the
+ * switch of real-docker-switch.ts is on.
  */
 import { connect as netConnect } from "node:net"
 import { connect as tlsConnect } from "node:tls"

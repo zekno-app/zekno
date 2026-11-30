@@ -2,10 +2,10 @@
  * The signed deploy's version 2: signing it, reading it back, and the
  * runner-side gate. The message is `message.ts`'s (contracts/message.md); the
  * gate runs the checks of contracts/runner-checks.md K4 to K14 in their order,
- * with K10b of specs/015-domains-https/contracts/core.md (K11 to K14, the
- * secrets, in `listed-secrets.ts`), and its result is the only thing
- * `openSecrets` opens (K16). K1 to K3, K15 and K17 are the runner's: they
- * read the request, the disk and Docker.
+ * with K10b of specs/015-domains-https/contracts/core.md (K4 to K10 in
+ * `gate.ts`; K11 to K14, the secrets, in `listed-secrets.ts`), and its result
+ * is the only thing `openSecrets` opens (K16). K1 to K3, K15 and K17 are the
+ * runner's: they read the request, the disk and Docker.
  */
 import { utf8 } from "../crypto/encoding"
 import {
@@ -36,14 +36,14 @@ import {
   type Member,
   type TeamTrust,
 } from "../team/roster"
-import { DEPLOY_ROLES } from "./deploy"
-import type { Build, Predeploy } from "./later-fields"
+import type { Build } from "./builds"
+import { gateDeployV2, isTime } from "./gate"
+import type { Predeploy } from "./later-fields"
 import { checkListedSecrets } from "./listed-secrets"
 import {
   freezeDeep,
   readDeployV2Bytes,
   readDeployV2Format,
-  readDeployV2PayloadBytes,
   type DeployV2,
 } from "./message"
 import { registerVerified } from "./open"
@@ -66,6 +66,8 @@ export type VerifiedDeployV2 = {
   readonly nextState: StoredRunnerState
   /** The records supplied with the deploy, each listed and verified: write them before the state that names them. */
   readonly write: readonly SecretRecord[]
+  /** Every record K13 verified, supplied or held, in name order, for `stillAllowed` (specs/016-build-from-source, CO9). */
+  readonly used: readonly SecretRecord[]
   /** The hashes of every live secret of the app after the change: every other record file of the app goes. */
   readonly keep: readonly string[]
 }
@@ -91,7 +93,7 @@ function sortedOnce<T>(
   ) {
     throw new CoreError(
       "invalid_argument",
-      "Routes and a health check's services are each a list of objects."
+      "Routes, builds and a health check's services are each a list of objects."
     )
   }
   const sorted = [...(list as T[])].sort((a, b) => {
@@ -103,9 +105,6 @@ function sortedOnce<T>(
     throw new CoreError("invalid_argument", repeated)
   return sorted
 }
-
-const isTime = (value: unknown): value is Date =>
-  value instanceof Date && Number.isFinite(value.getTime())
 
 /**
  * Builds and signs a version-2 deploy: made against `previous`, the app's last
@@ -122,7 +121,14 @@ const isTime = (value: unknown): value is Date =>
  * `routes` and `health` are inputs of their own (specs/015-domains-https,
  * contracts/core.md, "Carried out"): routes are sorted by domain and the
  * health check's services by service, and a domain or a service given twice
- * is refused. `later` holds builds and the pre-deploy command, which no
+ * is refused. `builds` is one too (specs/016-build-from-source, CO8;
+ * FR-063): sorted by key, a key given twice refused. A rollback passes the
+ * old builds as they were, and the read-back computes each key again against
+ * this deploy's listing, so a build secret set again or removed since is
+ * refused here, before signing (FR-064a). No F7 here: this library's table
+ * is the runner's it ships in, not the target runner's, so a Railpack build
+ * is signed, and zekno's protocol checks keep it from a runner that does not
+ * carry it out (CO7, CL7). `later` holds the pre-deploy command, which no
  * runner carries out yet: it is for tests only.
  */
 export async function createDeployV2(input: {
@@ -136,8 +142,8 @@ export async function createDeployV2(input: {
   expiresAt: Date | null
   routes?: readonly Route[]
   health?: Health | null
+  builds?: readonly Build[]
   later?: {
-    builds?: Build[]
     predeploy?: Predeploy | null
   }
   signer: Signer
@@ -213,6 +219,11 @@ export async function createDeployV2(input: {
     (route) => route.domain,
     "Each domain can appear only once in a deploy."
   )
+  const builds = sortedOnce<Build>(
+    input.builds ?? [],
+    (build) => build.key,
+    "Each build key can appear only once in a deploy."
+  )
   const health = input.health ?? null
   const checks =
     health === null
@@ -245,7 +256,7 @@ export async function createDeployV2(input: {
     compose: input.compose,
     secrets,
     removed,
-    builds: input.later?.builds ?? [],
+    builds,
     predeploy: input.later?.predeploy ?? null,
     health: checks,
     routes,
@@ -322,76 +333,17 @@ export function verifyDeployV2(input: {
     )
   }
 
-  // K4, K5. The envelope's size, shape and kind; then the signer and the signature.
-  const opened = openEnvelope(
-    input.envelope,
-    PAYLOAD_TYPES.deployV2,
-    (keyId) => memberByKeyId(state.team.members, keyId)?.publicKey
-  )
-  if (!opened.ok) return opened
-  const signer = state.team.members.find(
-    (member) => member.publicKey === opened.value.signerKey
-  )!
-
-  // K6, K7. Only now is the payload read: its format in its one spelling, then a later field.
-  const read = readDeployV2PayloadBytes(opened.value.payload)
-  if (!read.ok) return read
-  const deploy = read.value
+  // K4 to K10, in `gate.ts`: the envelope, the signer and the signature, the
+  // payload, who signed it and for whom, the order, and the expiry.
+  const gated = gateDeployV2({
+    envelope: input.envelope,
+    state,
+    now: input.now,
+    via: input.via,
+  })
+  if (!gated.ok) return gated
+  const { deploy, signer } = gated.value
   const app = deploy.app
-
-  // K8. Who signed it, and for whom.
-  if (!DEPLOY_ROLES.includes(signer.role))
-    return refuse(
-      "role_not_allowed",
-      "The signer's role does not allow deploys."
-    )
-  if (deploy.teamId !== state.team.teamId)
-    return refuse("wrong_team", "This deploy belongs to another team.")
-  if (deploy.teamHash !== state.team.hash) {
-    return refuse(
-      "stale_team",
-      "The signer and this server are on different versions of the team list."
-    )
-  }
-  if (deploy.serverId !== state.serverId)
-    return refuse("wrong_server", "This deploy is addressed to another server.")
-  if (!serverKeyOf(state.team, state.serverId))
-    return refuse("unknown_server", "This server is not in the team list.")
-
-  // K9. The order: made against exactly the app's last number here.
-  const last = Object.hasOwn(state.lastSequence, app)
-    ? state.lastSequence[app]!
-    : 0
-  if (deploy.previous < last) {
-    return refuse(
-      "replayed",
-      "Another deploy of this app was accepted after the one this deploy was made against."
-    )
-  }
-  if (deploy.previous > last) {
-    return refuse(
-      "sequence_jump",
-      "This deploy was made after a deploy this server does not hold."
-    )
-  }
-
-  // K10. The expiry, by the runner's clock. The order above never depends on it.
-  if (deploy.expiresAt === null) {
-    if (input.via === "hosted service")
-      return refuse(
-        "expired",
-        "A deploy taken from the hosted service must carry an expiry."
-      )
-  } else {
-    const left = Date.parse(deploy.expiresAt) - input.now.getTime()
-    if (left <= 0)
-      return refuse("expired", "The time this deploy had to run has passed.")
-    if (left > LIMITS.expiryWindowMs)
-      return refuse(
-        "expired",
-        "This deploy's expiry is further ahead than the limit."
-      )
-  }
 
   // K10b. Who holds a domain (specs/015-domains-https, contracts/core.md):
   // a domain another app holds is not taken over. Nothing is written and no
@@ -414,28 +366,24 @@ export function verifyDeployV2(input: {
     held: input.held,
   })
   if (!checked.ok) return checked
-  const { sealed, write, secrets, keep } = checked.value
+  const { sealed, write, used, secrets, keep } = checked.value
 
   // The next state: the number used, the versions kept, the app at format 2,
-  // and the routes in force and the released domains as they were (core.md, K10b).
-  const nextState: StoredRunnerState = Object.freeze({
-    v: 4 as const,
-    serverId: state.serverId,
-    team: state.team,
-    lastSequence: Object.freeze({
-      ...state.lastSequence,
-      [app]: deploy.sequence,
-    }),
+  // and every other part as it was, its mark among them: the routes in force
+  // and the released domains (core.md, K10b), and the builds kept and the
+  // build under way (specs/016-build-from-source, CO9, CO13).
+  const nextState: StoredRunnerState = freezeDeep({
+    ...state,
+    lastSequence: { ...state.lastSequence, [app]: deploy.sequence },
     secrets,
-    formats: Object.freeze({ ...state.formats, [app]: 2 as const }),
-    routes: freezeDeep(state.routes),
-    released: freezeDeep(state.released),
+    formats: { ...state.formats, [app]: 2 as const },
   })
   const result: VerifiedDeployV2 = Object.freeze({
     deploy,
     signer,
     nextState,
     write,
+    used,
     keep,
   })
   registerVerified(result, sealed)

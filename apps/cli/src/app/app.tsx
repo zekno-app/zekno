@@ -25,12 +25,13 @@ import { emptyHiddenValue, hiddenPromptKey } from "./hidden-prompt"
 import { toAppKey } from "./keys"
 import { AddServerScreen } from "./screens/add-server"
 import { AppScreen } from "./screens/app"
+import { DeployScreen } from "./screens/deploy"
 import {
+  BuildYesScreen,
   DeployElsewhereScreen,
-  DeployScreen,
   RememberFolderScreen,
   UseLinkScreen,
-} from "./screens/deploy"
+} from "./screens/deploy-questions"
 import { HelpScreen } from "./screens/help"
 import { HomeScreen } from "./screens/home/home"
 import { LogsScreen } from "./screens/logs"
@@ -104,6 +105,17 @@ export function Screen({
       <RememberFolderScreen
         question={state.question}
         columns={columns}
+        status={status}
+      />
+    )
+  }
+  // specs/016-build-from-source, J12: a deploy that builds asks its first-time yes the same way.
+  if (state.question?.kind === "build-yes" && !hiddenPromptOpen(state)) {
+    return (
+      <BuildYesScreen
+        question={state.question}
+        columns={columns}
+        rows={rows}
         status={status}
       />
     )
