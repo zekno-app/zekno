@@ -55,6 +55,8 @@ const STATUS_ONE = {
     "E15a",
     // Step 1b: `docker_unchecked` (plan item 12 (i)).
     "R12b",
+    // `pack_missing` to a rollback that names no build it signed, or to a deploy that signed none (approved 2026-11-30).
+    "G47",
   ],
   "zekno logs --build with nothing saved": ["E17"],
   // Decided on 2026-11-28: D14 (Ctrl-C or a dropped connection during the upload or the wait) and D16 (a drop during the
@@ -212,9 +214,12 @@ describe("BuildStop and BuildValueRefused: one line each, its text as the messag
 
 describe("lineText: a row whose words are a later task's says its id", () => {
   test("its id, and none of its values", () => {
-    // C1a and G22's form with no zekno.json wait for the maintainer's look at the drafts of 2026-11-28 (T152, T153).
+    // C1a and G22's form with no zekno.json say their words since the approval of 2026-11-30 (T152, T153;
+    // test/pack/ignore-stops.test.ts, test/settings/build-compose-forms.test.ts). G30 for a connection this machine
+    // lost has no row's words yet.
     const line: BuildLine = { id: "C1a", pieces: 76, bound: 64, folders: 3 }
-    expect(lineText(line)).toBe("C1a")
+    expect(lineText(line)).not.toBe("C1a")
+    expect(lineText(line)).toStartWith("This deploy would send its code in 76")
     expect(
       lineText({
         id: "G22",
@@ -222,6 +227,9 @@ describe("lineText: a row whose words are a later task's says its id", () => {
         server: "prod-1",
         made: "no_zekno_json",
       })
-    ).toBe("G22")
+    ).toBe(
+      "web's image name takes the app's name at deploy, since no zekno.json here names the app."
+    )
+    expect(lineText({ id: "G30", deploy: 8, ended: "dropped" })).toBe("G30")
   })
 })

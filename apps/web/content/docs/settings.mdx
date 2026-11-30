@@ -94,9 +94,10 @@ that app's folder is. A file counts only when its folder lists it exactly as
 ```
 
 One file describes one app, with one or more services. Each service has up to
-five sections: `source`, `deploy`, `networking`, `variables` and `volumes`.
-Only `source.image` is required. Any other setting, and any section, may be
-left out.
+six sections: `source`, `build`, `deploy`, `networking`, `variables` and
+`volumes`. It needs `source.image`, or a `build` section to be built from
+source, never both, and a `build` section needs its builder. Any other
+setting, and any other section, may be left out.
 
 | Section | Setting | What it is, and its rule |
 | --- | --- | --- |
@@ -112,6 +113,10 @@ left out.
 | `variables` | `secrets` | The names of the secrets the service reads, each set with `zekno secret set`. Never a value. Letters, digits and underscore, not starting with a digit, at most 128 characters, and not a name `zekno` keeps for itself, such as `PATH` |
 | | `plain` | Values that are not secret, such as `{ "NODE_ENV": "production" }`. A name as for a secret, though a name `zekno` keeps for itself is allowed here. A value of one line with no control or invisible character (below), at most 4096 characters, which may be empty. A name cannot be both a secret and a plain variable of one service |
 | `volumes` | `<name>` | A named volume, and the absolute path in the container where it is mounted, such as `/data`. See [Volumes](#volumes) |
+
+A service built from source has a `build` section in place of `source.image`,
+and may set two more settings under `source`, `root` and `include`. Each, as
+`zekno settings set` names it and as the file holds it:
 
 | Set name | In the file | What it is | Not set |
 | --- | --- | --- | --- |

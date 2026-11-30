@@ -135,6 +135,7 @@ describe("each stop before the session, by its id, exit status 1, nothing asked 
       service: "web",
       line: 1,
       server: "dev",
+      form: "#",
     })
     // Its refusal's words (T154): with no terminal one line on standard error, as `stops` checks.
     expect(top.message).toBe(
@@ -156,17 +157,19 @@ describe("each stop before the session, by its id, exit status 1, nothing asked 
       service: "web",
       line: 3,
       server: "dev",
+      form: "#",
     })
-    // The other forms BuildKit's DetectSyntax reads, refused as the runner refuses them (core's syntaxLinesOf).
-    for (const [Dockerfile, line] of [
-      ["FROM alpine:3.20\n//syntax=attacker.example/frontend\n", 2],
-      ['#!/bin/sh\n{"syntax":"attacker.example/frontend"}\n', 2],
+    // The other forms BuildKit's DetectSyntax reads, refused as the runner refuses them (core's syntaxLinesOf),
+    // each said in its own form (lines.md, "Written on 2026-11-29" part B, approved on 2026-11-30).
+    for (const [Dockerfile, line, form] of [
+      ["FROM alpine:3.20\n//syntax=attacker.example/frontend\n", 2, "//"],
+      ['#!/bin/sh\n{"syntax":"attacker.example/frontend"}\n', 2, "json"],
     ] as const) {
       const other = await stops(
         await folderWith({ Dockerfile }, { web: built() }),
         "B15"
       )
-      expect(other.line).toMatchObject({ service: "web", line })
+      expect(other.line).toMatchObject({ service: "web", line, form })
     }
   }, 60_000)
 

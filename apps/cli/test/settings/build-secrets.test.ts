@@ -238,26 +238,35 @@ describe("refused by set, exit status 2, the file unchanged", () => {
     expect(buildOf(m).secrets).toEqual(MANY.slice(0, 32))
   })
 
-  test("a name that is not a secret's name, an empty one, or a name twice: ids of their own, no row yet", async () => {
-    for (const [value, id] of [
-      ["1NPM", "secrets_form"],
-      ["NPM-TOKEN", "secrets_form"],
-      ["NPM_TOKEN,", "secrets_form"],
-      [`${"A".repeat(129)}`, "secrets_form"],
-      ["NPM_TOKEN, NPM_TOKEN", "secrets_twice"],
+  test("a name that is not a secret's name, an empty one, or a name twice: ids of their own, said by H22 and H23 (T156)", async () => {
+    const form =
+      "That is not a list of secret names. A secret name uses letters, digits and underscore, does not start with a digit, and is at most 128 characters."
+    const twice =
+      "That change cannot be written. web, build.secrets: a name is there twice."
+    for (const [value, said] of [
+      ["1NPM", form],
+      ["NPM-TOKEN", form],
+      ["NPM_TOKEN,", form],
+      [`${"A".repeat(129)}`, form],
+      ["NPM_TOKEN, NPM_TOKEN", twice],
     ] as const) {
       const run = await refused(folder(), value)
       expect({ value, code: run.code, err: run.err }).toEqual({
         value,
         code: 2,
-        err: [id],
+        err: [said],
       })
     }
   })
 
-  test("a service with no build: needs_build, as every setting of the Build section", async () => {
+  test("a service with no build: needs_build, as every setting of the Build section, said by C39 (T156)", async () => {
     const run = await refused(folder(), "NPM_TOKEN", "db")
-    expect(run).toMatchObject({ code: 2, err: ["needs_build"] })
+    expect(run).toMatchObject({
+      code: 2,
+      err: [
+        "db runs an image, so build.secrets cannot be set. To build it instead, run `zekno settings set db.builder dockerfile`.",
+      ],
+    })
   })
 })
 
@@ -278,19 +287,23 @@ describe("read from the file, exit status 1", () => {
     expect(exitStatusOf("C31")).toBe(1)
   })
 
-  test("a list that is not of names, an empty name, or a name twice", async () => {
-    for (const [secrets, id] of [
-      ["NPM_TOKEN", "secrets_form"],
-      [["NPM-TOKEN"], "secrets_form"],
-      [[""], "secrets_form"],
-      [[7], "secrets_form"],
-      [["NPM_TOKEN", "NPM_TOKEN"], "secrets_twice"],
+  test("a list that is not of names, an empty name, or a name twice: H22 and H23 (T156)", async () => {
+    const form =
+      'zekno.app.json could not be read as settings. web, build.secrets: use a list of secret names, such as ["NPM_TOKEN"]. A name uses letters, digits and underscore, does not start with a digit, and is at most 128 characters.'
+    const twice =
+      "zekno.app.json could not be read as settings. web, build.secrets: a name is there twice."
+    for (const [secrets, said] of [
+      ["NPM_TOKEN", form],
+      [["NPM-TOKEN"], form],
+      [[""], form],
+      [[7], form],
+      [["NPM_TOKEN", "NPM_TOKEN"], twice],
     ] as const) {
       const run = await piped(folder({ secrets }), "settings")
       expect({ secrets, code: run.code, err: run.err }).toEqual({
         secrets,
         code: 1,
-        err: [id],
+        err: [said],
       })
     }
   })

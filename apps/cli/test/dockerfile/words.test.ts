@@ -123,7 +123,7 @@ describe("C10 to C16 and C18 (T142)", () => {
     )
   })
 
-  test("C11 with no variable to give a default, and C18 with no stage named, keep their first sentence", () => {
+  test("C11 with no variable to give a default, and C18 with no stage named, keep their first sentence; their advice is their forms of 2026-11-29 (test/dockerfile/words-forms.test.ts)", () => {
     expect(
       C11({
         id: "C11",
@@ -133,12 +133,12 @@ describe("C10 to C16 and C18 (T142)", () => {
         variable: null,
       })
     ).toBe(
-      "The Dockerfile of web names an image zekno cannot work out: FROM $(echo x) on line 3. Nothing was signed."
+      "The Dockerfile of web names an image zekno cannot work out: FROM $(echo x) on line 3. Write the image's whole name in that line, such as node:22-slim, then deploy again. Nothing was signed."
     )
     expect(
       C18({ id: "C18", service: "web", stage: "release", stages: [] })
     ).toBe(
-      "The Dockerfile of web has no stage named release. Set one with `zekno settings set web.stage <stage>`. Nothing was signed."
+      "The Dockerfile of web has no stage named release. None of its stages has a name. Name one with AS in its FROM line, or remove the setting with `zekno settings unset web.stage`. Nothing was signed."
     )
   })
 

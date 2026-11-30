@@ -206,7 +206,13 @@ describe("the other rows, warnings and notes (CL5)", () => {
       { id: "B14", service: "web", image: "node:22-slim" },
       { id: "B16", service: "web", name: "HTTP_PROXY" },
       { id: "B17", service: "web", name: "DOCKER_HOST" },
-      { id: "B19", service: "web", name: "SESSION_KEY", app: "shop" },
+      {
+        id: "B19",
+        service: "web",
+        name: "SESSION_KEY",
+        app: "shop",
+        secrets: [],
+      },
       {
         id: "B30",
         server: "prod-1",

@@ -146,7 +146,7 @@ export const C20 = ({
   )
 
 /** The place and the rule of each fault of a build's settings, said after `<file> could not be read as settings.` */
-function faultOf(
+export function faultOf(
   line: LineOf<"C22" | "C23" | "C24" | "C25" | "C26" | "C27" | "C28" | "C29">
 ): { place: string; rule: string } {
   const { service } = line
@@ -224,7 +224,7 @@ export function buildFault(
 }
 
 /** The place and the rule of more than 32 build secrets for one build (C31, H14; step 1b). */
-const manySecrets = (service: string) => ({
+export const manySecrets = (service: string) => ({
   place: `${service}, build.secrets`,
   rule: "at most 32 names.",
 })
@@ -383,22 +383,20 @@ export function G20({ refused }: LineOf<"G20">): string | undefined {
  * service (plan item 18 (a), written after the approval of 2026-11-27): the
  * name comes from the code in this folder, or, for a fresh build the server
  * reports or (step 1b, T204) a build that reads secrets, it is made at
- * deploy and the text holds the placeholder. Its form for a folder with no
- * zekno.json is a draft of 2026-11-28 the maintainer has not seen, said by
- * its id until then. So is the note of a build with secrets there: its row
- * names the server, and no zekno.json names one.
+ * deploy and the text holds the placeholder. In a folder with no zekno.json,
+ * where no server is known, a build with secrets names `the server`, and a
+ * second note says the name takes the app's at deploy (both approved on
+ * 2026-11-30).
  */
-export function G22({ service, server, made }: LineOf<"G22">) {
+export function G22({ service, server, made }: LineOf<"G22">): string {
   switch (made) {
     case "from_code":
       return `${service}'s image name comes from the code in this folder. A fresh build, made from any machine, changes it.`
     case "fresh":
       return `${service}'s image name is made at deploy, since ${service} had a fresh build that ${server} reports.`
     case "secrets":
-      return server === ""
-        ? undefined
-        : `${service}'s image name is made at deploy, from the versions of its build secrets on ${server}.`
+      return `${service}'s image name is made at deploy, from the versions of its build secrets on ${server === "" ? "the server" : server}.`
     case "no_zekno_json":
-      return undefined
+      return `${service}'s image name takes the app's name at deploy, since no zekno.json here names the app.`
   }
 }

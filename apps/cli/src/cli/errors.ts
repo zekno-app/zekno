@@ -115,17 +115,18 @@ const REASONS: Record<string, string> = {
  * R12 here, and R12a once the deploy that builds sees the build plugin is the
  * part below its floor (ops/deploy-send-build.ts, `buildRefusal`). R14 needs
  * the server's name with the free disk, so `low_disk` is said by its id here
- * and in its words by `buildRefusal`; `pack_missing` says D20, the line of
- * pieces still missing once the rounds of CL7 step 12 are spent, by its id
- * until its task (T153). Step 1b's `docker_unchecked` is R12b (T204), as
- * `buildRefusal` says it.
+ * and in its words by `buildRefusal`; `pack_missing` keeps G47's id here,
+ * since G47 names the server too: a deploy or a rollback says it in its words
+ * (ops/deploy-answer.ts; approved on 2026-11-30), and a deploy that builds
+ * sends what is missing, then says D20 (ops/deploy-upload.ts). Step 1b's
+ * `docker_unchecked` is R12b (T204), as `buildRefusal` says it.
  */
 const BUILD_REFUSALS: Record<string, string> = {
   pack_mismatch: R11,
   docker_too_old: R12,
   no_build_plugin: R13,
   low_disk: "R14" satisfies BuildLineId,
-  pack_missing: "D20" satisfies BuildLineId,
+  pack_missing: "G47" satisfies BuildLineId,
   docker_unchecked: R12b,
 }
 

@@ -18,13 +18,14 @@
  * BuildKit reads as a comment is still found, and a file that is a JSON
  * object.
  *
- * Its stops have no row in design/lines.md yet (T156): until then the text
- * said is the id (FR-092), exit status 1.
+ * Its stops, by ids of their own, are said by their rows since the approval
+ * of 2026-11-30 (C34, C35, C38 in dockerfile/words.ts; T156), exit status 1.
  */
 import { syntaxLinesOf } from "@workspace/core"
 
 import { CliError } from "../cli/errors"
 import { isSpace, NO_VARIABLES, shellProcess } from "./shell"
+import { dockerfileStopText } from "./words"
 
 /** The most a Dockerfile may hold, in bytes (CL3). */
 export const DOCKERFILE_BYTES = 1024 * 1024
@@ -33,32 +34,39 @@ export const DOCKERFILE_BYTES = 1024 * 1024
 export const DOCKERFILE_LINES = 20_000
 
 /**
- * A stop of the Dockerfile, with no row in design/lines.md yet (T156):
+ * A stop of the Dockerfile, by the id contracts/cli.md CL3 gives it, said by
+ * its row of design/lines.md (T156):
  *
- * - `dockerfile_size`: past its `bytes` or its `lines`;
- * - `dockerfile_directive`: a directive `repeated`, or an `escape` that is
- *   neither `\` nor the backtick, both of which BuildKit refuses;
- * - `dockerfile_heredoc`: a line that may start a heredoc, whose words
+ * - `dockerfile_size`, C34: past its `bytes` or its `lines`;
+ * - `dockerfile_directive`, C35: a directive `repeated`, or an `escape` that
+ *   is neither `\` nor the backtick, both of which BuildKit refuses; `name`
+ *   is the directive's, in lower case;
+ * - `dockerfile_heredoc`, C38: a line that may start a heredoc, whose words
  *   BuildKit finds with a form zekno does not compute (`${V#…}`, `${V%…}`,
  *   `${V/…}`), so which lines are instructions cannot be known.
  *
- * `at` is the line, from 1.
+ * `file` is the Dockerfile's path in the folder sent; `at` the line, from 1.
  */
 export type OwnDockerfileLine =
   | { id: "dockerfile_size"; why: "bytes" | "lines"; file: string }
   | {
       id: "dockerfile_directive"
       why: "repeated" | "escape"
-      name: string
+      name: "syntax" | "escape" | "check"
       file: string
       at: number
     }
   | { id: "dockerfile_heredoc"; file: string; at: number }
 
-/** A stop before signing, exit status 1 (CL11). Its message is its id until T156. */
+/** A stop before signing, exit status 1 (CL11), its row's words as its message (C34, C35, C38). */
 export class DockerfileStop extends CliError {
   constructor(readonly line: OwnDockerfileLine) {
-    super(line.id)
+    super(
+      dockerfileStopText(line, {
+        bytes: DOCKERFILE_BYTES,
+        lines: DOCKERFILE_LINES,
+      })
+    )
   }
 }
 

@@ -366,7 +366,7 @@ describe("a file whose services run images reads exactly as today", () => {
   })
 })
 
-describe("read from the disk, a fault is a stop with exit status 1 and its id as the message", () => {
+describe("read from the disk, a fault is a stop with exit status 1 and its words as the message", () => {
   const withFile = (text: string, run: (folder: string) => void) => {
     const folder = mkdtempSync(join(tmpdir(), "zekno-build-shape-"))
     try {
@@ -401,7 +401,7 @@ describe("read from the disk, a fault is a stop with exit status 1 and its id as
     })
   })
 
-  test("an id of its own: a stop of its own, a CliError, its id as the message", () => {
+  test("an id of its own: a stop of its own, a CliError, its row's words as the message (F5a, T156)", () => {
     withFile(built({ builder: "nixpacks" }), (folder) => {
       const error = thrown(folder)
       expect(error).toBeInstanceOf(OwnBuildStop)
@@ -411,7 +411,9 @@ describe("read from the disk, a fault is a stop with exit status 1 and its id as
         service: "web",
         file: FILE,
       })
-      expect((error as OwnBuildStop).message).toBe("builder_unknown")
+      expect((error as OwnBuildStop).message).toBe(
+        "zekno.app.json builds web with a builder this version of zekno does not know. Use dockerfile, or update zekno to use another."
+      )
     })
   })
 

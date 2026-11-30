@@ -5,8 +5,8 @@
  * for an image under `zekno.invalid` (exit status 2), and G22's note for a
  * Dockerfile build and its note for a fresh build with the placeholder, each
  * pinned word for word against its row
- * (test/support/build-rows.ts). G22's form for a folder with no zekno.json is
- * a draft of 2026-11-28 the maintainer has not seen: it is said by its id.
+ * (test/support/build-rows.ts). G22's forms for a folder with no zekno.json,
+ * approved on 2026-11-30: test/settings/build-compose-forms.test.ts.
  * `zekno settings compose` itself, its text on standard output and its notes
  * on standard error: test/scenarios/settings-compose-build.test.ts.
  */
@@ -49,7 +49,7 @@ describe("G22: the notes of `zekno settings compose` for a built service (T153)"
     expect(G22(g22("from_code"))).toBe(spanWith("G22", "comes from the code"))
     expect(G22(g22("fresh"))).toBe(spanWith("G22", "had a fresh build"))
     expect(`image: zekno.invalid/shop:${MADE_AT_DEPLOY}`).toBe(
-      spanWith("G22", ":<made at deploy>")
+      spanWith("G22", "shop:<made at deploy>")
     )
     for (const made of ["from_code", "fresh"] as const) {
       expect(lineText(g22(made))).toBe(G22(g22(made))!)
@@ -58,8 +58,8 @@ describe("G22: the notes of `zekno settings compose` for a built service (T153)"
     expect(exitStatusOf("G22")).toBeUndefined()
   })
 
-  test("the form for a folder with no zekno.json waits for the maintainer's look: said by its id", () => {
-    expect(G22(g22("no_zekno_json"))).toBeUndefined()
-    expect(lineText(g22("no_zekno_json"))).toBe("G22")
+  test("the form for a folder with no zekno.json says its words since the approval of 2026-11-30", () => {
+    expect(lineText(g22("no_zekno_json"))).toBe(G22(g22("no_zekno_json")))
+    expect(lineText(g22("no_zekno_json"))).not.toBe("G22")
   })
 })

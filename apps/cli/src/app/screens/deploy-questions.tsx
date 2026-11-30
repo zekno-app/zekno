@@ -234,7 +234,8 @@ export function questionParts(text: string): { title: string; rest: string } {
  * the block's rows give way from its end, the warnings last), then what the
  * question means, then the keys. For H4 (step 1b) its body is H4's own
  * block: what the question means, H4a for each base image named without a
- * digest, then H5 dim (`secretBlock`). A title too long for the panel's top
+ * digest and H4a (a) for each image a step copies from or mounts by tag
+ * (S2-1), then H5 dim (`secretBlock`). A title too long for the panel's top
  * line is cut there, so it is then said in full first. Only `y` deploys.
  */
 export function BuildYesScreen({

@@ -120,9 +120,24 @@ describe("COPY", () => {
         'FROM scratch\nCOPY --from=build /app /app\nCOPY --chown=1:1 --from="other" a b /dest/\nCOPY a b\n'
       )
     ).toEqual([
-      { kind: "copy", onbuild: false, from: "build", sources: ["/app"] },
-      { kind: "copy", onbuild: false, from: "other", sources: ["a", "b"] },
-      { kind: "copy", onbuild: false, from: null, sources: ["a"] },
+      { kind: "copy", onbuild: false, from: ["build"], sources: ["/app"] },
+      { kind: "copy", onbuild: false, from: ["other"], sources: ["a", "b"] },
+      { kind: "copy", onbuild: false, from: [], sources: ["a"] },
+    ])
+  })
+
+  test("--from given twice: both kept, in order, whichever BuildKit would take (review of 2026-11-30; how BuildKit reads it is not checked); an empty one is none", () => {
+    expect(
+      commands(
+        "FROM scratch\nCOPY --from=deps --from=acme/tools:1 --from= /a /b\n"
+      )
+    ).toEqual([
+      {
+        kind: "copy",
+        onbuild: false,
+        from: ["deps", "acme/tools:1"],
+        sources: ["/a"],
+      },
     ])
   })
 
@@ -132,8 +147,8 @@ describe("COPY", () => {
         'FROM scratch\nCOPY ["a b", "c", "/d"]\nCOPY <<EOF /x\nhello\nEOF\n'
       )
     ).toEqual([
-      { kind: "copy", onbuild: false, from: null, sources: ["a b", "c"] },
-      { kind: "copy", onbuild: false, from: null, sources: [] },
+      { kind: "copy", onbuild: false, from: [], sources: ["a b", "c"] },
+      { kind: "copy", onbuild: false, from: [], sources: [] },
     ])
   })
 })
@@ -155,6 +170,18 @@ describe("RUN --mount", () => {
         ],
       },
       { kind: "run", onbuild: false, mounts: [] },
+    ])
+  })
+
+  test("a key after a space is read without it, whether or not BuildKit takes it (review of 2026-11-30; not checked)", () => {
+    expect(
+      commands("FROM scratch\nRUN --mount=type=bind,\\ from=acme/h:1 true\n")
+    ).toEqual([
+      {
+        kind: "run",
+        onbuild: false,
+        mounts: [{ type: "bind", from: "acme/h:1" }],
+      },
     ])
   })
 
@@ -211,7 +238,7 @@ describe("ONBUILD and the rest", () => {
         "FROM scratch\nONBUILD COPY --from=other /a /b\nONBUILD ENV A=1\n"
       )
     ).toEqual([
-      { kind: "copy", onbuild: true, from: "other", sources: ["/a"] },
+      { kind: "copy", onbuild: true, from: ["other"], sources: ["/a"] },
       { kind: "env", onbuild: true, pairs: [{ key: "A", value: "1" }] },
     ])
   })

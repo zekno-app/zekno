@@ -164,7 +164,7 @@ describe("a rollback whose build the server no longer keeps (G43, G44)", () => {
 })
 
 describe("a rollback to a deploy that ended build_failed (CL7, The answer)", () => {
-  test("--to it: today's line, as for a deploy that did not start; the image its build never made is gone, so G43", async () => {
+  test("--to it: today's line, as for a deploy that did not start; the image its build never made is gone, so G43 in its form for a build that failed (approved on 2026-11-30)", async () => {
     const m = await buildingMachine()
     await deployVersions(m, [1])
     m.docker.script({ nextBuilds: [{ fail: "step" }] })
@@ -176,7 +176,16 @@ describe("a rollback to a deploy that ended build_failed (CL7, The answer)", () 
     expect(done.code).toBe(1)
     expect(done.out[0]).toBe(`Rolling back ${APP} to what deploy 2 ran.`)
     expect(done.err.at(-1)).toBe(
-      lineText({ id: "G43", server: "dev", deploy: 2, found: "before_signing" })
+      lineText({
+        id: "G43",
+        server: "dev",
+        deploy: 2,
+        found: "before_signing",
+        failed: true,
+      })
+    )
+    expect(done.err.at(-1)).toBe(
+      "The build of deploy 2 failed, so dev never kept an image of it. To go back to it, deploy that code again from a checkout. Nothing was signed."
     )
     expect(lastNumber(m)).toBe(2)
     // No run's folder is left: a rollback seals nothing.

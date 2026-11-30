@@ -15,7 +15,7 @@ import { join } from "node:path"
 
 import { builtImageName, type Envelope } from "@workspace/core"
 
-import { explain, explainDeploy } from "../../src/cli/errors"
+import { explain } from "../../src/cli/errors"
 import { BuildStop, lineText } from "../../src/shared/build-lines"
 import { payloadOf } from "../support/build-session"
 import {
@@ -272,7 +272,7 @@ describe("what stops the upload", () => {
     async () => {
       const m = await buildingMachine()
       writeFolder(m.project, { web: built() })
-      const disk = { free: 1_400_000_000, floor: 2_147_483_648 }
+      const disk = { free: 1_400_000_000, floor: 3_221_225_472 }
       const stand = relay(m.deps, {
         answer: (asked) =>
           asked.command === "pack"
@@ -355,7 +355,7 @@ describe("a rollback sends no piece", () => {
       {},
     ],
   ] as const)(
-    "%s: `pack_missing` naming only a build it did not sign is said as it came, never G43 or G44",
+    "%s: `pack_missing` naming only a build it did not sign is G47's rollback form, never G43 or G44",
     async (_what, services, files) => {
       const m = await buildingMachine()
       writeFolder(m.project, services, files)
@@ -367,7 +367,9 @@ describe("a rollback sends no piece", () => {
       })
       m.err.length = 0
       expect(await m.zekno("rollback", ...WHERE)).toBe(1)
-      expect(m.lastErr()).toBe(explainDeploy("pack_missing", 2))
+      expect(m.lastErr()).toBe(
+        lineText({ id: "G47", server: "dev", to: "rollback" })
+      )
       expect(historyOf(m).map((entry) => entry.outcome)).toEqual([
         "started",
         "started",

@@ -22,6 +22,7 @@ import { join } from "node:path"
 
 import { WrongInput } from "../../src/cli/errors"
 import { prepareSettingChange } from "../../src/ops/settings"
+import { ownRefusedText } from "../../src/settings/build-fault-words"
 import { applyChange, parseSettingPath } from "../../src/settings/change"
 import { settingsText } from "../../src/settings/text"
 import type {
@@ -333,7 +334,7 @@ describe("refused values, exit status 2, each by its line and words", () => {
     })
   })
 
-  test("include: more than 64 paths, a path twice, not relative or outside the root: ids of their own", () => {
+  test("include: more than 64 paths, a path twice, not relative or outside the root: ids of their own, said by C41, C42 and C40 (T156)", () => {
     const many = Array.from({ length: 65 }, (_, at) => `k${at}.pem`).join(",")
     for (const [value, id] of [
       [many, "include_too_many"],
@@ -346,11 +347,15 @@ describe("refused values, exit status 2, each by its line and words", () => {
     ] as const)
       expect({ value, got: refusal(BUILT, "web.include", value) }).toEqual({
         value,
-        got: { refused: id, status: 2, line: { id, service: "web" } },
+        got: {
+          refused: ownRefusedText({ id, service: "web" }),
+          status: 2,
+          line: { id, service: "web" },
+        },
       })
   })
 
-  test("a setting of the Build section on a service with no build: an id of its own", () => {
+  test("a setting of the Build section on a service with no build: an id of its own, said by C39 (T156)", () => {
     for (const [name, value, setting] of [
       ["web.root", ".", "root"],
       ["web.include", ".env", "include"],
@@ -362,7 +367,11 @@ describe("refused values, exit status 2, each by its line and words", () => {
       expect({ name, got: refusal(IMAGED, name, value) }).toEqual({
         name,
         got: {
-          refused: "needs_build",
+          refused: ownRefusedText({
+            id: "needs_build",
+            service: "web",
+            setting,
+          }),
           status: 2,
           line: { id: "needs_build", service: "web", setting },
         },
@@ -407,7 +416,7 @@ describe("nothing is written on a refusal", () => {
     const text = settingsText(BUILT)
     const file = join(cwd, "zekno.app.json")
     writeFileSync(file, text)
-    // Each refusal's text: its row's words (T146), or the id of a rule with no row yet (T156).
+    // Each refusal's text: its row's words (T146; C39 and C42 since T156).
     const G18 = lineText({ id: "G18" })
     for (const [name, value, unset, id] of [
       [
@@ -419,8 +428,18 @@ describe("nothing is written on a refusal", () => {
       // A root beyond its reach, checked against the file the command reads (build-reach.ts).
       ["web.root", "..", false, lineText({ id: "G20", refused: "root" })],
       ["web.builder", undefined, true, lineText({ id: "G17", service: "web" })],
-      ["web.include", ".env,.env", false, "include_twice"],
-      ["db.root", ".", false, "needs_build"],
+      [
+        "web.include",
+        ".env,.env",
+        false,
+        "That change cannot be written. web, source.include: a path is there twice.",
+      ],
+      [
+        "db.root",
+        ".",
+        false,
+        "db runs an image, so source.root cannot be set. To build it instead, run `zekno settings set db.builder dockerfile`.",
+      ],
       ["db.image", undefined, true, lineText({ id: "G16", service: "db" })],
       ["web.nope", "x", false, G18],
       ["web.build", "x", false, G18],

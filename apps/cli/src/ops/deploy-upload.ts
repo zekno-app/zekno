@@ -15,7 +15,7 @@
  *   R14 and `too_large` is said as today (deploy-answer.ts, `buildRefusal`).
  *   A rollback sends no piece: `pack_missing` to it is G43 or G44, found by
  *   the runner, when it names an image of the builds the rollback signed;
- *   else it is said as it came.
+ *   else it goes on as it came, and deploy-answer.ts says G47.
  * - `busy` with `building` (another app's deploy builds, plan item 29 (a)):
  *   `builds` with `check` for this deploy's keys, then the pieces of each
  *   build not `kept` sent with `pack`, which never waits for a build. Then
@@ -251,7 +251,8 @@ async function refused(s: Carry, error: Refused): Promise<void> {
  * G43 or G44 for `pack_missing` to a rollback, found by the runner, from the
  * images it names of the builds this rollback signed: one whose image
  * changed is G44, else G43. Undefined when it names none of them, a rollback
- * that signed no build among them: the refusal is then said as it came.
+ * that signed no build among them: the refusal goes on as it came, and
+ * deploy-answer.ts says G47.
  */
 function notKept(
   s: Carry,

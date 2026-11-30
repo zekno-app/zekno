@@ -17,6 +17,7 @@
  * is read, so the file zekno writes is one its reader reads (AD15
  * otherwise).
  */
+import { faultSaid } from "../settings/build-fault-words"
 import { checkSettings, isSettings } from "../settings/schema"
 import { settingsText } from "../settings/text"
 import type { Settings, SettingsFault } from "../settings/types"
@@ -88,8 +89,8 @@ function broken(
     case "read":
       return { place: "", rule: fault.sentence }
     case "build":
-      // specs/016-build-from-source, CL1: a fault of a service's build settings, at the service, said by its line's id until the words tasks (FR-092).
-      return { place: fault.fault.service, rule: fault.fault.id }
+      // specs/016-build-from-source, CL1: a fault of a service's build settings, said by its row (approved on 2026-11-30; review of that day).
+      return faultSaid(fault.fault, file)
   }
 }
 

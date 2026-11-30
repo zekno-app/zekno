@@ -130,19 +130,16 @@ describe("zekno status under a built app (G28 to G30)", () => {
     })
   })
 
-  test("G30 for a reason its row has no words for is said by its id (FR-092)", () => {
-    const without = [
-      ...BUILD_REASONS.filter(
-        (reason) => reason !== "out_of_memory" && reason !== "runner_restarted"
-      ),
-      "dropped" as const,
-    ]
-    expect(without).toHaveLength(8)
-    for (const ended of without) {
+  test("G30 has words for every reason since the approval of 2026-11-30; a connection this machine lost is said by its id (FR-092)", () => {
+    // The other seven reasons' words: test/shared/build-forms.test.ts, pinned against lines.md's "Written on 2026-11-28".
+    for (const ended of BUILD_REASONS) {
       const line: LineOf<"G30"> = { id: "G30", deploy: 8, ended }
-      expect({ ended, said: lineText(line) }).toEqual({ ended, said: "G30" })
-      expect(G30Parts(line)).toBeUndefined()
+      expect(lineText(line)).toStartWith("deploy 8  ✖ build failed: ")
+      expect(G30Parts(line)).toBeDefined()
     }
+    const dropped: LineOf<"G30"> = { id: "G30", deploy: 8, ended: "dropped" }
+    expect(lineText(dropped)).toBe("G30")
+    expect(G30Parts(dropped)).toBeUndefined()
     expect(exitStatusOf("G30")).toBeUndefined()
   })
 })

@@ -45,7 +45,7 @@ const SET_IN = 2
 /**
  * G30 at a terminal: the deploy in the text colour, then how its build ended
  * after a red `✖`, never colour alone (board `BuildStatus`); its id alone
- * for a reason its row has no words for yet.
+ * for a connection this machine lost, which its row has no words for yet.
  */
 function endedCells(ended: LineOf<"G30">): Cell[] {
   const parts = G30Parts(ended)

@@ -73,6 +73,11 @@ A deploy from a Compose file draws the panel as before. Plain output and
 
 <Screen name="deploy-build" />
 
+When another app on the same server is building, `zekno` sends this deploy's
+code, then waits for that build to end, up to the time left of its limit. At a
+terminal the live line counts the minutes; with no terminal, one line on
+standard error says so when the wait starts:
+
 ```text
 ✔ Checked  ✔ Signed  ✔ Sent  ⠹ Building  ○ Starting
   waiting for prod-1 to finish building blog  4 of 30 minutes
@@ -80,7 +85,20 @@ A deploy from a Compose file draws the panel as before. Plain output and
 
 ```text
 prod-1 is building blog. zekno sent the code of this deploy and waits up to 26 minutes for that build to end.
+```
+
+Ctrl-C while the code is sent or while `zekno` waits, or a connection that
+still drops after `zekno` opened it again twice, ends the deploy before the
+runner used its number:
+
+```text
 Nothing of this deploy ran, and it used no deploy number. Run `zekno deploy` again: it sends the code from the start.
+```
+
+`zekno` sends what the server lacks at most three times in one run. When the
+server still lacks part of it, the deploy ends with no number used:
+
+```text
 prod-1 still lacks part of this deploy after zekno sent it three times. Nothing of this deploy ran, and it used no deploy number. Run `zekno deploy` again.
 ```
 
@@ -102,6 +120,11 @@ start the runner stopped waiting for (see
 [A start that does not finish](#a-start-that-does-not-finish)).
 
 <Screen name="build-failed" />
+
+A build that fails after the runner used the deploy's number leaves the app
+running as it was. One failure `zekno` cannot find before signing is a base
+image that names an image built for another app, such as in an `ONBUILD`
+line:
 
 ```text
 ✖ The build of web named an image built for another app, so it failed. shop still runs deploy 6.
@@ -147,6 +170,11 @@ and stops as before.
 
 ### zekno deploy --fresh
 
+`zekno deploy --fresh` makes every build of the deploy fresh: the server
+fetches each base image again and uses no cached step, and the summary and the
+panel's `builds` row say so. A deploy that builds nothing stops with it before
+anything is signed.
+
 ```text
 $ zekno deploy --fresh
 …
@@ -162,6 +190,12 @@ $ zekno deploy --fresh
 ✔ Checked  ✔ Signed  ✔ Sent  ⠹ Building  ○ Starting
   #9 [build 4/7] RUN npm ci
 ```
+
+A fresh build is remembered by the server, and by the deploy history of the
+machine that asked for it. From a machine without that history, such as a
+teammate's, `zekno` takes the server's word for the latest fresh build of each
+service, and that word is not signed: a server that leaves it out can make the
+deploy reuse an image built before the fresh build.
 
 ### A start that does not finish
 
@@ -245,6 +279,18 @@ and that is not supported (see the
 [runner page](/docs/runner#what-to-know-before-you-rely-on-it)). What the
 secrets rows mean is on [Secrets](/docs/secrets#what-the-server-keeps).
 
+A runner that builds can also refuse a deploy that builds, each time before
+its number is used:
+
+| The runner's reason | `zekno` says |
+| --- | --- |
+| `pack_mismatch` | What this deploy sent to build does not match what it signed. Nothing of it ran. Run zekno deploy again. |
+| `docker_too_old` | The server's Docker is older than 29.5, too old to build. Nothing of this deploy ran. Update Docker on that server; zekno doctor shows its version. |
+| `docker_too_old`, for the build plugin | The server's Docker build plugin is older than 0.34.1, too old to build. Nothing of this deploy ran. Update it on that server; zekno doctor shows its version. |
+| `docker_unchecked` | The server's Docker is newer than this runner was checked with for build secrets. Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once a newer one is out. |
+| `no_build_plugin` | The server's Docker has no build plugin, so it cannot build. Nothing of this deploy ran. Run zekno doctor to see what to install. |
+| `low_disk` | prod-1 has 1.4 GB of free disk, below the 3 GB a build needs. Nothing of this deploy ran. Free some space on prod-1, then run zekno deploy again. |
+
 ### An older or a newer runner
 
 `zekno` asks the runner its version first, on the deploy's own connection,
@@ -252,11 +298,14 @@ and signs in the format the runner speaks:
 
 | The runner | The deploy |
 | --- | --- |
+| Speaks protocol 6 | Signed in the new format, with its domains, its health check and its builds |
 | Speaks protocol 4 or 5 | Signed in the new format, with its domains and health check |
 | Speaks protocol 3 | Signed in the new format. One with a domain or a health check is not signed |
 | Speaks an older protocol, as runner 0.1.0 does | Signed in the older format, as before. One with a domain or a health check is not signed |
 | From before sessions, so it reports no version | Signed in the older format, as before. One with a domain or a health check is not signed |
 | Speaks a newer protocol than this `zekno` | Not signed |
+
+A deploy that builds needs protocol 6; to an older runner it is not signed.
 
 Runner 0.1.1 is the first release that speaks protocol 3 or later: it speaks
 protocol 5, and a `zekno` built from the repository installs it. On a server
@@ -274,6 +323,13 @@ them out, stops before anything is signed:
 
 ```text
 The runner on <server> is version <version>, too old for domains and health checks. Run `zekno server update <server>`, then run `zekno deploy` again. Nothing was signed.
+```
+
+A deploy that builds, to a runner that does not build, stops before anything
+is signed:
+
+```text
+The runner on <server> is version <version>, too old to build from source. Run `zekno server update <server>`, then run `zekno deploy` again. Nothing was signed.
 ```
 
 A runner from before sessions reports no version, and the sentence leaves
@@ -328,6 +384,10 @@ domains and health checks (see
 zekno rollback --app api --server prod --to 3
 ```
 
+A rollback to a deploy whose image the server still keeps sends no code and
+builds nothing. The runner keeps the image of the deploy each app runs and of
+its two latest other builds.
+
 ```text
 $ zekno rollback --to 4
   Rolling back shop to what deploy 4 ran.
@@ -342,8 +402,13 @@ $ zekno rollback --to 4
   zekno logs to watch it, zekno rollback to undo
 ```
 
+Before signing, `zekno` asks the server whether it still keeps that image.
+When it does not, or the image has changed since it was built, the rollback
+stops, and the runner checks the same again before it uses a number:
+
 ```text
 prod-1 no longer keeps the build of deploy 1. To go back to it, deploy that code again from a checkout. Nothing was signed.
+The build of deploy 2 failed, so prod-1 never kept an image of it. To go back to it, deploy that code again from a checkout. Nothing was signed.
 prod-1 no longer keeps the build of deploy 1. Nothing of this rollback ran. To go back to it, deploy that code again from a checkout.
 The image prod-1 kept for deploy 4 has changed since it was built, so prod-1 will not run it. To go back to it, deploy that code again from a checkout. Nothing was signed.
 The image prod-1 kept for deploy 4 has changed since it was built, so prod-1 will not run it. Nothing of this rollback ran. To go back to it, deploy that code again from a checkout.
@@ -375,8 +440,18 @@ whether they work: [zekno domain](/docs/domains#zekno-domain) checks that.
   caption="zekno status with one server: prod-1 is reachable at team list v2, shop is at deploy 1 and running, and its one secret is at version 1."
 />
 
+When an app's latest build failed, a line under the app's line says how it
+ended, as the server reports it:
+
 ```text
+  deploy 8  ✖ build failed: a step failed
   deploy 8  ✖ build failed: out of memory
+  deploy 8  ✖ build failed: out of disk
+  deploy 8  ✖ build failed: the time limit
+  deploy 8  ✖ build failed: built for another processor
+  deploy 8  ✖ build failed: a fresh build used the cache
+  deploy 8  ✖ build failed: the team list changed
+  deploy 8  ✖ build failed: it named an image built for another app
   deploy 8  ✖ build failed: the runner restarted
 ```
 
@@ -396,6 +471,11 @@ zekno logs --app api --server prod --tail 50 --no-follow
 ```
 
 ### zekno logs --build
+
+`zekno logs --build` prints what the builder printed during the app's last
+build from this machine, saved when you deployed at a terminal or in the app,
+at most 32 MiB. It reads no server and no keychain. With `--server`, it prints
+the build saved for that server.
 
 ```text
 $ zekno logs --build

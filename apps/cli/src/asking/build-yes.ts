@@ -12,7 +12,8 @@
  *   `.git` or a path under it once per entry, in its own form (plan item 23).
  * - H4 (step 1b; FR-037f; T202), each build secret, once for each secret,
  *   service, app and server: its line holds the base images of that build
- *   named without a digest, which its block names (H4a) before H5.
+ *   named without a digest, which its block names (H4a), then the images its
+ *   stages copy from or mount by tag (H4a (a); S2-1), before H5.
  *
  * A yes adds its entry to `agreed.json`, and only a yes typed here does: no
  * option writes it, `--yes` among them. No, Esc or Ctrl-C leave with
@@ -47,12 +48,13 @@ async function yes(
     throw new Left()
 }
 
-/** H4's line for a build secret no one agreed to give that build (FR-037f). */
+/** H4's line for a build secret no one agreed to give that build (FR-037f), with the images its block names (H4a, H4a (a)). */
 export const secretQuestion = (ask: SecretAsk): LineOf<"H4"> => ({
   id: "H4",
   service: ask.service,
   secret: ask.secret,
   images: [...ask.images],
+  taken: [...ask.taken],
 })
 
 /**

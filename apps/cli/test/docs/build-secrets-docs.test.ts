@@ -8,9 +8,13 @@
  * code block as the program prints it. The runner's step 1b sentence follows
  * `BUILD_SECRETS_PROTOCOL` (ops/deploy-format.ts), the one constant that
  * says when step 1b ships: K27's in "Protocol 6" with protocol 6, K28's in
- * "Protocol 7" with 7, and F3 only when step 1b ships after step 1. No draft
- * of lines.md's section "Written on 2026-11-28" is written. Nothing here
- * starts a process.
+ * "Protocol 7" with 7, and F3 only when step 1b ships after step 1. The rows
+ * of lines.md's sections "Written on 2026-11-28" and "Written on 2026-11-29",
+ * approved on 2026-11-30, give K18, K29 and B19 their later forms: K18's
+ * clause on a printed secret, K38 (b) and the sentence on a fresh build; the
+ * `agreed.json` row that names what the notes last said; and B19 naming the
+ * whole list. The other rows of those sections are pinned in
+ * build-docs-rows.test.ts. Nothing here starts a process.
  */
 import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
@@ -149,11 +153,31 @@ describe("the page Building from source (K12, K18, K20)", () => {
     expect(shown(section(building, "## What is signed"))).toBe(shown(k12))
   })
 
-  test('"Secrets in a build" is K18, then its example, and follows "Variables in a build"', () => {
+  test('"Secrets in a build" is K18 in its later form, then its example, and follows "Variables in a build"', () => {
     const k18 = spanWith("K18", "A build reads a secret only")
     const example = spanWith("K18", "RUN --mount=type=secret")
+    // K38 (b) after K18's sentence on the network; K18's clause on a printed
+    // secret in place of its approved one; the sentence on a fresh build last.
+    const network = "and no signature prevents it."
+    const k38 = spanWith("K38", "The runner replaces each value")
+    const printed = spanWith("K18", "in Docker's storage on the server")
+    const fresh = spanWith("K18", "That holds for a build that is not fresh")
+    const from = k18.indexOf("A step that prints it")
+    const to = k18.indexOf("A step that writes it into a cache folder")
+    expect(k18).toContain(network)
+    expect(from).toBeGreaterThan(-1)
+    expect(to).toBeGreaterThan(from)
+    const later = [
+      k18.slice(0, from).replace(network, `${network} ${k38}`),
+      printed,
+      k18.slice(to),
+      fresh,
+    ].join(" ")
     const part = section(building, "## Secrets in a build")
-    expect(shown(part.replace(/```[\s\S]*```/, ""))).toBe(shown(k18))
+    expect(shown(part.replace(/```[\s\S]*```/, ""))).toBe(shown(later))
+    expect(shown(building)).not.toContain(
+      spanWith("K38", "still sends it to the output")
+    )
     expect(codeLines(part)).toEqual([example])
     const headings = building.split("\n").filter((line) => /^## /.test(line))
     expect(headings[headings.indexOf("## Variables in a build") + 1]).toBe(
@@ -189,11 +213,13 @@ describe("the runner's protocol (K27 or K28, by BUILD_SECRETS_PROTOCOL)", () => 
     [RUNNER_README, () => read(RUNNER_README)],
     ["runner.mdx", () => page("runner")],
   ])(
-    `%s: "Protocol ${BUILD_SECRETS_PROTOCOL}" ends with the step 1b sentence, and the other form is nowhere`,
+    `%s: "Protocol ${BUILD_SECRETS_PROTOCOL}" opens with its sentence and the step 1b sentence, and the other form is nowhere`,
     (_name, text) => {
       const { base, said, unsaid } = sentences()
       const heading = `### Protocol ${BUILD_SECRETS_PROTOCOL}`
-      expect(shown(section(text(), heading))).toEndWith(
+      // runner.mdx goes on with the requests and fields (K27 of 2026-11-29)
+      // and K37, pinned in build-docs-rows.test.ts.
+      expect(shown(section(text(), heading))).toStartWith(
         shown(`${base} ${said}`)
       )
       expect(shown(text())).not.toContain(unsaid)
@@ -215,6 +241,12 @@ describe("the secrets page (K24's H rows, with R12b, F4b and H20)", () => {
   const said = () => quotes(section(page("secrets"), "## Build secrets"))
   /** B18's sentence as it is said with no terminal, without its mark. */
   const b18 = () => spanWith("B18", "is not given").replace(/^! /, "")
+  /**
+   * B19 as the page's deploy says it with no terminal, without its mark: the
+   * form of 2026-11-29 whose advice names the whole list, since the page set
+   * web's build secrets to NPM_TOKEN first.
+   */
+  const b19 = () => spanWith("B19", "NPM_TOKEN,SESSION_KEY").replace(/^! /, "")
 
   test.each([...QUOTED, ...NAMED])("%s is quoted word for word", (id) => {
     expect({ id, quoted: said().some((line) => isRow(id, line)) }).toEqual({
@@ -223,8 +255,10 @@ describe("the secrets page (K24's H rows, with R12b, F4b and H20)", () => {
     })
   })
 
-  test("B19 is quoted after B18's sentence, as the program says them with no terminal", () => {
-    expect(said()).toContain(`${b18()} ${spansOf("B19")[0]}`)
+  test("B19 is quoted in its form that names the whole list, as the program says it with no terminal", () => {
+    expect(b19()).toStartWith(`${b18()} `)
+    expect(said()).toContain(b19())
+    expect(said()).not.toContain(`${b18()} ${spansOf("B19")[0]}`)
   })
 
   test("every quote is a sentence of a row, B19, or the change's question and result (G15)", () => {
@@ -232,7 +266,7 @@ describe("the secrets page (K24's H rows, with R12b, F4b and H20)", () => {
       (line) =>
         !line.startsWith("$ ") &&
         ![...QUOTED, ...NAMED, "G15"].some((id) => isRow(id, line)) &&
-        line !== `${b18()} ${spansOf("B19")[0]}` &&
+        line !== b19() &&
         !spansOf("G15").some((span) => line.startsWith(`${span} `))
     )
     expect(unknown).toEqual([])
@@ -242,17 +276,32 @@ describe("the secrets page (K24's H rows, with R12b, F4b and H20)", () => {
 describe("the page What is kept where (K29)", () => {
   const storage = shown(page("storage"))
 
-  test("the row of agreed.json is K29's approved step 1b form", () => {
-    const step1b = spanWith("K29", "and the build secrets you agreed")
-    const step1 = spanWith("K29", "send. Never written by --yes")
-    expect(storage).toContain(step1b)
-    expect(storage).not.toContain(step1)
+  /** K29's forms of 2026-11-28 for agreed.json, which name what the notes last said. */
+  const later = () =>
+    draftSpans("K29").filter((span) =>
+      span.includes("a fingerprint of what the notes")
+    )
+
+  test("the row of agreed.json is K29's step 1b form of 2026-11-28, approved on 2026-11-30", () => {
+    const step1b = later().filter((span) =>
+      span.includes("and the build secrets you agreed")
+    )
+    expect(step1b).toHaveLength(1)
+    expect(storage).toContain(step1b[0]!)
   })
 
-  test("no form of K29 drafted on 2026-11-28 is written", () => {
-    const drafts = draftSpans("K29").filter((span) => span.length > 40)
-    expect(drafts.length).toBeGreaterThan(0)
-    for (const draft of drafts) expect(storage).not.toContain(draft)
+  test("no other form of the agreed.json row is written", () => {
+    const step1 = later().filter(
+      (span) => !span.includes("and the build secrets you agreed")
+    )
+    expect(step1).toHaveLength(1)
+    expect(storage).not.toContain(step1[0]!)
+    // K29's approved forms of 2026-11-27, which end "Never written by --yes."
+    const earlier = spansOf("K29").filter((span) =>
+      span.endsWith("Never written by --yes.")
+    )
+    expect(earlier.length).toBeGreaterThan(0)
+    for (const span of earlier) expect(storage).not.toContain(span)
   })
 })
 

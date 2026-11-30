@@ -100,7 +100,7 @@ describe("E7 to E13 and E20: each lead and its line of what to do, in E6's place
     [
       { id: "E10", ...FAILED },
       [
-        "✖ The build of web was stopped on prod-1: free disk fell below 2 GB. shop still runs deploy 6.",
+        "✖ The build of web was stopped on prod-1: free disk fell below 3 GB. shop still runs deploy 6.",
         "  Number 7 is used, so the next deploy will be 8.",
         "Free some space on prod-1, then run zekno deploy again.",
       ],

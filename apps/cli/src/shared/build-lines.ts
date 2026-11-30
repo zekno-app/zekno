@@ -42,6 +42,24 @@ export type LeftOutRule =
 /** What a secret-looking file looks like it holds (B8, B26, E7; CL2, "The secret-looking list"). */
 export type SecretKind = "private_key" | "secrets"
 
+/**
+ * How a stage built takes in an image other than its base: a `COPY --from`
+ * or a mount's `from` (security-review.md S2-1, decided on 2026-11-30; the
+ * (a) forms of B14, H3 and H4a). Left out of a line, the image is a base.
+ */
+export type ImageUse = "copy" | "mount"
+
+/** An image a stage built copies from or mounts, named without a digest, and how it takes it in (S2-1). */
+export type TakenImage = { readonly image: string; readonly use: ImageUse }
+
+/**
+ * Which form BuildKit reads as a request for another Dockerfile reader a
+ * line has (CO6; check L2): `# syntax=`, `// syntax=`, or a Dockerfile that
+ * is a JSON object. B15 and H20 say each in its own words (lines.md,
+ * "Written on 2026-11-29" part B, approved on 2026-11-30); left out, `#`.
+ */
+export type SyntaxForm = "#" | "//" | "json"
+
 /** The failed build's lead, as each line of part E names it: `running` is the deploy the app still runs, null when none runs yet. */
 type Failed = {
   service: string
@@ -97,14 +115,14 @@ interface BuildLineValues {
   B11: { service: string; port: number }
   B12: { bytes: number; largest: FolderBytes[] }
   B13: Fixed
-  /** One line for each base image named without a digest. */
-  B14: { service: string; image: string }
+  /** One line for each base image named without a digest; with `use`, B14 (a), for an image a step copies from or mounts. */
+  B14: { service: string; image: string; use?: ImageUse }
   /**
    * A `# syntax=` line in a build that reads no secret: refused before
    * signing in every build (plan item 11 (a), as check L2 settled it on
    * 2026-11-28). `line`: the first line core's `syntaxLinesOf` finds, from 1.
    */
-  B15: { service: string; line: number; server: string }
+  B15: { service: string; line: number; server: string; form?: SyntaxForm }
   B16: { service: string; name: string }
   B17: { service: string; name: string }
   B18: { service: string; name: string; app: string }
@@ -272,7 +290,8 @@ interface BuildLineValues {
   /** How the latest build ended; `dropped`, a connection this machine lost. */
   G30: { deploy: number; ended: BuildReason | "dropped" }
   G33: { engine: string; arch: Arch }
-  G34: { server: string; engine: string }
+  /** `none`: no Docker at all (`no_docker`), said in its form of 2026-11-28. */
+  G34: { server: string; engine: string; none?: boolean }
   /** The build plugin's version, below 0.34.1 (plan item 11 (a)). */
   G34a: { server: string; buildx: string }
   G35: { server: string }
@@ -284,16 +303,28 @@ interface BuildLineValues {
   G39: { server: string; memory: number }
   /** The build records that still run after their build was stopped (`stale`). */
   G39a: { count: number }
-  /** `found`: by the runner (`pack_missing`), or before signing (`builds` with `check`). */
-  G43: { server: string; deploy: number; found: "runner" | "before_signing" }
+  /**
+   * `found`: by the runner (`pack_missing`), or before signing (`builds` with
+   * `check`); `failed`: the deploy rolled back to ended `build_failed`, so its
+   * build never made an image (its form of 2026-11-28, found before signing).
+   */
+  G43: {
+    server: string
+    deploy: number
+    found: "runner" | "before_signing"
+    failed?: boolean
+  }
   G44: { server: string; deploy: number; found: "runner" | "before_signing" }
+  /** `pack_missing` to a rollback that names no image of the builds it signed, or to a deploy that signed no build. */
+  G47: { server: string; to: "rollback" | "deploy" }
 
   // J. The full-screen app.
   J10: Fixed
   J19: Fixed
 
   // H and the rows of step 1b (T200 to T202). `secret`: a build secret's name, `secrets` a build's, in the order signed.
-  B19: { service: string; name: string; app: string }
+  /** `secrets`: the build secrets the build already reads, which B19's advice keeps (approved on 2026-11-30). */
+  B19: { service: string; name: string; app: string; secrets: string[] }
   /** More than 32 build secrets for one build, read from the file. */
   C31: { file: string; service: string }
   /** A build with secrets for a runner below `BUILD_SECRETS_PROTOCOL` (ops/deploy-format.ts). */
@@ -313,11 +344,20 @@ interface BuildLineValues {
   G46: { secret: string; deploy: number; app: string; server: string }
   /** B10 in its step-1b form, for a deploy whose builds read a named secret: for each build, its plain variables and its build secrets. */
   H2: { reads: { service: string; names: string[]; secrets: string[] }[] }
-  /** B14 in its form for a build that reads named secrets, one line for each base image named without a digest. */
-  H3: { service: string; image: string; secrets: string[] }
-  /** The question, once for each secret, service, app and server. Its block holds an H4a for each of `images`, the base images of that build named without a digest, then H5. */
-  H4: { service: string; secret: string; images: string[] }
-  H4a: { secret: string; image: string }
+  /** B14 in its form for a build that reads named secrets, one line for each base image named without a digest; with `use`, H3 (a) (S2-1). */
+  H3: { service: string; image: string; secrets: string[]; use?: ImageUse }
+  /**
+   * The question, once for each secret, service, app and server. Its block
+   * holds an H4a for each of `images`, the base images of that build named
+   * without a digest, then one for each of `taken` (H4a (a), S2-1), then H5.
+   */
+  H4: {
+    service: string
+    secret: string
+    images: string[]
+    taken?: readonly TakenImage[]
+  }
+  H4a: { secret: string; image: string; use?: ImageUse }
   H5: Fixed
   /** A note: the build reads a secret set again since the app's latest accepted deploy from this machine. */
   H7: { service: string; secret: string }
@@ -332,7 +372,13 @@ interface BuildLineValues {
   /** More than 32 build secrets for one build, at `zekno settings set`. */
   H14: { service: string }
   /** A `# syntax=` line in a build that reads a secret; `line`: the first core's `syntaxLinesOf` finds, from 1. */
-  H20: { service: string; secrets: string[]; line: number; server: string }
+  H20: {
+    service: string
+    secrets: string[]
+    line: number
+    server: string
+    form?: SyntaxForm
+  }
 }
 
 /** The id of a row of design/lines.md that the logic says. */
@@ -357,6 +403,8 @@ const STOPS = [
   // Step 1b: its stops before signing, C31 read from the file, and the runner's `docker_unchecked`.
   ...["C31", "F3", "F4b", "G45", "G46", "H9", "H10", "H12", "H13", "H20"],
   "R12b",
+  // `pack_missing` to a rollback or a deploy that sends no code (approved on 2026-11-30).
+  "G47",
   // A fault of the settings file, said when it is read (lines.md part C).
   ...["C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29"],
   // `build_failed`: the lead of each reason.

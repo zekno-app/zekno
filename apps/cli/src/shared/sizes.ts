@@ -8,7 +8,7 @@ export const megabytes = (bytes: number): string =>
 /**
  * A size of a server's disk in decimal GB, as `zekno doctor` writes it
  * (ops/doctor-words.ts, `freeText`; specs/016-build-from-source,
- * design/lines.md, "Example values": 2 GiB is 2 GB): whole gigabytes.
+ * design/lines.md, "Example values": 3 GiB is 3 GB): whole gigabytes.
  */
 export const gigabytes = (bytes: number): string =>
   `${Math.max(1, Math.round(bytes / 1e9))} GB`
@@ -24,10 +24,11 @@ export const freeGigabytes = (bytes: number): string =>
 /**
  * Free disk and the floor it fell below, as R14 says them: the free disk
  * by `freeGigabytes`, the floor whole by `gigabytes`. When the free disk so
- * shown is not below the floor so shown (2.0 GB up to a floor of 2 GiB,
- * which is 2.15 GB, or a little past it to an upload, whose piece is taken
+ * shown is not below the floor so shown (3.0 GB up to a floor of 3 GiB,
+ * which is 3.22 GB, or a little past it to an upload, whose piece is taken
  * off first), both to one place, the free disk rounded down and the floor
- * up, so the free disk always reads below the floor.
+ * up (`3.2 GB` below `3.3 GB`), so the free disk always reads below the
+ * floor.
  */
 export function freeAndFloor(
   free: number,

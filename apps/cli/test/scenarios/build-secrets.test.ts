@@ -210,16 +210,16 @@ describe("a build that reads a named secret is signed with its name and listed f
     })
     expect(warnings.some((line) => line.id === "B14")).toBe(false)
     // ARG never receives a secret: B19 says how a build reads one, for a build secret too.
-    expect(warnings.filter((line) => line.id === "B19")).toEqual([
-      { id: "B19", service: "web", name: "NPM_TOKEN", app: "shop" },
-      { id: "B19", service: "web", name: "SESSION_KEY", app: "shop" },
+    expect(warnings.filter((line) => line.id === "B19")).toMatchObject([
+      { service: "web", name: "NPM_TOKEN", secrets: ["NPM_TOKEN"] },
+      { service: "web", name: "SESSION_KEY", secrets: ["NPM_TOKEN"] },
     ])
     expect(plan.build!.builds[0]!.args).toEqual([
       { name: "API_URL", value: "https://api.shop.example.com" },
     ])
     // With no terminal each warning is its sentence (B29): H3 with B14's line under it, as the board draws it, then
-    // B19's two sentences on one line. B29 says B10's sentence for the plain variables; it has no form that names a
-    // build secret, so the build secret is not said there (board `BuildSecrets`).
+    // B19's two sentences on one line. B29 says B10's sentence with the build secret after the plain variables
+    // (lines.md, "Written on 2026-11-29" part B, approved on 2026-11-30).
     m.err.length = 0
     expect(await m.zekno("deploy", ...WHERE)).toBe(0)
     const h3 = H3(warnings.find((line) => line.id === "H3") as LineOf<"H3">)
@@ -229,8 +229,9 @@ describe("a build that reads a named secret is signed with its name and listed f
       h3.dim,
       ...warnings.filter(({ id }) => id === "B19").map(lineText),
     ])
-    expect(m.err).toContain("The build of web reads API_URL.")
-    expect(m.err.filter((line) => line.includes("reads NPM_TOKEN"))).toEqual([])
+    expect(m.err).toContain(
+      "The build of web reads API_URL and the build secret NPM_TOKEN."
+    )
   }, 60_000)
 
   test("H7: set again since the latest accepted deploy, the next deploy says why it builds again, and the key changes", async () => {
@@ -310,12 +311,12 @@ describe("stops before signing, each by its id and in its words, exit status 1",
 
   test("H20: a # syntax= line in a build that reads a secret, in each of its three forms, wherever it stands; B15 without secrets", async () => {
     const forms = {
-      "# syntax=docker/dockerfile:1\nFROM alpine:3.20\n": 1,
-      "FROM alpine:3.20\nRUN true\n  # SYNTAX = evil/frontend\n": 3,
-      "FROM alpine:3.20\n// syntax=evil/frontend\n": 2,
-      '{"syntax": "evil/frontend"}\n': 1,
-    }
-    for (const [text, line] of Object.entries(forms)) {
+      "# syntax=docker/dockerfile:1\nFROM alpine:3.20\n": [1, "#"],
+      "FROM alpine:3.20\nRUN true\n  # SYNTAX = evil/frontend\n": [3, "#"],
+      "FROM alpine:3.20\n// syntax=evil/frontend\n": [2, "//"],
+      '{"syntax": "evil/frontend"}\n': [1, "json"],
+    } as const
+    for (const [text, [line, form]] of Object.entries(forms)) {
       const m = await reading(marker())
       writeFileSync(join(m.project, "Dockerfile"), text)
       agreed(m, "web", "NPM_TOKEN")
@@ -329,6 +330,7 @@ describe("stops before signing, each by its id and in its words, exit status 1",
           secrets: ["NPM_TOKEN"],
           line,
           server: "dev",
+          form,
         },
       })
       expect(s.asked).toEqual([])

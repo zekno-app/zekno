@@ -73,7 +73,7 @@ function stand(m: Machine) {
 
 /** H4 as said for `service` and NPM_TOKEN, the build starting from node:22-slim by tag. */
 const asking = (service: string, images = ["node:22-slim"]) =>
-  lineText(secretQuestion({ service, secret: "NPM_TOKEN", images }))
+  lineText(secretQuestion({ service, secret: "NPM_TOKEN", images, taken: [] }))
 
 /** The entry a yes keeps (data-model.md, kind `secrets`). */
 const entry = (m: Machine, service: string, name = "NPM_TOKEN") => ({
@@ -123,7 +123,12 @@ describe("at a terminal", () => {
     )
     const plan = await prepareDeploy(m.deps, { app: "shop", server: "dev" })
     expect(plan.build!.secrets).toEqual([
-      { service: "web", secret: "NPM_TOKEN", images: ["node:22-slim"] },
+      {
+        service: "web",
+        secret: "NPM_TOKEN",
+        images: ["node:22-slim"],
+        taken: [],
+      },
     ])
     plan.build!.run.remove()
     const pinned = await reading(["web"], `FROM ${PINNED}\nCOPY . /app\n`)
@@ -133,6 +138,33 @@ describe("at a terminal", () => {
     })
     expect(none.build!.secrets[0]!.images).toEqual([])
     none.build!.run.remove()
+  }, 60_000)
+
+  test("S2-1: the review's probe, a base by digest and two images taken in by tag; both reach H4's block and H3 (a)", async () => {
+    const m = await reading(
+      ["web"],
+      `FROM ${PINNED}\nCOPY --from=docker.io/acme/tools:1.0 /bin/install /usr/local/bin/install\nRUN --mount=from=docker.io/acme/helper:latest,target=/h --mount=type=secret,id=NPM_TOKEN /h/run.sh && install\n`
+    )
+    const plan = await prepareDeploy(m.deps, { app: "shop", server: "dev" })
+    const taken = [
+      { image: "docker.io/acme/tools:1.0", use: "copy" as const },
+      { image: "docker.io/acme/helper:latest", use: "mount" as const },
+    ]
+    expect(plan.build!.secrets).toEqual([
+      { service: "web", secret: "NPM_TOKEN", images: [], taken },
+    ])
+    expect(secretQuestion(plan.build!.secrets[0]!).taken).toEqual(taken)
+    expect(
+      plan.build!.facts.warnings.filter((line) => line.id === "H3")
+    ).toEqual(
+      taken.map((each) => ({
+        id: "H3",
+        service: "web",
+        secrets: ["NPM_TOKEN"],
+        ...each,
+      }))
+    )
+    plan.build!.run.remove()
   }, 60_000)
 
   test("asked again for another service, even one that shares the build, and for each secret", async () => {
@@ -156,7 +188,9 @@ describe("at a terminal", () => {
     ])
     expect(await m.zekno("deploy", ...WHERE)).toBe(0)
     const question = (service: string, secret: string) =>
-      lineText(secretQuestion({ service, secret, images: ["node:22-slim"] }))
+      lineText(
+        secretQuestion({ service, secret, images: ["node:22-slim"], taken: [] })
+      )
     expect(said.asked.slice(1).map(({ question: q }) => q)).toEqual([
       question("web", "SENTRY_AUTH"),
       question("worker", "NPM_TOKEN"),

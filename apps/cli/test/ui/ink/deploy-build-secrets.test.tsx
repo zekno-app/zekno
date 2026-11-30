@@ -81,9 +81,12 @@ describe("the summary of a build that reads a named secret (board `BuildSecrets`
     await t.ui.close()
   })
 
-  test("with no terminal: B10's sentence for the plain variable alone, H3 and its line, H7 (B29)", () => {
+  test("with no terminal: B10's sentence with the build secret after the plain variable (B29's form approved on 2026-11-30), H3 and its line, H7", () => {
     const plain = buildSummaryOf(factsOf(INPUT)).plain
-    expect(plain).toContain("The build of web reads API_URL.")
+    expect(plain).toContain(
+      "The build of web reads API_URL and the build secret NPM_TOKEN."
+    )
+    expect(plain).not.toContain("The build of web reads API_URL.")
     const from = plain.indexOf(
       "The Dockerfile of web starts from node:22-slim by tag: whoever controls that tag can read NPM_TOKEN during the build."
     )

@@ -7,14 +7,16 @@
  * one line a build (G32); then a rollback whose build the server no longer
  * keeps (G43) or whose kept image changed (G44), found by the runner or
  * before signing, and one whose build read a secret set again (G45) or
- * removed (G46) since, found before signing (step 1b; T203). Split from
- * build-words.ts by subject. Each sentence is its
- * row's, word for word; test/shared/build-status-words.test.ts pins each one
- * against lines.md.
+ * removed (G46) since, found before signing (step 1b; T203); and G47,
+ * `pack_missing` to a rollback, or to a deploy, that sends no code. Split
+ * from build-words.ts by subject. Each sentence is its row's, word for word;
+ * test/shared/build-status-words.test.ts and build-forms.test.ts pin each
+ * one against lines.md. G30's words for each reason, G43's form for a
+ * deploy whose build failed and G47 were approved on 2026-11-30.
  *
  * Forms lines.md has no words for are said as the code says them, each
- * named where it is written: G30 for a reason other than its two, a record
- * whose cache was not used, a record with no base or with several. A record
+ * named where it is written: G30 for a connection this machine lost, a
+ * record whose cache was not used, a record with no base or with several. A record
  * holds only fields core holds to a pattern (CO14); `zekno status` cleans
  * every line it shows all the same.
  */
@@ -98,13 +100,21 @@ export function G29({ server, record }: LineOf<"G29">): string {
 }
 
 /**
- * How a build ended, as G30 says it after `build failed:`: only for the
- * reasons its row gives words for. Every other reason, and a connection this
- * machine lost, has none yet, so its line is said by its id (FR-092).
+ * How a build ended, as G30 says it after `build failed:`, for each reason
+ * the runner gives (lines.md, "Written on 2026-11-28", approved on
+ * 2026-11-30, beside the two approved before). A connection this machine
+ * lost has no words yet, so its line is said by its id (FR-092).
  */
 const ENDED_WORDS: Partial<Record<LineOf<"G30">["ended"], string>> = {
+  step_failed: "a step failed",
   out_of_memory: "out of memory",
+  out_of_disk: "out of disk",
+  time_limit: "the time limit",
+  wrong_processor: "built for another processor",
+  cache_used: "a fresh build used the cache",
+  team_changed: "the team list changed",
   runner_restarted: "the runner restarted",
+  reserved_image: "it named an image built for another app",
 }
 
 /**
@@ -189,10 +199,16 @@ const AFTER = {
   before_signing: `${GO_BACK} ${NOTHING_SIGNED}`,
 } as const
 
-/** G43: the server no longer keeps the build of the deploy rolled back to (`pack_missing` with `gone`, or `builds` with `check`). */
-export const G43 = ({ server, deploy, found }: LineOf<"G43">): string =>
+/**
+ * G43: the server no longer keeps the build of the deploy rolled back to
+ * (`pack_missing` with `gone`, or `builds` with `check`); for a deploy whose
+ * build failed, which never made an image, its form of 2026-11-28.
+ */
+export const G43 = ({ server, deploy, found, failed }: LineOf<"G43">) =>
   refusal(
-    `${server} no longer keeps the build of deploy ${deploy}.`,
+    failed === true
+      ? `The build of deploy ${deploy} failed, so ${server} never kept an image of it.`
+      : `${server} no longer keeps the build of deploy ${deploy}.`,
     AFTER[found]
   )
 
@@ -202,6 +218,22 @@ export const G44 = ({ server, deploy, found }: LineOf<"G44">): string =>
     `The image ${server} kept for deploy ${deploy} has changed since it was built, so ${server} will not run it.`,
     AFTER[found]
   )
+
+/**
+ * G47: `pack_missing` to a rollback that names no image of the builds it
+ * signed (it asks for pieces, which a rollback never sends), or to a deploy
+ * that signed no build (approved on 2026-11-30).
+ */
+export const G47 = ({ server, to }: LineOf<"G47">): string =>
+  to === "rollback"
+    ? refusal(
+        `${server} asked for the code of a build, and a rollback sends no code.`,
+        AFTER.runner
+      )
+    : refusal(
+        `${server} asked for code to build, and this deploy builds nothing.`,
+        "Nothing of it ran. Run zekno status to compare its version with this zekno's."
+      )
 
 /** G45 (step 1b): the build rolled back to read a secret set again since, found before signing. */
 export const G45 = ({ secret, deploy, app, server }: LineOf<"G45">): string =>

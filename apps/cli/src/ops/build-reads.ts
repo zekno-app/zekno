@@ -117,7 +117,7 @@ export function buildReads(input: BuildReadsInput): BuildReads {
   const notGiven: LineOf<"B16" | "B17" | "B19">[] = []
   for (const name of declaredArgs(input.reading)) {
     if (secrets.has(name)) {
-      notGiven.push({ id: "B19", service, name, app })
+      notGiven.push({ id: "B19", service, name, app, secrets: given })
       continue
     }
     const value = values.get(name)

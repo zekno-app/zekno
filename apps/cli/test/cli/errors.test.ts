@@ -89,9 +89,11 @@ const EVERY = [...DEPLOY_REFUSALS, ...DEPLOY_V2_REFUSALS, ...RUNNER_REFUSALS]
  * word (tasks T143; test/shared/build-runner-words.test.ts pins them against
  * the rows). R14 needs the server's name, which `explain` does not know, so
  * `low_disk` keeps its id here and is said in its words by the deploy that
- * builds (ops/deploy-send-build.ts, `buildRefusal`); `pack_missing` says
- * D20, the line of pieces still missing once the rounds of CL7 step 12 are
- * spent, by its id until its task (T153; a rollback says G43 or G44).
+ * builds (ops/deploy-send-build.ts, `buildRefusal`); `pack_missing` keeps
+ * G47's id, since G47 names the server too: a deploy or a rollback says it
+ * in its words (ops/deploy-answer.ts; a rollback G43 or G44 when it names a
+ * build the rollback signed, and a deploy that builds D20 once the rounds of
+ * CL7 step 12 are spent).
  */
 const BUILDING: Record<string, string> = {
   pack_mismatch:
@@ -101,7 +103,7 @@ const BUILDING: Record<string, string> = {
   no_build_plugin:
     "The server's Docker has no build plugin, so it cannot build. Nothing of this deploy ran. Run zekno doctor to see what to install.",
   low_disk: "R14",
-  pack_missing: "D20",
+  pack_missing: "G47",
   // Step 1b (T204): R12b, a build with secrets on a Docker newer than the runner was checked with.
   docker_unchecked:
     "The server's Docker is newer than this runner was checked with for build secrets. Nothing of this deploy ran. Run zekno doctor to see its version, and update the runner once a newer one is out.",

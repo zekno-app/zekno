@@ -55,7 +55,8 @@ describe("the section of drafts, and one form of a row", () => {
     ).toBe(false)
     // C1a's own row in part C is still read; its line in the drafts is not a second one.
     expect(rowsOf("C1a")).toHaveLength(1)
-    expect(rowsOf("G22")).toHaveLength(2)
+    // G22's rows of parts G and the approved section, and its form of 2026-11-29 (part B), which this file reads.
+    expect(rowsOf("G22")).toHaveLength(3)
   })
 
   test("spanWith: the one sentence of the row that holds a part, never another form of it", () => {

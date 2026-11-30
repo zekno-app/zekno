@@ -8,9 +8,9 @@
  * backticks holding a command in single ones. The other cells (When, Asks,
  * State and the like) quote old, removed or draft sentences, and are never
  * read. A sentence written with lines.md's example values must be one of
- * them, word for word. The section "Written on 2026-11-28" holds drafts the
- * maintainer has not seen (`DRAFTS`): none of its rows is read, so no pin
- * takes a draft for a row's sentence.
+ * them, word for word. The section "Written on 2026-11-28" (`DRAFTS`) held
+ * drafts until the maintainer approved it on 2026-11-30: this reader still
+ * leaves it out, and its rows are read through `build-rows-sections.ts`.
  */
 import { expect } from "bun:test"
 import { readFileSync } from "node:fs"
@@ -21,7 +21,7 @@ const LINES = join(
   "../../../../specs/016-build-from-source/design/lines.md"
 )
 
-/** The heading of lines.md's section of drafts not yet seen by the maintainer. */
+/** The heading of lines.md's section this reader leaves out, drafts until 2026-11-30. */
 export const DRAFTS = "## Written on 2026-11-28"
 
 /** lines.md's lines, the section of drafts left out, up to the next section. */

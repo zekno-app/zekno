@@ -55,6 +55,7 @@ function factsBuildOf(group: Group): Omit<FactsBuild, "folder" | "key"> {
         : [{ service: reads.onlyApp.service, names: reads.onlyApp.names }]
     ),
     unpinned: first.unpinned,
+    taken: first.taken,
     secrets: first.reads.secrets,
   }
 }

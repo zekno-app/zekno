@@ -16,11 +16,16 @@
  * - C10: an image under `zekno.invalid`, any case, any port, in any place;
  * - C11: a name zekno cannot resolve fully, never guessed;
  * - C18: `build.stage` names no stage;
- * - its own ids, with no row in design/lines.md yet (T156): a name that is
- *   neither a stage nor a reference, and a file with no stage at all.
+ * - its own ids, said by their rows since the approval of 2026-11-30 (T156):
+ *   a name that is neither a stage nor a reference (C36), and a file with no
+ *   stage at all (C37).
  *
  * B14 is said for each base image of a stage that is built, named without a
- * digest. The port is the first `EXPOSE` of the chosen stage's chain. Text
+ * digest; B14 (a), or H3 (a) and H4a (a) in a build that reads a secret, for
+ * each image a stage built takes in by tag in a `COPY --from` or a mount's
+ * `from` (security-review.md S2-1, decided on 2026-11-30). A `COPY --from`
+ * inside an `ONBUILD` line is still not read. The port is the first `EXPOSE`
+ * of the chosen stage's chain. Text
  * read from the file that a stop names (C11's instruction, C18's stages) is
  * cleaned with `sanitize` where the stop is made: a person's terminal acts
  * on control characters, and a cloned project's Dockerfile is not theirs.
@@ -29,7 +34,12 @@ import { namesReservedRegistry } from "@workspace/core"
 
 import { CliError } from "../cli/errors"
 import { sanitize } from "../server/sanitize"
-import { BuildStop, type LineOf } from "../shared/build-lines"
+import {
+  BuildStop,
+  type ImageUse,
+  type LineOf,
+  type TakenImage,
+} from "../shared/build-lines"
 import {
   type BuildArgs,
   expandWord,
@@ -42,21 +52,22 @@ import {
 import type { DockerfileReading } from "./instructions"
 import { parseReference } from "./reference"
 import type { Env } from "./shell"
+import { imageStopText } from "./words"
 
 /**
- * A stop of the Dockerfile's images with no row in design/lines.md yet
- * (T156): `dockerfile_reference`, a name that is neither a stage nor a
- * reference Docker reads, as resolved, at its line from 1;
- * `dockerfile_no_stage`, a file with no `FROM`.
+ * A stop of the Dockerfile's images by an id of its own, said by its row of
+ * design/lines.md (T156): `dockerfile_reference`, C36, a name that is
+ * neither a stage nor a reference Docker reads, as resolved, at its line
+ * from 1; `dockerfile_no_stage`, C37, a file with no `FROM`.
  */
 export type OwnImageLine =
   | { id: "dockerfile_reference"; service: string; name: string; line: number }
   | { id: "dockerfile_no_stage"; service: string }
 
-/** A stop before signing, exit status 1 (CL11). Its message is its id until T156. */
+/** A stop before signing, exit status 1 (CL11), its row's words as its message (C36, C37). */
 export class ImageNameStop extends CliError {
   constructor(readonly line: OwnImageLine) {
-    super(line.id)
+    super(imageStopText(line))
   }
 }
 
@@ -66,8 +77,15 @@ type Named =
   | { kind: "scratch" }
   | { kind: "image"; name: string; digest: boolean }
 
-/** A stage as one platform reads it: its base, and the stages it reads from. */
-type StageNode = { base: Named; deps: Set<number> }
+/**
+ * A stage as one platform reads it: its base, the stages it reads from, and
+ * the images its `COPY --from` and mounts name, in the order of its lines.
+ */
+type StageNode = {
+  base: Named
+  deps: Set<number>
+  takes: { named: Named; use: ImageUse }[]
+}
 
 /** What zekno checks the images of one service's Dockerfile with. */
 export type ImageCheck = {
@@ -85,6 +103,13 @@ export type ImagesRead = {
   target: number
   /** B14, once for each base image built from without a digest, in the order of the file. */
   unpinned: LineOf<"B14">[]
+  /**
+   * Once each, in the order of the file, each image a stage built takes in
+   * by a `COPY --from` or a mount's `from` without a digest, and how it
+   * first takes it in (S2-1, decided on 2026-11-30: B14 (a), H3 (a), H4a
+   * (a)). An image that is also a base is here too: its line says how.
+   */
+  taken: TakenImage[]
 }
 
 /** The stages by their `AS` name, in any case: the first of that name among the first `before`. */
@@ -180,7 +205,12 @@ function namedBy(
   if (name === "scratch") return { kind: "scratch" }
   const reference = parseReference(name)
   if (reference === undefined)
-    throw new ImageNameStop({ id: "dockerfile_reference", service, name, line })
+    throw new ImageNameStop({
+      id: "dockerfile_reference",
+      service,
+      name: sanitize(name),
+      line,
+    })
   if (namesReservedRegistry(reference.domain))
     throw new BuildStop({ id: "C10", service, image: name })
   return { kind: "image", name, digest: reference.digest !== null }
@@ -217,19 +247,25 @@ function stagesFor(check: ImageCheck, platform: Platform): StageNode[] {
       )
     const base = namedBy(check, from.value, stage.line, index)
     const deps = new Set<number>()
+    const takes: StageNode["takes"] = []
     if (base.kind === "stage") deps.add(base.index)
     stage.commands.forEach((command, at) => {
       if (command.onbuild) return
       const places =
         command.kind === "copy"
-          ? [{ word: command.from, flag: "COPY --from=" }]
+          ? command.from.map((word) => ({
+              word,
+              flag: "COPY --from=",
+              use: "copy" as const,
+            }))
           : command.kind === "run"
             ? command.mounts.map(({ from }) => ({
                 word: from,
                 flag: "RUN --mount=from=",
+                use: "mount" as const,
               }))
             : []
-      for (const { word, flag } of places) {
+      for (const { word, flag, use } of places) {
         if (word === null) continue
         const found = expandIn(word, reading, () =>
           stageScope(reading, index, at, platform, given)
@@ -238,9 +274,10 @@ function stagesFor(check: ImageCheck, platform: Platform): StageNode[] {
           throw unresolved(check, flag + word, word, command.line, found)
         const named = namedBy(check, found.value, command.line, undefined)
         if (named.kind === "stage") deps.add(named.index)
+        takes.push({ named, use })
       }
     })
-    return { base, deps }
+    return { base, deps, takes }
   })
 }
 
@@ -260,24 +297,34 @@ function reachable(stages: StageNode[], target: number): number[] {
 /**
  * Every image place of a service's Dockerfile checked: C18, C10, C11 and
  * the own stops are thrown before anything is signed. What passes gives the
- * stage built and B14's lines.
+ * stage built, B14's lines, and the images its stages built take in by tag
+ * (S2-1). Each list holds an image once, in the order of the file, the
+ * first platform's first.
  */
 export function checkImages(check: ImageCheck): ImagesRead {
   const target = targetStage(check.reading, check.service, check.stage)
   const unpinned = new Map<string, LineOf<"B14">>()
+  const taken = new Map<string, TakenImage>()
   for (const platform of PLATFORMS) {
     const stages = stagesFor(check, platform)
     for (const at of reachable(stages, target)) {
-      const { base } = stages[at]!
+      const { base, takes } = stages[at]!
       if (base.kind === "image" && !base.digest && !unpinned.has(base.name))
         unpinned.set(base.name, {
           id: "B14",
           service: check.service,
           image: base.name,
         })
+      for (const { named, use } of takes)
+        if (named.kind === "image" && !named.digest && !taken.has(named.name))
+          taken.set(named.name, { image: named.name, use })
     }
   }
-  return { target, unpinned: [...unpinned.values()] }
+  return {
+    target,
+    unpinned: [...unpinned.values()],
+    taken: [...taken.values()],
+  }
 }
 
 /** An `EXPOSE` word that is one TCP port: `3000` or `3000/tcp`, from 1 to 65535; else none. */

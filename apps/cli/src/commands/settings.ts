@@ -186,8 +186,8 @@ export async function settingsInit(deps: Deps): Promise<number> {
  * when piped. A built service's G22 goes after the text too
  * (specs/016-build-from-source, CL1; tasks T153): at a terminal a note, dim
  * and set in by two after an empty line (board `BuildNewLines`); piped, on
- * standard error. Its form for a folder with no zekno.json is said by its id
- * until the maintainer has seen it.
+ * standard error. In a folder with no zekno.json its own form follows the
+ * service's other note (approved on 2026-11-30).
  */
 export async function settingsCompose(deps: Deps): Promise<void> {
   const { text, note, lines: said } = await composeForFolder(deps)

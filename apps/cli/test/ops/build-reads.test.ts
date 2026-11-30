@@ -169,7 +169,13 @@ describe("names never given: said, and the deploy goes on (FR-036b, FR-036e)", (
 
   test("ARG SESSION_KEY where it is a secret is B19 since step 1b (B18 was step 1's), whether this service reads it or not", () => {
     expect(reads("FROM node:22\nARG SESSION_KEY\n").notGiven).toEqual([
-      { id: "B19", service: "web", name: "SESSION_KEY", app: "shop" },
+      {
+        id: "B19",
+        service: "web",
+        name: "SESSION_KEY",
+        app: "shop",
+        secrets: [],
+      },
     ])
     expect(
       reads(
@@ -279,8 +285,15 @@ describe("step 1b: the build secrets a build reads (FR-037, FR-037b; T201)", () 
     )
     expect(read.secrets).toEqual(["NPM_TOKEN", "SENTRY_AUTH"])
     expect(read.args).toEqual([])
+    // The build's secrets ride with it, in the order signed, for B19's forms (approved on 2026-11-30).
     expect(read.notGiven).toEqual([
-      { id: "B19", service: "web", name: "NPM_TOKEN", app: "shop" },
+      {
+        id: "B19",
+        service: "web",
+        name: "NPM_TOKEN",
+        app: "shop",
+        secrets: ["NPM_TOKEN", "SENTRY_AUTH"],
+      },
     ])
   })
 

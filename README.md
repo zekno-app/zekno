@@ -36,7 +36,7 @@
 | Make a deploy wait until the app answers | `zekno settings set web.health /health` | [Health checks](https://www.zekno.dev/docs/health-checks) |
 | Build an app on your server from a folder of code with its Dockerfile | `zekno deploy` in that folder | [Building from source](https://www.zekno.dev/docs/building) |
 
-Domains and health checks need runner 0.1.1 or later on the server. Building needs runner 0.1.2-dev.1 or later, a development release, and Docker Engine 29.5 or later. Not built yet: teammates, the hosted service. See the [roadmap](#roadmap).
+Domains and health checks need runner 0.1.1 or later on the server. Building needs runner 0.1.2-dev.1 or later, a development release, and Docker Engine 29.5 or later with its build plugin 0.34.1 or later. Not built yet: teammates, the hosted service. See the [roadmap](#roadmap).
 
 ## Try it
 

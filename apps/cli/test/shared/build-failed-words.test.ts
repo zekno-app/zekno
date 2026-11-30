@@ -94,22 +94,24 @@ describe("E1, E2, E7 to E13 and E20: each lead and its line of what to do (T145,
     )
   })
 
-  test("forms with no row of their own: nothing running yet, a private key, a processor reported as other", () => {
-    // Which deploy runs, in E2's words, for every reason that says it.
-    for (const lead of LEADS.slice(2))
-      if (lead.id !== "E2" && lead.id !== "E8") {
-        const none = failedWords({ ...lead, running: null } as FailedLead)
-        expect(none.runs).toBe("shop has no deploy running yet.")
-      }
-    // E8 leaves out its sentence on the deploy that runs.
-    expect(
-      failedWords({ id: "E8", ...FAILED, running: null }).next
-    ).not.toContain("zekno status")
+  test("nothing running yet, a private key, a processor reported as other: their forms approved on 2026-11-30 (test/shared/build-forms.test.ts)", () => {
+    // Which deploy runs, in E2's words, for every reason that says it, E8 among them since 2026-11-30.
+    for (const lead of LEADS.slice(2)) {
+      const none = failedWords({ ...lead, running: null } as FailedLead)
+      expect(none.runs).toBe("shop has no deploy running yet.")
+    }
+    // E8 leaves out `shop among them` and its sentence on the deploy that runs.
+    const e8 = failedWords({ id: "E8", ...FAILED, running: null }).next
+    expect(e8).not.toContain("zekno status")
+    expect(e8).not.toContain("shop among them")
     expect(
       failedWords({ id: "E7", ...FAILED, path: "id_rsa", kind: "private_key" })
         .next
-    ).toContain("it looks like a private key.")
-    expect(archWords("other")).toBe("another processor")
+    ).toContain(
+      "it looks like a private key. To send it, run `zekno settings set web.include id_rsa`"
+    )
+    expect(archWords("amd64")).toBe("x86-64")
+    expect(archWords("arm64")).toBe("ARM64")
   })
 })
 

@@ -5,8 +5,8 @@
  * directives at the very top, the escape character, continuations with
  * comment and empty lines inside dropped, heredocs never read as
  * instructions, and the bounds. Core's `isSyntaxLine` is applied to every
- * line apart from the lexer (core.md CO6). Stops are checked by their id,
- * never by words.
+ * line apart from the lexer (core.md CO6). Stops are checked by their id;
+ * their words are test/dockerfile/stop-words.test.ts's.
  */
 import { describe, expect, test } from "bun:test"
 
@@ -19,6 +19,7 @@ import {
   type Lexed,
   type OwnDockerfileLine,
 } from "../../src/dockerfile/lex"
+import { dockerfileStopText } from "../../src/dockerfile/words"
 
 const lex = (text: string): Lexed =>
   lexDockerfile(new TextEncoder().encode(text), "Dockerfile")
@@ -39,8 +40,14 @@ function stopOf(work: () => unknown): OwnDockerfileLine {
     expect(error).toBeInstanceOf(DockerfileStop)
     expect(error).toBeInstanceOf(CliError)
     const line = (error as DockerfileStop).line
-    // Until its row is written (T156), the text said is the id.
-    expect((error as DockerfileStop).message).toBe(line.id)
+    // The text said is its row's words, C34, C35 or C38 (T156; pinned in test/dockerfile/stop-words.test.ts), never its id.
+    expect((error as DockerfileStop).message).toBe(
+      dockerfileStopText(line, {
+        bytes: DOCKERFILE_BYTES,
+        lines: DOCKERFILE_LINES,
+      })
+    )
+    expect((error as DockerfileStop).message).not.toBe(line.id)
     return line
   }
   throw new Error("no stop was thrown")

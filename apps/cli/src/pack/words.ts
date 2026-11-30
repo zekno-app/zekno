@@ -7,16 +7,18 @@
  * proposed `.dockerignore`'s block, its first line and its notes (A5, A6,
  * A5a), the questions of a folder and of the files the settings name (B24,
  * B26, its `.git` form among them), and the stops of the folder and its
- * files (C1 to C7, C19). Each sentence is its row's, word for word, filled
- * in with real values; test/pack/words.test.ts pins each one against
- * lines.md. C1a, a draft of 2026-11-28 the maintainer has not seen yet, is
- * said by its id.
+ * files (C1 to C7, C19); C1a, the pieces of a whole deploy, and the stops
+ * of the ignore file in use, C32 and C33 (approved on 2026-11-30; tasks
+ * T152, T156). Each sentence is its row's, word for word, filled in with
+ * real values; test/pack/words.test.ts and ignore-stops.test.ts pin each one
+ * against lines.md.
  *
  * Paths reach a sentence cleaned, as pass 1 shows them. Sizes are written as
  * zekno prints them (`shared/sizes.ts`), decimal MB.
  */
 import { LIMITS } from "@workspace/core"
 
+import { sanitize } from "../server/sanitize"
 import type {
   FolderBytes,
   LeftOutRule,
@@ -31,6 +33,13 @@ import {
   type WordsRow,
 } from "../shared/build-words"
 import { megabytes } from "../shared/sizes"
+import type { OwnIgnoreLine } from "./ignore"
+
+/** The stop of the ignore file of one id. */
+type IgnoreLineOf<Id extends OwnIgnoreLine["id"]> = Extract<
+  OwnIgnoreLine,
+  { id: Id }
+>
 
 /** A2: the server named before one is chosen, in place of `prod-1`. */
 export const YOUR_SERVER = "your server"
@@ -187,13 +196,16 @@ export function B29Folder(lines: {
 // C. Stops before signing.
 
 /** The first sentence of a stop fits one line of 100 columns beside its mark: 98 characters (lines.md, "Habits kept"). */
-const FIRST_SENTENCE = 98
+export const FIRST_SENTENCE = 98
+
+/** C1 and C2 with no folder to name, every byte or entry in files at the top of the folder sent (approved on 2026-11-30). */
+const LIST_WHAT = `List what the build does not need in .dockerignore, then deploy again. ${NOTHING_SIGNED}`
 
 /** C1: over the bytes a deploy can carry. */
 export function C1({ bytes, largest }: LineOf<"C1">): string {
   const first = `This deploy would send ${megabytes(bytes)}, over the ${megabytes(LIMITS.packBytes)} a deploy can carry.`
   const list = `List them in .dockerignore, then deploy again. ${NOTHING_SIGNED}`
-  if (largest.length === 0) return refusal(first, NOTHING_SIGNED)
+  if (largest.length === 0) return refusal(first, LIST_WHAT)
   return refusal(first, `Largest: ${foldersShown(largest)}. ${list}`)
 }
 
@@ -201,7 +213,7 @@ export function C1({ bytes, largest }: LineOf<"C1">): string {
 export function C2({ entries, largest }: LineOf<"C2">): string {
   const first = `This folder holds ${count(entries)} files and folders, over the ${count(LIMITS.packEntries)} a deploy can carry.`
   const list = `List them in .dockerignore, then deploy again. ${NOTHING_SIGNED}`
-  if (largest.length === 0) return refusal(first, NOTHING_SIGNED)
+  if (largest.length === 0) return refusal(first, LIST_WHAT)
   const most = largest
     .map(({ folder, entries: inside }) => `${folder} ${count(inside)}`)
     .join(", ")
@@ -287,6 +299,87 @@ export const C19 = ({ file, path }: LineOf<"C19">): string =>
     `${file} names ${path} to send, and no one said yes to that on this machine.`,
     `Run \`zekno deploy\` once at a terminal to answer. ${NOTHING_SIGNED}`
   )
+
+/**
+ * C1a (decided 2026-11-28, approved 2026-11-30): the folders of one deploy
+ * need more pieces than a deploy carries, each folder within C1's bound. A
+ * piece is core's 8 MiB, said as zekno prints sizes.
+ */
+export const C1a = ({ pieces, bound, folders }: LineOf<"C1a">): string =>
+  refusal(
+    `This deploy would send its code in ${count(pieces)} pieces, over the ${count(bound)} a deploy can carry.`,
+    `It sends ${count(folders)} folders, each in pieces of up to ${megabytes(LIMITS.chunkBytes)}. Build more services from one folder, or list what the builds do not need in .dockerignore. ${NOTHING_SIGNED}`
+  )
+
+/** The ignore file's bounds as `pack/ignore.ts` holds it to them: its bytes, and the bytes of a line with its end. */
+export type IgnoreBounds = { fileBytes: number; lineBytes: number }
+
+/**
+ * C32 (`ignore_pattern`): a pattern of the ignore file in use that zekno
+ * cannot match exactly as Docker does, by why. The file is named as the
+ * folder sent holds it, cleaned; `at` is its line.
+ */
+export function C32({ why, file, at }: IgnoreLineOf<"ignore_pattern">): string {
+  const shown = sanitize(file)
+  const unread = `zekno cannot read line ${at} of ${shown} exactly as Docker does.`
+  switch (why) {
+    case "class":
+      return refusal(
+        unread,
+        `Write that bracket with plain characters and ranges only, such as [a-z0-9], then deploy again. ${NOTHING_SIGNED}`
+      )
+    case "escape":
+      return refusal(
+        unread,
+        `zekno takes \\ only before a character that is not a letter or a digit. Write that line another way, then deploy again. ${NOTHING_SIGNED}`
+      )
+    case "syntax":
+      return refusal(
+        `Line ${at} of ${shown} holds a pattern Docker cannot read.`,
+        `Fix that line, then deploy again. ${NOTHING_SIGNED}`
+      )
+    case "text":
+      return refusal(
+        `Line ${at} of ${shown} is not plain UTF-8 text.`,
+        `Save the file as UTF-8, then deploy again. ${NOTHING_SIGNED}`
+      )
+  }
+}
+
+/**
+ * C33 (`ignore_file`): the ignore file in use past its bounds (`size`, said
+ * as zekno prints sizes; a `line` of `lineBytes` or more, the most Docker
+ * reads one less), or not a plain file inside the folder sent.
+ */
+export function C33(
+  line: IgnoreLineOf<"ignore_file">,
+  { fileBytes, lineBytes }: IgnoreBounds
+): string {
+  const shown = sanitize(line.file)
+  switch (line.why) {
+    case "size":
+      return refusal(
+        `${shown} is larger than the ${megabytes(fileBytes)} zekno reads.`,
+        `Make it shorter, then deploy again. ${NOTHING_SIGNED}`
+      )
+    case "line":
+      return refusal(
+        `Line ${line.at} of ${shown} is longer than the ${count(lineBytes - 1)} bytes Docker reads in a line.`,
+        `Shorten it, then deploy again. ${NOTHING_SIGNED}`
+      )
+    case "not_a_file":
+      return refusal(
+        `${shown} is not a plain file inside the folder sent.`,
+        `zekno reads it only as a file of its own, never through a link. Make it a plain file, then deploy again. ${NOTHING_SIGNED}`
+      )
+  }
+}
+
+/** What a stop of the ignore file says: C32 or C33. */
+export const ignoreStopText = (
+  line: OwnIgnoreLine,
+  bounds: IgnoreBounds
+): string => (line.id === "ignore_pattern" ? C32(line) : C33(line, bounds))
 
 // B. The questions before signing.
 

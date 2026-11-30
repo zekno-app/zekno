@@ -15,8 +15,8 @@
  * guessed: a class Go's regexp reads otherwise than its pattern says (a POSIX
  * class among them), an escape Go's regexp reads as a class, a pattern Docker
  * itself refuses, and a file past its bounds. Each is a stop with an id of its
- * own, exit status 1; their sentences wait for rows (T156), and until then
- * the text said is the id (FR-092).
+ * own, exit status 1, said by its row since the approval of 2026-11-30, C32
+ * or C33 (pack/words.ts; T156).
  */
 import {
   closeSync,
@@ -38,6 +38,7 @@ import {
   type PatternRules,
   trimSpace,
 } from "./ignore-match"
+import { ignoreStopText } from "./words"
 
 export {
   cleanPath,
@@ -57,14 +58,15 @@ export const IGNORE_FILE_BYTES = 1024 * 1024
 export const IGNORE_LINE_BYTES = 64 * 1024
 
 /**
- * A stop of the ignore file, with no row in design/lines.md yet (T156):
+ * A stop of the ignore file, by the id contracts/cli.md CL2 gives it, said
+ * by its row of design/lines.md (T156):
  *
- * - `ignore_file`: the file is past its bounds (`size`, or a `line` too
+ * - `ignore_file`, C33: the file is past its bounds (`size`, or a `line` too
  *   long), or is not a regular file inside the root (`not_a_file`: a link, a
  *   pipe, a folder, or a file under a linked folder), which is never followed;
- * - `ignore_pattern`: a pattern zekno cannot reproduce exactly (`class`,
- *   `escape`, `text`: not UTF-8, or a byte order mark inside), or one Docker
- *   refuses (`syntax`).
+ * - `ignore_pattern`, C32: a pattern zekno cannot reproduce exactly
+ *   (`class`, `escape`, `text`: not UTF-8, or a byte order mark inside), or
+ *   one Docker refuses (`syntax`).
  *
  * `file` is the ignore file's path in the folder sent; `at` its line, null
  * for the whole file.
@@ -72,10 +74,11 @@ export const IGNORE_LINE_BYTES = 64 * 1024
 export type OwnIgnoreLine =
   | {
       id: "ignore_file"
-      why: "size" | "line" | "not_a_file"
+      why: "size" | "not_a_file"
       file: string
-      at: number | null
+      at: null
     }
+  | { id: "ignore_file"; why: "line"; file: string; at: number }
   | {
       id: "ignore_pattern"
       why: "class" | "escape" | "syntax" | "text"
@@ -83,10 +86,15 @@ export type OwnIgnoreLine =
       at: number
     }
 
-/** A stop before signing, exit status 1 (CL11). Its message is its id until T156. */
+/** A stop before signing, exit status 1 (CL11), its row's words as its message (C32, C33). */
 export class IgnoreStop extends CliError {
   constructor(readonly line: OwnIgnoreLine) {
-    super(line.id)
+    super(
+      ignoreStopText(line, {
+        fileBytes: IGNORE_FILE_BYTES,
+        lineBytes: IGNORE_LINE_BYTES,
+      })
+    )
   }
 }
 

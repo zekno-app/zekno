@@ -24,14 +24,14 @@ import {
   type Signer,
 } from "@workspace/core"
 
-import { CliError, explainDeploy, RunnerRefused } from "../cli/errors"
+import { CliError, RunnerRefused } from "../cli/errors"
 import { problemOf } from "../domains/outcome"
 import type { Held, History } from "../profile/profile"
 import type { Session } from "../server/session"
 import type { DeployInfo } from "../shared/deploy"
 import { C6 } from "../shared/deploy-words"
 import type { DeployCallbacks, DeployPlan, DeployResult } from "./deploy"
-import { deployAnswer } from "./deploy-answer"
+import { deployAnswer, versionOneRefusal } from "./deploy-answer"
 import type { SessionBuilds } from "./deploy-build-session"
 import type { Domained } from "./deploy-domains"
 import { type Link, linkOf } from "./deploy-drops"
@@ -375,7 +375,7 @@ export async function deployVersionOne(
     wait: (answer) =>
       answer.catch((error: unknown) => {
         if (error instanceof RunnerRefused)
-          throw new RunnerRefused(error.reason, explainDeploy(error.reason, 1))
+          throw versionOneRefusal(error, server.name, plan.rollback === true)
         throw error
       }),
   })

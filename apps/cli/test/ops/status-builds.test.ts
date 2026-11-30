@@ -201,7 +201,8 @@ describe("a built app (G28 to G30, G32)", () => {
       ...plain,
     ])
 
-    // At a terminal: each line set in by two under the app's line, G29 dim; G30 for `step_failed` by its id.
+    // At a terminal: each line set in by two under the app's line, G29 dim; G30 for `step_failed` in its row's words,
+    // `  deploy 8  ✖ build failed: a step failed` (approved on 2026-11-30), the mark drawn apart from the text.
     const drawn: string[] = []
     const plainLine = m.deps.ui.line
     m.deps.ui.line = (plain, cells, setIn) => {
@@ -213,7 +214,7 @@ describe("a built app (G28 to G30, G32)", () => {
     expect(drawn.slice(1)).toEqual([
       `  ${lineText(lines.builds[0]!.services[0]!)}`,
       `  ${lineText(lines.builds[0]!.record)}`,
-      "  G30",
+      "  deploy 2  build failed: a step failed",
     ])
 
     // --json: the runner's answers, merged.

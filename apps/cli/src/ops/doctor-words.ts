@@ -212,6 +212,11 @@ export const dockerOld = (engine: string): string =>
 export const updateDocker = (server: string): string =>
   `Update Docker on ${server}`
 
+/** G34 on a server with no Docker at all (`no_docker`), and its next step (its form of 2026-11-28, approved on 2026-11-30). */
+export const NO_DOCKER = "no Docker found"
+export const installDockerEngine = (server: string): string =>
+  `Install Docker Engine ${floorShown(ENGINE_FLOOR)} or later on ${server}`
+
 /** G35: no build plugin, and its next step. */
 export const NO_BUILD_PLUGIN = "Docker has no build plugin"
 export const installBuildPlugin = (server: string): string =>
@@ -238,7 +243,7 @@ export function buildDisk(bytes: number): string {
 }
 
 /**
- * G38: free disk below the floor a build needs, `1 GB free, below the 2 GB
+ * G38: free disk below the floor a build needs, `1 GB free, below the 3 GB
  * a build needs`, the free disk and the floor as R14 says them, so the free
  * disk always reads below the floor; and its next step, which names the
  * next build where today's Disk line names the next deploy.

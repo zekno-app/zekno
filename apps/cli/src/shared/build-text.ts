@@ -46,6 +46,7 @@ import {
   B8,
   C1,
   C19,
+  C1a,
   C2,
   C3,
   C4,
@@ -142,7 +143,7 @@ import {
   sendsRow,
   type WordsRow,
 } from "./build-words"
-import { G28, G29, G30, G43, G44, G45, G46 } from "./build-status-words"
+import { G28, G29, G30, G43, G44, G45, G46, G47 } from "./build-status-words"
 import { megabytes } from "./sizes"
 
 /** A row as plain output would print it: the label, two spaces, the value and its reason. */
@@ -269,9 +270,11 @@ export function sentenceOf(line: BuildLine): string | undefined {
       return D19(line)
     case "D20":
       return D20(line)
-    // C. Stops before signing (T142; C7's form for a path too long and C21a to C21c, T152). C1a waits for the maintainer's look at its draft.
+    // C. Stops before signing (T142; C7's form for a path too long and C21a to C21c, T152; C1a, approved on 2026-11-30).
     case "C1":
       return C1(line)
+    case "C1a":
+      return C1a(line)
     case "C2":
       return C2(line)
     case "C3":
@@ -334,7 +337,7 @@ export function sentenceOf(line: BuildLine): string | undefined {
       return `${text}  ${detail}`
     }
     // G. The Build section's change lines and refusals (T146; G20's form for an image under zekno.invalid, T153), and the
-    // notes of `zekno settings compose` (G22, T153; its form with no zekno.json waits for the maintainer's look).
+    // notes of `zekno settings compose` (G22, T153; its forms with no zekno.json approved on 2026-11-30).
     case "G12":
     case "G13":
       return sourceChange(line)
@@ -400,8 +403,9 @@ export function sentenceOf(line: BuildLine): string | undefined {
       return E15a(line)
     case "E17":
       return E17(line)
-    // Status and rollback (T147, T153; build-status-words.ts): G28 at this moment, G29, G30 (said by its id for a reason
-    // its row has no words for), and G43 and G44 in both their forms. The doctor's rows are said by ops/doctor-words.ts.
+    // Status and rollback (T147, T153; build-status-words.ts): G28 at this moment, G29, G30 (said by its id for a dropped
+    // connection, which its row has no words for), G43 and G44 in both their forms, and G47 (approved on 2026-11-30).
+    // The doctor's rows are said by ops/doctor-words.ts.
     case "G28":
       return G28(line)
     case "G29":
@@ -412,6 +416,8 @@ export function sentenceOf(line: BuildLine): string | undefined {
       return G43(line)
     case "G44":
       return G44(line)
+    case "G47":
+      return G47(line)
     // Step 1b (T203, T204): B19, H2 as B10's rows, H3 as B14 is, the question H4 alone (its block is `secretBlock`'s),
     // the stops, the refusals at `set`, the runner's `docker_unchecked`, and F3, which protocol 6 never says.
     case "B19":

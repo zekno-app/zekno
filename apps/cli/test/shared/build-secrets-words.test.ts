@@ -157,7 +157,7 @@ describe("the summary's rows, warnings and notes (H2, H3, H7, B19)", () => {
     pins("H7", H7({ id: "H7", service: "web", ...SECRET }))
     const b19 = { service: "web", name: "SESSION_KEY", app: "shop" }
     const b18 = B18({ id: "B18", ...b19 })
-    const said = B19({ id: "B19", ...b19 })
+    const said = B19({ id: "B19", ...b19, secrets: [] })
     pins("B18", `! ${b18}`)
     expect(said.startsWith(`${b18} `)).toBe(true)
     pins("B19", said.slice(b18.length + 1))
@@ -243,28 +243,29 @@ describe("stops, refusals at set, and the runner's word", () => {
     expect(R12b).toMatch(/ Nothing of this deploy ran\. /)
   })
 
-  test("F4b for the build plugin, which the row says has the same form and does not draw: said by its id", () => {
+  test("F4b for the build plugin: named as F4a names it, its first sentence would pass 100 columns, so it has its own (approved on 2026-11-30)", () => {
     const plugin: LineOf<"F4b"> = {
       ...F4B_LINE,
       part: "buildx",
       version: "0.40.0",
     }
-    // Named as F4a names the plugin, the first sentence would pass the 100 columns lines.md's habit keeps.
     const naming = "runs Docker's build plugin"
     expect(spanWith("F4a", naming)).toContain(`prod-1 ${naming} 0.30.1`)
     const drawn = `prod-1 ${naming} 0.40.0, newer than this runner was checked with for build secrets.`
     expect(drawn.length + 2).toBeGreaterThan(100)
-    expect(F4b(plugin)).toBeUndefined()
-    expect(lineText(plugin)).toBe("F4b")
+    expect(F4b(plugin)).toStartWith(
+      "prod-1's build plugin 0.40.0 is newer than this runner was checked with for build secrets. "
+    )
+    expect(lineText(plugin)).toBe(F4b(plugin))
   })
 
-  test("several build secrets are listed as a sentence lists names, in F4b, H3 and H20", () => {
+  test("several build secrets are listed as a sentence lists names in F4b and H3; H20 says build secrets, which fits one line", () => {
     const secrets = ["NPM_TOKEN", "SENTRY_AUTH"]
     expect(F4b({ ...F4B_LINE, secrets })).toContain(
       "or take NPM_TOKEN and SENTRY_AUTH off web's build secrets."
     )
     expect(H20({ ...H20_LINE, secrets })).toStartWith(
-      "The build of web reads NPM_TOKEN and SENTRY_AUTH, and its Dockerfile"
+      "The build of web reads build secrets, and its Dockerfile"
     )
     expect(
       H3({ id: "H3", service: "web", image: "node:22-slim", secrets }).text
@@ -282,8 +283,10 @@ describe("G22's note for a build with secrets (T204)", () => {
     }
     pins("G22", G22(line)!)
     expect(lineText(line)).toBe(G22(line)!)
-    expect(G22({ ...line, server: "" })).toBeUndefined()
-    expect(lineText({ ...line, server: "" })).toBe("G22")
+    // No zekno.json names the server: `the server` (approved on 2026-11-30; test/settings/build-compose-forms.test.ts).
+    expect(G22({ ...line, server: "" })).toBe(
+      "web's image name is made at deploy, from the versions of its build secrets on the server."
+    )
   })
 })
 

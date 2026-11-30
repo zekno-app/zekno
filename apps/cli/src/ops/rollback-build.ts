@@ -16,7 +16,8 @@
  * machine whose history lacks it, never reaches this file and is as today.
  * A deploy that ended `build_failed` is one a rollback may name, as one that
  * did not start (CL7, "The answer"); the image its build never made is
- * `gone`, so G43 says it.
+ * `gone`, so G43 says it, in its form for a build that failed (lines.md,
+ * "Written on 2026-11-28", approved on 2026-11-30).
  *
  * Step 1b (FR-064a): a build that read a secret took that secret's listed
  * fingerprint into its key. Once step 10's listing is made, a secret listed
@@ -36,6 +37,7 @@ import { type Session, UNEXPECTED } from "../server/session"
 import { BuildStop } from "../shared/build-lines"
 import type { HistoryBuild } from "../shared/history"
 import { deployNumbered, listedFingerprints } from "../shared/history-builds"
+import { verifiedDeploys } from "../shared/views"
 import type { PreparedBuild } from "./deploy-build"
 import { listedOf, type SessionBuilds } from "./deploy-build-session"
 
@@ -79,7 +81,13 @@ export async function keptForRollback(
     if (state === "kept") continue
     const found = "before_signing" as const
     if (state === "gone")
-      throw new BuildStop({ id: "G43", server: server.name, deploy: of, found })
+      throw new BuildStop({
+        id: "G43",
+        server: server.name,
+        deploy: of,
+        found,
+        ...(buildFailed(input) ? { failed: true } : {}),
+      })
     if (state === "changed")
       throw new BuildStop({ id: "G44", server: server.name, deploy: of, found })
     throw new CliError(UNEXPECTED)
@@ -92,6 +100,12 @@ export async function keptForRollback(
     },
   }
 }
+
+/** Whether the deploy rolled back to ended `build_failed`, as this machine's history, verified, records it (G43). */
+const buildFailed = ({ team, server, app, of }: RollbackInput): boolean =>
+  verifiedDeploys(team, server, app).some(
+    (entry) => entry.deploy.sequence === of && entry.outcome === "build_failed"
+  )
 
 /**
  * G45 or G46 for the first secret, in the order signed, whose fingerprint

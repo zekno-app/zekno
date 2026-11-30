@@ -229,7 +229,7 @@ function usedStages(reading: DockerfileReading, chosen: number): number[] {
       if (command.onbuild) return
       const froms =
         command.kind === "copy"
-          ? [command.from]
+          ? command.from
           : command.kind === "run"
             ? command.mounts.map((mount) => mount.from)
             : []
@@ -280,7 +280,7 @@ export function copiedByName(
   for (const index of usedStages(reading, chosen)) {
     reading.stages[index]!.commands.forEach((command, at) => {
       if (command.onbuild) return
-      if (command.kind === "copy" && command.from !== null) return
+      if (command.kind === "copy" && command.from.length > 0) return
       if (command.kind !== "copy" && command.kind !== "add") return
       for (const source of command.sources) {
         if (REMOTE.test(source)) continue

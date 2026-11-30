@@ -5,7 +5,8 @@
  * the documented grammar and the tables of Docker's `ignorefile` and
  * `patternmatcher` tests; the walk at the end is held against what real
  * BuildKit copied for check L17's four fixtures (results/phase-0-mac.md).
- * No sentence is checked: a stop is checked by its id.
+ * No sentence is checked here: a stop is checked by its id, its words are
+ * test/pack/ignore-stops.test.ts's.
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
 import {
@@ -37,6 +38,7 @@ import {
   readAll,
   readIgnoreFile,
 } from "../../src/pack/ignore"
+import { ignoreStopText } from "../../src/pack/words"
 
 const bytes = (text: string) => new TextEncoder().encode(text)
 
@@ -56,8 +58,14 @@ function stopOf(work: () => unknown): OwnIgnoreLine {
     expect(error).toBeInstanceOf(IgnoreStop)
     expect(error).toBeInstanceOf(CliError)
     const line = (error as IgnoreStop).line
-    // Until its row is written (T156), the text said is the id.
-    expect((error as IgnoreStop).message).toBe(line.id)
+    // The text said is its row's words, C32 or C33 (T156; pinned in test/pack/ignore-stops.test.ts), never its id.
+    expect((error as IgnoreStop).message).toBe(
+      ignoreStopText(line, {
+        fileBytes: IGNORE_FILE_BYTES,
+        lineBytes: IGNORE_LINE_BYTES,
+      })
+    )
+    expect((error as IgnoreStop).message).not.toBe(line.id)
     return line
   }
   throw new Error("no stop was thrown")

@@ -290,10 +290,11 @@ describe("C. stops before signing (T142)", () => {
     )
   })
 
-  test("C1a waits for the maintainer's look at its draft of 2026-11-28: said by its id, exit status 1", () => {
-    expect(lineText({ id: "C1a", pieces: 76, bound: 64, folders: 3 })).toBe(
-      "C1a"
-    )
+  test("C1a, approved on 2026-11-30 (T152): its words, exit status 1", () => {
+    const said = lineText({ id: "C1a", pieces: 76, bound: 64, folders: 3 })
+    pinsRefusal("C1a", said)
+    fitsOneLine(said)
+    expect(said.endsWith("Nothing was signed.")).toBe(true)
     expect(exitStatusOf("C1a")).toBe(1)
   })
 })

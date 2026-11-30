@@ -14,6 +14,7 @@
  */
 import { sanitize } from "../server/sanitize"
 import { BuildValueRefused } from "../shared/build-lines"
+import { readBackText } from "./build-fault-words"
 import {
   buildChange,
   buildShown,
@@ -391,7 +392,7 @@ export function applyChange(
       checked.kind === "form"
         ? CS17(checked.place, checked.rule)
         : checked.kind === "build"
-          ? checked.fault.id
+          ? readBackText(checked.fault, file)
           : CS17(
               "",
               checked.kind === "read"

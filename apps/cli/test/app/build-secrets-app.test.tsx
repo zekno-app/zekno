@@ -138,6 +138,41 @@ describe("J12: H4 in the panel of Remember this folder?", () => {
     expect(runsAt("It starts from").some((run) => run.dim)).toBe(false)
     expect(runsAt("A build that reads").some((run) => run.dim)).toBe(false)
   })
+
+  test("S2-1: H4a (a) for each image a step copies from or mounts by tag, with H4a's lines for the bases, before H5", () => {
+    const panel = draw(
+      play(onHome({ columns: 100, rows: 30 }), [
+        {
+          type: "ask-build-yes",
+          server: "prod-1",
+          app: "shop",
+          line: {
+            ...H4_LINE,
+            taken: [
+              { image: "ghcr.io/acme/tools:1.0", use: "copy" },
+              { image: "ghcr.io/acme/helper:1", use: "mount" },
+            ],
+          },
+        },
+      ])
+    )
+      .split("\n")
+      .filter((line) => /[│╭╰]/.test(line))
+      .map((line) => line.trim())
+    expect(panel.slice(4, 12)).toEqual([
+      "│ It starts from node:22-slim by tag: whoever controls that tag can read   │",
+      "│ NPM_TOKEN during the build.                                              │",
+      "│ It copies files from ghcr.io/acme/tools:1.0 by tag: whoever controls     │",
+      "│ that tag can read NPM_TOKEN during the build.                            │",
+      "│ It mounts ghcr.io/acme/helper:1 by tag in a step: whoever controls that  │",
+      "│ tag can read NPM_TOKEN during the build.                                 │",
+      "│                                                                          │",
+      "│ zekno asks once on this machine for each secret, service, app and        │",
+    ])
+    expect(panel.at(-2)).toBe(
+      "│ y deploy  n do not deploy                                                │"
+    )
+  })
 })
 
 describe("J16, J18: the Build section's secrets row", () => {

@@ -15,9 +15,10 @@ import {
 } from "@workspace/core"
 
 import { CliError, explainDeploy, RunnerRefused } from "../../src/cli/errors"
-import { deployAnswer } from "../../src/ops/deploy-answer"
+import { deployAnswer, versionOneRefusal } from "../../src/ops/deploy-answer"
 import type { History } from "../../src/profile/profile"
 import { ENDED, UNEXPECTED, type Session } from "../../src/server/session"
+import { BuildStop, lineText } from "../../src/shared/build-lines"
 import { C1, C2 } from "../../src/shared/deploy-words"
 import { historyOf, payloadOf } from "../support/deploys"
 import { COMPOSE_V2, ready } from "../support/helpers"
@@ -298,6 +299,56 @@ describe("every refusal of a version-2 deploy", () => {
     const { session } = standIn([report])
     expect(await d.answer(session)).toEqual(report)
     expect(d.history()).toEqual(before)
+  })
+})
+
+describe("G47: `pack_missing` to a deploy or a rollback that signed no build it names (specs/016-build-from-source, approved on 2026-11-30)", () => {
+  test.each([
+    [false, "deploy"],
+    [true, "rollback"],
+  ] as const)(
+    "rollback %s: G47's form for a %s, a stop with exit status 1, the entry gone",
+    async (rollback, to) => {
+      const d = await deployed({ rollback })
+      const { session, asked } = standIn([refused("pack_missing")])
+      const line = { id: "G47", server: "dev", to } as const
+      expect(await thrown(() => d.answer(session))).toEqual({
+        kind: "BuildStop",
+        message: lineText(line),
+      })
+      expect(lineText(line)).not.toBe("G47")
+      expect(asked).toEqual(["deploy"])
+      expect(d.history()).toEqual([d.entry(d.fortyOne, "started")])
+    }
+  )
+})
+
+describe("a refusal of a version-1 deploy (review of 2026-11-30)", () => {
+  test("`pack_missing`, which a deploy that signed no build should never be told: G47's form for it, never the id", () => {
+    for (const [rollback, to] of [
+      [false, "deploy"],
+      [true, "rollback"],
+    ] as const) {
+      const error = versionOneRefusal(
+        new RunnerRefused("pack_missing"),
+        "prod-1",
+        rollback
+      )
+      expect(error).toBeInstanceOf(BuildStop)
+      expect(error.message).toBe(lineText({ id: "G47", server: "prod-1", to }))
+    }
+  })
+
+  test("any other reason: its version-1 sentence, as before", () => {
+    for (const reason of ["replayed", "unsupported_version", "not_admin"]) {
+      const error = versionOneRefusal(
+        new RunnerRefused(reason),
+        "prod-1",
+        false
+      )
+      expect(error).toBeInstanceOf(RunnerRefused)
+      expect(error.message).toBe(explainDeploy(reason, 1))
+    }
   })
 })
 

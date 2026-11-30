@@ -8,9 +8,10 @@
  * change concerns a build.
  *
  * A value refused is exit status 2: G20 in its form, H11 and H14 for build
- * secrets (step 1b, T200), or an id of its own for a rule with no row yet
- * (build-faults.ts), whose text stays its id until its row (T156). Whether a
- * build secret is a secret of the app is the deploy's to check (H12, H13).
+ * secrets (step 1b, T200), or an id of its own (build-faults.ts), said by
+ * its row since the approval of 2026-11-30 (C39 to C42, H22, H23 in
+ * build-fault-words.ts; T156). Whether a build secret is a secret of the app
+ * is the deploy's to check (H12, H13).
  * A change's label is its row's (G1 to G8, and `source` for
  * G12 and G13); a value reads as G10 reads it, a setting not set by its
  * row's words for that (settings/build-words.ts; tasks T146).
@@ -19,7 +20,8 @@ import { isCredentialName } from "@workspace/core"
 
 import { sanitize } from "../server/sanitize"
 import { lineText, type LineOf } from "../shared/build-lines"
-import type { BuildSettingName, OwnBuildLine } from "./build-faults"
+import { ownRefusedText, readBackText } from "./build-fault-words"
+import type { BuildSettingName, OwnRefusedLine } from "./build-faults"
 import { rootReach } from "./build-reach"
 import {
   DEFAULT_DOCKERFILE,
@@ -57,7 +59,7 @@ export type BuildPath = { service: string; key: BuildSettingName }
 
 /** The line a refused change says, for the Build section. */
 export type RefusedLine =
-  LineOf<"G16" | "G17" | "G20" | "H11" | "H14"> | OwnBuildLine
+  LineOf<"G16" | "G17" | "G20" | "H11" | "H14"> | OwnRefusedLine
 
 /** A change refused or with nothing to write: its text, its exit status, and for the Build section the line said. */
 export type Refusal = {
@@ -78,14 +80,14 @@ export const buildSettingWords = (
   return { label, question }
 }
 
-/** The rows of design/lines.md among the refused lines; the others are ids of their own (build-faults.ts). */
+/** The rows of design/lines.md among the refused lines that build-lines.ts says; the others are ids of their own (build-faults.ts). */
 const ROWS = new Set<RefusedLine["id"]>(["G16", "G17", "G20", "H11", "H14"])
 
-/** What a refused line says: a row's words, or its id while they are a later task's (FR-092), or the id of a rule with no row yet (T156). */
+/** What a refused line says: a row's words, by `lineText`, or by build-fault-words.ts for an id of its own (C39 to C42, H22, H23; T156). */
 const refusedText = (line: RefusedLine): string =>
   ROWS.has(line.id)
     ? lineText(line as LineOf<"G16" | "G17" | "G20" | "H11" | "H14">)
-    : line.id
+    : ownRefusedText(line as OwnRefusedLine)
 
 /** A refusal saying `line`, exit status 2. */
 const refuse = (line: RefusedLine): Refusal => ({
@@ -258,7 +260,7 @@ function inReach(settingsFile: string | undefined, root: string): boolean {
 /**
  * The settings with service `index` replaced by `next`, read back as the
  * reader reads a file, or the rule across settings it breaks (CS17; a build's
- * fault by its id), exit status 2.
+ * fault by its place and rule, `readBackText`), exit status 2.
  */
 function readBack(
   settings: Settings,
@@ -278,7 +280,7 @@ function readBack(
     case "form":
       return { refused: CS17(checked.place, checked.rule), status: 2 }
     case "build":
-      return { refused: checked.fault.id, status: 2 }
+      return { refused: readBackText(checked.fault, file), status: 2 }
     case "read":
       return { refused: CS17("", checked.sentence), status: 2 }
     case "later":

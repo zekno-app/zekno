@@ -51,7 +51,8 @@ export type StageCommand = {
   | { readonly kind: "env"; readonly pairs: readonly EnvPair[] }
   | {
       readonly kind: "copy"
-      readonly from: string | null
+      /** Each `--from` given, in order, an empty one left out; none when not given. */
+      readonly from: readonly string[]
       readonly sources: readonly string[]
     }
   | {
@@ -158,6 +159,19 @@ function flagValue(flags: readonly string[], name: string): string | null {
   return null
 }
 
+/**
+ * Every value of a flag `--name=value` given, in order, empty ones left out.
+ * Which one BuildKit takes of a flag given twice, or whether it refuses it,
+ * is not checked (review of 2026-11-30): reading each is never narrower.
+ */
+function flagValues(flags: readonly string[], name: string): string[] {
+  return flags.flatMap((flag) =>
+    flag.startsWith(`--${name}=`) && flag.length > name.length + 3
+      ? [flag.slice(name.length + 3)]
+      : []
+  )
+}
+
 /** The words of `COPY`'s or `ADD`'s arguments: the JSON array, whatever follows it left unread as BuildKit leaves it, or the words between spaces. */
 function listOf(command: Command): string[] {
   if (!command.json) return spaced(command.args)
@@ -211,7 +225,12 @@ function csvFields(text: string): string[] | undefined {
   }
 }
 
-/** A mount's type and `from`, keys in any case, as BuildKit's `parseMount` reads them. */
+/**
+ * A mount's type and `from`, keys in any case, as BuildKit's `parseMount`
+ * reads them. A key is read without spaces around it: whether BuildKit
+ * takes ` from` or refuses it is not checked (review of 2026-11-30), and
+ * reading it is never narrower.
+ */
 function mountOf(value: string): Mount {
   const fields = csvFields(value)
   if (fields === undefined) return { type: null, from: null }
@@ -220,7 +239,7 @@ function mountOf(value: string): Mount {
   for (const field of fields) {
     const equals = field.indexOf("=")
     if (equals < 0) continue
-    const key = field.slice(0, equals).toLowerCase()
+    const key = field.slice(0, equals).trim().toLowerCase()
     if (key === "type") type = field.slice(equals + 1)
     if (key === "from") from = field.slice(equals + 1)
   }
@@ -276,7 +295,7 @@ function stageCommand(
       return {
         ...at,
         kind: "copy",
-        from: flagValue(command.flags, "from") || null,
+        from: flagValues(command.flags, "from"),
         sources: sourcesOf(command),
       }
     case "add":

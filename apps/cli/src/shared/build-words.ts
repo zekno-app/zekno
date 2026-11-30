@@ -54,11 +54,19 @@ export type WordsRow = { label: string; value: string; reason?: string }
 /** The label of B9's row, and of the panel's (B28, D12). */
 export const BUILDS_LABEL = "builds"
 
-/** B9 and D12: one build's words, `web and worker, one build with Dockerfile`, or `web with Dockerfile` for a build of one service. */
+/**
+ * B9 and D12: one build's words, `web and worker, one build with
+ * Dockerfile`, or `web with Dockerfile` for a build of one service; fresh,
+ * `web, a fresh build with Dockerfile` for one service (D12's form approved
+ * on 2026-11-30).
+ */
 function buildWords(group: BuildGroup, fresh: boolean): string {
-  if (group.services.length > 1 || fresh)
-    return `${andList(group.services)}, one ${fresh ? "fresh " : ""}build with ${group.dockerfile}`
-  return `${group.services[0]!} with ${group.dockerfile}`
+  const { services, dockerfile } = group
+  const kind = fresh ? "fresh build" : "build"
+  if (services.length > 1)
+    return `${andList(services)}, one ${kind} with ${dockerfile}`
+  if (fresh) return `${services[0]!}, a ${kind} with ${dockerfile}`
+  return `${services[0]!} with ${dockerfile}`
 }
 
 /** B9's row, and the panel's `builds` row (B28; D12 for `--fresh`): every build, one after another. */
@@ -129,9 +137,18 @@ export const B17 = ({ service, name }: LineOf<"B17">): string =>
 export const B18 = ({ service, name, app }: LineOf<"B18">): string =>
   `The build of ${service} is not given ${name}: it is a secret of ${app}, and a secret never reaches a build through ARG.`
 
-/** B19, a warning after its mark (step 1b): B18's sentence, then how a build reads a secret. */
-export const B19 = ({ service, name, app }: LineOf<"B19">): string =>
-  `${B18({ id: "B18", service, name, app })} To give it to the build, run \`zekno settings set ${service}.build-secrets ${name}\`, and read it in the Dockerfile with RUN --mount=type=secret,id=${name}.`
+/**
+ * B19, a warning after its mark (step 1b): B18's sentence, then how a build
+ * reads a secret, its advice setting the whole list, the build secrets
+ * already there first. For a name already one of the build's secrets, its
+ * own form (both approved on 2026-11-30).
+ */
+export function B19({ service, name, app, secrets }: LineOf<"B19">): string {
+  if (secrets.includes(name))
+    return `The build of ${service} is not given ${name} through ARG: it is one of its build secrets, and a secret never reaches a build through ARG. Read it in the Dockerfile with RUN --mount=type=secret,id=${name}, and remove ARG ${name}.`
+  const list = [...secrets, name].join(",")
+  return `${B18({ id: "B18", service, name, app })} To give it to the build, run \`zekno settings set ${service}.build-secrets ${list}\`, and read it in the Dockerfile with RUN --mount=type=secret,id=${name}.`
+}
 
 /** B20, a note: what reaches only the running app. */
 export const B20 = ({ service, names }: LineOf<"B20">): string =>
@@ -371,12 +388,10 @@ export const F3 = ({ server, version }: LineOf<"F3">): string =>
 
 /**
  * F4b (step 1b, plan item 12 (i); written after the approval of
- * 2026-11-27): a build that reads a secret, and the server's engine is newer
+ * 2026-11-27): a build that reads a secret, and the server's engine, or its
+ * build plugin in its own first sentence (approved on 2026-11-30), is newer
  * than its runner was checked with, as `builder` told zekno. Several build
- * secrets are listed as a sentence lists names. The row says the build
- * plugin "has the same form" and draws none: named as F4a names it, its
- * first sentence would pass the 100 columns a refusal's first sentence fits
- * in, so that form is said by its id until a row gives it words.
+ * secrets are listed as a sentence lists names.
  */
 export function F4b({
   server,
@@ -384,10 +399,11 @@ export function F4b({
   version,
   service,
   secrets,
-}: LineOf<"F4b">): string | undefined {
-  if (part === "buildx") return undefined
+}: LineOf<"F4b">): string {
   return refusal(
-    `${server} runs Docker ${version}, newer than this runner was checked with for build secrets.`,
+    part === "buildx"
+      ? `${server}'s build plugin ${version} is newer than this runner was checked with for build secrets.`
+      : `${server} runs Docker ${version}, newer than this runner was checked with for build secrets.`,
     `A build that reads a secret waits for a runner checked with that version: run \`zekno server update ${server}\` once one is out, or take ${andList(secrets)} off ${service}'s build secrets. ${NOTHING_SIGNED}`
   )
 }
@@ -398,9 +414,20 @@ export function F4b({
 export const H4 = ({ service, secret }: LineOf<"H4">): string =>
   `Give ${secret} to the build of ${service}? A build that reads a secret and reaches the internet can send it anywhere, and no signature prevents it.`
 
-/** H4a, in H4's block: one line for each base image of that build named without a digest. */
-export const H4a = ({ secret, image }: LineOf<"H4a">): string =>
-  `It starts from ${image} by tag: whoever controls that tag can read ${secret} during the build.`
+/**
+ * H4a, in H4's block: one line for each base image of that build named
+ * without a digest; with `use`, H4a (a) (S2-1, decided on 2026-11-30), for
+ * an image a step copies from or mounts.
+ */
+export function H4a({ secret, image, use }: LineOf<"H4a">): string {
+  const how =
+    use === "copy"
+      ? `copies files from ${image} by tag`
+      : use === "mount"
+        ? `mounts ${image} by tag in a step`
+        : `starts from ${image} by tag`
+  return `It ${how}: whoever controls that tag can read ${secret} during the build.`
+}
 
 /** H5, under H4, dim. */
 export const H5 =
@@ -408,7 +435,8 @@ export const H5 =
 
 /**
  * H4's block as a terminal and the app ask it (board `BuildSecrets`; J12):
- * the question, then under it H4a for each image in the text colour, then
+ * the question, then under it H4a for each base image, then H4a (a) for
+ * each image a step copies from or mounts (S2-1), in the text colour, then
  * H5 dim.
  */
 export const secretBlock = (
@@ -418,6 +446,9 @@ export const secretBlock = (
   under: [
     ...line.images.map((image) => ({
       text: H4a({ id: "H4a", secret: line.secret, image }),
+    })),
+    ...(line.taken ?? []).map(({ image, use }) => ({
+      text: H4a({ id: "H4a", secret: line.secret, image, use }),
     })),
     { text: H5, dim: true },
   ],

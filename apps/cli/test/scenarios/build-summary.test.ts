@@ -268,7 +268,8 @@ describe("zekno deploy with no terminal, and with --json (US2 sc8)", () => {
     expect(m.err.slice(0, 6)).toEqual([
       "Sends 2 files, 1 MB to dev. Largest: src 1 MB.",
       "Left out by zekno: zekno.app.json; .env, which look like they hold secrets.",
-      "web is built once, with Dockerfile.",
+      // B29 for a build of one service, approved on 2026-11-30: no `once`, which B9 means for services that share a build.
+      "web is built with Dockerfile.",
       "The Dockerfile of web starts from alpine:3.20, a tag that can point to another image at any time.",
       "To pin it, write alpine:3.20@sha256:<digest> in its FROM line.",
       ".env was left out: it looks like it holds secrets. To give its values to the app, run `zekno secret import .env`.",

@@ -215,13 +215,14 @@ describe("each row's state (rowsOf)", () => {
         "Install Docker's build plugin (docker-buildx-plugin) on prod-1"
       )
     )
+    // No Docker at all: G34's form of 2026-11-28, approved on 2026-11-30.
     expect(only({ can: "no_docker" })[0]).toEqual(
       said(
         "builds",
         "problem",
-        { id: "G34", server: "prod-1", engine: "" },
-        "Docker older than the 29.5 building needs",
-        "Update Docker on prod-1"
+        { id: "G34", server: "prod-1", engine: "", none: true },
+        "no Docker found",
+        "Install Docker Engine 29.5 or later on prod-1"
       )
     )
   })
@@ -281,13 +282,13 @@ describe("each row's state (rowsOf)", () => {
   })
 
   test("Disk: G38 when the free disk the runner reports is below the floor; nothing at the floor or when unknown", () => {
-    const floor = 2_147_483_648
+    const floor = 3_221_225_472
     expect(rows({ disk: { free: 1e9, floor } }).disk).toMatchObject(
       said(
         "disk",
         "warning",
         { id: "G38", server: "prod-1", free: 1e9, floor },
-        "1 GB free, below the 2 GB a build needs",
+        "1 GB free, below the 3 GB a build needs",
         "Free some space on prod-1 before the next build"
       )
     )
@@ -306,7 +307,7 @@ describe("the rows in the report (CL9, G42)", () => {
           builderAnswer({
             can: "no_build_plugin",
             stale: 1,
-            disk: { free: 1e9, floor: 2_147_483_648 },
+            disk: { free: 1e9, floor: 3_221_225_472 },
             usage: { images: 1e9, cache: 0 },
           }),
       },
@@ -326,7 +327,7 @@ describe("the rows in the report (CL9, G42)", () => {
       id: "G38",
       server: "dev",
       free: 1e9,
-      floor: 2_147_483_648,
+      floor: 3_221_225_472,
     })
 
     const from = m.out.length

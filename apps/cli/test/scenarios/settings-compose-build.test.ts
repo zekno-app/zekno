@@ -253,15 +253,41 @@ describe("zekno settings compose for a built service (T124)", () => {
     const before = { out: m.out.length, err: m.err.length }
     expect(await m.zekno("settings", "compose")).toBe(0)
     expect(`${m.out.slice(before.out).join("\n")}\n`).toBe(printed.text)
-    // G22's note from the code in its words (T153); its form with no zekno.json waits for the maintainer's look, by its id.
+    // G22's note from the code, then its form with no zekno.json (approved on 2026-11-30), each in its words.
     expect(m.err.slice(before.err)).toEqual(
       printed.lines.map((line) => lineText(line))
     )
-    expect(m.err.slice(before.err).filter((said) => said === "G22")).toEqual([
-      "G22",
-      "G22",
+    expect(m.err.slice(before.err).slice(0, 2)).toEqual([
+      "web's image name comes from the code in this folder. A fresh build, made from any machine, changes it.",
+      "web's image name takes the app's name at deploy, since no zekno.json here names the app.",
     ])
+    expect(m.err.slice(before.err)).not.toContain("G22")
     expect(reads()).toBe(0)
+  }, 60_000)
+
+  test("(step 1b) a build with secrets in a folder with no zekno.json: both placeholders, and its note for no server, then the one for the app's name (approved on 2026-11-30)", async () => {
+    const m = await ready()
+    rmSync(join(m.project, "compose.yaml"))
+    writeFileSync(join(m.project, "Dockerfile"), DOCKERFILE)
+    const web = {
+      ...built,
+      build: { builder: "dockerfile", secrets: ["NPM_TOKEN"] },
+    }
+    writeFileSync(
+      join(m.project, "zekno.app.json"),
+      `${JSON.stringify({ zekno: 1, services: { web } }, null, 2)}\n`
+    )
+    const printed = await composeForFolder(m.deps)
+    // The Compose text quotes every value, as it quotes every image name.
+    expect(printed.text).toContain(
+      `image: "zekno.invalid/${UNNAMED_APP}:${MADE_AT_DEPLOY}"`
+    )
+    const before = m.err.length
+    expect(await m.zekno("settings", "compose")).toBe(0)
+    expect(m.err.slice(before)).toEqual([
+      "web's image name is made at deploy, from the versions of its build secrets on the server.",
+      "web's image name takes the app's name at deploy, since no zekno.json here names the app.",
+    ])
   }, 60_000)
 
   test("the keychain is read once, and only when the profile names the server of zekno.json (D7)", async () => {

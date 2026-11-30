@@ -3,7 +3,7 @@
  * (specs/016-build-from-source, design/lines.md parts C, F and E; boards
  * `BuildRunner` and `BuildNewLines`; tasks T143, T154): each sentence written
  * with lines.md's example values (`prod-1`, runner 0.1.1, Docker 28.5, the
- * build plugin 0.30.1, 1.4 GB free of the 2 GB a build needs) and pinned word
+ * build plugin 0.30.1, 1.4 GB free of the 3 GB a build needs) and pinned word
  * for word against its row, read from lines.md itself
  * (test/support/build-rows.ts); at a stand-in terminal 100 columns wide and
  * with no terminal; and the lines kept (F6, F7, F11, F12, F13, F14) as they
@@ -49,7 +49,7 @@ const R14_LINE: LineOf<"R14"> = {
   id: "R14",
   server: "prod-1",
   free: 1_400_000_000,
-  floor: 2 * 1024 * 1024 * 1024,
+  floor: 3 * 1024 * 1024 * 1024,
 }
 
 describe("the runner's refusals, R11 to R14 and R12a (T143, T154)", () => {
@@ -89,28 +89,31 @@ describe("the runner's refusals, R11 to R14 and R12a (T143, T154)", () => {
   })
 
   test("R14's sizes in decimal GB: the floor whole, as zekno doctor writes it, the free space to one place, never up to the floor", () => {
-    expect(gigabytes(2 * 1024 * 1024 * 1024)).toBe("2 GB")
+    expect(gigabytes(3 * 1024 * 1024 * 1024)).toBe("3 GB")
     expect(freeGigabytes(1_400_000_000)).toBe("1.4 GB")
-    expect(freeGigabytes(1_999_999_999)).toBe("1.9 GB")
+    expect(freeGigabytes(2_999_999_999)).toBe("2.9 GB")
     expect(freeGigabytes(1_000_000_000)).toBe("1 GB")
     expect(freeGigabytes(0)).toBe("0 GB")
     // To an upload too: `pack` answers low_disk in the same words (item 23).
-    expect(R14({ ...R14_LINE, free: 1_999_999_999 })).toStartWith(
-      "prod-1 has 1.9 GB of free disk, below the 2 GB a build needs."
+    expect(R14({ ...R14_LINE, free: 2_999_999_999 })).toStartWith(
+      "prod-1 has 2.9 GB of free disk, below the 3 GB a build needs."
     )
   })
 
-  test("R14 never says free disk at or above the floor it calls too low: from 2.0 GB up to a 2 GiB floor, both to one place, the floor rounded up", () => {
-    expect(R14({ ...R14_LINE, free: 2_000_000_000 })).toStartWith(
-      "prod-1 has 2.0 GB of free disk, below the 2.2 GB a build needs."
+  test("R14 never says free disk at or above the floor it calls too low: from 3.0 GB up to a 3 GiB floor (3.22 GB), both to one place, the floor rounded up", () => {
+    expect(R14({ ...R14_LINE, free: 3_000_000_000 })).toStartWith(
+      "prod-1 has 3.0 GB of free disk, below the 3.3 GB a build needs."
     )
-    expect(R14({ ...R14_LINE, free: 2_100_000_000 })).toStartWith(
-      "prod-1 has 2.1 GB of free disk, below the 2.2 GB a build needs."
+    expect(R14({ ...R14_LINE, free: 3_100_000_000 })).toStartWith(
+      "prod-1 has 3.1 GB of free disk, below the 3.3 GB a build needs."
+    )
+    expect(R14({ ...R14_LINE, free: R14_LINE.floor - 1 })).toStartWith(
+      "prod-1 has 3.2 GB of free disk, below the 3.3 GB a build needs."
     )
     // To an upload, the free disk less the piece fell below: up to 8 MiB past the floor.
     expect(
       R14({ ...R14_LINE, free: R14_LINE.floor + 8 * 1024 * 1024 - 1 })
-    ).toStartWith("prod-1 has 2.1 GB of free disk, below the 2.2 GB")
+    ).toStartWith("prod-1 has 3.2 GB of free disk, below the 3.3 GB")
   })
 })
 
@@ -267,7 +270,7 @@ describe("at a terminal, and with no terminal (board `BuildRunner`)", () => {
     expect(t.lines()).toEqual([
       "✖ What this deploy sent to build does not match what it signed.",
       "  Nothing of it ran. Run zekno deploy again.",
-      "✖ prod-1 has 1.4 GB of free disk, below the 2 GB a build needs.",
+      "✖ prod-1 has 1.4 GB of free disk, below the 3 GB a build needs.",
       "  Nothing of this deploy ran. Free some space on prod-1, then run zekno deploy again.",
       "✖ prod-1 runs Docker's build plugin 0.30.1, and building needs 0.34.1 or newer.",
       "  Update Docker's build plugin on prod-1, then run zekno deploy again. Nothing was signed.",

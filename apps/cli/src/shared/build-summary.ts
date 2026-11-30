@@ -117,25 +117,47 @@ function folderPlain(folder: FolderFacts): string[] {
 }
 
 /**
+ * B29's sentence of what one build reads: its plain variables, then (step
+ * 1b) its build secrets, `The build of web reads API_URL and the build
+ * secret NPM_TOKEN.` (approved on 2026-11-30).
+ */
+function readsPlain(read: {
+  readonly service: string
+  readonly names: readonly string[]
+  readonly secrets?: readonly string[]
+}): string {
+  const secrets = read.secrets ?? []
+  const named =
+    secrets.length === 0
+      ? []
+      : [
+          `the build secret${secrets.length === 1 ? "" : "s"} ${andList(secrets)}`,
+        ]
+  return `The build of ${read.service} reads ${andList([...read.names, ...named])}.`
+}
+
+/**
  * B29 for the rows said once: B9 for each build, `web and worker are built
- * once, with Dockerfile.`, and B10. For H2 (step 1b), B10's sentence for the
- * plain variables only: B29 has no form that names a build secret (board
- * `BuildSecrets`), so a build secret is not said here.
+ * once, with Dockerfile.`, or `web is built with Dockerfile.` for a build of
+ * one service; and B10, or H2 with each build's secrets after its plain
+ * variables (both forms approved on 2026-11-30).
  */
 function deployPlain(lines: readonly BuildLine[]): string[] {
   return lines.flatMap((line) => {
     if (line.id === "B9")
-      return line.builds.map(
-        ({ services, dockerfile }) =>
-          `${andList(services)} ${services.length === 1 ? "is" : "are"} built once, with ${dockerfile}.`
+      return line.builds.map(({ services, dockerfile }) =>
+        services.length === 1
+          ? `${services[0]!} is built with ${dockerfile}.`
+          : `${andList(services)} are built once, with ${dockerfile}.`
       )
-    if (line.id === "B10" || line.id === "H2")
-      return line.reads
-        .filter(({ names }) => names.length > 0)
-        .map(
-          ({ service, names }) =>
-            `The build of ${service} reads ${andList(names)}.`
+    if (line.id === "B10" || line.id === "H2") {
+      const reads: readonly Parameters<typeof readsPlain>[0][] = line.reads
+      return reads
+        .filter(
+          ({ names, secrets }) => names.length + (secrets?.length ?? 0) > 0
         )
+        .map(readsPlain)
+    }
     return []
   })
 }

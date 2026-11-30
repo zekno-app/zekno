@@ -41,8 +41,8 @@ import { keepsTheHabits } from "../support/line-rules"
 const drawn = (mark: "✔" | "!" | "✖", label: string, detail: string) =>
   `${mark} ${label.padEnd(15)}${detail}`
 
-/** The floor a build needs, 2 GiB, which lines.md writes `2 GB`. */
-const FLOOR = 2_147_483_648
+/** The floor a build needs, 3 GiB, which lines.md writes `3 GB`. */
+const FLOOR = 3_221_225_472
 
 describe("the Builds row (G33 to G36)", () => {
   test("G33: it can build, with Docker's version and the server's processor", () => {
@@ -88,11 +88,11 @@ describe("Build disk, Disk, Memory and Build records (G37 to G39a)", () => {
     pins("G38", drawn("!", "Disk", diskBelowFloor(1e9, FLOOR)))
     pins("G38", freeSpaceToBuild("prod-1"))
     expect(diskBelowFloor(1_460_000_000, FLOOR)).toBe(
-      "1.4 GB free, below the 2 GB a build needs"
+      "1.4 GB free, below the 3 GB a build needs"
     )
-    // 2.0 GB up to a floor of 2.15 GB: both to one place, as R14 says them.
-    expect(diskBelowFloor(2_050_000_000, FLOOR)).toBe(
-      "2.0 GB free, below the 2.2 GB a build needs"
+    // 3.0 GB up to a floor of 3.22 GB: both to one place, as R14 says them.
+    expect(diskBelowFloor(3_050_000_000, FLOOR)).toBe(
+      "3.0 GB free, below the 3.3 GB a build needs"
     )
   })
 
@@ -179,7 +179,7 @@ describe("the rows from builder's answer (rowsOf), in plain output (G42)", () =>
     const built = rowsOf("prod-1", answer)
     expect(plainOf([built.rows[2]!, built.disk!])).toEqual([
       "prod-1\tmemory\twarning\t1 GB, less than 2 GB\tGive prod-1 more memory or swap space before it builds",
-      "prod-1\tdisk\twarning\t1 GB free, below the 2 GB a build needs\tFree some space on prod-1 before the next build",
+      "prod-1\tdisk\twarning\t1 GB free, below the 3 GB a build needs\tFree some space on prod-1 before the next build",
     ])
   })
 })

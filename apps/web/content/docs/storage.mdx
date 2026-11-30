@@ -22,7 +22,7 @@ On your machine:
 | A runner on your machine | `~/.zekno/runner/<name>`, unless `--home` named another folder. |
 | Which app a folder deploys | `zekno.json` in the project folder. |
 | An app's settings | `zekno.app.json` in the project folder, beside the code. It names secrets but never holds a value, so it is safe to commit. |
-| Answers you gave once | `~/.zekno/agreed.json`: the folders you agreed to build from, the files that look like secrets you agreed to send, and the build secrets you agreed to give a build. Never written by `--yes`. |
+| Answers you gave once | `~/.zekno/agreed.json`: the folders you agreed to build from, the files that look like secrets you agreed to send, and the build secrets you agreed to give a build, never written by `--yes`. It also keeps a fingerprint of what the notes before a deploy last said, for each folder, server and app, so zekno says them again only when they change. |
 | The output of a build | `~/.zekno/builds/<server id>/<app>.log`: what the builder printed during each app's last build, when you deployed at a terminal or in the app, at most 32 MiB. `zekno logs --build` prints it. |
 | A deploy that builds, while it runs | `~/.zekno/tmp/`: a folder for each run, holding the code sealed for the server, deleted when the run ends. A folder older than 24 hours is deleted when a later run starts. |
 
@@ -63,5 +63,6 @@ hours; `building/`, the code of the build under way; `kept/`, a record of each
 image it keeps, as the server's word; and `buildx/`, a note of each build until
 Docker's record of it is removed. Each build has a work folder of its own
 outside the runner's folder, in `zekno-unpacked/`, deleted when the build ends.
-Docker's own storage holds the images, the build cache and, until the runner
-removes it, Docker's record of each build.
+Docker's own storage holds the images, the build cache, Docker's record of
+each build until the runner removes it, and a file of what each build's steps
+printed, which stays after that record is removed.

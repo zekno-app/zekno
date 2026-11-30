@@ -121,6 +121,30 @@ describe("H4 at a terminal 100 columns wide (board `BuildSecrets`)", () => {
     await pinned
     await none.ui.close()
   })
+
+  test("S2-1: after H4a's lines for the bases, H4a (a) for each image a step copies from or mounts by tag, then H5", async () => {
+    const t = terminal(100, 30)
+    const asked = ask(t, {
+      ...H4_LINE,
+      taken: [
+        { image: "ghcr.io/acme/tools:1.0", use: "copy" },
+        { image: "ghcr.io/acme/helper:1", use: "mount" },
+      ],
+    })
+    await shows(t, BLOCK[1])
+    expect(t.lines()).toEqual([
+      ...ASKED,
+      BLOCK[0],
+      "  It copies files from ghcr.io/acme/tools:1.0 by tag: whoever controls that tag can read NPM_TOKEN",
+      "  during the build.",
+      "  It mounts ghcr.io/acme/helper:1 by tag in a step: whoever controls that tag can read NPM_TOKEN",
+      "  during the build.",
+      BLOCK[1],
+    ])
+    t.keys("y")
+    expect(await asked).toBe(true)
+    await t.ui.close()
+  })
 })
 
 describe("in colour, as the board draws it", () => {

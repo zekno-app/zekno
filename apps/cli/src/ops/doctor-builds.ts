@@ -47,10 +47,12 @@ import {
   freeSpaceToBuild,
   good,
   installBuildPlugin,
+  installDockerEngine,
   memoryLow,
   memoryShown,
   moreMemory,
   NO_BUILD_PLUGIN,
+  NO_DOCKER,
   notChecked,
   problem,
   runnerDoesNotBuild,
@@ -86,7 +88,9 @@ function wordsOf(line: BuildLine): { detail: string; next: string } {
     case "G33":
       return { detail: canBuild(line.engine, line.arch), next: "" }
     case "G34":
-      return { detail: dockerOld(line.engine), next: updateDocker(line.server) }
+      return line.none === true
+        ? { detail: NO_DOCKER, next: installDockerEngine(line.server) }
+        : { detail: dockerOld(line.engine), next: updateDocker(line.server) }
     case "G34a":
       return {
         detail: buildPluginOld(line.buildx),
@@ -137,9 +141,9 @@ function row(
 }
 
 /**
- * The Builds row from `builder`'s `can`. No row says a server with no
- * Docker at all: it is said as G34 with no engine, as F4 says an engine the
- * runner could not read; the Docker line above says the rest.
+ * The Builds row from `builder`'s `can`. A server with no Docker at all is
+ * G34 in its own form, `no Docker found` (approved on 2026-11-30); the
+ * Docker line above says the rest.
  */
 function buildsRow(server: string, builder: RunnerBuilder): CheckLine {
   const { docker } = builder
@@ -165,7 +169,12 @@ function buildsRow(server: string, builder: RunnerBuilder): CheckLine {
     case "no_build_plugin":
       return row("builds", "problem", { id: "G35", server })
     case "no_docker":
-      return row("builds", "problem", { id: "G34", server, engine: "" })
+      return row("builds", "problem", {
+        id: "G34",
+        server,
+        engine: "",
+        none: true,
+      })
   }
 }
 

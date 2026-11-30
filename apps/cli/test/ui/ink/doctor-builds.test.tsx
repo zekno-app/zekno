@@ -30,8 +30,8 @@ const EXAMPLE: Partial<RunnerBuilder> = {
   usage: { images: 5e9, cache: 1e9 },
 }
 
-/** The floor a build needs, 2 GiB. */
-const FLOOR = 2_147_483_648
+/** The floor a build needs, 3 GiB. */
+const FLOOR = 3_221_225_472
 
 /** The board's lines of `prod-1` before the build rows. */
 const BEFORE = [
@@ -94,7 +94,7 @@ describe("zekno doctor, a server that holds a built app (board BuildStatus)", ()
       "✔ Build disk     6 GB in built images and build cache",
       "! Memory         1 GB, less than 2 GB",
       "                 Give prod-1 more memory or swap space before it builds",
-      "! Disk           1 GB free, below the 2 GB a build needs",
+      "! Disk           1 GB free, below the 3 GB a build needs",
       "                 Free some space on prod-1 before the next build",
       "  No problems, 2 warnings.",
     ])

@@ -26,6 +26,7 @@ import { checkAdds, serverAddresses } from "../dockerfile/add"
 import { checkImages } from "../dockerfile/images"
 import { readDockerfile } from "../dockerfile/instructions"
 import { DOCKERFILE_BYTES, DockerfileStop } from "../dockerfile/lex"
+import { syntaxFormAt } from "../dockerfile/syntax-form"
 import { readIgnoreFile } from "../pack/ignore"
 import { ownFiles } from "../pack/own-files"
 import { readOnce } from "../pack/spool"
@@ -42,7 +43,7 @@ import { buildStop } from "../settings/build-faults"
 import { rootReach, rootRefusal } from "../settings/build-reach"
 import { DEFAULT_DOCKERFILE } from "../settings/build-shape"
 import type { ServiceSettings, Settings, SettingsRead } from "../settings/types"
-import { BuildStop } from "../shared/build-lines"
+import { BuildStop, type TakenImage } from "../shared/build-lines"
 import { buildReads, buildSecretsOf, checkDeployArgs } from "./build-reads"
 
 /** What one built service's step 3 found. */
@@ -53,7 +54,10 @@ export type ServiceRead = {
   readonly dockerfile: string
   readonly target: string | null
   readonly reads: ReturnType<typeof buildReads>
+  /** The base images of the stages built named without a digest (B14, H3, H4a). */
   readonly unpinned: readonly string[]
+  /** The images the stages built copy from or mount without a digest, and how (S2-1: their (a) forms). */
+  readonly taken: readonly TakenImage[]
   readonly network: "default" | "none"
   readonly timeout: number
 }
@@ -220,17 +224,20 @@ function readService(
       })
   }
 
-  const parsed = readDockerfile(dockerfileBytes(walk, dockerfile), dockerfile)
+  const bytes = dockerfileBytes(walk, dockerfile)
+  const parsed = readDockerfile(bytes, dockerfile)
   // Item 11 (a): every line core's `syntaxLinesOf` finds, wherever it stands, is refused before signing, as the runner
-  // refuses it (RB4): H20 in a build that reads a secret, whatever L2 settled (FR-037c), else B15.
+  // refuses it (RB4): H20 in a build that reads a secret, whatever L2 settled (FR-037c), else B15; each in its form.
   const syntax = parsed.syntaxLines[0]
   const server = reading.server.name
-  if (syntax !== undefined)
+  if (syntax !== undefined) {
+    const form = syntaxFormAt(bytes, syntax)
     throw new BuildStop(
       secrets.length > 0
-        ? { id: "H20", service, secrets, line: syntax, server }
-        : { id: "B15", service, line: syntax, server }
+        ? { id: "H20", service, secrets, line: syntax, server, form }
+        : { id: "B15", service, line: syntax, server, form }
     )
+  }
   const reads = buildReads({
     app,
     service,
@@ -255,6 +262,7 @@ function readService(
     target,
     reads,
     unpinned: images.unpinned.map((line) => line.image),
+    taken: images.taken,
     network: build.network === "none" ? "none" : "default",
     timeout: build.timeout ?? LIMITS.buildDefaultSeconds,
   }

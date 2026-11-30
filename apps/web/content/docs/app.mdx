@@ -25,7 +25,7 @@ is left as it was, also after an error.
 | --- | --- | --- |
 | Home | Start, when a team exists | Servers; the selected server's apps with deploy number, state and when; the selected app's details and actions; whether this folder is linked |
 | App | `enter` on an app | Deploy history; secrets by name and version; the selected deploy's details; a note when a secret is newer than the running deploy; for an app with a domain, a Domains box under the secrets |
-| Deploy | `d`, or `r` | Summary panel, with a `domains` row for a deploy with a domain; stage row, with a fifth stage for a health check; one live line; Docker's output on `o` and on failure |
+| Deploy | `d`, or `r` | Summary panel, with a `domains` row for a deploy with a domain; stage row, with a stage for a build and one for a health check; one live line; Docker's output on `o` and on failure |
 | Logs | `l` | Time, service, text; following or paused |
 | First run | Start, when no team exists | The logo, the three steps (your key, a server, a first deploy), the name question |
 | Add a server | `a` on Home, or step 2 of first run | The destination and name, each step as it completes, the team code and the server code with what each is for. Once done it stays, every step ticked and the server code shown, until `enter` goes to Home |
@@ -45,6 +45,10 @@ of Home. Only `q` and `ctrl-c` work there.
   name="app-detail"
   caption="The App screen for shop, opened with enter on it: its two deploys, the latest selected with its details, and its secrets by name and version, never a value."
 />
+
+On the App screen, a deploy whose build failed reads `build failed` in the
+list, and the selected deploy's `services` row says which services were built
+from source:
 
 ```text
   no.   result                             when
@@ -171,6 +175,9 @@ question is open, letter keys type into it.
   `This folder has zekno.app.json and compose.yaml. Run zekno link -f <file> here to say which.`
   Neither is ever picked over the other without you saying so.
 
+  In a folder with a Dockerfile and no settings file, `d` deploys nothing: the
+  first deploy's questions are asked by `zekno deploy` at a terminal.
+
   ```text
   ✖ This folder has a Dockerfile and no settings file.
     Run zekno deploy here once to set it up.
@@ -198,8 +205,9 @@ question is open, letter keys type into it.
 - `esc` during a deploy returns to the screen before; the result arrives there
   as a line. `q` waits for the deploy to finish, then closes.
 - The deploy screen shows a summary panel, a row of stages (checked, signed,
-  sent, starting, then started or failed) and one live line. Docker's full
-  output is shown on `o`, and on a failed start.
+  sent, building for a deploy that builds, starting, then started or failed)
+  and one live line. Docker's full output, the builder's among it, is shown on
+  `o`, and on a failed start or build.
 
   ```text
   ✔ Checked   ✔ Signed   ⠹ Sent   ○ Building   ○ Starting

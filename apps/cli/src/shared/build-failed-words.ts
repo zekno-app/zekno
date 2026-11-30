@@ -28,7 +28,7 @@ import { limitWords } from "./start-limit"
 export type FailedWords = {
   /** The first sentence, alone bold. */
   first: string
-  /** Which deploy the app still runs; none for E8, whose server may have stopped it. */
+  /** Which deploy the app still runs; none for E8 with a deploy running, whose server may have stopped it. */
   runs?: string
   /** The row's own line of what to do; none for E1 and E2, which E6 follows at a terminal. */
   next?: string
@@ -41,24 +41,41 @@ const stillRuns = (app: string, running: number | null): string =>
     : `${app} still runs deploy ${running}.`
 
 /**
- * A processor as E11 names it: `x86-64`, `ARM64`. lines.md has no word for
- * a processor the runner reports as `other`; it is said `another
- * processor`, a form with no row.
+ * A processor as E11 names it: `x86-64`, `ARM64`. One the runner reports
+ * as `other` has no word: E11 says it in its own forms (`E11First`).
  */
-export const archWords = (arch: Arch): string =>
-  arch === "amd64" ? "x86-64" : arch === "arm64" ? "ARM64" : "another processor"
+export const archWords = (arch: Exclude<Arch, "other">): string =>
+  arch === "amd64" ? "x86-64" : "ARM64"
+
+/**
+ * E11's first sentence: the image's processor and the server's, or, for one
+ * the runner reports as `other`, the image's, the server's or both, each in
+ * its form approved on 2026-11-30.
+ */
+function E11First(service: string, server: string, image: Arch, host: Arch) {
+  const built = `The image built for ${service}`
+  if (image === "other")
+    return host === "other"
+      ? `${built} is not for the processor of ${server}.`
+      : `${built} is not for ${archWords(host)}, the processor of ${server}.`
+  if (host === "other")
+    return `${built} is for ${archWords(image)}, which is not the processor of ${server}.`
+  return `${built} is for ${archWords(image)}, and ${server} is ${archWords(host)}.`
+}
 
 /** The line of what to do of a reason whose lead says the deploy can simply be run again once fixed. */
 const again = (fix: string): string =>
   `${fix}, then run \`zekno deploy\` again.`
 
 /**
- * E8's line of what to do. Its middle sentence names the deploy the app
- * still runs; with none running yet it is left out, a form with no row.
+ * E8's line of what to do. It names the app among the programs stopped, and
+ * the deploy it still runs; with none running yet, both are left out (its
+ * form approved on 2026-11-30).
  */
 function outOfMemory(server: string, app: string, running: number | null) {
+  const stops = `A build shares ${server}'s memory, processor and disk with the apps running there, and one that runs out of memory can make ${server} stop other programs`
   return [
-    `A build shares ${server}'s memory, processor and disk with the apps running there, and one that runs out of memory can make ${server} stop other programs, ${app} among them.`,
+    running === null ? `${stops}.` : `${stops}, ${app} among them.`,
     ...(running === null
       ? []
       : [
@@ -66,6 +83,15 @@ function outOfMemory(server: string, app: string, running: number | null) {
         ]),
     again(`Give ${server} more memory or swap space`),
   ].join(" ")
+}
+
+/** E7's line of what to do: a file of values goes to the running app; a private key is sent with B8's advice (approved on 2026-11-30). */
+function leftOutCopied(line: LineOf<"E7">): string {
+  const { service, path, kind } = line
+  const copies = `Its Dockerfile copies ${path}, which zekno left out: it looks like ${looksLike(kind)}.`
+  return kind === "private_key"
+    ? `${copies} To send it, run \`zekno settings set ${service}.include ${path}\`, then run \`zekno deploy\` again.`
+    : `${copies} Remove that COPY line, and run \`zekno secret import ${path}\` to give its values to the running app.`
 }
 
 /** The words of each failed build's lead, by its reason (CL7, "The answer"; lines.md part E). */
@@ -78,15 +104,16 @@ export function failedWords(line: FailedLead): FailedWords {
     case "E2":
       return { first: failed, runs: stillRuns(app, null) }
     case "E7":
-      // E7 has one form, for a file that looks like it holds secrets; a private key keeps its advice.
       return {
         first: failed,
         runs: stillRuns(app, line.running),
-        next: `Its Dockerfile copies ${line.path}, which zekno left out: it looks like ${looksLike(line.kind)}. Remove that COPY line, and run \`zekno secret import ${line.path}\` to give its values to the running app.`,
+        next: leftOutCopied(line),
       }
     case "E8":
+      // With a deploy running, the lead does not say it: the server may have stopped it. With none, it says so, as E2.
       return {
         first: `The build of ${service} ran out of memory on ${server} and was stopped.`,
+        ...(line.running === null ? { runs: stillRuns(app, null) } : {}),
         next: outOfMemory(server, app, line.running),
       }
     case "E9":
@@ -103,7 +130,7 @@ export function failedWords(line: FailedLead): FailedWords {
       }
     case "E11":
       return {
-        first: `The image built for ${service} is for ${archWords(line.image)}, and ${server} is ${archWords(line.host)}.`,
+        first: E11First(service, server, line.image, line.host),
         runs: stillRuns(app, line.running),
         next: again("Remove --platform from the FROM lines of the Dockerfile"),
       }

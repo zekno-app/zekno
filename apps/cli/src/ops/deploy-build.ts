@@ -53,7 +53,11 @@ import type {
   Settings,
   SettingsRead,
 } from "../settings/types"
-import { BuildStop, type SecretKind } from "../shared/build-lines"
+import {
+  BuildStop,
+  type SecretKind,
+  type TakenImage,
+} from "../shared/build-lines"
 import type { BuildArg } from "./build-reads"
 import { buildFacts } from "./deploy-build-facts"
 import { type Group, packKeyOf, readBuilds } from "./deploy-build-read"
@@ -101,12 +105,15 @@ export type PreparedBuild = {
 /**
  * A build secret given to the build of a service, which H4 asks of once for
  * each secret, service, app and server (step 1b; FR-037f): `images`, the base
- * images of that build named without a digest, which its block names (H4a).
+ * images of that build named without a digest, which its block names (H4a);
+ * `taken`, the images its stages copy from or mount without a digest, which
+ * its block names after them (H4a (a); S2-1, decided on 2026-11-30).
  */
 export type SecretAsk = {
   readonly service: string
   readonly secret: string
   readonly images: readonly string[]
+  readonly taken: readonly TakenImage[]
 }
 
 /** What a deploy that builds prepared before its session. */
@@ -369,7 +376,8 @@ function unagreedOf(walks: readonly Walk[]): BuildPlan["unagreed"] {
 /**
  * Each build secret of each built service, once by service and name, the
  * services in the file's order, with the base images of its build named
- * without a digest (H4, H4a).
+ * without a digest (H4, H4a), and the images its stages copy from or mount
+ * without a digest (H4a (a), S2-1).
  */
 function secretAsks(settings: Settings, groups: readonly Group[]): SecretAsk[] {
   const order = settings.services.map(([name]) => name)
@@ -380,6 +388,7 @@ function secretAsks(settings: Settings, groups: readonly Group[]): SecretAsk[] {
           service,
           secret,
           images: first.unpinned,
+          taken: first.taken,
         }))
       )
     )

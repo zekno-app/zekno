@@ -14,8 +14,9 @@
  *   build, two services with one recipe sharing it; B10, or H2 when a build
  *   reads a named secret (step 1b).
  * - The warnings, every time: B13, B14 (H3 for a build that reads a named
- *   secret), B16, B17, B19 (B18 was step 1's), and B30 once step 9 has
- *   answered (CL7).
+ *   secret), each build's bases then, in their (a) forms, the images it
+ *   copies from or mounts by tag (S2-1), B16, B17, B19 (B18 was step 1's),
+ *   and B30 once step 9 has answered (CL7).
  * - The notes: B11, B22, B23 and H7 every time they apply; B20; B21, whose
  *   words never change, while `agreed.json` keeps no hash for a folder sent
  *   to this app and server (CL5); D13 for `--fresh`.
@@ -44,6 +45,7 @@ import type {
   BuildLine,
   LeftOutRule,
   LineOf,
+  TakenImage,
 } from "../shared/build-lines"
 import type { HistoryBuild } from "../shared/history"
 import type { PackLimits } from "./limits"
@@ -90,6 +92,8 @@ export type FactsBuild = {
   }[]
   /** The base images named without a digest (B14; FR-042a). */
   readonly unpinned: readonly string[]
+  /** The images a stage built copies from or mounts without a digest, and how (S2-1: B14 (a), H3 (a)); none when left out. */
+  readonly taken?: readonly TakenImage[]
   /** The build secrets it reads, in the order signed (step 1b; H2, H3, H7); none when left out. */
   readonly secrets?: readonly string[]
 }
@@ -326,18 +330,17 @@ export function factsOf(input: FactsInput): Facts {
 
   const warnings: BuildLine[] = []
   if (input.uncommitted) warnings.push({ id: "B13" })
+  // Each build's bases, then the images it copies from or mounts by tag (S2-1, decided on 2026-11-30).
   for (const build of builds)
-    for (const image of build.unpinned)
+    for (const image of [...build.unpinned, ...(build.taken ?? [])]) {
+      const named = typeof image === "string" ? { image } : image
+      const service = leadOf(build)
       warnings.push(
         secretsOf(build).length > 0
-          ? {
-              id: "H3",
-              service: leadOf(build),
-              image,
-              secrets: [...secretsOf(build)],
-            }
-          : { id: "B14", service: leadOf(build), image }
+          ? { id: "H3", service, ...named, secrets: [...secretsOf(build)] }
+          : { id: "B14", service, ...named }
       )
+    }
   for (const build of builds)
     for (const { name, why } of build.notGiven)
       warnings.push(
@@ -345,7 +348,13 @@ export function factsOf(input: FactsInput): Facts {
           ? { id: "B16", service: leadOf(build), name }
           : why === "reserved"
             ? { id: "B17", service: leadOf(build), name }
-            : { id: "B19", service: leadOf(build), name, app: input.app }
+            : {
+                id: "B19",
+                service: leadOf(build),
+                name,
+                app: input.app,
+                secrets: [...secretsOf(build)],
+              }
       )
   for (const older of input.older ?? [])
     warnings.push({ id: "B30", server: input.server, ...older })

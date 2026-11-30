@@ -29,6 +29,8 @@
  */
 import { secretQuestion } from "../../asking/build-yes"
 import { firstBuildHere } from "../../asking/first-build"
+import { ImageNameStop } from "../../dockerfile/images"
+import { DockerfileStop } from "../../dockerfile/lex"
 import type {
   DeployCallbacks,
   DeployPlan,
@@ -40,6 +42,7 @@ import {
   type SourceRead,
 } from "../../ops/deploy-build"
 import type { BuildCallbacks } from "../../ops/deploy-send-build"
+import { IgnoreStop } from "../../pack/ignore"
 import { agree, type AgreedEntry } from "../../profile/agreed"
 import type { DeploySource } from "../../settings/types"
 import {
@@ -225,20 +228,33 @@ const SETTINGS_FAULTS = new Set<BuildLine["id"]>([
 ])
 
 /**
+ * Whether `error` is a stop before signing in the panel: a row's (`BuildStop`)
+ * but a fault of the settings file, or one by an id of its own of the ignore
+ * file, the lexer or the images, said by its row since the approval of
+ * 2026-11-30 (C32 to C38; T156). A fault of the settings file by an id of
+ * its own (`OwnBuildStop`) is not one: it stays a notice, as C22 to C29.
+ */
+const inPanel = (error: unknown): error is Error =>
+  error instanceof BuildStop
+    ? !SETTINGS_FAULTS.has(error.line.id)
+    : error instanceof IgnoreStop ||
+      error instanceof DockerfileStop ||
+      error instanceof ImageNameStop
+
+/**
  * A stop before signing a deploy that builds, found while the app prepared
  * it (CL7 steps 1 to 4): the events that draw the deploy panel with
  * `✖ Checked` and the stop's sentence under the stage row, as lines.md part
- * C and 015's stops have it (tasks T152, T154); `from`, the file the panel
- * names. Undefined for any other failure, a fault of the settings file among
- * them, which the app says as a notice as before.
+ * C and 015's stops have it (tasks T152, T154, T156); `from`, the file the
+ * panel names. Undefined for any other failure, a fault of the settings file
+ * among them, which the app says as a notice as before.
  */
 export function stoppedBeforeSigning(
   where: { server: string; app: string; from: string },
   error: unknown,
   at = Date.now()
 ): AppEvent[] | undefined {
-  if (!(error instanceof BuildStop) || SETTINGS_FAULTS.has(error.line.id))
-    return undefined
+  if (!inPanel(error)) return undefined
   return [
     { type: "deploy-started", ...where, at },
     {
