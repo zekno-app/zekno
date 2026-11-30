@@ -2,7 +2,8 @@
  * `secret-checks.ts` (specs/016-build-from-source, T018), branch by
  * branch: each Dockerfile of L12, L13, L14 and L16 holds a hash and never a
  * value; each step's shell line is run here by `sh` against a temporary
- * folder, and prints the word the check reads. Nothing here runs Docker.
+ * folder, and prints the word the check reads, or, L12's printing step, the
+ * value after its word. Nothing here runs Docker.
  */
 import { describe, expect, test } from "bun:test"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
@@ -23,6 +24,8 @@ import {
   gitAddDockerfile,
   MATCHED,
   OTHER,
+  PRINTED,
+  printingDockerfile,
   readingDockerfile,
   readWords,
   syntaxDockerfile,
@@ -96,6 +99,30 @@ describe("L12 and L14: the reading step", () => {
       "the hash"
     )
     expect(() => readingDockerfile(BASE, "NPM_TOKEN", SHA, "x")).toThrow(
+      "the run's token"
+    )
+  })
+})
+
+describe("L12: the printing step (S2-2 (a))", () => {
+  test("holds no value; run, it prints the value after PRINTED", () => {
+    const text = printingDockerfile(BASE, "NPM_TOKEN", TOKEN)
+    expect(text).not.toContain(VALUE)
+    const line = text.split("\n")[1]!
+    expect(line).toStartWith(
+      `RUN --mount=type=secret,id=NPM_TOKEN : ${TOKEN} && `
+    )
+    withFolder((folder) => {
+      writeFileSync(join(folder, "secrets", "NPM_TOKEN"), VALUE)
+      expect(runStep(line, folder)).toBe(`${PRINTED} ${VALUE}\n`)
+    })
+  })
+
+  test("refuses a name or a token that does not fit", () => {
+    expect(() => printingDockerfile(BASE, "NPM-TOKEN", TOKEN)).toThrow(
+      "the secret"
+    )
+    expect(() => printingDockerfile(BASE, "NPM_TOKEN", "x")).toThrow(
       "the run's token"
     )
   })

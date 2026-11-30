@@ -28,13 +28,17 @@
  *   script in the stand-in samples, each second, `df` of RB6's places:
  *   Docker's root, `/var/lib/containerd` when it exists, the runner's
  *   folder and the work folders' parent. Each place's peak over its start
- *   must stay below the floor (`LIMITS.diskFloorBytes`, 2 GiB, CO16), so a
- *   build that starts above the floor cannot use up the disk (FR-040).
- *   Phase 0 recorded 2.50 GiB on the containerd store and 1.50 GiB on
- *   overlay2 for the same build with the bare builder (results/phase-0-
- *   github.md), so on containerd this is expected to fail. T161 says what
- *   then: stop, and bring the measurement to the plan before any limit
- *   changes. No limit is changed here.
+ *   must stay below the floor (`LIMITS.diskFloorBytes`, 3 GiB, CO16) on both
+ *   stores, so a build that starts above the floor cannot use up the disk
+ *   (FR-040). What was measured: phase 0's bare builder grew Docker's storage
+ *   by at most 2.50 GiB on the containerd store and 1.50 GiB on overlay2 for
+ *   the same build (results/phase-0-mac.md, phase-0-github.md); through the
+ *   runner, 2.01 GiB on containerd (results/phase-0-mac.md, 2026-11-28), past
+ *   the 2 GiB floor of the time. What was decided: the maintainer raised the
+ *   floor to 3 GiB on 2026-11-30 (security review S1-4), and did not take a
+ *   floor that grows with the pack's size; FR-040 keeps one fixed number. If
+ *   a store's peak reaches the floor again, T161 says what then: stop, and
+ *   bring the measurement to the plan before any limit changes.
  *
  * Each prints its record line, `<id> <engine> <store>: ...`, then asserts.
  * Every command runs in the stand-in; each check removes what it and the
@@ -91,7 +95,7 @@ import { gate } from "../support/linux-server/gate"
 import type { Answer } from "../support/linux-server/host/host-docker"
 import { firstLine } from "../support/linux-server/host/host-lists"
 import { runsHere } from "../support/linux-server/jobs/jobs"
-import { legOf, record } from "../support/linux-server/jobs/record"
+import { record } from "../support/linux-server/jobs/record"
 import {
   builtTags,
   stateNow,
@@ -343,18 +347,15 @@ describe.skipIf(!open.ready)(
           const grown = grownOf(peak)
           if (grown === undefined) continue
           // If this fails, T161: stop, and bring the measurement to the plan before any limit changes.
-          // Known, and waiting for the maintainer's word on the floor: on
-          // the containerd store the disk grows by a little more than the
-          // 2 GiB floor (2.01 GiB through the runner on 2026-11-28; 2.50 GiB
-          // for the bare build in phase 0). The stand-in's places share one
-          // disk, so each shows it. Until the floor or the measure changes,
-          // that leg is held to what was measured, so a change either way
-          // shows.
-          const known = legOf(process.env).store === "containerd"
+          // Both stores are held below the 3 GiB floor of 2026-11-30 (security
+          // review S1-4): the containerd store grew by 2.01 GiB through the
+          // runner on 2026-11-28 and 2.50 GiB for the bare build in phase 0,
+          // overlay2 by 1.50 GiB. The stand-in's places share one disk, so
+          // each shows the same growth.
           expect({
             place: peak.place.label,
             belowTheFloor: grown < DISK_FLOOR_BYTES,
-          }).toEqual({ place: peak.place.label, belowTheFloor: !known })
+          }).toEqual({ place: peak.place.label, belowTheFloor: true })
         }
       },
       30 * MINUTE

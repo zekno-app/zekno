@@ -151,6 +151,19 @@ describe("startClient with named secrets", () => {
     expect(run!.env).not.toHaveProperty("NPM_TOKEN")
   }, 60_000)
 
+  test("a step that prints the values it reads: each line holds [hidden <NAME>] in their place, never a value (S2-2 (a))", async () => {
+    const values = { API_KEY: marker("api"), NPM_TOKEN: marker("npm") }
+    const w = await world(["API_KEY", "NPM_TOKEN"], values)
+    w.docker.script({ build: { printsSecrets: true } })
+    const client = start(w.input, { timeoutProgram: null })
+    expect((await client.ended).code).toBe(0)
+    const said = w.lines.map((line) => line.replace(/^#\d+ \d+\.\d+ /, ""))
+    expect(said).toContain("API_KEY: [hidden API_KEY]")
+    expect(said).toContain("NPM_TOKEN: [hidden NPM_TOKEN]")
+    for (const value of Object.values(values))
+      expect(w.lines.some((line) => line.includes(value))).toBe(false)
+  }, 60_000)
+
   test("a build that names no secret gets none, no --secret and no salt, though the deploy lists one", async () => {
     const value = marker("listed")
     const w = await world([], { GREETING: value })

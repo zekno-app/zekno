@@ -11,8 +11,11 @@
  * `buildEnv` and nothing else, its working folder the work folder. A build
  * that reads named secrets gets their values, as K16 opened them, in that
  * environment only, under the runner's names (step 1b, FR-037). Its
- * standard error goes to `progress.ts`; its standard output is drained and
- * dropped. Its standard input gets the checked pack again, each piece's
+ * standard error goes to `progress.ts`, with those values, in memory, so
+ * each is replaced by `[hidden <NAME>]` in every line handed on and in the
+ * failing step (`hide.ts`; security review S2-2 (a), decided on
+ * 2026-11-30); its standard output is drained and dropped. Its standard
+ * input gets the checked pack again, each piece's
  * fingerprint checked before it is opened, and each header given the
  * build's start time (`pack/stream.ts`, item 14 (A)); a piece that no
  * longer matches stops the client before any byte of it is written, and the
@@ -54,6 +57,7 @@ import {
   timeoutProgram,
 } from "./args"
 import type { DockerFacts } from "./facts"
+import { newHider } from "./hide"
 import { writeSourcePolicy } from "./policy"
 import { readProgress, type BuilderSeen, type LineSink } from "./progress"
 
@@ -73,7 +77,7 @@ export type ClientInput = {
   readonly facts: Pick<DockerFacts, "context" | "policy">
   /** The secrets K16 opened, by name: the build's named secrets go to its client from here, nowhere else (RB7). */
   readonly secrets: Readonly<Record<string, string>>
-  /** Each line of the plain form, for a `build_line` event (RB9). */
+  /** Each line of the plain form, each value of the build's secrets replaced, for a `build_line` event (RB9). */
   readonly onLine: LineSink
 }
 
@@ -345,12 +349,10 @@ export function startClient(
     work,
     listed: input.verified.deploy.secrets,
   })
-  const env = buildEnv({
-    dir,
-    run: building.run,
-    policy,
-    secrets: secretValues(build, input.secrets),
-  })
+  const values = secretValues(build, input.secrets)
+  const env = buildEnv({ dir, run: building.run, policy, secrets: values })
+  // In memory only: each value is replaced in what is read of the output (S2-2 (a)).
+  const hider = newHider(build.secrets.map((name, at) => [name, values[at]!]))
   const program =
     options.timeoutProgram === undefined
       ? timeoutProgram()
@@ -378,7 +380,8 @@ export function startClient(
       options.quietMs ?? QUIET_MS,
       options.afterExitMs ?? AFTER_EXIT_MS
     ),
-    input.onLine
+    input.onLine,
+    hider
   )
   const feeding = streamPack(
     {

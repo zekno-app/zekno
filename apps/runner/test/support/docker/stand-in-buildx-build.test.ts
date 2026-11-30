@@ -300,6 +300,18 @@ describe("buildx build", () => {
     expect(logs(stderr)).not.toContain("added 42 packages")
   })
 
+  test("a step that prints its secrets: each --secret's name and the value its variable holds", async () => {
+    const base = setUp({ printsSecrets: true })
+    const value = "a-value-made-for-the-stand-in"
+    const w = { ...base, env: { ...base.env, ZEKNO_BUILD_SECRET_0: value } }
+    const args = rb7(w.work, [
+      ...["--secret", "id=NPM_TOKEN,env=ZEKNO_BUILD_SECRET_0"],
+    ])
+    const { code, stderr } = await finished(start(w, { args }))
+    expect(code).toBe(0)
+    expect(logs(stderr)).toContain(`NPM_TOKEN: ${value}\n`)
+  })
+
   test("it hangs until stopped, and a stop ends it with exit 130 and a canceled step", async () => {
     const w = setUp({ hang: true })
     const child = start(w)

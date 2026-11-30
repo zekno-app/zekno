@@ -307,7 +307,9 @@ function clientReason(ended: ClientEnded, fresh: boolean): DeployReason {
  * B1 for one build not kept (RB3; RB7, RB9 to RB11): the team list watch
  * first; a leftover under its tag removed; its `building` event; the client
  * started (`run.ts`) under the watches (`watch.ts`), its lines as
- * `build_line` events; then, for a client that ended well, `meta.json` read
+ * `build_line` events, each value of its secrets already replaced there, as
+ * in the failing step (`hide.ts`, S2-2 (a)); then, for a client that ended
+ * well, `meta.json` read
  * and the image checked. A build the watch stopped fails with the watch's
  * reason; one whose client failed gets its reason from `reasons.ts`, and a
  * `step_failed` that names its step says it once as `build_error` (CO11).

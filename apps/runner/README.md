@@ -31,16 +31,15 @@ opens no port.
 Each command but `session` prints one JSON line on standard output. `setup`, `sync` and `apply`
 read one JSON message from standard input, of at most 32 MiB. During a one-shot `apply`, Docker's
 own output goes to standard error. Any other word, or more than one, prints the usage on standard
-error. `deploy`, `records` and `proxy`, like `state` and `logs`, are requests of a session only:
-`zekno-runner deploy`, `zekno-runner records` and `zekno-runner proxy` print the usage, with exit
-status 2.
+error. `deploy`, `records`, `proxy`, `pack`, `builds` and `builder`, like `state` and `logs`, are
+requests of a session only: given as a command, each prints the usage, with exit status 2.
 
 ### Protocol 3
 
 Runner 0.1.0 speaks protocol 2. Runner 0.1.1, the first release that speaks protocol 3 or later,
-speaks protocol 5 and answers `version` with `{"version":"0.1.1","protocol":5}`, as a runner
-built from this repository does. Protocol 5 adds a limit of 30 minutes
-on `docker compose up` ([RN3](../../specs/015-domains-https/contracts/runner.md)).
+speaks protocol 5 and answers `version` with `{"version":"0.1.1","protocol":5}`. A runner built
+from this repository is version 0.1.2-dev.1 and speaks protocol 6. Protocol 5 adds a limit of 30
+minutes on `docker compose up` ([RN3](../../specs/015-domains-https/contracts/runner.md)).
 
 Protocol 3 means the runner carries out deploy format 2, `zekno.deploy.v2`: each deploy names the
 deploy of the app it was made after (`previous`), may carry an expiry (`expiresAt`), and lists each
@@ -114,13 +113,17 @@ CLI    closes its side
 | `apply` | `progress`: Docker's output, one line each | as the `apply` command |
 | `state` | none | what is running for each app, or a refusal |
 | `logs` | `log`: one line of an app's logs | `{"outcome":"ok"}` once Docker's log command ends |
-| `deploy` | `progress`: Docker's output, one line each; `health`: the service it waits for | `started`, `start_failed`, `routes_failed`, `unhealthy` or a refusal |
+| `deploy` | `progress`: Docker's output, one line each; `health`: the service it waits for; `build`: a build reached a state; `build_line`: one line the builder printed; `build_error`: the step that failed and its error | `started`, `start_failed`, `routes_failed`, `unhealthy`, `build_failed` or a refusal |
 | `records` | none | the statements of the secret records it keeps for an app, or a refusal |
 | `proxy` | none | the proxy's state, `none` or `running`; `routes_failed` with `port_taken` or `not_loaded`; or a refusal |
+| `pack` | none | the fingerprint of the piece it staged, `{"staged":"<fingerprint>"}`, or a refusal |
+| `builds` | none | the apps that have builds; with `{"apps":[…]}`, what it keeps of each; with `check`, whether each kept image is still the one recorded; or a refusal |
+| `builder` | none | Docker Engine's, its build plugin's and BuildKit's versions, the processor, memory, free disk and its floor, whether the server can build, and the records of stopped builds Docker still runs; with `{"usage":true}`, also what images and the build cache take |
 
-`state`, `logs`, `deploy`, `records` and `proxy` exist only inside a session. `deploy` and
-`records` need protocol 3, and `proxy` protocol 4: a runner from before it answers with
-`invalid_request` before it runs anything.
+`state`, `logs`, `deploy`, `records`, `proxy`, `pack`, `builds` and `builder` exist only inside a
+session. `deploy` and `records` need protocol 3, `proxy` protocol 4, and `pack`, `builds` and
+`builder` protocol 6: a runner from before it answers with `invalid_request` before it runs
+anything.
 
 - Requests are handled one at a time, in order. Each is answered by zero or more events, then
   exactly one result.
@@ -184,7 +187,7 @@ that folder exists and belongs to them (a server set up by an earlier version); 
 |------|------|
 | `server.key` | This server's secret key. Mode `0600`. It never leaves the server. |
 | `server.pub` | This server's public key. |
-| `state.json` | The team list it trusts, the last deploy number per app, the latest version of each secret, and a version mark: `"v": 4`, each app's deploy format under `formats`, under `routes` the routes and the health check in force of each app that has a domain or a health check, both from the deploy that put them in force, with the names it gave their containers, and under `released` the released domains whose certificate is not yet known to be deleted. |
+| `state.json` | The team list it trusts, the last deploy number per app, the latest version of each secret, and a version mark: `"v": 5`, each app's deploy format under `formats`, under `routes` the routes and the health check in force of each app that has a domain or a health check, both from the deploy that put them in force, with the names it gave their containers, under `released` the released domains whose certificate is not yet known to be deleted, under `builds` each app's kept images, the deploys they belong to, those still to remove, its fresh builds and how its last build ended, and under `building` the deploy that is building, if any. |
 | `records/<app>/<hash>.json` | The latest record of each secret of an app deployed in format 2, named by the hash of its sealed value. Mode `0600`. |
 | `apps/<app>/compose.yaml` | The Compose file of the last accepted deploy. |
 | `proxy/etc/caddy.json` | The proxy's configuration, written whole by the runner. The proxy reads the folder read-only. |
@@ -196,7 +199,8 @@ waiting to be built, at most 2 GiB and none older than 24 hours; `building/`, th
 under way; `kept/`, a record of each image it keeps, as the server's word; and `buildx/`, a note of
 each build until Docker's record of it is removed. Each build has a work folder of its own outside
 the runner's folder, in `zekno-unpacked/`, deleted when the build ends. Docker's own storage holds
-the images, the build cache and, until the runner removes it, Docker's record of each build.
+the images, the build cache, Docker's record of each build until the runner removes it, and a file
+of what each build's steps printed, which stays after that record is removed.
 
 Decrypted secrets are never written here. They are handed to Docker Compose through its
 environment. Docker itself keeps a container's environment in its own configuration. App state
@@ -212,7 +216,7 @@ format 1 leave no record.
 Runner 0.1.0 writes `state.json` without the mark. A runner that speaks protocol 4 or later reads
 such a state and writes nothing until its first change (`sync`, `apply` or `deploy`), which writes it
 whole with the mark; `setup` writes the mark from the start. A state marked `"v": 2`, which a
-runner of protocol 3 writes, is read as holding no routes, and one marked 3 as holding no released domain. Each app it held when it first read
+runner of protocol 3 writes, is read as holding no routes, one marked 3 as holding no released domain, and one marked 4, as runner 0.1.1 writes it, as holding no builds. Each app it held when it first read
 the state is at format 1 until its first deploy in format 2, and stays at format 2 from then on. An
 app it never held is at format 2 from its first deploy. Once the state has the mark, runner 0.1.0
 cannot read it (see [What to know before you rely on it](#what-to-know-before-you-rely-on-it)).
@@ -250,9 +254,21 @@ or other detail of the server.
   on the clock.
 - **A domain another app holds**: a deploy in format 2 with a route for a domain that another app
   on the server holds is refused with `domain_taken`, before anything runs.
-- **What it does not carry out yet**: a deploy in format 2 that asks for a build or a command
-  before the deploy is refused with `unsupported_version`, once its format has been checked. One whose field breaks its own rule, with a field the format does not have, with a
+- **What it does not carry out yet**: a deploy in format 2 that asks for a command before the
+  deploy, or for a build with Railpack, is refused with `unsupported_version`, once its format has
+  been checked. One whose field breaks its own rule, with a field the format does not have, with a
   `v` other than 2, or written in any other spelling than the one zekno signs, is `malformed`.
+- **A Dockerfile that asks for another reader**: a build whose Dockerfile has a `# syntax=` or
+  `// syntax=` line anywhere, or is a JSON object, is refused with `unsupported_version`, before
+  its number is used.
+- **A build it cannot make**: before its number is used, a deploy that builds is refused with
+  `pack_missing` when it lacks a piece of the code, naming the pieces and any kept image that is
+  gone or changed; `pack_mismatch` when what was sent does not match what was signed; `low_disk`,
+  with the free disk and the floor, when free disk is below the floor a build needs;
+  `docker_too_old`, with the versions, when Docker Engine is older than 29.5 or its build plugin
+  older than 0.34.1; `no_build_plugin`; and `docker_unchecked`, for a build that reads a secret on
+  a Docker newer than the runner was checked with. While another app builds, `busy` says which
+  app, how long it has built, its limit and its phase.
 - **Format 1, for an app that has moved on**: a deploy in format 1 (`apply`) is taken only for an
   app the runner held when it first read a state without the mark, and that has had no deploy in
   format 2 since. Any other is refused with `unsupported_version`, a word every older zekno can

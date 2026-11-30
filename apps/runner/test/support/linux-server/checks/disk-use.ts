@@ -24,7 +24,7 @@ import { q } from "../stand-in/shell"
 const GIB = 1024 ** 3
 const MIB = 1024 ** 2
 
-/** The floor of FR-040: core's `LIMITS.diskFloorBytes` (CO16), which L7 is to confirm. */
+/** The floor of FR-040: core's `LIMITS.diskFloorBytes` (CO16), 3 GiB since 2026-11-30, which L7 holds each store's peak below. */
 export const DISK_FLOOR_BYTES: number = LIMITS.diskFloorBytes
 
 /** The context: eight files of 64 MiB of random bytes, and the Dockerfile. */
@@ -197,7 +197,7 @@ export function bytesWords(bytes: number): string {
   return `${sign}${size} B`
 }
 
-/** `Docker's root /var/lib/docker (on /dev/root): at most +1.07 GiB over its start, 54% of the 2.00 GiB floor; least free 20.10 GiB`. */
+/** `Docker's root /var/lib/docker (on /dev/root): at most +1.07 GiB over its start, 36% of the 3.00 GiB floor; least free 20.10 GiB`. */
 export function peakWords(
   peak: Peak,
   floor: number = DISK_FLOOR_BYTES

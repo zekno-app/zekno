@@ -130,8 +130,8 @@ describe("leastFree", () => {
 })
 
 describe("belowFloor", () => {
-  test("the floor is 2 GiB", () => {
-    expect(FLOOR).toBe(2 * GIB)
+  test("the floor is 3 GiB", () => {
+    expect(FLOOR).toBe(3 * GIB)
   })
 
   test("exactly at the floor is not below it", () => {

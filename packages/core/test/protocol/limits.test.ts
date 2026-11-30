@@ -2,7 +2,8 @@
  * The limits of building from source (specs/016-build-from-source,
  * contracts/core.md CO16; T026): every new limit pinned at its value, the
  * limits of feature 014 it keeps unchanged, and the sums the contract builds
- * on. `diskFloorBytes` is the value check L7 confirms; a change of it lands in
+ * on. `diskFloorBytes` is 3 GiB, the maintainer's on 2026-11-30 (security
+ * review S1-4), above what check L7 measured; a change of it lands in
  * `protocol/limits.ts` and here, nowhere else.
  */
 import { describe, expect, test } from "bun:test"
@@ -31,7 +32,7 @@ const NEW_LIMITS: readonly (readonly [string, number, string])[] = [
   ["freshPerApp", 24, "CO13"],
   ["baseDigestsPerBuild", 16, "CO14"],
   ["buildCacheBytes", 10 * GiB, "FR-068"],
-  ["diskFloorBytes", 2 * GiB, "FR-040"],
+  ["diskFloorBytes", 3 * GiB, "FR-040"],
   ["buildDefaultSeconds", 1800, "FR-010"],
   ["buildLineCharacters", 4096, "CO11"],
   ["buildStepCharacters", 1024, "CO11"],

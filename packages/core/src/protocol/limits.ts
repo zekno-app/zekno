@@ -132,8 +132,13 @@ export const LIMITS = {
   baseDigestsPerBuild: 16,
   /** The builder's cache the runner brings it within after each deploy (FR-068). */
   buildCacheBytes: 10 * 1024 * 1024 * 1024,
-  /** Free disk below which no build starts or goes on; the value check L7 confirms (FR-040). */
-  diskFloorBytes: 2 * 1024 * 1024 * 1024,
+  /**
+   * Free disk below which no build starts or goes on (FR-040): 3 GiB,
+   * 3,221,225,472 bytes (3.22 GB), said `3 GB`; the maintainer's on
+   * 2026-11-30 (security review S1-4), above the 2.50 GiB check L7 saw a
+   * 512 MiB pack take.
+   */
+  diskFloorBytes: 3 * 1024 * 1024 * 1024,
   /** Seconds a build may take when its settings name no time limit (FR-010). */
   buildDefaultSeconds: 1800,
   /** Characters of one `build_line` event; the runner cuts a longer line (CO11). */

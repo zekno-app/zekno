@@ -4,6 +4,7 @@
  * shaped as map-runner E06 recorded them, a stream cut in chunks as a pipe
  * gives it, and a reader that collects what `readProgress` hands on.
  */
+import type { Hider } from "../../src/builder/hide"
 import { readProgress, type BuilderSeen } from "../../src/builder/progress"
 
 export const encoder = new TextEncoder()
@@ -36,6 +37,32 @@ export async function read(
   })
   return { lines, seen }
 }
+
+/** `read`, for a build whose secrets `hider` replaces (`hide.ts`). */
+export async function readHiding(
+  hider: Hider,
+  ...parts: (string | Uint8Array)[]
+): Promise<{ lines: string[]; seen: BuilderSeen }> {
+  const lines: string[] = []
+  const seen = await readProgress(
+    streamOf(...parts),
+    (line) => {
+      lines.push(line)
+    },
+    hider
+  )
+  return { lines, seen }
+}
+
+/** One step's own text, as a `logs` entry of its vertex `digest`. */
+export const logOf = (digest: string, text: string, ms = 1) => ({
+  logs: [{ vertex: digest, stream: 1, data: b64(text), timestamp: at(ms) }],
+})
+
+/** A step named `name` that started, as a vertex `digest`. */
+export const stepOf = (digest: string, name: string) => ({
+  vertexes: [{ digest, name, started: at(0) }],
+})
 
 /** One rawjson line per status, as buildx prints them. */
 export const rawjson = (...statuses: unknown[]) =>

@@ -101,6 +101,17 @@ const BASE = {
     "sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662",
 }
 
+/** Each `--secret id=<NAME>,env=<VARIABLE>`'s name and the value its variable holds in this client's environment. */
+const secretsGiven = (secrets: readonly string[]): [string, string][] =>
+  secrets.map((secret) => {
+    const field = (key: string) =>
+      secret
+        .split(",")
+        .find((each) => each.startsWith(`${key}=`))
+        ?.slice(key.length + 1) ?? ""
+    return [field("id"), process.env[field("env")] ?? ""]
+  })
+
 /** The names the stand-in's shell sets, which the runner did not pass. */
 const SHELL_NAMES = new Set(["PWD", "OLDPWD", "SHLVL", "_"])
 
@@ -335,6 +346,9 @@ export async function build(
       vertexes: [{ ...RUN, started, completed: started, cached: true }],
     })
   else await emit({ vertexes: [{ ...RUN, started }] })
+  if (script.printsSecrets && !script.cachedStep)
+    for (const [name, value] of secretsGiven(all("--secret")))
+      await log(`${name}: ${value}\n`)
   if (script.outlivesReader || script.hang || script.flood) {
     setInterval(() => {}, 1 << 30)
     if (script.outlivesReader) return new Promise<never>(() => {})

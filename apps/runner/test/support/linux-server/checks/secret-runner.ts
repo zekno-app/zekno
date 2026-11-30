@@ -6,7 +6,9 @@
  *
  * - L12 and L13: the packs of `secret-checks.ts`, each kept running once
  *   the runner starts it, and what the reading step printed among a
- *   deploy's build lines in the runner's plain form.
+ *   deploy's build lines in the runner's plain form; for L12's printing
+ *   step, whether the lines held the value or the runner's mark in its
+ *   place (security review S2-2 (a)).
  * - L14: a deploy signed by hand whose build reads a credential name, which
  *   core never signs: the payload of a deploy that lists the name as an
  *   app's secret, its first build given that name to read, its key made
@@ -29,7 +31,13 @@ import {
 
 import { file, type PackFile } from "../../code-packs"
 import { payloadOf, signPayload } from "../../deploy-v2"
-import { readingDockerfile, readWords, syntaxDockerfile } from "./secret-checks"
+import {
+  PRINTED,
+  printingDockerfile,
+  readingDockerfile,
+  readWords,
+  syntaxDockerfile,
+} from "./secret-checks"
 import { saltDockerfile, type SaltBuild } from "./secret-salts"
 import { stepText, withKeepRunning } from "./reuse-runner"
 
@@ -50,6 +58,36 @@ export function readingFiles(
       withKeepRunning(readingDockerfile(base, SECRET, sha, token))
     ),
   ]
+}
+
+/** L12, after its search: a step that prints the secret it reads, kept running. */
+export function printingFiles(base: string, token: string): PackFile[] {
+  return [
+    file(
+      "Dockerfile",
+      withKeepRunning(printingDockerfile(base, SECRET, token))
+    ),
+  ]
+}
+
+/** The mark the runner puts in place of the value of `SECRET` in a build line (lines.md K38 (b)). */
+export const MARK = `[hidden ${SECRET}]`
+
+/**
+ * What L12's printing step left in a deploy's build lines, in the runner's
+ * plain form: the value, its mark after PRINTED, or neither. Never says
+ * the value.
+ */
+export function printedWords(lines: readonly string[], value: string): string {
+  if (lines.some((line) => line.includes(value)))
+    return "the value reached the build lines"
+  const printed = lines
+    .map(stepText)
+    .filter((text) => text?.startsWith(`${PRINTED} `) === true)
+  if (printed.length === 0) return "the printing step's output was not seen"
+  return printed.every((text) => text === `${PRINTED} ${MARK}`)
+    ? `the build lines held ${MARK} in its place`
+    : "the build lines held neither the value nor its mark"
 }
 
 /** L13: a `# syntax=` line naming `frontend`, then a step that reads the secret, kept running. */

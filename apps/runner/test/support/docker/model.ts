@@ -106,6 +106,8 @@ export type ScriptedBuild = {
   flood?: boolean
   /** The `RUN` step, a `[stage …]` step other than `FROM`, is cached. */
   cachedStep?: boolean
+  /** The `RUN` step prints each secret the client was given, `<NAME>: <value>`, as a step that reads it through `--mount=type=secret` and prints it would. */
+  printsSecrets?: boolean
   /** A silent `RUN` step that never ends and runs on after its reader goes away (E04c). */
   outlivesReader?: boolean
   /** When the ref file is written: at the start (when not said), or after the first vertex. */

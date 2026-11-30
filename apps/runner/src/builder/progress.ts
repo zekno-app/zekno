@@ -7,7 +7,8 @@
  * knows from `docker build` (`#9 [build 4/7] RUN npm ci`, the step's own
  * lines, `#9 CACHED`, `#9 ERROR: …`), and hands each on as one `build_line`
  * of at most 4,096 characters. A line that is not JSON is handed on as
- * text, cut, and parsed no further.
+ * text, cut, and parsed no further. A step's own lines are held until they
+ * end (`step-lines.ts`).
  *
  * Kept in memory only, until the build's outcome is decided (RB9, second
  * bullet): whether a step other than `FROM` and `[internal]` was cached
@@ -16,18 +17,30 @@
  * written to a file. The text is the builder's and never trusted: zekno
  * sanitizes it before anything is drawn or printed (CL7).
  *
- *   const seen = await readProgress(client.stderr, (line) => send(line))
+ * In a build that reads secrets, each value is replaced by its mark
+ * `[hidden <NAME>]` (`hide.ts`; security review S2-2 (a), decided on
+ * 2026-11-30) in every text taken from the output, before it is cut,
+ * handed on or kept: a step's name, its error, a status, a warning, a
+ * line a step printed, and text that is not JSON. Whether a step was cached
+ * is read from its name as the builder gave it. A step's bytes on each of
+ * its streams are read as one text, so a character the builder cuts between
+ * two entries is whole; and in such a build each stream of a step holds its
+ * own line, so the other stream's output never comes inside a value.
+ *
+ *   const seen = await readProgress(client.stderr, (line) => send(line), hider)
  *   seen.cached        // a step other than FROM came from the cache
- *   seen.failed        // { step, error }, cut to 1,024 and 4,096
+ *   seen.failed        // { step, error }, values replaced, cut to 1,024 and 4,096
  */
 import { LIMITS } from "@workspace/core"
 
 import { nextTurn } from "../docker/compose"
+import { NO_SECRETS, type Hider } from "./hide"
+import { cut, newStepLines } from "./step-lines"
 
 /** The longest line of standard error read, in bytes; a longer line is dropped whole (RB9). */
 export const MAX_READ_LINE_BYTES = 1024 * 1024
 
-/** What the runner keeps of a build's output, in memory only (RB9). */
+/** What the runner keeps of a build's output, in memory only (RB9); in its texts each value of the build's secrets is already replaced. */
 export type BuilderSeen = {
   /** A vertex of a stage step other than `FROM` and `[internal]` was cached (FR-021a; map-runner E06). */
   readonly cached: boolean
@@ -78,17 +91,7 @@ function countsAsCached(name: string): boolean {
 /** BuildKit's word for a step stopped because another failed or the client went away. */
 const isCancelled = (error: string) => /context canceled\s*$/.test(error)
 
-const isHighHalf = (code: number) => code >= 0xd800 && code <= 0xdbff
 const isLowHalf = (code: number) => code >= 0xdc00 && code <= 0xdfff
-
-/** `text` cut to at most `limit` characters from its start, never between the two halves of one character. */
-export function cut(text: string, limit: number): string {
-  if (text.length <= limit) return text
-  return text.slice(
-    0,
-    isHighHalf(text.charCodeAt(limit - 1)) ? limit - 1 : limit
-  )
-}
 
 /** The last `limit` characters of `text` at most, never between the two halves of one character. */
 function tail(text: string, limit: number): string {
@@ -120,6 +123,19 @@ function timeOf(value: unknown): number | undefined {
 /** A `[]byte` of Go's JSON: base64, read as UTF-8. */
 const decoded = (data: string) => Buffer.from(data, "base64").toString("utf8")
 
+/** The bytes of a `[]byte` of Go's JSON, base64. */
+const bytesOf = (data: string) => Buffer.from(data, "base64")
+
+/** What a step printed on one stream: read as one text, and what holds its line (`step-lines.ts`). */
+type Stream = {
+  /** Keeps a character the builder cut between two entries until its end comes; a byte order mark is kept, as `decoded` keeps it. */
+  readonly decoder: TextDecoder
+  /** The step with no secret, as before; with secrets, this stream's own. */
+  readonly key: object
+  /** The number and time of its last entry. */
+  prefix: string
+}
+
 /** Bytes as BuildKit's plain output says them: `120B`, `1.02kB`, `18.04MB`. */
 function bytesWords(bytes: number): string {
   if (bytes < 1000) return `${bytes}B`
@@ -149,8 +165,10 @@ const count = (value: unknown) =>
 type Vertex = {
   /** Its number in the plain form: the order in which the builder first named it. */
   readonly index: number
-  /** Cut to a line until it is shown, then to the step's bound. */
+  /** Its values replaced; cut to a line until it is shown, then to the step's bound. */
   name: string
+  /** Its name, as the builder gave it, is a stage step's other than `FROM`. */
+  counts: boolean
   started?: number
   completed?: number
   cached: boolean
@@ -159,24 +177,18 @@ type Vertex = {
   ended: boolean
   /** The completed statuses already said. */
   readonly statuses: Set<string>
-}
-
-/** A line a step printed whose end has not come yet, after its number and time (`prefix` characters). */
-type Partial = {
-  readonly vertex: Vertex
-  readonly prefix: number
-  line: string
-  full: boolean
+  /** Its streams, by the number the builder gives them. */
+  readonly streams: Map<number, Stream>
 }
 
 /** Reads the builder's lines one at a time, hands on the plain form, and keeps what RB9 keeps. */
-function newProgress(onLine: LineSink) {
+function newProgress(onLine: LineSink, hider: Hider) {
+  const { hide } = hider
   const vertexes = new Map<string, Vertex>()
   let numbered = 0
   let cached = false
   let failed: { step: string; error: string } | undefined
   let lastError: string | undefined
-  let partial: Partial | undefined
   let sinkBroken = false
 
   const say = async (line: string) => {
@@ -188,18 +200,11 @@ function newProgress(onLine: LineSink) {
     }
   }
 
-  const flushPartial = async () => {
-    const held = partial
-    partial = undefined
-    if (held === undefined) return
-    const line = held.line.endsWith("\r") ? held.line.slice(0, -1) : held.line
-    // A blank line a step printed says nothing.
-    if (line.slice(held.prefix).trim() !== "") await say(line)
-  }
+  const steps = newStepLines(hider, say)
 
   /** Each line of `text` with the vertex's number before it; a line not a step's own ends any step line held. */
   const sayLines = async (prefix: string, text: string) => {
-    await flushPartial()
+    await steps.cutShort()
     for (const line of text.split("\n"))
       if (line.trim() !== "") await say(`${prefix}${line}`)
   }
@@ -229,10 +234,11 @@ function newProgress(onLine: LineSink) {
   /** One vertex update: merged into what is known of it; its number given on first sight. */
   const vertexUpdate = async (update: Raw): Promise<Vertex | undefined> => {
     if (typeof update.digest !== "string") return undefined
-    const name = typeof update.name === "string" ? update.name : ""
+    const given = typeof update.name === "string" ? update.name : ""
+    const name = hide(given)
     const error =
       typeof update.error === "string" && update.error.trim() !== ""
-        ? update.error.trim()
+        ? hide(update.error).trim()
         : undefined
     let vertex = vertexes.get(update.digest)
     if (vertex === undefined) {
@@ -241,20 +247,26 @@ function newProgress(onLine: LineSink) {
         vertex = {
           index: numbered,
           name: cut(name, LINE),
+          counts: countsAsCached(given),
           cached: false,
           shown: false,
           ended: false,
           statuses: new Set(),
+          streams: new Map(),
         }
         vertexes.set(update.digest, vertex)
       }
     }
     const known = name !== "" ? name : (vertex?.name ?? "")
-    if (update.cached === true && countsAsCached(known)) cached = true
+    const counts = given !== "" ? countsAsCached(given) : vertex?.counts
+    if (update.cached === true && counts === true) cached = true
     if (error !== undefined && vertex?.error === undefined)
       noteError(known, error)
     if (vertex === undefined) return undefined
-    if (name !== "" && !vertex.shown) vertex.name = cut(name, LINE)
+    if (given !== "" && !vertex.shown) {
+      vertex.name = cut(name, LINE)
+      vertex.counts = countsAsCached(given)
+    }
     vertex.started ??= timeOf(update.started)
     vertex.completed ??= timeOf(update.completed)
     vertex.cached ||= update.cached === true
@@ -275,7 +287,8 @@ function newProgress(onLine: LineSink) {
     const vertex = vertexes.get(status.vertex)
     const completed = timeOf(status.completed)
     if (vertex === undefined || completed === undefined) return
-    const id = cut(status.id, STATUS_ID)
+    const said = hide(status.id)
+    const id = cut(said, STATUS_ID)
     if (vertex.statuses.has(id) || vertex.statuses.size >= STATUSES_PER_VERTEX)
       return
     vertex.statuses.add(id)
@@ -291,38 +304,42 @@ function newProgress(onLine: LineSink) {
     const started = timeOf(status.started)
     const seconds = started === undefined ? 0 : (completed - started) / 1000
     const time = seconds >= 0.05 ? ` ${seconds.toFixed(1)}s` : ""
-    await sayLines(`#${vertex.index} `, `${status.id}${size}${time} done`)
+    await sayLines(`#${vertex.index} `, `${said}${size}${time} done`)
   }
 
-  /** What a step printed: split at line feeds, each line stamped with the time its first part came. */
+  /** The stream `number` of `vertex`, made on its first entry. */
+  const streamOf = (vertex: Vertex, number: number): Stream => {
+    let stream = vertex.streams.get(number)
+    if (stream === undefined) {
+      stream = {
+        decoder: new TextDecoder("utf-8", { ignoreBOM: true }),
+        key: hider.longest === 0 ? vertex : {},
+        prefix: "",
+      }
+      vertex.streams.set(number, stream)
+    }
+    return stream
+  }
+
+  /** What a step printed: split at line feeds, each line stamped with the time its first part came (`step-lines.ts`). */
   const logUpdate = async (log: Raw) => {
     if (typeof log.vertex !== "string" || typeof log.data !== "string") return
     const vertex = vertexes.get(log.vertex)
     if (vertex === undefined) return
-    const text = decoded(log.data)
+    const stream = streamOf(
+      vertex,
+      typeof log.stream === "number" ? log.stream : 0
+    )
+    const text = stream.decoder.decode(bytesOf(log.data), { stream: true })
     if (text === "") return
     await showHeader(vertex)
-    if (partial !== undefined && partial.vertex !== vertex) await flushPartial()
-    const prefix = `#${vertex.index} ${stamp(vertex.started, timeOf(log.timestamp))}`
-    let from = 0
-    while (from < text.length) {
-      const end = text.indexOf("\n", from)
-      const piece = text.slice(from, end === -1 ? text.length : end)
-      partial ??= { vertex, prefix: prefix.length, line: prefix, full: false }
-      if (!partial.full) {
-        const joined = partial.line + piece
-        partial.full = joined.length > LINE
-        partial.line = cut(joined, LINE)
-      }
-      if (end === -1) break
-      await flushPartial()
-      from = end + 1
-    }
+    stream.prefix = `#${vertex.index} ${stamp(vertex.started, timeOf(log.timestamp))}`
+    await steps.printed(stream.key, stream.prefix, text)
   }
 
   const warningUpdate = async (warning: Raw) => {
     if (typeof warning.short !== "string") return
-    const short = decoded(warning.short).split("\n")[0]!
+    const short = hide(decoded(warning.short)).split("\n")[0]!
     const vertex =
       typeof warning.vertex === "string"
         ? vertexes.get(warning.vertex)
@@ -359,8 +376,7 @@ function newProgress(onLine: LineSink) {
   return {
     /** One line of standard error, without its line feed. */
     async line(raw: string): Promise<void> {
-      const text = raw.endsWith("\r") ? raw.slice(0, -1) : raw
-      const trimmed = text.trim()
+      const trimmed = raw.trim()
       if (trimmed === "") return
       let parsed: unknown
       if (trimmed.startsWith("{"))
@@ -370,14 +386,22 @@ function newProgress(onLine: LineSink) {
           // Not JSON: handed on as text below.
         }
       if (isObject(parsed)) return solveStatus(parsed)
+      // Its values replaced before the carriage return goes, so one that ends with it is caught.
+      const shown = hide(raw)
+      const text = shown.endsWith("\r") ? shown.slice(0, -1) : shown
       // buildx's own last line, `ERROR: failed to build: …`, holds the cause.
-      if (/^error\b/i.test(trimmed)) lastError = tail(trimmed, LINE)
-      await flushPartial()
+      if (/^error\b/i.test(trimmed)) lastError = tail(text.trim(), LINE)
+      await steps.cutShort()
       await say(text)
     },
-    /** The end of the output: a step line still held is handed on. */
+    /** The end of the output: a character cut off at a stream's end, then the step lines still held, are handed on. */
     async end(): Promise<void> {
-      await flushPartial()
+      for (const vertex of vertexes.values())
+        for (const stream of vertex.streams.values()) {
+          const text = stream.decoder.decode()
+          if (text !== "") await steps.printed(stream.key, stream.prefix, text)
+        }
+      await steps.end()
     },
     seen(): BuilderSeen {
       return {
@@ -404,14 +428,17 @@ function joined(parts: readonly Uint8Array[], size: number): Uint8Array {
  * Reads the builder's standard error to its end, by lines of at most
  * `MAX_READ_LINE_BYTES` (a longer line is dropped whole, never cut and
  * parsed), and hands each line of the plain form to `onLine`. Gives what
- * RB9 keeps. Never throws for what the builder printed: a stream that breaks
- * off ends the reading with what came.
+ * RB9 keeps. `hider` replaces the values of the build's secrets in all of
+ * it (`hide.ts`); a build without secrets leaves it out. Never throws for
+ * what the builder printed: a stream that breaks off ends the reading with
+ * what came.
  */
 export async function readProgress(
   stream: ReadableStream<Uint8Array>,
-  onLine: LineSink
+  onLine: LineSink,
+  hider: Hider = NO_SECRETS
 ): Promise<BuilderSeen> {
-  const progress = newProgress(onLine)
+  const progress = newProgress(onLine, hider)
   const decoder = new TextDecoder()
   let pending: Uint8Array[] = []
   let size = 0

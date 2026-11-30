@@ -144,24 +144,24 @@ describe("the samples, read", () => {
 
   test("the words: the growth over the start against the floor, the least free, or absent", () => {
     const [docker, containerd, work] = peaksOf(SAMPLES, PLACES)
-    expect(peakWords(docker!, 2 * GIB)).toBe(
-      "Docker's root /var/lib/docker (on /dev/root): at most +1.50 GiB over its start, 75% of the 2.00 GiB floor; least free 18.50 GiB"
+    expect(peakWords(docker!, 3 * GIB)).toBe(
+      "Docker's root /var/lib/docker (on /dev/root): at most +1.50 GiB over its start, 50% of the 3.00 GiB floor; least free 18.50 GiB"
     )
-    expect(peakWords(containerd!, 2 * GIB)).toBe(
+    expect(peakWords(containerd!, 3 * GIB)).toBe(
       "containerd's root /var/lib/containerd: absent"
     )
-    expect(peakWords(work!, 2 * GIB)).toBe(
-      `the work folder's parent ${ROOT} (on overlay): at most +0 B over its start, 0% of the 2.00 GiB floor; least free 30.00 GiB`
+    expect(peakWords(work!, 3 * GIB)).toBe(
+      `the work folder's parent ${ROOT} (on overlay): at most +0 B over its start, 0% of the 3.00 GiB floor; least free 30.00 GiB`
     )
   })
 
-  test("sizes in words, and the floor CO16 gives (2 GiB) until core's LIMITS holds its own", () => {
+  test("sizes in words, and the floor CO16 gives (3 GiB, since 2026-11-30)", () => {
     expect(bytesWords(1.5 * GIB)).toBe("1.50 GiB")
     expect(bytesWords(512 * 1024 ** 2)).toBe("512 MiB")
     expect(bytesWords(40 * 1024)).toBe("40 KiB")
     expect(bytesWords(12)).toBe("12 B")
     expect(bytesWords(-3 * 1024 ** 2)).toBe("-3 MiB")
-    expect(DISK_FLOOR_BYTES).toBe(2 * GIB)
+    expect(DISK_FLOOR_BYTES).toBe(3 * GIB)
   })
 })
 

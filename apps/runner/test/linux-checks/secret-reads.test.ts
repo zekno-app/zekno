@@ -20,7 +20,12 @@
  *   check's folder (the runner's own among it) or the work folders' parent,
  *   once the runner removed Docker's record of the build; nor in the deploy
  *   as signed, what the session was given or what it printed: what a relay
- *   reads (SC-021).
+ *   reads (SC-021). Then, after that search, a second deploy whose step
+ *   prints the value it reads: it starts, its build lines hold
+ *   `[hidden NPM_TOKEN]` in the value's place, and the value is in nothing
+ *   a relay reads (security review S2-2 (a), decided on 2026-11-30). What
+ *   that step printed stays in Docker's storage (L10), so nothing is
+ *   searched after it.
  * - L13: a `# syntax=` line naming a frontend the check's registry serves,
  *   in a build that reads the secret. zekno's H20 refuses it before signing
  *   by core's `syntaxLinesOf`, which finds it; handed one signed in the
@@ -68,6 +73,9 @@ import {
   stopRegistry,
 } from "../support/linux-server/build-runs/registry"
 import {
+  MARK,
+  printedWords,
+  printingFiles,
   readingFiles,
   SECRET,
   stepReadWords,
@@ -156,21 +164,37 @@ async function readSecret(run: InStandIn, world: RunnerWorld) {
       : []),
   ]
   const found = await searchStandIn(run, value, places)
+  const records = {
+    before: world.w.records,
+    after: await recordCount(run, world.places),
+  }
+  const refs = await refFiles(run, world.places)
+  // Only after the search: what a step prints stays in Docker's storage once its record is removed (L10, S1-5).
+  const printing = await world.deploy(
+    L12.app,
+    printingFiles(BASE, newRunToken()),
+    { secrets: [SECRET] },
+    { values: { GREETING, [SECRET]: value } }
+  )
   return {
     value,
     result: sent.result,
     read: stepReadWords(sent.lines),
     image,
-    records: {
-      before: world.w.records,
-      after: await recordCount(run, world.places),
-    },
-    refs: await refFiles(run, world.places),
+    records,
+    refs,
     found,
     words: foundWords(found, places),
     relay: [sent.sent, sent.output, JSON.stringify(sent.events)].some((each) =>
       each.includes(value)
     ),
+    printed: {
+      result: printing.result,
+      words: printedWords(printing.lines, value),
+      relay: [printing.sent, printing.output, JSON.stringify(printing.events)]
+        .join("\n")
+        .includes(value),
+    },
   }
 }
 
@@ -249,7 +273,7 @@ describe.skipIf(!open.ready || !runsHere("L12"))(
   "L12: a named secret reaches its step and stays out of the image, its history, its metadata, the build cache, Docker's record once removed, the deploy and what a relay reads, through the runner (asserts)",
   () => {
     test(
-      "the deploy starts, its step read the value; the marker found nowhere afterwards",
+      "the deploy starts, its step read the value; the marker found nowhere afterwards; a step that prints it gives build lines with [hidden NPM_TOKEN], never the value",
       async () => {
         if (!open.ready) return
         const run = open.inStandIn
@@ -270,6 +294,7 @@ describe.skipIf(!open.ready || !runsHere("L12"))(
               `Docker's records ${seen.records.before} before and ${seen.records.after} after, ${seen.refs.length} ref files left`,
               `then the value was ${seen.words}`,
               `in what a relay reads: ${seen.relay ? "found" : "not found"}`,
+              `then a step that prints it: the deploy ${String(seen.printed.result.outcome)}, ${seen.printed.words}, the value in what a relay reads: ${seen.printed.relay ? "found" : "not found"}`,
             ].join("; "),
             [seen.value]
           )
@@ -279,6 +304,16 @@ describe.skipIf(!open.ready || !runsHere("L12"))(
           app: L12.app,
           sequence: 1,
         })
+        // S2-2 (a): the runner puts its mark in the value's place in every line it passes on.
+        expect(seen.printed.result).toEqual({
+          outcome: "started",
+          app: L12.app,
+          sequence: 2,
+        })
+        expect(seen.printed.words).toBe(
+          `the build lines held ${MARK} in its place`
+        )
+        expect(seen.printed.relay).toBe(false)
         expect(seen.read).toBe("a step read the secret, its value as given")
         expect(seen.image).toEqual({
           files: "not found",

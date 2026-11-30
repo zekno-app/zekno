@@ -1,7 +1,8 @@
 /**
  * `secret-runner.ts` (specs/016-build-from-source, T205): the packs of L12,
  * L13 and L15 as the runner's deploys carry them, the reading step's words
- * among a deploy's build lines, L14's deploy signed by hand with a
+ * among a deploy's build lines, and the printing step's (S2-2 (a)), L14's
+ * deploy signed by hand with a
  * credential name, and L15's five deploys, the step each must use and the
  * salts. Pure: no process starts, Docker least of all.
  */
@@ -26,11 +27,14 @@ import {
 import { dockerfileBuild, packOf, sealAll } from "../../code-packs"
 import { buildDeployV2, payloadOf } from "../../deploy-v2"
 import { inRegistry } from "../build-runs/registry"
-import { DIFFERED, MATCHED } from "./secret-checks"
+import { DIFFERED, MATCHED, PRINTED } from "./secret-checks"
 import { saltsShared, saltWords, type SaltSeen } from "./secret-salts"
 import { KEEP_RUNNING } from "./reuse-runner"
 import {
   CREDENTIAL,
+  MARK,
+  printedWords,
+  printingFiles,
   readingFiles,
   readingSigned,
   SALT_DEPLOYS,
@@ -96,6 +100,35 @@ describe("the packs of L12 and L13", () => {
     expect(syntaxLinesOf(data)).toEqual([1])
     expect(data).toContain(`--mount=type=secret,id=${SECRET}`)
     expect(data).toEndWith(`${KEEP_RUNNING}\n`)
+  })
+})
+
+describe("L12's printing step, in the runner's plain form (S2-2 (a))", () => {
+  const VALUE = "zekno-l12-0123456789abcdef"
+  const name = `#6 [2/2] RUN --mount=type=secret,id=${SECRET} : x && echo "${PRINTED} $(cat /run/secrets/${SECRET})"`
+
+  test("its pack: the step that prints the secret, kept running", () => {
+    const [dockerfile, ...rest] = printingFiles(BASE, TOKEN)
+    expect(rest).toEqual([])
+    const lines = text(dockerfile!.data).split("\n")
+    expect(lines[1]).toStartWith(`RUN --mount=type=secret,id=${SECRET} `)
+    expect(lines[2]).toBe(KEEP_RUNNING)
+  })
+
+  test("the mark in the value's place, the value, or neither; the step's name line, which holds the word, is not read", () => {
+    expect(MARK).toBe("[hidden NPM_TOKEN]")
+    expect(
+      printedWords([name, `#6 0.215 ${PRINTED} ${MARK}`, "#6 DONE 0.3s"], VALUE)
+    ).toBe("the build lines held [hidden NPM_TOKEN] in its place")
+    const leaked = printedWords([name, `#6 0.215 ${PRINTED} ${VALUE}`], VALUE)
+    expect(leaked).toBe("the value reached the build lines")
+    expect(leaked).not.toContain(VALUE)
+    expect(printedWords([name, `#6 0.215 ${PRINTED} ***`], VALUE)).toBe(
+      "the build lines held neither the value nor its mark"
+    )
+    expect(printedWords([name, "#6 DONE 0.3s"], VALUE)).toBe(
+      "the printing step's output was not seen"
+    )
   })
 })
 

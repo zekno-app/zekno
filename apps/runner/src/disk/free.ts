@@ -3,9 +3,9 @@
  * RB6, RB2 step 5; FR-040). A build writes to Docker's root, to
  * containerd's folder when the engine keeps its images there, to the
  * runner's folder (`<home>`) and to the work folders; the floor
- * (`LIMITS.diskFloorBytes`, 2 GiB, which check L7 confirms) holds for the
- * least free of them, so no build or staged piece fills the disk under the
- * running apps.
+ * (`LIMITS.diskFloorBytes`, 3 GiB, the maintainer's on 2026-11-30 from what
+ * check L7 measured) holds for the least free of them, so no build or staged
+ * piece fills the disk under the running apps.
  *
  * A place that cannot be read counts as no free space at all: with a remote
  * `DOCKER_HOST`, Docker's root is on another machine, and the runner cannot

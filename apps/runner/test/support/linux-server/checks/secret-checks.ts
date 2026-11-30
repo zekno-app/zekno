@@ -3,8 +3,9 @@
  * (specs/016-build-from-source, T018; FR-037, FR-037b, FR-037c, FR-037g,
  * FR-089), and the words their steps print. A step that checks a secret
  * compares its SHA-256 with the one the check gives, and prints only
- * whether it matched: no Dockerfile holds a value, and no step prints one.
- * Pure.
+ * whether it matched: no Dockerfile holds a value, and no step prints one
+ * but L12's printing step, which prints it for the runner to replace
+ * (security review S2-2 (a)). Pure.
  */
 
 const IMAGE_BY_DIGEST =
@@ -57,6 +58,29 @@ export function readWords(output: string): string {
   if (lines.includes(DIFFERED))
     return "a step ran and did not read the value given"
   return "the step's output was not seen"
+}
+
+/** What L12's printing step prints before the secret it reads. */
+export const PRINTED = "zekno-check-secret-printed"
+
+/**
+ * L12, after its search: a step that mounts the secret `name` and prints
+ * its value after PRINTED, as a careless recipe would. The Dockerfile holds
+ * no value; what the step prints does, until the runner replaces it with
+ * `[hidden <name>]` (security review S2-2 (a), decided on 2026-11-30).
+ */
+export function printingDockerfile(
+  base: string,
+  name: string,
+  token: string
+): string {
+  check(name, NAME, "the secret")
+  check(token, TOKEN, "the run's token")
+  return [
+    from(base),
+    `RUN --mount=type=secret,id=${name} : ${token} && echo "${PRINTED} $(cat /run/secrets/${name})"`,
+    "",
+  ].join("\n")
 }
 
 /** L13: a `# syntax=` line naming the check registry's frontend, in a build whose step mounts the secret. */

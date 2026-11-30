@@ -36,7 +36,7 @@ const refused = (reason: string, fields: Record<string, unknown> = {}) => ({
 })
 
 const MISSING = { pieces: pieces(2), images: images(1) }
-const DISK = { free: 1_000_000, floor: 2 * 1024 * 1024 * 1024 }
+const DISK = { free: 1_000_000, floor: 3 * 1024 * 1024 * 1024 }
 const DOCKER = { engine: "20.10.24", buildx: null }
 /** A Docker newer than the versions the runner was checked with (item 12 (i)). */
 const NEWER = { engine: "29.11.0", buildx: "0.39.1" }
