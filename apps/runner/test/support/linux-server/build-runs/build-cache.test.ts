@@ -145,7 +145,8 @@ describe("the cache a check made, removed", () => {
     // A rests on B and B on A: neither can go.
     const stand = builder([A, B], { [A]: B, [B]: A })
     expect(await removeCacheMade(stand.run, HOME, [])).toEqual([A, B])
-    expect(stand.calls.filter((call) => call.includes("prune"))).toHaveLength(2)
+    // One pass by id for each, then the one prune of everything.
+    expect(stand.calls.filter((call) => call.includes("prune"))).toHaveLength(3)
   })
 
   test("nothing made, nothing pruned; a listing that fails is said, not thrown", async () => {

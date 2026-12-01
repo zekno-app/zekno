@@ -233,5 +233,31 @@ export async function removeRecords(
       env
     )
   )
-  return answer.code === 0 ? [] : ids
+  if (answer.code === 0) return []
+  // A build the builder refused at once (seen on 2026-12-01: Railpack's frontend on the overlay2
+  // store) leaves a ref file and no record, and `history rm` of several ids fails for all of them.
+  // So: what the builder still lists stays; what it does not list was only a ref file, and goes.
+  const history = (...rest: string[]) =>
+    run(
+      rb7Command(
+        ["docker", "buildx", "history", ...rest, "--builder", "default"],
+        env
+      )
+    )
+  const records = await history("ls")
+  if (records.code !== 0) return ids
+  const refs = `${env.BUILDX_CONFIG}/refs/default/default`
+  const left: string[] = []
+  for (const id of ids) {
+    if (records.stdout.includes(id)) {
+      const one = await run(
+        rb7Command(
+          ["docker", "buildx", "history", "rm", "--builder", "default", id],
+          env
+        )
+      )
+      if (one.code !== 0) left.push(id)
+    } else await run(["rm", "-f", `${refs}/${id}`])
+  }
+  return left
 }

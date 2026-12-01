@@ -55,6 +55,12 @@ export function pruneArgs(id: string): string[] {
   ]
 }
 
+/** `docker buildx prune` of every record: the last resort of `pruneNewCache`, in a stand-in thrown away after its leg. */
+export const PRUNE_ALL = [
+  ...["docker", "buildx", "prune", "--builder", "default"],
+  ...["--force", "--all"],
+]
+
 const env = (home: string) => rb7Env({ home, run: newRunToken() })
 
 /** The ids of the cache's records now. */
@@ -75,7 +81,8 @@ export const PASSES = 4
 
 /**
  * Prunes the records made since `before` was listed, one id at a time, in
- * passes until none is left or a pass removes nothing. Gives the ids left.
+ * passes until none is left or a pass removes nothing; then, only if some
+ * stay, one prune of everything. Gives the ids left.
  */
 export async function pruneNewCache(
   run: InStandIn,
@@ -88,8 +95,13 @@ export async function pruneNewCache(
       await run(rb7Command(pruneArgs(id), env(home)), { timeoutMs: 300_000 })
     const now = await cacheIds(run, home)
     const still = left.filter((id) => now.includes(id))
-    if (still.length === left.length) return still
+    const stuck = still.length === left.length
     left = still
+    if (stuck) break
   }
-  return left
+  if (left.length === 0) return left
+  // As `removeCacheMade` does (build-cache.ts): what a prune by id leaves is pruned whole, once.
+  await run(rb7Command(PRUNE_ALL, env(home)), { timeoutMs: 300_000 })
+  const after = await cacheIds(run, home)
+  return left.filter((id) => after.includes(id))
 }

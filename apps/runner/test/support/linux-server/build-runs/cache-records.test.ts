@@ -136,7 +136,9 @@ describe("pruning", () => {
     const { run, calls } = fakeCache(["new1", "stuck"], ["stuck"])
     expect(await pruneNewCache(run, HOME, [])).toEqual(["stuck"])
     const prunes = calls.filter((call) => call.args.includes("prune"))
-    expect(prunes.length).toBe(3)
+    // Two by id in the first pass, one in the second, then the one prune of everything.
+    expect(prunes.length).toBe(4)
+    expect(prunes.at(-1)!.args.some((arg) => arg.startsWith("id="))).toBe(false)
     expect(PASSES).toBe(4)
   })
 

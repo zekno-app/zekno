@@ -8,9 +8,11 @@ const { createServer } = require("node:http")
 
 try {
   mkdirSync("/data", { recursive: true })
-  setInterval(() => {
+  const tick = () =>
     appendFile("/data/ticks", `${Math.floor(Date.now() / 1000)}\n`, () => {})
-  }, 1000)
+  // The first line at once, as the Dockerfile proofs' app writes it: a proof may read within the first second.
+  tick()
+  setInterval(tick, 1000)
 } catch {
   // An image that may not write /data still answers.
 }

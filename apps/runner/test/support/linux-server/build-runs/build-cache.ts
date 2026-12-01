@@ -40,6 +40,12 @@ export const DU_ARGS: readonly string[] = [
 ]
 
 /** Removes the one record `id`, of whatever type, and nothing else. */
+/** `docker buildx prune` of every record: the last resort of `removeCacheMade`. */
+export const PRUNE_ALL_ARGS = [
+  ...["docker", "buildx", "prune", "--builder", "default"],
+  ...["--force", "--all"],
+]
+
 export function pruneArgs(id: string): string[] {
   if (!RECORD_ID.test(id))
     throw new Error(`${JSON.stringify(id)} is not a cache record's id`)
@@ -103,8 +109,8 @@ export async function cacheRecords(
 }
 
 /**
- * Removes the records made since `before`, by id, in up to three passes.
- * Gives what is left: the ids it could not remove, or why it could not
+ * Removes the records made since `before`, by id, in up to three passes,
+ * then, only if some stay, with one prune of everything. Gives what is left: the ids it could not remove, or why it could not
  * list them.
  */
 export async function removeCacheMade(
@@ -133,7 +139,13 @@ export async function removeCacheMade(
       left = still
       if (stuck) break
     }
-    return left
+    if (left.length === 0) return left
+    // Seen on 2026-12-01 with Railpack's builds: the layers BuildKit pulled for the plan's images stay
+    // against a prune by id, and go with a prune of everything. The stand-in is thrown away after its
+    // leg, so what is left is pruned whole, once.
+    await run(rb7Command(PRUNE_ALL_ARGS, env))
+    const after = new Set((await list()).map((record) => record.id))
+    return left.filter((id) => after.has(id))
   } catch (error) {
     return [(error as Error).message]
   }
