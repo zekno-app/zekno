@@ -304,6 +304,54 @@ Testable when: after 1, core's unit tests and the refusals of runner 0.1.1 (olde
 7. **Review**: its own security review (the Railpack fetch and run, the folder, the plan check, variables handed to the frontend).
 8. **Release**: M8 merge (with step 1b if it waited), read the proof, the tag `runner-v0.1.2-dev.2`, the second build. M9 the one proof on the maintainer's server, covering steps 1, 1b and 2 with a real domain. M10 when the maintainer chooses.
 
+## As built
+
+Where what was built differs from the phases above, one line each, with where it is recorded. Written on 2026-12-01 (T260) from the tree of `016-step2-wip`. Work not done yet is not listed here: tasks.md's open notes list it.
+
+### Step 1
+
+- CO3's image grammar lives in `packages/core/src/deploy/image-ref.ts`, and `builds.ts` passes it on: holding it in `builds.ts` closed an import cycle. (tasks.md, "Phase 1, core, as built".)
+- The pack's one form has a rule the plan did not name: no folder has an earlier file's name. (CO5; the same note.)
+- CO2's Compose rule also looks at the character before each `zekno.invalid/`, so `ghcr.io/zekno.invalid/web:<key>` is `malformed`. (CO2; the same note.)
+- Item 11 (a) refuses more than a `# syntax=` line: check L2 showed the builder also takes `// syntax=` and a Dockerfile that is `{"syntax": …}`, so both sides refuse all three. (CO6, RB4; tasks.md, "The runner builds, and the first words".)
+- The disk floor is 3 GiB, not 2 GiB: through the runner a 512 MiB pack grew the disk by 2.01 GiB on the containerd store. (security-review.md S1-4; the maintainer's answer of 2026-11-30; CO16, RB6.)
+- zekno's own files, the settings file it read and `zekno.json`, are never sent: a `zekno domain add` had made the next deploy send and build again. (CL2, B5; tasks.md, "The proofs, the security review, the docs and the stored screens"; confirmed on 2026-11-30.)
+- The runner asks Docker for its build history only where the build plugin is at or above its floor: on Ubuntu's buildx 0.30.1, `docker buildx history ls` ended the daemon. (RB12, RB15, `builder/history.ts`; the same note.)
+- The build record takes BuildKit's version for the Dockerfile reader, since no key of Docker's record names the reader (check L20). (CO14, RB11; the maintainer's decision of 2026-11-28.)
+- On the containerd store the newest engine writes one digest into the build's result file, and the runner reads it for both. (RB11, CO14, `builder/metadata.ts`; tasks.md, "The CLI against a runner that builds".)
+- A build the source policy stops ends `reserved_image`, not `step_failed`. (RB16; tasks.md, "The runner builds, and the first words".)
+- RB15's bounded part ends at the first Docker call that does not end well, in place of one look at each record: eight hanging calls took 80 seconds. (RB15; tasks.md, "Phase 2, the runner, first pass".)
+- K14's second form did not ship: what a step printed stays in one file under Docker's root after `docker buildx history rm`, in check L10 and on the maintainer's own server. K18 says so. (quickstart.md "Results", L10 and the proof's step 10; security-review.md S1-5.)
+- Checks L19 and L20 were added in record mode, and the stand-in installs git for L14. (The maintainer's decision D15 of 2026-11-28; quickstart.md, "Added on 2026-11-28".)
+- The tests that reach a real Docker on the Mac run only with `ZEKNO_REAL_DOCKER=1`. (tasks.md, "Tests that reach the Mac's Docker".)
+- The walkthrough's tools, `walk.ts`, `driver.ts` and `walk/`, are committed beside `walkthrough.md`. (tasks.md, the note of 2026-11-29, item (8).)
+- Files the Project Structure does not name keep others under 500 lines, and the pin tool is `apps/cli/test/support/railpack/pin.ts`, not a `scripts/` folder. (tasks.md, "Choices made here, to confirm".)
+- The root build and the docs in a real browser (items 5 and 7) are the maintainer's, not a task's. (tasks.md, "Maintainer steps", "The docs in a real browser".)
+- B6, the update from 0.1.1 that item 8 has the released job run after M7, was written only in step 2 (`e8343fc`), so 0.1.2-dev.1 was cut and its run 46494366456 read without it. (tasks.md T174 and T175; quickstart.md, "The release 0.1.2-dev.1 and its proof".)
+
+### Step 1b
+
+- Step 1b shipped with step 1 in 0.1.2-dev.1, at protocol 6 (`BUILD_SECRETS_PROTOCOL` 6), the first of item 7's two ways. (tasks.md, "The maintainer's answers of 2026-11-30, built".)
+- L16 stays a record, for the docs, where item 5 has L12 to L16 assert. (T205; `apps/runner/test/support/linux-server/jobs/modes.ts`.)
+- The runner hides each build secret's value in the lines it passes on, as `[hidden <NAME>]`, and leaves values under 8 characters; the docs say a printed value still stays under Docker's root. (security-review.md S2-2; RB9, `builder/hide.ts`; K38 (b), K18, K30.)
+- H3 and H4 also name an image named by tag that a step can take files from, in `COPY --from` or `RUN --mount=from`. (security-review.md S2-1; H3 (a), H4a (a), B14 (a).)
+
+### Step 2
+
+- mise joins the pin: Railpack downloads mise with no checksum, so zekno fetches and checks mise 2026.11.12 as it does Railpack, places it in `/tmp/railpack/mise`, holds that folder as the user's own, watches the program's hash through the run and clears the folder before and after. (research/step2-decisions.md pick 1; CL10; research/railpack-pin.md; check R16.)
+- One zekno at a time on the machine: a second lock, `/tmp/railpack/zekno.lock`, beside the profile's. (security-review.md S3-2; CL10 step 1.)
+- Railpack runs as the leader of a process group of its own, and the whole group is stopped before mise's folder is cleared. (security-review.md S3-1; CL10 steps 5 and 7.)
+- A Railpack build needs Docker's containerd image store: the `builder` answer carries `docker.store`, zekno stops before signing (I39), the runner refuses before the number with `no_containerd_store` (R12c), and doctor says the store (G50). Dockerfile builds are unchanged. (Pick 7; CO10, CO12, RB5; results/step2-mac.md, overlay2.)
+- Plain variables reach a Railpack build as build secrets, `--secret id=<NAME>,env=ZEKNO_BUILD_VAR_<i>`, never as `--build-arg`, with `secrets-hash` from `secretsHash`; `railpack prepare` gets each as `--env NAME=value`. (Pick 3; RB8, CL10; checks R7 and R8.)
+- A name starting `RAILPACK_`, `MISE_` or `XDG_`, in any case, is never given to a Railpack build: refused before signing (I37) and at `set` (I38). The first two are T224's safe direction, since R7 did not look; `XDG_` came from the review. (Pick 3; security-review.md S3-3; CO6.)
+- `railpackPlanImages` reads exactly the four image fields R5 saw pulled. (Pick 4; CO15.)
+- A plan holding a character a terminal does not draw is refused as unreadable, in I25's form. (security-review.md S3-7; CL10.)
+- A zekno of step 1b cannot read a protocol-7 runner's `builder` answer, which always carries `docker.store`; it fails closed. (security-review.md S3-8; CO18.)
+- R10 stays a record, and so does R4's `--network none` build, where item 6 has R1 to R10 assert; R6 is the pin tool's step, which fails on a difference. (`apps/runner/test/support/linux-server/jobs/modes.ts`; FR-037h keeps Railpack secrets refused.)
+- Railpack 0.44.0 carries no attestation, so the pin rests on two networks only (item 1's branch (iii)); mise's half is from the Mac's network only until GitHub's R6 step runs. (research/railpack-pin.md.)
+- Item 26's macOS side rests on `sudo -n fs_usage` in GitHub's `macos` job. (Pick 2.)
+- Step 2's new sentences were written by the writer and built before the maintainer saw them, in place of item 5's boards approved at M2: 62 rows in lines.md's "Written on 2026-12-01, step 2", on the boards `BuildNewLines1201Step2` and `BuildNewLines1201Step2Docs`. (Pick 9; design/README.md.)
+
 ## Risks
 
 | Risk | What is done about it |

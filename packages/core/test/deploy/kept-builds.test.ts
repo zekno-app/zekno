@@ -148,6 +148,33 @@ describe("keepAfter (FR-067)", () => {
     expect(atB3.drop).not.toContainEqual(imageOf(2))
   })
 
+  test("a key built again keeps the new image's digests, whether its old image was in drop or kept", () => {
+    const before = builds(5)
+    // Image n of key n, made again: the same key, digests of its own.
+    const again = (n: number) => ({
+      key: keyOf(n),
+      manifest: `sha256:d${n.toString(16).padStart(63, "0")}`,
+      config: `sha256:e${n.toString(16).padStart(63, "0")}`,
+    })
+    const rebuilt = (sequence: number, n: number): Deploy => ({
+      sequence,
+      keys: [keyOf(n)],
+      outcome: "built",
+      images: [again(n)],
+    })
+    // Image 2 is in drop, its tag gone: deploy 6 built key 2 again.
+    expect(before.drop).toContainEqual(imageOf(2))
+    const fromDrop = deployed(before, rebuilt(6, 2))
+    expect(fromDrop.images).toContainEqual(again(2))
+    expect(fromDrop.images).not.toContainEqual(imageOf(2))
+    expect(fromDrop.drop.map((image) => image.key)).not.toContain(keyOf(2))
+    // Image 5 is kept, its tag gone or leading elsewhere: deploy 6 built key 5 again.
+    const fromKept = deployed(before, rebuilt(6, 5))
+    expect(fromKept.images).toContainEqual(again(5))
+    expect(fromKept.images).not.toContainEqual(imageOf(5))
+    expect(fromKept.drop).not.toContainEqual(imageOf(5))
+  })
+
   test("a deploy that built nothing, as running, keeps the two newest built deploys", () => {
     const before = builds(3)
     const nothing: Deploy = {

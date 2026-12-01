@@ -200,8 +200,15 @@ describe("CO1: the Railpack builder", () => {
       ).toBe("malformed")
   })
 
-  test("a RAILPACK_ or MISE_ name is never a Railpack build's argument, and a Dockerfile build's may be one (CO6, pick 3)", () => {
-    for (const name of ["RAILPACK_X", "railpack_x", "MISE_ENV", "Mise_x"]) {
+  test("a RAILPACK_, MISE_ or XDG_ name is never a Railpack build's argument, and a Dockerfile build's may be one (CO6, pick 3, security review S3-3)", () => {
+    for (const name of [
+      "RAILPACK_X",
+      "railpack_x",
+      "MISE_ENV",
+      "Mise_x",
+      "XDG_CONFIG_HOME",
+      "xdg_data_home",
+    ]) {
       const args = [{ name, value: "x" }]
       expect([name, withBuilds([keyed({ ...railpackBuild(), args })])]).toEqual(
         [name, "malformed"]
@@ -212,7 +219,7 @@ describe("CO1: the Railpack builder", () => {
       ])
     }
     // A name near them is a Railpack build's argument like any other.
-    for (const name of ["RAILPACK", "MISE", "MY_RAILPACK_X"])
+    for (const name of ["RAILPACK", "MISE", "MY_RAILPACK_X", "XDG", "MY_XDG_X"])
       expect([
         name,
         withBuilds([
