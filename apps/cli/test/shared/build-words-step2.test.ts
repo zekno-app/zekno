@@ -51,7 +51,9 @@ import {
   I8_DEFAULT_PORT,
   R12c,
 } from "../../src/shared/build-words-step2"
-import { pins, pinsRefusal } from "../support/build-rows"
+import { buildSummaryOf } from "../../src/shared/build-summary"
+import { B20, buildsRow } from "../../src/shared/build-words"
+import { pins, pinsRefusal, spanFrom } from "../support/build-rows"
 import { pinsIn, pinsRefusalIn } from "../support/build-rows-sections"
 import { fitsOneLine, keepsTheHabits } from "../support/line-rules"
 
@@ -90,6 +92,56 @@ describe("the first questions in a folder with no Dockerfile (T243)", () => {
 })
 
 describe("the summary's lines of a Railpack build (T243)", () => {
+  test("B9's Railpack row: the build named with Railpack's version, alone and beside a Dockerfile build", () => {
+    const railpack = { services: ["web"], railpack: "0.43.1" }
+    expect(buildsRow([railpack]).value).toBe("web with Railpack 0.43.1")
+    pins("B9", buildsRow([railpack]).value)
+    // With no terminal the row is B29's sentence, in its two forms of 2026-12-01.
+    const plainOf = (services: string[]) =>
+      buildSummaryOf({
+        folders: [],
+        rows: [{ id: "B9", builds: [{ services, railpack: "0.43.1" }] }],
+        warnings: [],
+        notes: [],
+        panel: [],
+        said: [],
+      }).plain
+    expect(plainOf(["web"])).toEqual(["web is built with Railpack 0.43.1."])
+    expect(plainOf(["web", "worker"])).toEqual([
+      "web and worker are built once, with Railpack 0.43.1.",
+    ])
+    for (const services of [["web"], ["web", "worker"]])
+      pinsIn(STEP_2, "B29", plainOf(services)[0]!)
+    // Beside a Dockerfile build, each build in B9's own form, in the order given.
+    expect(
+      buildsRow([railpack, { services: ["worker"], dockerfile: "Dockerfile" }])
+        .value
+    ).toBe("web with Railpack 0.43.1, worker with Dockerfile")
+  })
+
+  test("B20's Railpack form: the row's first sentence alone, since a Railpack build reads every plain variable", () => {
+    const names = ["NODE_ENV", "PORT", "DATABASE_URL", "SESSION_KEY"]
+    const whole = spanFrom("B20", "NODE_ENV, PORT, DATABASE_URL")
+    const first = whole.slice(0, whole.indexOf(". ") + 1)
+    expect(first).toBe(
+      "NODE_ENV, PORT, DATABASE_URL and SESSION_KEY reach only the running app, not the build of web."
+    )
+    const line: LineOf<"B20"> = {
+      id: "B20",
+      service: "web",
+      names,
+      railpack: true,
+    }
+    expect(B20(line)).toBe(first)
+    expect(lineText(line)).toBe(first)
+    // The Dockerfile form is the row whole, its second sentence about ARG with it.
+    expect(B20({ ...line, railpack: undefined })).toBe(whole)
+    // One name: `reaches`, and still no second sentence.
+    expect(B20({ ...line, names: ["SESSION_KEY"] })).toBe(
+      "SESSION_KEY reaches only the running app, not the build of web."
+    )
+  })
+
   test("I15, a note, and I16, a warning after its mark", () => {
     pins("I15", I15)
     pins(
