@@ -12,7 +12,8 @@
  * - the signed entry `{ name: "railpack", version, frontend, images, plan }`
  *   with its plan piece, the build's plain variables with their values,
  *   B9's Railpack row, B20's form and I15; the pinned addresses fetched once
- *   in two deploys (T236's scene);
+ *   in two deploys (T236's scene); I15 not said again at a second deploy
+ *   with nothing changed (T238);
  * - before the session: I36, H15, I37, I26, each by its id, nothing fetched;
  * - in the session: F2 against a runner of protocol 6; I39 when `builder`
  *   says another image store, and none when it says nothing; R12c for the
@@ -130,6 +131,25 @@ describe("a deploy built with Railpack: the signed entry (T239)", () => {
     // The same folder, the same plan: one key, signed twice.
     const [one, two] = run.payloads()
     expect(two!.builds[0]!.key).toBe(one!.builds[0]!.key)
+    run.stand.restore()
+  }, 60_000)
+
+  test("I15 is said at the first deploy from the folder and not at a second with nothing changed; a deploy never sent does not count (T238)", async () => {
+    const { m } = await railpackMachine()
+    const run = startedServer(m)
+    const said = (plan: Awaited<ReturnType<typeof prepareDeploy>>) =>
+      plan.build!.facts.notes.filter((line) => line.id === "I15")
+    // Prepared and not sent: agreed.json holds nothing yet, so the next deploy still says it.
+    const unsent = await prepareDeploy(m.deps, { app: "shop", server: "dev" })
+    expect(said(unsent)).toEqual([{ id: "I15" }])
+    unsent.build!.run.remove()
+    const first = await deployOnce(m)
+    expect(first.result).toMatchObject({ outcome: "started" })
+    expect(said(first.plan)).toEqual([{ id: "I15" }])
+    const second = await deployOnce(m)
+    expect(second.result).toMatchObject({ outcome: "started" })
+    expect(said(second.plan)).toEqual([])
+    expect(second.plan.build!.facts.notes).not.toContainEqual({ id: "B21" })
     run.stand.restore()
   }, 60_000)
 })
