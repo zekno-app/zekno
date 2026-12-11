@@ -152,3 +152,21 @@ export function releaseRepo(
     return repoAt(root, origin, { a, b, c })
   })
 }
+
+const RELEASE_TS = join(import.meta.dir, "../../scripts/release.ts")
+
+/** Runs `bun apps/runner/scripts/release.ts <args>` in `cwd`, as the workflow does. */
+export async function release(cwd: string, ...args: string[]) {
+  const child = Bun.spawn([process.execPath, RELEASE_TS, ...args], {
+    cwd,
+    env: gitEnv(),
+    stdin: "ignore",
+    stdout: "pipe",
+    stderr: "pipe",
+  })
+  const [stdout, stderr] = await Promise.all([
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+  ])
+  return { code: await child.exited, stdout, stderr }
+}
