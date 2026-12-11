@@ -433,6 +433,7 @@ For the maintainer to approve, then add at M8 to the notes file the second build
 - A build with Railpack reads the service's plain variables. Build secrets, a fresh build and a build with no network are refused for it in this release; they work for a build from a Dockerfile, as before.
 - zekno downloads Railpack 0.44.0 and mise 2026.11.12 itself on the machine that deploys, and checks each against a checksum it holds before running it.
 - A zekno from before this release stops before signing against this runner, and says to update zekno.
+- On a server whose `timeout` command ends with status 124 when it is stopped, as the one on Ubuntu 26.04 does, a build the runner stopped itself because a piece of the code no longer matched what was signed was reported as past its time limit. It is reported as a failed step, as on other servers.
 - The runner's state is still marked 5. A deploy that builds nothing, and a build from a Dockerfile, work as before.
 - Pre-alpha and unaudited, as before.
 
@@ -443,6 +444,8 @@ For the maintainer to approve, then add at M8 to the notes file the second build
 - 2026-12-11, the same run: an update from runner 0.1.1 to 0.1.2-dev.1 with an app running, which kept answering, and a build after it.
 - Not tried: a real server with this release (the one proof on the maintainer's own server comes after it is published); an update to 0.1.2-dev.2 itself, from 0.1.1 or from 0.1.2-dev.1; a folder that Railpack plans for anything but Node; a folder that holds both a `.tool-versions` file and a `package.json` naming other Node versions, for which Railpack on macOS and on Linux named different versions in the checks; rootless Docker; a server below the floor with a folder that has no Dockerfile.
 ```
+
+The line on `timeout` was added the same night, after the Linux machine found it (`698089e`; tasks.md, "Found on the Linux machine the same night, and corrected"); no check on a server with that `timeout` stands behind it, only the runner's tests on that machine, so "Tried on" does not list it. It was seen on Ubuntu 26.04 (uutils coreutils 0.10.0); that Ubuntu 25.10 has the same `timeout`, as the code's comment and contracts/runner.md say, is what Ubuntu announced, not something a check saw.
 
 Before M8 the maintainer may want to change, from what is open: the fourth "Not tried" item, once T218's macOS side starts Railpack as zekno does; and the date and run of the commit to tag.
 
