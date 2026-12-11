@@ -193,6 +193,19 @@ describe("the page Building from source (K12, K18, K20)", () => {
         .some((line) => line.startsWith(`| L16 | ${finding} | GitHub's`))
     ).toBe(true)
   })
+
+  test("K20 names GitHub's machines beside the container for L19 and L20, which run 46403114664 recorded on x86-64 (T177)", () => {
+    const table = section(building, "## What was checked, and where").split(
+      "\n"
+    )
+    for (const id of ["L19", "L20"]) {
+      const row = table.find((line) => line.startsWith(`| ${id} |`))!
+      expect(row.endsWith(" |")).toBe(true)
+      expect(row.slice(0, -2).split(" | ").at(-1)).toBe(
+        "GitHub's Linux machines (x86-64, 2026-11-30) and a throwaway Linux container (ARM64, 2026-11-28)"
+      )
+    }
+  })
 })
 
 describe("the runner's protocol (K27 or K28, by BUILD_SECRETS_PROTOCOL)", () => {
