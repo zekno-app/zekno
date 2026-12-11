@@ -204,7 +204,11 @@ describe("building.mdx", () => {
   })
 
   test("K20 gives each R finding as quickstart.md records it, with where it ran", () => {
-    const records = read(`${SPEC}/quickstart.md`)
+    // The Mac's records, the ones the page holds. GitHub's of 2026-12-11 are in their own section, and reach the page by a row of lines.md.
+    const records = section(
+      read(`${SPEC}/quickstart.md`),
+      "### Step 2's Railpack checks on the Mac (T221, 2026-12-01)"
+    )
       .split("\n")
       .filter((line) => /^\| R\d+ \|/.test(line))
     expect(records.length).toBe(10)
