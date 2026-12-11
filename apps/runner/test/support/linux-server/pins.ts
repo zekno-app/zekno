@@ -38,7 +38,9 @@ export type EngineName = (typeof ENGINE_NAMES)[number]
  * version of noble-updates (and noble-security, where it is there) in the
  * `Packages` indexes of archive.ubuntu.com for amd64 and ports.ubuntu.com
  * for arm64, both dated 28 Nov 2026 04:17:55 UTC; git was
- * 1:2.43.0-1ubuntu7.4 on both.
+ * 1:2.43.0-1ubuntu7.4 on both. On 2026-12-11 git was 1:2.43.0-1ubuntu7.5
+ * on both, in noble-updates and noble-security, and no other pin here had
+ * changed.
  */
 export const UBUNTU_PACKAGES = [
   "ca-certificates",

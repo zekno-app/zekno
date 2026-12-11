@@ -2,9 +2,12 @@
  * The check of pins.json's Ubuntu packages against what apt offers
  * (`apt-pins.ts`), run with `sh` here: `apt-cache` and `dpkg-query` are
  * small scripts the test writes, first on PATH, answering as apt answers
- * (`apt-cache show git=<version>` ends with status 100 when apt has no such
- * version; `apt-cache policy` names the candidate). Then where the plan's
- * install calls it. Nothing here reaches the network or runs Docker.
+ * (`apt-cache show git=<version>` prints the package's record, with its
+ * `Version:` line, when apt has that version, and prints nothing and ends
+ * with status 0 when it has not, as apt 2.8 and 3.2 do: GitHub's run
+ * 48809441849 of 2026-12-11 passed an outdated git pin on that status;
+ * `apt-cache policy` names the candidate). Then where the plan's install
+ * calls it. Nothing here reaches the network or runs Docker.
  */
 import { afterAll, describe, expect, test } from "bun:test"
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
@@ -15,8 +18,8 @@ import { installedLines, offeredLines, PIN_FUNCTIONS } from "./apt-pins"
 import { loadPins, UBUNTU_PACKAGES } from "../pins"
 import { planStandIn } from "./plan"
 
-const OFFERED = "1:2.43.0-1ubuntu7.4"
-const STALE = "1:2.43.0-1ubuntu7.3"
+const OFFERED = "1:2.43.0-1ubuntu7.5"
+const STALE = "1:2.43.0-1ubuntu7.4"
 
 const BIN = mkdtempSync(join(tmpdir(), "zekno-apt-pins-"))
 afterAll(() => rmSync(BIN, { recursive: true, force: true }))
@@ -27,8 +30,11 @@ writeFileSync(
   [
     "#!/bin/sh",
     'case "$1 $2" in',
-    `  "show git=${OFFERED}" | "show curl=8.5.0-2ubuntu10.16") echo "Package: \${2%%=*}"; exit 0 ;;`,
-    `  show\\ *) echo "E: Version '\${2#*=}' for '\${2%%=*}' was not found" >&2; exit 100 ;;`,
+    `  "show git=${OFFERED}" | "show curl=8.5.0-2ubuntu10.16") printf 'Package: %s\\nVersion: %s\\n' "\${2%%=*}" "\${2#*=}" ;;`,
+    // A package apt does not know at all.
+    '  show\\ gone=* | show\\ unknown=*) echo "E: No packages found" >&2; exit 100 ;;',
+    // A version apt does not have: nothing said, status 0.
+    "  show\\ *) exit 0 ;;",
     `  "policy git") printf 'git:\\n  Installed: (none)\\n  Candidate: ${OFFERED}\\n  Version table:\\n' ;;`,
     `  "policy gone") printf 'gone:\\n  Installed: (none)\\n  Candidate: (none)\\n' ;;`,
     // A package `show` does not find by version, though it is the candidate.

@@ -2,7 +2,7 @@
 
 **Feature**: 016-build-from-source · **Written**: 2026-12-01 · **For**: T216 (plan item 1, M3; data-model.md, "The pin"; contracts/cli.md CL10) and pick 1 of `research/step2-decisions.md` (mise is fetched and checked by zekno, never by Railpack).
 
-`apps/cli/src/railpack/railpack-release.json` holds exactly the Mac's third record of 2026-12-01 below. Its test, `apps/cli/test/railpack/release-file.test.ts`, reads the two JSON blocks of this file and holds the pin to them.
+`apps/cli/src/railpack/railpack-release.json` holds exactly the record of 2026-12-11 below: the Mac's third record of 2026-12-01 in every field but the digests of the plan's two images, whose tags Railpack moved in between ("2026-12-11: the images' tags moved", below). Its test, `apps/cli/test/railpack/release-file.test.ts`, reads the two JSON blocks of this file and holds the pin to them, and to GitHub's record of 2026-12-11 in `results/railpack-pin-github-48809441849.json`.
 
 ## The records
 
@@ -11,11 +11,13 @@
 | 2026-11-30 | GitHub's: `ubuntu-24.04`, x86-64 | run 46403114664 of `linux checks` on commit 9ad0338, step "Railpack's release (R6)", `pin.ts latest` (`results/railpack-pin-github.json`) | Railpack 0.44.0: the four archives with size, SHA-256 and the SHA-256 of the `railpack` program inside; the download hosts; the frontend by digest. No image: no plan was committed yet. No mise: pin.ts did not fetch it yet. |
 | 2026-12-01, 00:13 on the Mac | the Mac's own (M3, the orchestrator at the maintainer's delegation) | `pin.ts 0.44.0 --keep <scratchpad>`, the four archives kept for T217 and T218 | Equal to GitHub's, field for field. |
 | 2026-12-01, 00:26 on the Mac | the Mac's own | `pin.ts 0.44.0`, once `fixtures/node-railpack/plan.macos.json` was committed (T217) | The same, and the plan's two images by digest. This was the pin until the third run. |
-| 2026-12-01, 01:59 on the Mac | the Mac's own (the orchestrator, under the maintainer's word of 2026-12-01, "finish step 2 for me"; pick 1) | `pin.ts 0.44.0 --keep <scratchpad>/railpack-pin/keep`, the plans read from the committed fixtures as in the second run; 37 seconds | Railpack's half equal to the second run's, field for field, and `downloads.mise`: mise 2026.11.12's four archives with size and SHA-256, and the `mise/bin/mise` inside each by SHA-256 and size. This is the pin. |
+| 2026-12-01, 01:59 on the Mac | the Mac's own (the orchestrator, under the maintainer's word of 2026-12-01, "finish step 2 for me"; pick 1) | `pin.ts 0.44.0 --keep <scratchpad>/railpack-pin/keep`, the plans read from the committed fixtures as in the second run; 37 seconds | Railpack's half equal to the second run's, field for field, and `downloads.mise`: mise 2026.11.12's four archives with size and SHA-256, and the `mise/bin/mise` inside each by SHA-256 and size. This was the pin until 2026-12-11. |
+| 2026-12-11 | GitHub's: `ubuntu-24.04`, x86-64 (jobs `checks`, both floor legs) and its macOS machine (job `macos`) | run 48809441849 of `linux checks` on commit 05799f5, steps "Railpack's release (R6)" and "The pinned Railpack", `pin.ts --against` the pin of 2026-12-01 (`results/railpack-pin-github-48809441849.json`, the record the floor leg on containerd printed; the `macos` job's is the same bytes) | Equal to the Mac's third record, field for field, mise's four archives and programs among them, but for `images[0].digest` and `images[1].digest`: both tags named another index. The step stopped at the first, as it was written to. |
+| 2026-12-11 | The Linux machine the lead worked on (x86-64, its own network; under the maintainer's word of that day, "do it with your picks") | `pin.ts 0.44.0 --keep <scratchpad>` | The same bytes as GitHub's two records of that day (SHA-256 of the record `ff30eae0bc385991313bab19f1b25d3a849cbf5bf3b3788b747319c9af885377`). This is the pin. |
 
 The second Mac run fetched the release's `checksums.txt` and the four archives again, since pin.ts has no way to take kept archives; they were the same bytes. The third did the same, and kept mise's four archives beside Railpack's in the same folder.
 
-### The pin: the Mac's third record of 2026-12-01
+### The pin: the record of 2026-12-11
 
 ```json
 {
@@ -57,11 +59,11 @@ The second Mac run fetched the release's `checksums.txt` and the four archives a
   "images": [
     {
       "tag": "ghcr.io/railwayapp/railpack-builder:mise-2026.11.12",
-      "digest": "sha256:5cc8f5e70752265a14743cd62bf2a06751241227575b77653f7cc455ee086a33"
+      "digest": "sha256:30c9216b884dc2f92aa5a9f864b83fbbaf974c1c93e1a3c462547111a644af54"
     },
     {
       "tag": "ghcr.io/railwayapp/railpack-runtime:mise-2026.11.12",
-      "digest": "sha256:ebba6b09dc4ab069333b26696c8e78477d68f381b7806a594e4a37cc8937bf44"
+      "digest": "sha256:62ff669fb66a0d830adef1a99009716aa6af45c1f59d78526d184dbb680cb882"
     }
   ],
   "downloads": {
@@ -176,9 +178,26 @@ For mise, no attestation tool was run. Its release lists, beside `SHASUMS256.txt
 
 ## What each value rests on
 
-Railpack's archives and the frontend were compared from two networks on 2026-11-30 and 2026-12-01. The images of the plan and the whole of `downloads.mise` are from the Mac's network only until GitHub's next run of the R6 step, which compares its own record with the committed file, mise included, and fails on a difference.
+Railpack's archives and the frontend were compared from two networks on 2026-11-30 and 2026-12-01, and again from GitHub's and the Linux machine's on 2026-12-11. The whole of `downloads.mise` was the Mac's network's only until 2026-12-11, when GitHub's two records and the Linux machine's held the same values, field for field. The plan's two images are those of 2026-12-11, equal on GitHub's Linux and macOS networks and the Linux machine's; the Mac has not fetched them.
 
-That step runs `pin.ts --against apps/cli/src/railpack/railpack-release.json --keep "$RUNNER_TEMP/railpack-archives"` on each floor leg of `checks`, before the checks, and does not go on after an error: the version is the pin's, the record is printed as before, and the first field in which it differs from the committed pin stops it with one line. The `macos` job runs the same command to get the darwin archive for B3's Railpack part. The folder it keeps holds Railpack's four archives and mise's four, the ones the Railpack checks take (`ZEKNO_RAILPACK_ARCHIVES`), each checked again against the pin before its program is used (`kept-program.ts`: `keptProgram` for Railpack's, `keptMise` for mise's).
+The R6 step runs `pin.ts --against apps/cli/src/railpack/railpack-release.json --keep "$RUNNER_TEMP/railpack-archives"` on each floor leg of `checks`, before the checks, and does not go on after an error: the version is the pin's, the record is printed as before, and the first field in which it differs from the committed pin stops it with one line, but for an image tag that moved off a pinned index the registry still serves, which is a note ("2026-12-11: the images' tags moved"). The `macos` job runs the same command to get the darwin archive for B3's Railpack part. The folder it keeps holds Railpack's four archives and mise's four, the ones the Railpack checks take (`ZEKNO_RAILPACK_ARCHIVES`), each checked again against the pin before its program is used (`kept-program.ts`: `keptProgram` for Railpack's, `keptMise` for mise's).
+
+## 2026-12-11: the images' tags moved
+
+Railpack builds the images of its plans again under the same tag. Between the Mac's third record (2026-12-01, 01:59) and GitHub's run 48809441849 (2026-12-11) both tags of mise 2026.11.12 came to name another index:
+
+| Tag | Index on 2026-12-01 | Index on 2026-12-11 |
+|---|---|---|
+| `ghcr.io/railwayapp/railpack-builder:mise-2026.11.12` | `sha256:5cc8f5e70752265a14743cd62bf2a06751241227575b77653f7cc455ee086a33` | `sha256:30c9216b884dc2f92aa5a9f864b83fbbaf974c1c93e1a3c462547111a644af54` |
+| `ghcr.io/railwayapp/railpack-runtime:mise-2026.11.12` | `sha256:ebba6b09dc4ab069333b26696c8e78477d68f381b7806a594e4a37cc8937bf44` | `sha256:62ff669fb66a0d830adef1a99009716aa6af45c1f59d78526d184dbb680cb882` |
+
+The frontend's tag, `v0.44.0`, the release's four archives and mise's four did not change. On 2026-12-11 ghcr.io still answered 200 for each of the two older indexes asked for by its digest, with that digest as its `docker-content-digest`.
+
+What follows from it, decided on 2026-12-11 by the lead's pick, under the maintainer's word of that day:
+
+- **The pin was written again** from the three equal records of 2026-12-11, so 0.1.2-dev.2 is cut with digests the tags name at the time. `packages/core/test/fixtures/railpack/plan.pinned.json`, `plan.r5-fields.json`, `plan.r5-unknown.json` and `PINNED_IMAGES` in `packages/core/test/support/railpack-plan.ts` carry the new digests. The Mac's records of step 2 (`results/step2-mac.md`) were made with the older two and are left as they were written.
+- **R6 no longer fails on a tag that moved, while the pinned index is still served.** zekno builds from the pin's digests, never from a tag, so a moved tag changes nothing a zekno with that pin builds; a step that failed on it would fail every branch each time Railpack builds its images again. `pin.ts --against` now asks the registry for the pinned index by its digest (`registry.ts`, `indexStillServed`: the bytes must hash to the digest and name both processors). Served: the step passes, with one note for each image naming both digests, a warning of the run on GitHub. Answered 404: the step fails, naming the field, with `the registry no longer serves the committed one`. The frontend's tag is a version's own and is still held exactly, as are the archives and mise.
+- **Open, for the maintainer.** A registry keeps an index no tag names only until its owner removes it. If Railpack removes one, a released zekno that pins it can no longer build with Railpack until a zekno with a newer pin is released; R6 shows it on the next run of `linux checks`, and nothing shows it between runs. Whether zekno should hold its own copy of the two images, or say a sentence of its own when a pinned image is gone, is not decided, and no row of lines.md covers it. It stands beside S3-11 in `security-review.md` part 3.
 
 ## What `railpack prepare` downloads, now in the pin
 

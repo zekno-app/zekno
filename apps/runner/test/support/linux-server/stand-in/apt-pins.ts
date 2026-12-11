@@ -10,8 +10,11 @@
  * Before an install, `pin_offered` stops it, in one line, at the first
  * package whose pinned version apt does not offer, naming the version apt
  * offers (its candidate): that is the version to write into pins.json. A
- * pin is offered when `apt-cache show name=version` finds it, or when it is
- * the candidate.
+ * pin is offered when `apt-cache show name=version` prints a record with
+ * that `Version:` line, or when it is the candidate. The record is read and
+ * not the status, since `apt-cache show` ends with 0 and prints nothing for
+ * a version apt does not have (seen on 2026-12-11, when git's pin went out
+ * of date and the install failed with apt's own line).
  * After the install, `pin_installed` stops it when a package is installed at
  * another version than its pin. `plan.ts` puts `PIN_FUNCTIONS` once in its
  * install, before the first call. Pure.
@@ -26,7 +29,8 @@ const VERSION = /^[A-Za-z0-9.+~:-]+$/
 /** The two functions the lines call, `pin_offered <name> <version>` and `pin_installed <name> <version>`. */
 export const PIN_FUNCTIONS = [
   "pin_offered() {",
-  '  if apt-cache show "$1=$2" > /dev/null 2>&1; then return 0; fi',
+  // Not its status: apt-cache show ends with 0, saying nothing, for a version apt does not have.
+  '  if apt-cache show "$1=$2" 2> /dev/null | grep -q -x -F "Version: $2"; then return 0; fi',
   "  offered=$(apt-cache policy \"$1\" 2> /dev/null | sed -n 's/^ *Candidate: *//p' | head -n 1)",
   '  if [ "$offered" = "$2" ]; then return 0; fi',
   '  case "$offered" in',

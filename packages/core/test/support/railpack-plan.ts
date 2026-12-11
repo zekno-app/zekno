@@ -49,8 +49,8 @@ export const pinned = (): JsonObject =>
 
 /** The pin's two images of Railpack 0.44.0, by digest, sorted. */
 export const PINNED_IMAGES = [
-  "ghcr.io/railwayapp/railpack-builder:mise-2026.11.12@sha256:5cc8f5e70752265a14743cd62bf2a06751241227575b77653f7cc455ee086a33",
-  "ghcr.io/railwayapp/railpack-runtime:mise-2026.11.12@sha256:ebba6b09dc4ab069333b26696c8e78477d68f381b7806a594e4a37cc8937bf44",
+  "ghcr.io/railwayapp/railpack-builder:mise-2026.11.12@sha256:30c9216b884dc2f92aa5a9f864b83fbbaf974c1c93e1a3c462547111a644af54",
+  "ghcr.io/railwayapp/railpack-runtime:mise-2026.11.12@sha256:62ff669fb66a0d830adef1a99009716aa6af45c1f59d78526d184dbb680cb882",
 ]
 
 /** A reference by digest in a repository of its own, `n` making each other. */

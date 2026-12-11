@@ -6,8 +6,9 @@
  */
 import { afterAll, beforeEach, describe, expect, test } from "bun:test"
 
-import { indexDigest, isResolvableTag } from "./registry"
+import { indexDigest, indexStillServed, isResolvableTag } from "./registry"
 import {
+  BUILDER,
   FRONTEND,
   indexOf,
   newWorld,
@@ -235,6 +236,65 @@ describe("registry.ts (T214)", () => {
     world.indexes.set("railwayapp/x:1", indexOf("x"))
     expect(await refusal()).toBe(
       "ghcr.io/railwayapp/x:1: the registry's token service gave no token"
+    )
+  })
+})
+
+describe("registry.ts: an index asked for by its digest (R6, a tag that moved)", () => {
+  const repository = BUILDER.slice("ghcr.io/".length, BUILDER.indexOf(":", 8))
+  const older = indexOf(`${repository} as it was`)
+  const digest = `sha256:${sha256(older)}`
+
+  test("an index the registry still serves under its digest, though no tag names it: true, asked for by the digest", async () => {
+    world.indexes.set(`${repository}@${digest}`, older)
+    expect(await indexStillServed(BUILDER, digest, server.fetch, LIMITS)).toBe(
+      true
+    )
+    expect(server.asked.at(-1)!.url).toBe(
+      `https://ghcr.io/v2/${repository}/manifests/${digest}`
+    )
+  })
+
+  test("a digest the registry answers 404 for: false", async () => {
+    expect(await indexStillServed(BUILDER, digest, server.fetch, LIMITS)).toBe(
+      false
+    )
+  })
+
+  test("refuses bytes that are not that digest's, an index short of a processor, another status, and a digest of another form", async () => {
+    const line = async (asked = digest) => {
+      try {
+        await indexStillServed(BUILDER, asked, server.fetch, LIMITS)
+      } catch (error) {
+        return (error as Error).message
+      }
+      throw new Error("it was accepted")
+    }
+    const at = `ghcr.io/v2/${repository}/manifests/${digest}`
+    const other = indexOf("another index")
+    world.routes.set(at, () =>
+      index(other, { "docker-content-digest": digest })
+    )
+    expect(await line()).toBe(
+      `${BUILDER}@${digest}: the index's digest is sha256:${sha256(other)}, not the docker-content-digest ${digest}`
+    )
+    world.routes.set(
+      at,
+      () => new Response(other, { headers: { "content-type": OCI_INDEX } })
+    )
+    expect(await line()).toBe(
+      `${BUILDER}@${digest}: the registry gave the index sha256:${sha256(other)} for it`
+    )
+    const short = indexOf("short", ["linux/amd64"])
+    const shortDigest = `sha256:${sha256(short)}`
+    world.indexes.set(`${repository}@${shortDigest}`, short)
+    expect(await line(shortDigest)).toBe(
+      `${BUILDER}@${shortDigest}: the registry's index names no linux/arm64`
+    )
+    world.routes.set(at, () => new Response("busy", { status: 503 }))
+    expect(await line()).toBe(`${BUILDER}@${digest}: the registry answered 503`)
+    expect(await line("sha256:abc")).toBe(
+      `${BUILDER}: "sha256:abc" is not a digest of the form sha256:<64 hex>`
     )
   })
 })

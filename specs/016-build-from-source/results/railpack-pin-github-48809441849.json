@@ -1,0 +1,86 @@
+{
+  "version": "0.44.0",
+  "files": {
+    "darwin-arm64": {
+      "name": "railpack-v0.44.0-arm64-apple-darwin.tar.gz",
+      "size": 8368869,
+      "sha256": "0673d8b2c533414c0eaec29291319594b29fc49536e9efdbf779d5f0c626e910",
+      "program": "5330504b376bb00c8776189baf53695d8d9b16f46d1749505755b56d860fe9f2"
+    },
+    "darwin-x64": {
+      "name": "railpack-v0.44.0-x86_64-apple-darwin.tar.gz",
+      "size": 9057041,
+      "sha256": "f8bcf104cb38e2c8be253f16f2bf9d94124fa1de9f7a08e94bea5c1c01784d26",
+      "program": "58b41270537afa2b69281f7947c95b77f6e86927d547b2ecae247bf279fee8e1"
+    },
+    "linux-arm64": {
+      "name": "railpack-v0.44.0-arm64-unknown-linux-musl.tar.gz",
+      "size": 8003474,
+      "sha256": "8f0d88077cf903faeaa463db192221900609f5d7c89d9430d9c3a0800479d18f",
+      "program": "1f87ba22567c1aa8c381d5827e8dbf61fe9c5c0b20c31040cc17b6b95cb80398"
+    },
+    "linux-x64": {
+      "name": "railpack-v0.44.0-x86_64-unknown-linux-musl.tar.gz",
+      "size": 8870011,
+      "sha256": "50b55b6762321c4eb2a2b8850ea0ffcb70b3250f1a2b15519b4901b17ce09411",
+      "program": "04bba9b1777b3fadf66ca826d60bbaa334ef9799fc127376438eacd8361654eb"
+    }
+  },
+  "hosts": [
+    "github.com",
+    "release-assets.githubusercontent.com"
+  ],
+  "frontend": {
+    "tag": "ghcr.io/railwayapp/railpack-frontend:v0.44.0",
+    "digest": "sha256:ca7b4f62a572e1910cf51dc181bd5b51111a07efe6604f80536e16a9923ffae2"
+  },
+  "images": [
+    {
+      "tag": "ghcr.io/railwayapp/railpack-builder:mise-2026.11.12",
+      "digest": "sha256:30c9216b884dc2f92aa5a9f864b83fbbaf974c1c93e1a3c462547111a644af54"
+    },
+    {
+      "tag": "ghcr.io/railwayapp/railpack-runtime:mise-2026.11.12",
+      "digest": "sha256:62ff669fb66a0d830adef1a99009716aa6af45c1f59d78526d184dbb680cb882"
+    }
+  ],
+  "downloads": {
+    "mise": {
+      "version": "2026.11.12",
+      "files": {
+        "darwin-arm64": {
+          "name": "mise-v2026.11.12-macos-arm64.tar.gz",
+          "size": 50190338,
+          "sha256": "f7bd19aa4e6b7a58d7296f98e2c6af68b2e2643dfd608b0bc46c2b5fdbc8749b",
+          "entry": "mise/bin/mise",
+          "program": "87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412",
+          "programSize": 145004064
+        },
+        "darwin-x64": {
+          "name": "mise-v2026.11.12-macos-x64.tar.gz",
+          "size": 65915819,
+          "sha256": "19c0e3dff9eddaab7a3519e9556be35580ade53b2bffb550f307343cb6b678ef",
+          "entry": "mise/bin/mise",
+          "program": "14954fb2f451636a53a04c025e1bf896f5f47f3fd19aaac9f6ff792fdfdbc18d",
+          "programSize": 175891504
+        },
+        "linux-arm64": {
+          "name": "mise-v2026.11.12-linux-arm64-musl.tar.gz",
+          "size": 62040295,
+          "sha256": "bd5adc3eaaaa886eac1be7a9f68c722c691ed05177b0169fe1ac944d0b47d177",
+          "entry": "mise/bin/mise",
+          "program": "aab2e24388543a9bd7d804585d0f129708afe68a3c6bc1020c0c90d3214c6eac",
+          "programSize": 163880160
+        },
+        "linux-x64": {
+          "name": "mise-v2026.11.12-linux-x64-musl.tar.gz",
+          "size": 55862156,
+          "sha256": "4c15d9027d11e85c03c10341cc56d70d8ef31f03db6f82737d7117aec30edb05",
+          "entry": "mise/bin/mise",
+          "program": "0c4c697240b178ac8bf4f5e25824fc25d04a47a700f79721cfd1b1fd83c1c905",
+          "programSize": 173954712
+        }
+      }
+    }
+  }
+}

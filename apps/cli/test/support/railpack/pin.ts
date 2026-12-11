@@ -34,8 +34,18 @@
  * compared field for field before T216 writes the pin from them. Once the
  * pin is committed, R6 runs `--against` it (T216): the version is the pin's,
  * the record is printed as ever, and the first field in which it differs
- * from the committed pin stops it with one line, so a release or an image
- * that changed on GitHub's network fails the step.
+ * from the committed pin stops it with one line, so a release that changed
+ * on GitHub's network fails the step.
+ *
+ * One difference does not stop it. Railpack builds the images of its plans
+ * again under the same tag (both `mise-2026.11.12` tags named other indexes
+ * on 2026-12-11 than on 2026-12-01), and zekno builds from the pin's
+ * digests, never from a tag. So where an image's tag names another index
+ * than the pin's, the registry is asked for the pinned index by its digest:
+ * while it still serves it, the step passes with a note that names both
+ * digests; once it no longer does, the difference stops the step, since a
+ * zekno holding that pin can no longer build. The frontend's tag is a
+ * version's own and is held exactly.
  *
  * Exit status: 0 the record printed, 1 a check stopped it (one line on
  * standard error), 2 wrong usage, 3 it could not finish (the network, a
@@ -68,7 +78,7 @@ import { differenceWords, firstDifference } from "./difference"
 import { cleaned, get, sizeWords, Stop, type Fetch } from "./fetching"
 import { fetchMise, MISE_VERSIONS, miseVersionOf } from "./mise"
 import { fixturePlans, planImages, type PlanFile } from "./plans"
-import { indexDigest } from "./registry"
+import { indexDigest, indexStillServed } from "./registry"
 
 /** Where a release's files are downloaded from, and the only hosts a download may be sent to. */
 const RELEASES = "https://github.com/railwayapp/railpack/releases"
@@ -99,6 +109,8 @@ export type PinDeps = {
   out: (text: string) => void
   /** Standard error: the one line it stopped with. */
   err: (text: string) => void
+  /** A note of a run that passes: an image tag that moved off a pinned index still served. `err` without it. */
+  note?: (text: string) => void
   /** Smaller bounds, for a test. */
   limits?: Partial<typeof LIMITS>
 }
@@ -224,8 +236,45 @@ function keepArchives(
 const sha256 = (bytes: Uint8Array) =>
   new Bun.CryptoHasher("sha256").update(bytes).digest("hex")
 
-/** The record as printed and, with `--against`, the line of its first difference from the committed pin. */
-type Made = { text: string; differs?: string }
+/** The record as printed and, with `--against`, the line of its first difference from the committed pin and the notes of the tags that moved. */
+type Made = { text: string; differs?: string; notes?: string[] }
+
+type Image = { tag: string; digest: string }
+
+/**
+ * The record as `--against` compares it: where an image's tag is the pin's
+ * and its digest is not, and the registry still serves the pin's index, the
+ * pin's digest stands, with a note. The other differences are left to stop
+ * the run; `gone` holds the fields whose pinned index is no longer served.
+ */
+async function withPinnedImages(
+  committed: { images: readonly Image[] },
+  record: { images: readonly Image[] },
+  served: (tag: string, digest: string) => Promise<boolean>
+) {
+  const notes: string[] = []
+  const gone = new Set<string>()
+  const images: Image[] = []
+  for (const [at, image] of record.images.entries()) {
+    const pinned = committed.images[at]
+    if (
+      pinned === undefined ||
+      pinned.tag !== image.tag ||
+      pinned.digest === image.digest
+    )
+      images.push(image)
+    else if (await served(image.tag, pinned.digest)) {
+      images.push(pinned)
+      notes.push(
+        `images[${at}].digest: ${image.tag} names ${JSON.stringify(image.digest)} now; the registry still serves the committed pin's ${JSON.stringify(pinned.digest)}, which is what zekno builds from`
+      )
+    } else {
+      images.push(image)
+      gone.add(`images[${at}].digest`)
+    }
+  }
+  return { compared: { ...record, images }, notes, gone }
+}
 
 async function run(args: Args, deps: PinDeps): Promise<Made> {
   const limits = { ...LIMITS, ...deps.limits }
@@ -296,12 +345,19 @@ async function run(args: Args, deps: PinDeps): Promise<Made> {
   }
   const text = `${JSON.stringify(record, null, 2)}\n`
   if (!("against" in args)) return { text }
-  const found = firstDifference(committed, record)
+  const file = cleaned(args.against)
+  const { compared, notes, gone } = await withPinnedImages(
+    committed as { images: Image[] },
+    record,
+    (tag, digest) => indexStillServed(tag, digest, fetcher, limits)
+  )
+  const found = firstDifference(committed, compared)
   return {
     text,
+    notes: notes.map((note) => `${file}: ${note}`),
     differs:
       found &&
-      `${cleaned(args.against)}: ${differenceWords(found, "the committed pin", "this network's record")}`,
+      `${file}: ${differenceWords(found, "the committed pin", "this network's record")}${gone.has(found.path) ? "; the registry no longer serves the committed one" : ""}`,
   }
 }
 
@@ -318,6 +374,7 @@ export async function pin(
   try {
     const made = await run(args, deps)
     deps.out(made.text)
+    for (const note of made.notes ?? []) (deps.note ?? deps.err)(`${note}\n`)
     if (made.differs === undefined) return 0
     deps.err(`${made.differs}\n`)
     return 1
@@ -340,5 +397,10 @@ if (import.meta.main) {
     plans: () => fixturePlans(root),
     out: (text) => process.stdout.write(text),
     err: (text) => process.stderr.write(text),
+    // On GitHub the note is a warning of the run, so a run that passes still shows it.
+    note: (text) =>
+      process.stderr.write(
+        process.env.GITHUB_ACTIONS === "true" ? `::warning::${text}` : text
+      ),
   })
 }

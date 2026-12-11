@@ -2,14 +2,16 @@
  * The committed pin, `src/railpack/railpack-release.json`
  * (specs/016-build-from-source, T216; plan item 1, M3; contracts/cli.md
  * CL10, "The pin"; research/step2-decisions.md, pick 1): the strict reader of
- * T215 reads it, and it holds exactly the Mac's third record of 2026-12-01
- * that research/railpack-pin.md keeps. It equals GitHub's record of
- * 2026-11-30 (results/railpack-pin-github.json, kept in the same page) in
- * every field but two that record could not hold: `images`, as no plan was
- * committed yet, and `downloads`, as pin.ts did not fetch mise yet. Those two
- * rest on the Mac's network until GitHub's next run of the R6 step, which
- * fails on a difference. The images are those the fixtures' committed plans
- * name, so a plan that changes fails here until the pin is made again.
+ * T215 reads it, and it holds exactly the record of 2026-12-11 that
+ * research/railpack-pin.md keeps: the Mac's third record of 2026-12-01 with
+ * the digests the plan's two image tags named ten days later, when Railpack
+ * had moved both. It is, byte for byte, the record GitHub's run 48809441849
+ * printed that day (results/railpack-pin-github-48809441849.json). It equals
+ * GitHub's record of 2026-11-30 (results/railpack-pin-github.json, kept in
+ * the same page) in every field but two that record could not hold:
+ * `images`, as no plan was committed yet, and `downloads`, as pin.ts did not
+ * fetch mise yet. The images are those the fixtures' committed plans name,
+ * so a plan that changes fails here until the pin is made again.
  */
 import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
@@ -39,7 +41,7 @@ function blockUnder(heading: string): string {
   return block[1]!
 }
 
-const mac = blockUnder("### The pin: the Mac's third record of 2026-12-01")
+const kept = blockUnder("### The pin: the record of 2026-12-11")
 const github = blockUnder("### GitHub's record of 2026-11-30")
 
 describe("railpack-release.json, the pin (T216)", () => {
@@ -49,8 +51,17 @@ describe("railpack-release.json, the pin (T216)", () => {
     expect(pin!.version).toBe("0.44.0")
   })
 
-  test("it is the Mac's third record of 2026-12-01, byte for byte, as railpack-pin.md keeps it", () => {
-    expect(text).toBe(`${mac}\n`)
+  test("it is the record of 2026-12-11, byte for byte, as railpack-pin.md keeps it", () => {
+    expect(text).toBe(`${kept}\n`)
+  })
+
+  test("it is, byte for byte, the record GitHub's run 48809441849 printed on 2026-12-11", () => {
+    expect(text).toBe(
+      readFileSync(
+        join(SPEC, "results/railpack-pin-github-48809441849.json"),
+        "utf8"
+      )
+    )
   })
 
   test("GitHub's record in railpack-pin.md is the one results/ keeps of run 46403114664", () => {

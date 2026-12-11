@@ -135,7 +135,7 @@ export type World = {
   miseAssets: Map<string, Uint8Array>
   /** Where github.com sends the download of one of mise's files. */
   miseRedirect: (name: string) => string
-  /** The registry's indexes, by `<repository>:<tag>` under ghcr.io. */
+  /** The registry's indexes, by `<repository>:<tag>` under ghcr.io; one kept with no tag, by `<repository>@sha256:<hex>`. */
   indexes: Map<string, Uint8Array>
   /** Answers a test adds, by `<host><path>`; they come first. */
   routes: Map<string, Answer>
@@ -233,7 +233,10 @@ async function answer(
           "www-authenticate": `Bearer realm="https://ghcr.io/token",service="ghcr.io",scope="repository:${repository}:pull"`,
         },
       })
-    const index = world.indexes.get(`${repository}:${manifest[2]}`)
+    // By a tag, or by a digest, under which a registry keeps an index no tag names any more.
+    const index = world.indexes.get(
+      `${repository}${manifest[2]!.startsWith("sha256:") ? "@" : ":"}${manifest[2]}`
+    )
     return index
       ? new Response(index, {
           headers: {

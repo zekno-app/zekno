@@ -86,7 +86,10 @@ jobs:
       # checks each archive against its checksums.txt, fetches the mise that Railpack asks for and
       # checks its four archives against mise's SHASUMS256.txt, resolves the frontend and the plan's
       # images, prints its record, and fails on the first field that differs from the committed pin,
-      # mise included (apps/cli/test/support/railpack, T216, pick 1). It keeps Railpack's four
+      # mise included (apps/cli/test/support/railpack, T216, pick 1). One difference is a warning
+      # and not a failure: a tag of the plan's images that names another index now, while the
+      # registry still serves the pinned index by its digest, since Railpack builds those images
+      # again under the same tag and zekno builds from the digests. It keeps Railpack's four
       # archives and mise's four for the checks below, which check them against the pin again
       # before they run anything.
       - name: Railpack's release (R6)
