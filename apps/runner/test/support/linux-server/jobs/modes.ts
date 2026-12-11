@@ -41,7 +41,8 @@
  * zekno of step 2, as T221 recorded them; R10 stays a record (FR-037h keeps
  * Railpack secrets refused), and so does R4's `--network none` build, within
  * R4's file; R6 is the pin tool's step of `checks` (T214), which fails on a
- * difference. T247's proof of step 2 is B1's Railpack part, in job `arm64`,
+ * difference: its place is that step's name, so run-checks.ts runs nothing
+ * for it and prints no skip line beside the step. T247's proof of step 2 is B1's Railpack part, in job `arm64`,
  * and part of B4's proof part, in job `proof`.
  */
 
@@ -89,8 +90,11 @@ export type CheckId = (typeof CHECK_IDS)[number]
 
 export type Mode = "record" | "assert"
 
-/** The task that writes a check (`T011`), or its file, or its files. */
-export type Place = string | readonly string[]
+/** A check that is a step of the workflow and has no file: the step's name in `linux-checks.yml`. */
+export type Step = { readonly step: string }
+
+/** The task that writes a check (`T011`), or its file, or its files, or the workflow's step it is. */
+export type Place = string | readonly string[] | Step
 
 export type Check =
   | { readonly mode: Mode; readonly at: Place }
@@ -198,7 +202,7 @@ export const MODES: Readonly<Record<CheckId, Check>> = {
   R3: { mode: "assert", at: RAILPACK_PLAN },
   R4: { mode: "assert", at: RAILPACK_INPUTS },
   R5: { mode: "assert", at: RAILPACK_BUILD },
-  R6: { mode: "record", at: "T214" },
+  R6: { mode: "record", at: { step: "Railpack's release (R6)" } },
   R7: { mode: "assert", at: RAILPACK_INPUTS },
   R8: { mode: "assert", at: RAILPACK_INPUTS },
   R9: { mode: "assert", at: RAILPACK_INPUTS },
@@ -252,9 +256,14 @@ export function isTask(place: Place): place is string {
   return typeof place === "string" && TASK.test(place)
 }
 
-/** The files a place names; none for a task. */
+/** True when a place names a step of the workflow, which run-checks.ts does not run. */
+export function isStep(place: Place): place is Step {
+  return typeof place === "object" && "step" in place
+}
+
+/** The files a place names; none for a task or a step. */
 export function filesOf(place: Place): readonly string[] {
-  if (isTask(place)) return []
+  if (isTask(place) || isStep(place)) return []
   return typeof place === "string" ? [place] : place
 }
 

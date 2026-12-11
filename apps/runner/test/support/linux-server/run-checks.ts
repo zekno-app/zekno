@@ -26,6 +26,7 @@ import { STAND_IN, standInOf } from "./gate"
 import { idsOf, jobNamed, JOBS, type JobName, type Leg } from "./jobs/jobs"
 import {
   filesOf,
+  isStep,
   isTask,
   MODES,
   notWritten,
@@ -140,6 +141,8 @@ export function planChecks(
   for (const id of idsOf(job, leg)) {
     const run = job.runs.find((item) => item.id === id)!
     for (const unit of unitsOf(id, run.parts, modes)) {
+      // A step of the workflow runs there, before this; nothing is run or said for it here.
+      if (isStep(unit.place)) continue
       if (isTask(unit.place)) {
         skips.push(notWritten(unit.label))
         continue

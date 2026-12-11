@@ -28,6 +28,7 @@ import {
   FILE_FORM,
   MODES,
   filesOf,
+  isStep,
   isTask,
   unitsOf,
   type CheckId,
@@ -172,7 +173,7 @@ describe('jobs.ts and quickstart.md, "The jobs"', () => {
 })
 
 describe("modes.ts", () => {
-  test("every id or part has a file, or the task that writes it, and at least one place to run (L11's is the Mac)", () => {
+  test("every id or part has a file, the task that writes it, or the step of the workflow it is, and at least one place to run (L11's is the Mac)", () => {
     expect(Object.keys(MODES)).toEqual([...CHECK_IDS])
     const running = new Set(
       JOB_NAMES.flatMap((name) =>
@@ -186,7 +187,7 @@ describe("modes.ts", () => {
         const files = filesOf(unit.place)
         expect({
           unit: unit.label,
-          written: isTask(unit.place) || files.length > 0,
+          written: isTask(unit.place) || isStep(unit.place) || files.length > 0,
         }).toEqual({
           unit: unit.label,
           written: true,
