@@ -5,10 +5,11 @@
  * what the plain interface does with each: it never asks. Colour is checked in
  * the pseudo-terminal walkthrough, not here.
  *
- * This file: a list, a typed answer, one question after another and a yes-or-
- * no question. The hidden prompt and keys typed early are in questions-
- * hidden.test.tsx; lines between questions, leaving, the plain interface and
- * the mock-ups through the commands in questions-lines.test.tsx.
+ * This file: a list, a typed answer, one question after another and a
+ * yes-or-no question. The hidden prompt and keys typed early are in
+ * questions-hidden.test.tsx; lines between questions, leaving, the plain
+ * interface and the mock-ups through the commands in
+ * questions-lines.test.tsx.
  */
 import { describe, expect, test } from "bun:test"
 

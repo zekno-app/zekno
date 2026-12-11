@@ -4,8 +4,8 @@
  * success and failure" and "Status, lists, errors and piped output").
  *
  * This file: piped output, a zekno and a runner one release apart, and one
- * connection per command. The terminal's boards are in single-
- * commands.test.tsx.
+ * connection per command. The terminal's boards are in
+ * single-commands.test.tsx.
  */
 import { describe, expect, spyOn, test } from "bun:test"
 import { compareRunnerVersions, isDevVersion } from "@workspace/core"

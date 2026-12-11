@@ -7,8 +7,8 @@
  * never rejects.
  *
  * This file: the request and the answer. Redirects, failures and the time
- * limit are in newest-failures.test.ts; what both share is in newest-stand-
- * in.ts.
+ * limit are in newest-failures.test.ts; what both share is in
+ * newest-stand-in.ts.
  */
 import { describe, expect, test } from "bun:test"
 
