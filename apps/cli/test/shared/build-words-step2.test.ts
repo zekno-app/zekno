@@ -18,6 +18,7 @@ import {
   builderShown,
   G20,
   G21,
+  G22,
   G49,
   H16,
   I38,
@@ -29,6 +30,7 @@ import {
   exitStatusOf,
   lineText,
   type BuildLine,
+  type LineOf,
 } from "../../src/shared/build-lines"
 import {
   F2,
@@ -141,6 +143,24 @@ describe("the stops before signing (T243, T245)", () => {
 
   test("R12c, the runner's no_containerd_store", () => {
     pinsIn(STEP_2, "R12c", R12c)
+  })
+})
+
+describe("G22's note for a Railpack build (T244)", () => {
+  test("its row's words, word for word, said by its id wherever it is said", () => {
+    const line: LineOf<"G22"> = {
+      id: "G22",
+      service: "web",
+      server: "prod-1",
+      made: "railpack",
+    }
+    expect(G22(line)).toBe(
+      "web's image name is made at deploy, from Railpack's plan."
+    )
+    pins("G22", G22(line))
+    expect(lineText(line)).toBe(G22(line))
+    // The server is not in its words: a folder with no zekno.json says the same.
+    expect(G22({ ...line, server: "" })).toBe(G22(line))
   })
 })
 

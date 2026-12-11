@@ -8,7 +8,8 @@
  * `ZEKNO_HOME`, `memoryKeyStore()` and this repository's runner with the
  * stand-in for Docker, which no command here reaches. Step 1b's note, for a
  * build that reads secrets, with the placeholder (board `BuildNewLinesLater`;
- * T204).
+ * T204). Step 2's note, for a build with Railpack, the same placeholder
+ * (T244): nothing of Railpack is fetched or run to say it.
  */
 import { describe, expect, test } from "bun:test"
 import { rmSync, writeFileSync } from "node:fs"
@@ -20,6 +21,9 @@ import { terminal } from "../support/terminal"
 
 const NOTE =
   "web's image name comes from the code in this folder. A fresh build, made from any machine, changes it."
+/** G22's note for a build with Railpack, approved on 2026-11-28 (board `BuildNewLinesLater`, panel 14). */
+const RAILPACK_NOTE =
+  "web's image name is made at deploy, from Railpack's plan."
 
 /** A folder with a settings file whose `web` is built from its Dockerfile, `build` added to its Build section, linked to shop on dev. */
 async function builtFolder(build: Record<string, unknown> = {}) {
@@ -87,5 +91,29 @@ describe("zekno settings compose says G22's note (T153)", () => {
     expect(m.err.slice(before.err)).toEqual([
       "web's image name is made at deploy, from the versions of its build secrets on dev.",
     ])
+  }, 60_000)
+
+  test("a build with Railpack (step 2, T244): the placeholder, and the note that the name comes from Railpack's plan, piped and at a terminal", async () => {
+    const m = await builtFolder({ builder: "railpack" })
+    // A folder Railpack would build: no Dockerfile, the app's own files.
+    rmSync(join(m.project, "Dockerfile"))
+    writeFileSync(join(m.project, "package.json"), '{"name":"shop"}\n')
+    const before = { out: m.out.length, err: m.err.length }
+    expect(await m.zekno("settings", "compose")).toBe(0)
+    expect(m.out.slice(before.out)).toContain(
+      '    image: "zekno.invalid/shop:<made at deploy>"'
+    )
+    expect(m.err.slice(before.err)).toEqual([RAILPACK_NOTE])
+
+    const t = terminal(100, 40)
+    const plain = m.deps.ui
+    m.deps.ui = { ...t.ui, askSecret: plain.askSecret }
+    expect(await m.zekno("settings", "compose")).toBe(0)
+    await t.ui.close()
+    const screen = t.screen().map((line) => line.trimEnd())
+    const at = screen.indexOf(`  ${RAILPACK_NOTE}`)
+    expect(at).toBeGreaterThan(0)
+    expect(screen[at - 1]).toBe("")
+    expect(screen.some((line) => line.startsWith("! "))).toBe(false)
   }, 60_000)
 })
