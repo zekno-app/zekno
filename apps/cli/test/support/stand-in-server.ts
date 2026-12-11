@@ -181,6 +181,7 @@ export const sha256 = (bytes: Uint8Array | string): string =>
  * root the stand-ins' own logs are left out: they are the test's notes of
  * each call, not part of the server; so is the cache of the stand-in Docker, a Bun program the runner
  * starts to read its proxy (specs/015-domains-https, RN13): a real Docker leaves nothing in that home.
+ * Bun keeps that cache under `Library` on macOS and `.cache` or `.bun` on Linux (`.bun` seen with Bun 1.4.4).
  */
 export function snapshot(root: string): string[] {
   const entries: string[] = []
@@ -190,7 +191,7 @@ export function snapshot(root: string): string[] {
       const path = join(dir, name)
       const relative = path.slice(root.length)
       if (/^\/state\/(.*\.log|wget\.urls)$/.test(relative)) continue
-      if (/^\/home\/(Library|\.cache)(\/|$)/.test(relative)) continue
+      if (/^\/home\/(Library|\.cache|\.bun)(\/|$)/.test(relative)) continue
       const stat = lstatSync(path)
       if (stat.isSymbolicLink())
         entries.push(`${relative} -> ${readlinkSync(path)}`)

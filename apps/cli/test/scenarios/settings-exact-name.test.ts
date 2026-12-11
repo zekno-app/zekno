@@ -146,7 +146,9 @@ describe(`zekno.app.json by its exact name (this disk ${INSENSITIVE ? "ignores" 
   test("init: on a disk that ignores case the name is taken, IN7 before any question and nothing written; on one that heeds it, zekno.app.json is made beside", async () => {
     const m = machine()
     writeFileSync(join(m.project, "ZEKNO.APP.JSON"), DESIGN_FILE)
+    // Step 2 (I29), where the disk heeds case and init goes on: no to the first Railpack question goes on to the image.
     const asking = answering(m, [
+      { yes: false },
       { type: "ghcr.io/acme/web:1" },
       { type: "web" },
     ])

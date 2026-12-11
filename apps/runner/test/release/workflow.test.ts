@@ -678,13 +678,13 @@ describe("the publish job's check of the four files", () => {
       const dir = handedOn(mark())
       change(join(dir, `${ZEKNO_X64}.gz`))
       const result = check(dir)
-      // gzip may say what it found first, on a line of its own.
+      // gzip may say what it found first, on a line of its own; gzip 1.14 puts an empty line before it.
       const said = result.stderr.split("\n").slice(0, -2)
       expect({
         what,
         code: result.code,
         last: result.stderr.slice(-UNPACK.length),
-        gzip: said.every((line) => line.startsWith("gzip: ")),
+        gzip: said.every((line) => line === "" || line.startsWith("gzip: ")),
       }).toEqual({ what, code: 1, last: UNPACK, gzip: true })
     }
     // Nothing unpacked is left behind, whichever way it ended.

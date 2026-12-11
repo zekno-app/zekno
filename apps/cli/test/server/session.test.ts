@@ -349,6 +349,23 @@ describe("a runner that sends too much, too fast, or nothing (security-review.md
     line,
   ]
 
+  /**
+   * As `flooding`, for a line of `width` x's that is longer than Linux lets one argument be (128 KiB): the
+   * stand-in makes the line itself and sends it without pause, staying the process whose id it noted.
+   */
+  const floodingWide = (pidFile: string, width: number) => {
+    const [before, after] = logLine(1).split("x") as [string, string]
+    return [
+      "sh",
+      "-c",
+      `echo $$ > "$0"; read -r request; printf '%s\\n' '${JSON.stringify({ result: VERSION })}'; read -r request; line="$1$(head -c "$2" /dev/zero | tr '\\0' x)$3"; while :; do printf '%s\\n' "$line"; done`,
+      pidFile,
+      before,
+      String(width),
+      after,
+    ]
+  }
+
   test("events as fast as a runner can send them: timers still fire every few milliseconds, and closing stops the runner", async () => {
     const pidFile = join(tempDir("flood"), "pid")
     const s = await openSession(
@@ -459,7 +476,7 @@ describe("a runner that sends too much, too fast, or nothing (security-review.md
     // One log event longer than the longest a log line can make.
     const pidFile = join(tempDir("flood"), "pid")
     const s = await openSession(
-      connect(local(), flooding(pidFile, logLine(SESSION_FRAME_BYTES.logs)))
+      connect(local(), floodingWide(pidFile, SESSION_FRAME_BYTES.logs))
     )
     await expect(
       s.request("logs", RunnerReportSchema, { input: { app: "web", tail: 0 } })
