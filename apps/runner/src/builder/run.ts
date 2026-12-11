@@ -146,6 +146,8 @@ const QUIET_MS = 1000
 const AFTER_EXIT_MS = 10_000
 /** How long past `timeout`'s own kill (`-k 2`) the runner waits before it kills `timeout` itself. */
 const KILL_MARGIN_MS = 1000
+/** `timeout`'s status when it stopped its command at the limit, and the status of a process SIGTERM ended. */
+const [TIMEOUT_STATUS, TERM_STATUS] = [124, 143]
 
 /** Deletes everything in the work folders' parent: no build is under way, so whatever is there was left (FR-050). */
 export function clearUnpacked(): void {
@@ -438,24 +440,38 @@ export function startClient(
           },
           (bytes) => put(child, sink, bytes)
         ).then(feed, failed)
+  // True once the runner asked the client to stop here, before its limit: the pack could not be fed to its end.
+  let halted = false
   async function feed(fed: Streamed): Promise<Streamed> {
     if (fed === "all") await closeInput(child, sink!)
     // Before any byte of the piece that no longer matches reaches it.
-    if (fed === "mismatch") await stop()
+    if (fed === "mismatch") {
+      halted = true
+      await stop()
+    }
     return fed
   }
   async function failed(error: unknown): Promise<never> {
+    halted = true
     await stop()
     throw error
   }
+  // GNU's `timeout`, sent SIGTERM, ends as the signal does; uutils' (Ubuntu 25.10 and later) ends with 124, its
+  // status for the limit. A client stopped here was not stopped at the limit: its 124 is given as SIGTERM's status.
+  const exited = child.exited.then(
+    (code) => (halted && code === TIMEOUT_STATUS ? TERM_STATUS : code),
+    () => -1
+  )
   const ended = (async (): Promise<ClientEnded> => {
     try {
       const fed = await feeding
-      const code = await child.exited
+      const code = await exited
       const seen = await progress
       const timedOut =
         program !== null &&
-        (code === 124 || (code === 137 && now() - startedAt >= seconds * 1000))
+        !halted &&
+        (code === TIMEOUT_STATUS ||
+          (code === 137 && now() - startedAt >= seconds * 1000))
       return { code, input: fed, timedOut, seen }
     } finally {
       output.cancel().catch(() => undefined)
@@ -469,7 +485,7 @@ export function startClient(
     work,
     deadline,
     timeoutSeconds: program === null ? null : seconds,
-    exited: child.exited.catch(() => -1),
+    exited,
     kill,
     stop,
     ended,
