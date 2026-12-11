@@ -1,6 +1,6 @@
 /**
- * What session.test.ts and session-commands.test.ts share: the stand-ins for
- * a runner that speaks sessions, and what they answer.
+ * What session.test.ts and session-commands.test.ts share: a runner command
+ * that counts its starts, a scripted runner, and a local target for either.
  */
 import { RUNNER_PROTOCOL } from "@workspace/core"
 import { existsSync, readFileSync } from "node:fs"
