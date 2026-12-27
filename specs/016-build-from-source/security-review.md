@@ -834,7 +834,8 @@ for the maintainer.
 path), S3-3 (in the safe direction), S3-6, S3-7, S3-12, S3-14, S3-16, S3-17; S3-15's stored screen
 captured again. Answered with the reason, nothing changed in the program: S3-4, S3-5, S3-8 (a row of
 CO18 added), S3-9, S3-10, S3-11, S3-19, S3-23. Left for words or the maintainer: S3-13, S3-15's order
-of `cli.mdx`, S3-18, S3-20, S3-21, S3-22. None critical or high is left open (SC-017).
+of `cli.mdx`, S3-18, S3-20, S3-21, S3-22. None critical or high is left open (SC-017). Since then: S3-4 was
+shown by R9's pair on 2026-12-27 and fixed that day (its section).
 
 ## 2. Findings
 
@@ -843,7 +844,7 @@ of `cli.mdx`, S3-18, S3-20, S3-21, S3-22. None critical or high is left open (SC
 | S3-1  | Low             | Stopping Railpack did not stop the programs it started: they outlived the cut, I33, the clear and the lock | `apps/cli/src/railpack/run.ts` (`watched`, `underLock`)       | Probe; a test of the fix                         |
 | S3-2  | Low             | The lock was per profile folder, while `/tmp/railpack/mise` is the machine's                         | `apps/cli/src/railpack/lock.ts`, `run.ts`                     | Probe; a test of the fix                         |
 | S3-3  | Low, unverified | Plain variables named `XDG_…` reached `railpack prepare --env`                                       | `apps/cli/src/ops/deploy-railpack.ts`; core `build-names.ts`  | Read; Railpack's side read in its source         |
-| S3-4  | Low, unverified | `cache-key=zekno-<app>` is a prefix of other apps' keys, and R9 is not shown                         | `apps/runner/src/builder/args.ts`                             | Read; the frontend remembered, unverified        |
+| S3-4  | Low, shown on 2026-12-27, fixed | `cache-key=zekno-<app>` was a prefix of other apps' keys: two apps shared a cache   | `apps/runner/src/builder/args.ts`                             | R9's pair on GitHub, run 52139616848             |
 | S3-5  | Low             | I9 shows the settings' start command, not the plan's `deploy.startCommand`                           | `apps/cli/src/railpack/facts.ts`                              | Probe; read                                      |
 | S3-6  | Note            | After I33 the changed program was left at `mise-<version>`                                           | `apps/cli/src/railpack/run.ts`                                | Probe; a test of the fix                         |
 | S3-7  | Note            | A plan's strings could hold characters the terminal does not draw                                    | `apps/cli/src/railpack/plan.ts`                               | Read; a test of the fix                          |
@@ -989,6 +990,18 @@ id is not in any record, so a new key would be as unverified as the collision an
 checks behind it. For T246: R9 with the prefix pair as proposed, through the runner; if the pair
 shares a cache, the key's end changes in `args.ts`, RB8, the table and the checks' `rb8.ts` and
 `rb8-args.ts` together, and R9 runs again.
+
+**Outcome (2026-12-27): shown, and fixed with tests that failed first.** R9 ran the pair through the
+runner on GitHub's machines (run 52139616848 of `linux checks` on `59021cf`, the floor on
+containerd, both times its jobs ran): the app `check-rp-pre`, its plan's cache renamed
+`fix-node-modules`, left the mark `p1`; the app `check-rp-pre-fix`, its plan's cache named
+`node-modules`, found `p1`. So the frontend names a cache folder `<cache-key>-<the cache's name>`,
+and two apps shared one. The key is `cache-key=zekno-<app>_` since `fc23f29`: no app's name holds
+`_` (core's `APP_NAME`), so the first `_` of a folder's name ends the app's name, whatever a plan
+calls its caches. Changed together: `railpackCacheKey` in `args.ts`, RB8 and the table of names in
+contracts/runner.md, and the checks' `rb8.ts` and `rb8-args.ts`. Not shown yet: R9 with the new
+key, which needs GitHub's machines. Not looked at here: a Dockerfile build's cache space,
+`BUILDKIT_CACHE_MOUNT_NS=zekno-<app>`, which no check has tried with such a pair.
 
 ### S3-5. I9 shows the settings' start command (Low)
 
