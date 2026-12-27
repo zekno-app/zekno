@@ -9,13 +9,23 @@
  * it started, changed and asked is what T221 recorded
  * (`support/railpack/r16-record.ts`), so a new one fails; the macOS side
  * runs it the same way since 2026-12-27 (zekno's mise placed, `run.ts`'s
- * arguments and environment) and stays a record. It runs on the fixture
- * `node-railpack` and on
+ * arguments and environment, the run's folder named by its real path) and
+ * stays a record. It runs on the fixture `node-railpack` and on
  * a hostile app written at run time (`support/railpack/hostile-app.ts`:
  * `mise.toml` with an `exec` template and `_.source`, `.tool-versions`,
  * `railpack.json` with commands). Railpack is the pinned program from the
  * kept archives ZEKNO_RAILPACK_ARCHIVES names, checked against the pin
  * before it runs; nothing here fetches it.
+ *
+ * The macOS side runs the hostile app once more, its folder named through
+ * a link the check makes. In run 52150426778 of `linux checks` the macOS
+ * plan named Node 22.12.0, package.json's, where Linux named 22.11.0,
+ * `.tool-versions`'s: the check's folder was under macOS's temporary
+ * folder, which is reached through a link, and Railpack 0.44.0 keeps the
+ * versions mise reads from an app's files only when mise's path for them
+ * starts with the folder as given (`src/railpack/run.ts`, `realOf`). The
+ * two runs differ in that name only, and the record says what each plan
+ * names.
  *
  * - The Linux side, in job `checks` at the floor and in the Mac's stand-in:
  *   in the stand-in gate.ts names, the Linux program for its processor
@@ -47,6 +57,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  symlinkSync,
 } from "node:fs"
 import { arch, platform, tmpdir } from "node:os"
 import { join } from "node:path"
@@ -303,8 +314,25 @@ describe.skipIf(!mac || (!sudoGiven && !mustRun))(
         const program = await keptProgram(folder, system)
         const mise = await keptMise(folder, system)
         const hex = randomBytes(4).toString("hex")
-        for (const app of apps(hex)) {
-          const tmp = mkdtempSync(join(tmpdir(), "zekno-check-r16-"))
+        const [fixture, hostile] = apps(hex)
+        const runs = [
+          { app: fixture!, linked: false },
+          { app: hostile!, linked: false },
+          {
+            app: {
+              ...hostile!,
+              name: "the hostile app, its folder named through a link",
+            },
+            linked: true,
+          },
+        ]
+        for (const { app, linked } of runs) {
+          // By its real path, as zekno names a run's folder; or through a link made here.
+          const real = realpathSync(
+            mkdtempSync(join(tmpdir(), "zekno-check-r16-"))
+          )
+          const tmp = linked ? `${real}-link` : real
+          if (linked) symlinkSync(real, tmp)
           try {
             const run = await prepareWatched(
               program.bytes,
@@ -317,10 +345,9 @@ describe.skipIf(!mac || (!sudoGiven && !mustRun))(
             const names = namesFrom(fs.lines, ["railpack"])
             const sockets = readNettop(run.nettop.text)
             const { seen, theirs, network } = macSeen(fs.lines, sockets, names)
-            const real = realpathSync(tmp)
             const shorten = shortener([
-              [real, "<run>"],
               [tmp, "<run>"],
+              [real, "<run>"],
               [hex, "<id>"],
             ])
             const written = new Set(
@@ -339,7 +366,7 @@ describe.skipIf(!mac || (!sudoGiven && !mustRun))(
                   )}`
                 : ""
             say(
-              `${app.name}, Railpack ${committedPin().version} (${system}) as zekno runs it, with its mise ${mise.version} placed, watched by fs_usage and nettop: ${runWords(run.prepared, app)}; ${watchedWords("fs_usage", run.fsUsage)}, ${fs.lines.length} lines read, ${fs.unread} not understood, ${theirs} of processes named ${[...names].sort().join(", ")} (matched by name), ${network} of them network calls${sample}; ${watchedWords("nettop", run.nettop)}, ${sockets.length} sockets listed`
+              `${app.name}, Railpack ${committedPin().version} (${system}) as zekno runs it, with its mise ${mise.version} placed, watched by fs_usage and nettop: ${runWords(run.prepared, app)}; ${watchedWords("fs_usage", run.fsUsage)}, ${fs.lines.length} lines read, ${fs.unread} not understood, ${theirs} of processes named ${[...names].sort().join(", ")} (matched by name), ${network} of them network calls${sample}; ${watchedWords("nettop", run.nettop)}${run.nettopOver ? ", its samples over before the run ended" : ""}, ${sockets.length} sockets listed`
             )
             sayAll(
               app,
@@ -353,7 +380,9 @@ describe.skipIf(!mac || (!sudoGiven && !mustRun))(
           } finally {
             for (const marker of app.markers)
               rmSync(marker.path, { force: true })
-            rmSync(tmp, { recursive: true, force: true })
+            // The link first, as a link; then the folder.
+            if (linked) rmSync(tmp, { force: true })
+            rmSync(real, { recursive: true, force: true })
           }
         }
       },

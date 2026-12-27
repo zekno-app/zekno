@@ -2,14 +2,16 @@
  * `railpack prepare` watched by fs_usage and nettop (traced-macos.ts;
  * specs/016-build-from-source, T218), with watchers and a run written here:
  * nothing is started, no sudo is asked. The order: both watchers start, the
- * run waits for fs_usage's first line, runs, waits 1.5 seconds, then both
- * are stopped, fs_usage by SIGINT and, if it goes on, by pkill under sudo.
+ * run waits for fs_usage's first line, runs, waits 1.5 seconds, then
+ * fs_usage is stopped by SIGINT and, if it goes on, by pkill under sudo, and
+ * nettop is left to end by itself once its samples are printed.
  */
 import { describe, expect, test } from "bun:test"
 
 import type { Prepared } from "./prepare-run"
 import {
   fsUsageArgs,
+  NETTOP_SAMPLES,
   nettopArgs,
   prepareWatched,
   WATCH_LIMIT,
@@ -51,11 +53,13 @@ const PREPARED: Prepared = {
 
 function deps(
   watchers: Record<string, Fake>,
-  prepare?: () => Promise<Prepared>
+  prepare?: () => Promise<Prepared>,
+  slept?: (ms: number) => void
 ) {
   const events: string[] = []
   let now = 0
   const made: WatchDeps = {
+    pid: 4242,
     start(args) {
       events.push(`start ${args.slice(0, 3).join(" ")}`)
       const key =
@@ -75,6 +79,7 @@ function deps(
     async sleep(ms) {
       events.push(`sleep ${ms}`)
       now += ms
+      slept?.(ms)
     },
     now: () => now,
   }
@@ -82,8 +87,8 @@ function deps(
 }
 
 describe("the watchers' commands", () => {
-  test("fs_usage under sudo -n, every process but itself, files, programs and network, wide, its own limit; nettop as this user, once a second, no names", () => {
-    expect(fsUsageArgs()).toEqual([
+  test("fs_usage under sudo -n, every process but itself and the one that reads it, files, programs and network, wide, its own limit; nettop as this user, six samples a second apart, no names", () => {
+    expect(fsUsageArgs(4242)).toEqual([
       "/usr/bin/sudo",
       "-n",
       "/usr/bin/fs_usage",
@@ -97,11 +102,13 @@ describe("the watchers' commands", () => {
       "network",
       "-t",
       "180",
+      "4242",
     ])
+    expect(NETTOP_SAMPLES).toBe(6)
     expect(nettopArgs()).toEqual([
       "/usr/bin/nettop",
       "-L",
-      "0",
+      "6",
       "-s",
       "1",
       "-n",
@@ -152,13 +159,18 @@ describe("how a watcher ended, for the record", () => {
 })
 
 describe("the run", () => {
-  test("starts both, runs once fs_usage printed, waits a last sample, stops fs_usage by SIGINT and nettop by SIGTERM", async () => {
+  test("starts both, runs once fs_usage printed, waits a last sample, stops fs_usage by SIGINT and lets nettop end by itself, with no signal", async () => {
     const fsUsage = fake(11, "12:00:00.1 open /x 0.1 railpack.1\n", ["SIGINT"])
-    const nettop = fake(12, "time,,\n", ["SIGTERM"])
-    const { made, events } = deps({ fs_usage: fsUsage, nettop })
+    const nettop = fake(12, "time,,\n", [])
+    const { made, events } = deps(
+      { fs_usage: fsUsage, nettop },
+      undefined,
+      // Its samples are over while the check waits after the run.
+      (ms) => ms === 1500 && nettop.end(0)
+    )
     const run = await prepareWatched(new Uint8Array(), [], "/tmp/t", made)
     expect(events).toEqual([
-      "start /usr/bin/nettop -L 0",
+      "start /usr/bin/nettop -L 6",
       "start /usr/bin/sudo -n /usr/bin/fs_usage",
       "prepare in /tmp/t",
       "sleep 1500",
@@ -166,7 +178,7 @@ describe("the run", () => {
       "sleep 10000",
     ])
     expect(fsUsage.sent).toEqual(["SIGINT"])
-    expect(nettop.sent).toEqual(["SIGTERM"])
+    expect(nettop.sent).toEqual([])
     expect(run).toEqual({
       prepared: PREPARED,
       fsUsage: {
@@ -175,8 +187,38 @@ describe("the run", () => {
         status: 0,
         errors: "",
       },
-      nettop: { text: "time,,\n", printed: 7, status: -1, errors: "" },
+      nettop: { text: "time,,\n", printed: 7, status: 0, errors: "" },
+      nettopOver: false,
     })
+  })
+
+  test("a nettop whose samples were over before the run ended is said so", async () => {
+    const fsUsage = fake(11, "x\n", ["SIGINT"])
+    const nettop = fake(12, "time,,\n", [])
+    const { made } = deps({ fs_usage: fsUsage, nettop }, async () => {
+      nettop.end(0)
+      await Promise.resolve()
+      return PREPARED
+    })
+    const run = await prepareWatched(new Uint8Array(), [], "/tmp/t", made)
+    expect(run.nettopOver).toBe(true)
+    expect(nettop.sent).toEqual([])
+  })
+
+  test("a nettop that has not ended ten seconds after the run is stopped by SIGTERM, then by SIGKILL", async () => {
+    const fsUsage = fake(11, "x\n", ["SIGINT"])
+    const nettop = fake(12, "", ["SIGKILL"])
+    const { made, events } = deps({ fs_usage: fsUsage, nettop })
+    const run = await prepareWatched(new Uint8Array(), [], "/tmp/t", made)
+    expect(nettop.sent).toEqual(["SIGTERM", "SIGKILL"])
+    expect(events.slice(-4)).toEqual([
+      "sleep 10000",
+      "sleep 10000",
+      "sleep 5000",
+      "sleep 5000",
+    ])
+    expect(run.nettop.status).toBe(-1)
+    expect(run.nettopOver).toBe(false)
   })
 
   test("zekno's mise, when given, is handed to the run, which places it (pick 1)", async () => {

@@ -3,7 +3,7 @@
  * check R16's macOS side (specs/016-build-from-source, T218; plan item 26).
  * Both are macOS's own; nothing is installed.
  *
- * - nettop `-L 0 -n -x` prints CSV: a row per process, `<name>.<pid>` in its
+ * - nettop `-L <samples> -n -x` prints CSV: a row per process, `<name>.<pid>` in its
  *   second column, then a row per socket of it, `tcp4 <local><-><remote>`,
  *   its interface and its state. This form was seen on this Mac on
  *   2026-12-01 (nettop of macOS 27.0.1). A socket that opens and closes

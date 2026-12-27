@@ -5,20 +5,32 @@
  * copy of the app in the run's own folder; given zekno's checked mise, with
  * it placed first, as zekno runs Railpack), with, around it:
  *
- * - `sudo -n /usr/bin/fs_usage -e -w -f filesys -f exec -f network -t 180`:
- *   every process but fs_usage itself, the calls that touch files, start
- *   programs or use the network. It needs root; `-n` never asks for a
- *   password, so it runs only where sudo needs none (GitHub's macOS
- *   machine) or where the maintainer has just given one (`sudo -v` in the
- *   same terminal). `-t` ends it whatever happens.
- * - `nettop -L 0 -s 1 -n -x`: every process's sockets, once a second, as
- *   this user, which saw them on this Mac on 2026-12-01.
+ * - `sudo -n /usr/bin/fs_usage -e -w -f filesys -f exec -f network -t 180
+ *   <this process>`: every process but fs_usage itself and the one that
+ *   reads what it prints, the calls that touch files, start programs or use
+ *   the network. It needs root; `-n` never asks for a password, so it runs
+ *   only where sudo needs none (GitHub's macOS machine) or where the
+ *   maintainer has just given one (`sudo -v` in the same terminal). `-t`
+ *   ends it whatever happens. On GitHub on 2026-12-27 (run 52150426778),
+ *   with only itself left out, it printed 228 and 408 MB around a run of
+ *   under a second, of which the first 64 MiB were kept: each read of its
+ *   output by this process is a call it prints. Whether leaving this
+ *   process out ends that is what the next run's record shows; its manual
+ *   says a process named after `-e` is left out too.
+ * - `nettop -L 6 -s 1 -n -x`: every process's sockets, six samples a second
+ *   apart, as this user, which saw them on this Mac on 2026-12-01. It ends
+ *   by itself after its samples. Until 2026-12-27 it printed without end
+ *   (`-L 0`) and was stopped by SIGTERM, and on GitHub it had then printed 0
+ *   bytes, twice, with nothing on standard error: what a program has not
+ *   yet written to a pipe is lost when a signal ends it, which may be why.
  *
  * Both start before the run; the run starts once fs_usage has printed its
- * first line (at most 5 seconds); both are stopped 1.5 seconds after it,
- * fs_usage by SIGINT to sudo, which passes it on, then, if it has not ended
- * within 10 seconds, by `sudo -n pkill -INT -P <sudo> -x fs_usage`. Their
- * output is kept to 64 MiB each. Nothing is installed.
+ * first line (at most 5 seconds); 1.5 seconds after it fs_usage is stopped
+ * by SIGINT to sudo, which passes it on, then, if it has not ended within
+ * 10 seconds, by `sudo -n pkill -INT -P <sudo> -x fs_usage`; nettop is
+ * waited for, 10 seconds at most, then stopped by SIGTERM and SIGKILL. A
+ * run that lasts longer than nettop's samples is said so (`nettopOver`).
+ * Their output is kept to 64 MiB each. Nothing is installed.
  */
 import {
   type AppFile,
@@ -36,8 +48,14 @@ export const PKILL = "/usr/bin/pkill"
 /** fs_usage's own limit: the run's, and a minute. */
 export const WATCH_SECONDS = PREPARE_SECONDS + 60
 export const WATCH_LIMIT = 64 * 1024 * 1024
+/** How many samples nettop prints, a second apart, before it ends by itself. */
+export const NETTOP_SAMPLES = 6
 
-export const fsUsageArgs = (): string[] => [
+/** How long nettop may still take after the run before it is stopped. */
+const NETTOP_WAIT_MS = (NETTOP_SAMPLES + 4) * 1000
+
+/** `reader` is the process that reads what fs_usage prints, left out of what it samples. */
+export const fsUsageArgs = (reader: number): string[] => [
   SUDO,
   "-n",
   FS_USAGE,
@@ -51,12 +69,13 @@ export const fsUsageArgs = (): string[] => [
   "network",
   "-t",
   String(WATCH_SECONDS),
+  String(reader),
 ]
 
 export const nettopArgs = (): string[] => [
   NETTOP,
   "-L",
-  "0",
+  String(NETTOP_SAMPLES),
   "-s",
   "1",
   "-n",
@@ -78,6 +97,8 @@ export type Watch = {
 }
 
 export type WatchDeps = {
+  /** This process, which reads what the watchers print. */
+  readonly pid: number
   start(args: readonly string[]): Watch
   prepare(
     program: Uint8Array,
@@ -101,6 +122,8 @@ export type WatchedRun = {
   readonly prepared: Prepared
   readonly fsUsage: Watched
   readonly nettop: Watched
+  /** Whether nettop's samples were over before the run ended: sockets after them were not listed. */
+  readonly nettopOver: boolean
 }
 
 const firstLine = (text: string) => text.trim().split("\n")[0]?.trim() ?? ""
@@ -148,9 +171,12 @@ export async function prepareWatched(
   mise?: PlacedMise
 ): Promise<WatchedRun> {
   const nettop = deps.start(nettopArgs())
-  const fsUsage = deps.start(fsUsageArgs())
+  const fsUsage = deps.start(fsUsageArgs(deps.pid))
   let fsEnded: number | undefined
   void fsUsage.ended.then((status) => (fsEnded = status))
+  let netEnded = false
+  void nettop.ended.then(() => (netEnded = true))
+  let nettopOver = false
   let prepared: Prepared | undefined
   let failure: { error: unknown } | undefined
   try {
@@ -165,13 +191,15 @@ export async function prepareWatched(
         `fs_usage under sudo -n ended before the run (exit ${fsEnded}): ${firstLine(fsUsage.errors()) || "it printed nothing"}`
       )
     prepared = await deps.prepare(program, app, tmp, mise)
+    nettopOver = netEnded
     // One more sample of nettop, and fs_usage's last lines.
     await deps.sleep(1500)
   } catch (error) {
     failure = { error }
   }
   fsUsage.signal("SIGINT")
-  nettop.signal("SIGTERM")
+  // Nothing of nettop is read after a failure; else it ends by itself, its output whole.
+  if (failure !== undefined) nettop.signal("SIGTERM")
   let fsStatus = await endedWithin(fsUsage, 10_000, deps)
   if (fsStatus === undefined) {
     const pkill = deps.start([
@@ -187,9 +215,10 @@ export async function prepareWatched(
     await endedWithin(pkill, 10_000, deps)
     fsStatus = await endedWithin(fsUsage, 10_000, deps)
   }
-  let netStatus = await endedWithin(nettop, 10_000, deps)
-  if (netStatus === undefined) {
-    nettop.signal("SIGKILL")
+  let netStatus = await endedWithin(nettop, NETTOP_WAIT_MS, deps)
+  for (const signal of ["SIGTERM", "SIGKILL"] as const) {
+    if (netStatus !== undefined) break
+    nettop.signal(signal)
     netStatus = await endedWithin(nettop, 5000, deps)
   }
   if (failure !== undefined) throw failure.error
@@ -197,6 +226,7 @@ export async function prepareWatched(
     prepared: prepared!,
     fsUsage: watched(fsUsage, fsStatus),
     nettop: watched(nettop, netStatus),
+    nettopOver,
   }
 }
 
@@ -225,6 +255,7 @@ function collect(stream: ReadableStream<Uint8Array>, limit: number) {
 /** This Mac: each watcher with nothing of this machine's environment but a plain PATH and LANG. */
 export function hostWatchDeps(): WatchDeps {
   return {
+    pid: process.pid,
     start(args) {
       const child = Bun.spawn([...args], {
         env: { PATH: "/usr/bin:/bin:/usr/sbin:/sbin", LANG: "C" },
