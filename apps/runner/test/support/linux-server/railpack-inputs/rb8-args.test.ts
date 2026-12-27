@@ -51,7 +51,7 @@ describe("RB8's list", () => {
       ...["docker", "buildx", "build", "--builder", "default"],
       ...["--file", `${WORK}/plan/plan.json`],
       ...["--build-arg", `BUILDKIT_SYNTAX=${FRONTEND}`],
-      ...["--build-arg", "cache-key=zekno-check-rp-vars"],
+      ...["--build-arg", "cache-key=zekno-check-rp-vars_"],
       ...["--build-arg", `secrets-hash=${HASH}`],
       ...PROXIES,
       ...["--network", "default"],

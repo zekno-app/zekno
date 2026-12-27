@@ -361,7 +361,7 @@ export async function observeR9(world: World, made: Made): Promise<string[]> {
     const list = seen.ran?.cache ?? seen.held?.cache
     found.push(list)
     lines.push(
-      `${build.app} (cache-key=zekno-${build.app}), ${build.words}: ${outcomeWords(done.built)}; its build step found in /app/node_modules/.cache/zekno-check (the plan's cache node-modules): ${cacheWords(list)}`
+      `${build.app} (cache-key=zekno-${build.app}_), ${build.words}: ${outcomeWords(done.built)}; its build step found in /app/node_modules/.cache/zekno-check (the plan's cache node-modules): ${cacheWords(list)}`
     )
   }
   const saw = (at: number, mark: string) =>

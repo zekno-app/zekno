@@ -35,8 +35,11 @@
  *   the cache folder is a mount point, so a record shows why if not. Since
  *   2026-12-27 also the pair of security-review.md S3-4: an app whose cache
  *   is named `fix-node-modules`, then the app named as that one with `-fix`
- *   after it and the plan's own cache name, which would be one cache if the
- *   frontend joined `cache-key` and the name with `-`; it finds no mark.
+ *   after it and the plan's own cache name. The frontend joins `cache-key`
+ *   and a cache's name with `-`: with the key `zekno-<app>` the second app
+ *   found the first one's mark on GitHub's machines (run 52139616848, the
+ *   floor on containerd), so the key is `zekno-<app>_` since, and it finds
+ *   no mark.
  * - R10 stays a record (FR-037h keeps Railpack secrets refused; T260 writes
  *   the difference into "As built").
  *
@@ -459,7 +462,7 @@ describe.skipIf(!open.ready || !runsHere("R9"))(
             seen
               .map(
                 (each, at) =>
-                  `${steps[at]!.words} (cache-key=zekno-${steps[at]!.app}): ${resultWords(each.result)}; it found in node_modules/.cache/zekno-check: ${cacheWords(each.image ?? each.printed)}; ${(each.image ?? each.printed)?.mount ?? "its mount not said"}`
+                  `${steps[at]!.words} (cache-key=zekno-${steps[at]!.app}_): ${resultWords(each.result)}; it found in node_modules/.cache/zekno-check: ${cacheWords(each.image ?? each.printed)}; ${(each.image ?? each.printed)?.mount ?? "its mount not said"}`
               )
               .join(" | ")
           )

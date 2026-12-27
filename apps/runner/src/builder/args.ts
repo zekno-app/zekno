@@ -288,10 +288,21 @@ function variableArgs(args: ArgsInput["build"]["args"]): string[] {
 }
 
 /**
+ * An app's cache space for a Railpack build, `cache-key`: `zekno-<app>_`.
+ * The frontend names a cache folder `<cache-key>-<the cache's name>`, and a
+ * plan's cache names are the project's to choose, so the key ends with `_`,
+ * which no app's name holds: with `zekno-<app>` alone, app `a`'s cache `b-x`
+ * and app `a-b`'s cache `x` were one folder (security-review.md S3-4; check
+ * R9 on GitHub's machines, 2026-12-27).
+ */
+export const railpackCacheKey = (app: string): string => `zekno-${app}_`
+
+/**
  * RB8's list for a Railpack build, exactly and in its order, without the
  * leading `docker`: `--builder` the current context's name, `--file` the
  * plan in the work folder, outside the code folder, `BUILDKIT_SYNTAX` the
- * signed frontend by digest, the app's cache space, `secrets-hash` (core's
+ * signed frontend by digest, the app's cache space (`railpackCacheKey`),
+ * `secrets-hash` (core's
  * `secretsHash` of the signed values, the listing empty: a Railpack build
  * has no secrets), each plain variable as a build secret, the ten proxy
  * names empty, the default network, `--policy reset=true` when buildx has
@@ -323,7 +334,7 @@ export function railpackArgs(input: ArgsInput): string[] {
     ...["--builder", context],
     ...["--file", planFile(work)],
     ...["--build-arg", `BUILDKIT_SYNTAX=${frontend}`],
-    ...["--build-arg", `cache-key=zekno-${app}`],
+    ...["--build-arg", `cache-key=${railpackCacheKey(app)}`],
     ...["--build-arg", `secrets-hash=${reads}`],
     ...variableArgs(build.args),
     ...PROXY_NAMES.flatMap((name) => ["--build-arg", `${name}=`]),

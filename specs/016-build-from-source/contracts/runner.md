@@ -16,7 +16,7 @@ For FR-021a to FR-050, FR-061 to FR-069, FR-076, FR-078 to FR-080, FR-083, FR-08
 | A build's source policy (item 17 (c)) | a file in that build's work folder, outside the pack, named to the client by `EXPERIMENTAL_BUILDKIT_SOURCE_POLICY` (RB7) |
 | The program that holds a build's time limit (item 27 (a)) | `/usr/bin/timeout`, when the server has it (RB7) |
 | An image | `zekno.invalid/<app>:<key>` |
-| An app's cache space | `zekno-<app>` (Dockerfile: `BUILDKIT_CACHE_MOUNT_NS`; Railpack: `cache-key`) |
+| An app's cache space | Dockerfile: `BUILDKIT_CACHE_MOUNT_NS=zekno-<app>`. Railpack: `cache-key=zekno-<app>_`, ending with `_`, which no app's name holds: the frontend names a cache folder `<cache-key>-<the cache's name>` and a plan names its own caches, so with `zekno-<app>` alone app `a`'s cache `b-x` and app `a-b`'s cache `x` were one folder (check R9 on 2026-12-27, security-review.md S3-4) |
 | A build's salt host (step 1b) | `zekno-<buildSalt>` |
 | Names the build client gets values under | `ZEKNO_BUILD_SECRET_<i>`, `ZEKNO_BUILD_VAR_<i>` (step 2) |
 
@@ -151,7 +151,7 @@ docker buildx build
   --builder <the current context's name>
   --file <work>/plan/plan.json
   --build-arg BUILDKIT_SYNTAX=<signed frontend reference with its digest>
-  --build-arg cache-key=zekno-<app>
+  --build-arg cache-key=zekno-<app>_                   # the `_` ends the app's name (the table of names; S3-4)
   --build-arg secrets-hash=<secretsHash(build, listed)>  # always, also with no args (CO4)
   [--secret id=<NAME>,env=ZEKNO_BUILD_VAR_<i> ...]     # each signed arg, i from 0, in the build's signed order
   --build-arg HTTP_PROXY= ... --build-arg all_proxy=  # the ten names of RB7, both cases, in RB7's order

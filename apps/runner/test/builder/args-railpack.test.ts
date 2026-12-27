@@ -123,7 +123,7 @@ describe("railpackArgs (RB8)", () => {
       ...["buildx", "build", "--builder", "default"],
       ...["--file", `${WORK}/plan/plan.json`],
       ...["--build-arg", `BUILDKIT_SYNTAX=${FRONTEND}`],
-      ...["--build-arg", "cache-key=zekno-web"],
+      ...["--build-arg", "cache-key=zekno-web_"],
       ...["--build-arg", `secrets-hash=${hashOf([])}`],
       ...PROXIES,
       ...["--network", "default"],
@@ -139,7 +139,7 @@ describe("railpackArgs (RB8)", () => {
       ...["buildx", "build", "--builder", "default"],
       ...["--file", `${WORK}/plan/plan.json`],
       ...["--build-arg", `BUILDKIT_SYNTAX=${FRONTEND}`],
-      ...["--build-arg", "cache-key=zekno-web"],
+      ...["--build-arg", "cache-key=zekno-web_"],
       ...["--build-arg", `secrets-hash=${hashOf(ONE)}`],
       ...["--secret", "id=NODE_ENV,env=ZEKNO_BUILD_VAR_0"],
       ...PROXIES,
@@ -158,6 +158,24 @@ describe("railpackArgs (RB8)", () => {
       ])
     )
     expect(list.slice(after + 64, after + 64 + PROXIES.length)).toEqual(PROXIES)
+  })
+
+  test("the cache key ends with `_`, which no app's name holds, so no two apps' keys make one cache folder's name, whatever a plan calls its caches (security-review.md S3-4; check R9 on 2026-12-27)", () => {
+    const keyOf = (app: string) =>
+      railpackArgs({ ...railpackInput(), app })
+        .find((word) => word.startsWith("cache-key="))!
+        .slice("cache-key=".length)
+    // The frontend names a cache folder `<cache-key>-<the cache's name>`: R9 found app
+    // check-rp-pre's cache fix-node-modules in app check-rp-pre-fix's node-modules.
+    const folder = (app: string, cache: string) => `${keyOf(app)}-${cache}`
+    expect(keyOf("check-rp-pre")).toBe("zekno-check-rp-pre_")
+    expect(folder("check-rp-pre", "fix-node-modules")).not.toBe(
+      folder("check-rp-pre-fix", "node-modules")
+    )
+    expect(folder("a", "b_-c")).not.toBe(folder("a-b", "c"))
+    // An app's name holds no `_` (core's APP_NAME), and a list is made for no other name.
+    expect(() => keyOf("a_")).toThrow()
+    expect(() => keyOf("a_b")).toThrow()
   })
 
   test("is the list checks R7 and R8 ran on real Docker before args.ts existed (rb8-args.ts), for 0, 1 and 32 variables, with and without --policy", () => {

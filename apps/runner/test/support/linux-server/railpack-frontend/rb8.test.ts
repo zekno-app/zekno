@@ -85,7 +85,7 @@ describe("RB8's list and environment", () => {
       ...["docker", "buildx", "build", "--builder", "default"],
       ...["--file", `${WORK}/plan/plan.json`],
       ...["--build-arg", `BUILDKIT_SYNTAX=${FRONTEND}`],
-      ...["--build-arg", "cache-key=zekno-web"],
+      ...["--build-arg", "cache-key=zekno-web_"],
       ...["--build-arg", `secrets-hash=${HASH}`],
       ...PROXY_NAMES.flatMap((name) => ["--build-arg", `${name}=`]),
       ...["--network", "default", "--policy", "reset=true"],

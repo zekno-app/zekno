@@ -60,7 +60,7 @@ const HEX64 = /^[0-9a-f]{64}$/
 export type Rb8Options = {
   /** `--builder`: the current context's name, `default` in the stand-in. */
   readonly builder?: string
-  /** `cache-key=zekno-<app>` and the tag's name. */
+  /** `cache-key=zekno-<app>_` and the tag's name. */
   readonly app: string
   /** The check's word for the build: the tag is `zekno.invalid/<app>:<buildKeyOf(key)>`. */
   readonly key: string
@@ -88,7 +88,7 @@ export function rb8Args(options: Rb8Options): string[] {
     ...["--builder", options.builder ?? "default"],
     ...["--file", `${work}/plan/plan.json`],
     ...["--build-arg", `BUILDKIT_SYNTAX=${options.frontend}`],
-    ...["--build-arg", `cache-key=zekno-${options.app}`],
+    ...["--build-arg", `cache-key=zekno-${options.app}_`],
     ...["--build-arg", `secrets-hash=${options.secretsHash}`],
     ...PROXY_NAMES.flatMap((name) => ["--build-arg", `${name}=`]),
     ...["--network", "default"],

@@ -114,7 +114,7 @@ describe("a build and its removal", () => {
     await build(run, session, made, "pinned", workFiles(session.code, "{}"))
     const client = calls.find((args) => args[0] === "env")!
     expect(client).toContain(`BUILDKIT_SYNTAX=${pin.frontend}`)
-    expect(client).toContain(`cache-key=zekno-${APP}`)
+    expect(client).toContain(`cache-key=zekno-${APP}_`)
     expect(client).toContain(`secrets-hash=${session.hash}`)
     expect(client).toContain(imageOf("pinned"))
     expect(client.at(-1)).toBe(`${ROOT}/pinned/code`)

@@ -129,7 +129,7 @@ describe("a deploy built with Railpack", () => {
       expect(build!.context).toBe(`${workPath}/code`)
       expect(build!.args).toContain(`${workPath}/plan/plan.json`)
       expect(build!.args).toContain(`BUILDKIT_SYNTAX=${FRONTEND}`)
-      expect(build!.args).toContain("cache-key=zekno-web")
+      expect(build!.args).toContain("cache-key=zekno-web_")
       expect(build!.args).toContain("id=API_URL,env=ZEKNO_BUILD_VAR_0")
       expect(build!.args.some((arg) => arg.includes(VAR.value))).toBe(false)
       expect(build!.env.ZEKNO_BUILD_VAR_0).toBe(VAR.value)

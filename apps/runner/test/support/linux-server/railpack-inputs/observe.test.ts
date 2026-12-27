@@ -270,7 +270,7 @@ describe("each check against a frontend the test plays", () => {
     const lines = await observeR9(world, newMade())
     expect(lines[0]).toEndWith("(the plan's cache node-modules): nothing")
     expect(lines[1]).toStartWith(
-      "check-rp-cache-b (cache-key=zekno-check-rp-cache-b), its build: built in"
+      "check-rp-cache-b (cache-key=zekno-check-rp-cache-b_), its build: built in"
     )
     expect(lines[1]).toEndWith("(the plan's cache node-modules): nothing")
     expect(lines[2]).toEndWith(

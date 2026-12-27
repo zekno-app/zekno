@@ -43,7 +43,7 @@ export type Read = { readonly name: string; readonly kind: "var" | "secret" }
 export type Rb8Options = {
   /** `--builder`: the current context's name, `default` in the stand-in. */
   readonly builder?: string
-  /** `cache-key=zekno-<app>` and the tag's name. */
+  /** `cache-key=zekno-<app>_` and the tag's name. */
   readonly app: string
   /** The check's word for the build: the tag is `zekno.invalid/<app>:<buildKeyOf(key)>`. */
   readonly key: string
@@ -156,7 +156,7 @@ function checkedBuildArgs(
 
 /**
  * RB8's list: `--builder`, `--file` the plan in the work folder,
- * `BUILDKIT_SYNTAX` the pinned frontend by digest, `cache-key=zekno-<app>`,
+ * `BUILDKIT_SYNTAX` the pinned frontend by digest, `cache-key=zekno-<app>_`,
  * `secrets-hash`, each read's `--secret`, the ten proxy names empty, the
  * network, `--policy reset=true` where buildx has it, no attestations, the
  * tag, the metadata file, the raw progress, and the code folder as the
@@ -179,7 +179,7 @@ export function rb8Args(options: Rb8Options): string[] {
     ...["--builder", builder],
     ...["--file", planPath(work)],
     ...["--build-arg", `BUILDKIT_SYNTAX=${options.frontend}`],
-    ...["--build-arg", `cache-key=zekno-${options.app}`],
+    ...["--build-arg", `cache-key=zekno-${options.app}_`],
     ...["--build-arg", `secrets-hash=${options.secretsHash}`],
     ...reads.flatMap((read, at) => [
       "--secret",
