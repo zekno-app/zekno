@@ -15,6 +15,11 @@
  *   the machine's; no standard input; the home as its working folder; output
  *   kept to 64 KiB; at most 120 seconds.
  *
+ * Given zekno's checked mise, the run on this machine is zekno's own of
+ * step 2 (T218): the mise placed first at `/tmp/railpack/mise/mise-<version>`
+ * as pick 1 says, and the arguments and environment of
+ * `src/railpack/run.ts` itself.
+ *
  * On this machine (the macOS side) or in the Linux stand-in through
  * `gate.ts` (the Linux side). Railpack 0.44.0 also keeps `mise` in
  * `/tmp/railpack`, whatever its environment says (fixtures/node-railpack/
@@ -23,6 +28,7 @@
  * is left. The run's own folder is removed too.
  */
 import {
+  chmodSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -38,6 +44,10 @@ import { dirname, join } from "node:path"
 
 import type { InStandIn } from "../../../../runner/test/support/linux-server/build-runs/rb7"
 import { firstLine } from "../../../../runner/test/support/linux-server/host/host-lists"
+import {
+  prepareArgs as zeknoArgs,
+  prepareEnv as zeknoEnv,
+} from "../../../src/railpack/run"
 
 export const PREPARE_SECONDS = 120
 export const OUTPUT_LIMIT = 64 * 1024
@@ -156,20 +166,88 @@ export function addedTops(
   return { tops, count: added.length }
 }
 
-function removeAddedOnHost(folder: string, before: ReadonlySet<string>) {
-  const { tops, count } = addedTops(before, entriesUnder(folder))
-  for (const path of tops) rmSync(path, { recursive: true, force: true })
-  return count
+/** Removes what was added under `folder` since `there`; counts what was added since `before`, which may hold the mise placed. */
+function removeAddedOnHost(
+  folder: string,
+  before: ReadonlySet<string>,
+  there: ReadonlySet<string> = before
+) {
+  const now = entriesUnder(folder)
+  for (const path of addedTops(there, now).tops)
+    rmSync(path, { recursive: true, force: true })
+  return addedTops(before, now).count
 }
 
-/** Runs `program` (the bytes of a `railpack` for this machine) as CL10 does, on a copy of `app`. */
+/** The checked mise zekno places where Railpack runs it, and its version. */
+export type PlacedMise = {
+  readonly version: string
+  readonly bytes: Uint8Array
+}
+
+/** Where zekno places mise for Railpack 0.44.0 (pick 1), under the folder Railpack fixes. */
+export const placedMiseUnder = (shared: string, version: string): string =>
+  `${shared}/mise/mise-${version}`
+
+const sha256 = (bytes: Uint8Array) =>
+  new Bun.CryptoHasher("sha256").update(bytes).digest("hex")
+
+/**
+ * Places `mise` where Railpack runs it, as zekno does before each run
+ * (research/step2-decisions.md, pick 1): each of the two folders made
+ * closed to others when it is not there, and a real folder when it is; the
+ * program closed to others. The same program already there is used as it
+ * is; another one stops the check, which places its own only where none is.
+ */
+function placeMiseOnHost(shared: string, mise: PlacedMise) {
+  for (const folder of [shared, `${shared}/mise`]) {
+    const stat = lstatSync(folder, { throwIfNoEntry: false })
+    if (stat === undefined) {
+      mkdirSync(folder, { mode: 0o700 })
+      chmodSync(folder, 0o700)
+    } else if (!stat.isDirectory())
+      throw new Error(
+        `${folder} is there and is not a folder: the check places no mise in it`
+      )
+  }
+  const path = placedMiseUnder(shared, mise.version)
+  const stat = lstatSync(path, { throwIfNoEntry: false })
+  if (stat === undefined) {
+    writeFileSync(path, mise.bytes, { mode: 0o700, flag: "wx" })
+    chmodSync(path, 0o700)
+    return
+  }
+  if (
+    !stat.isFile() ||
+    sha256(new Uint8Array(readFileSync(path))) !== sha256(mise.bytes)
+  )
+    throw new Error(
+      `${path} holds another program than the pinned mise ${mise.version}: the check places zekno's mise only where none is, and removes only its own`
+    )
+}
+
+/** Runs `program` (the bytes of a `railpack` for this machine) as CL10 does, on a copy of `app`, with `options.mise` placed first when given. */
 export async function prepareOnHost(
   program: Uint8Array,
   app: readonly AppFile[],
-  options: { readonly tmp?: string; readonly railpackTmp?: string } = {}
+  options: {
+    readonly tmp?: string
+    readonly railpackTmp?: string
+    /** zekno's checked mise, placed first as zekno places it; without it Railpack fetches its own. */
+    readonly mise?: PlacedMise
+  } = {}
 ): Promise<Prepared> {
   const shared = options.railpackTmp ?? RAILPACK_TMP
-  const before = entriesUnder(shared)
+  const there = entriesUnder(shared)
+  let before = there
+  if (options.mise !== undefined) {
+    try {
+      placeMiseOnHost(shared, options.mise)
+    } catch (error) {
+      removeAddedOnHost(shared, there)
+      throw error
+    }
+    before = entriesUnder(shared)
+  }
   const paths = runPaths(
     mkdtempSync(join(options.tmp ?? tmpdir(), "zekno-check-railpack-"))
   )
@@ -185,10 +263,13 @@ export async function prepareOnHost(
       })
       writeFileSync(join(paths.code, file.path), file.bytes, { mode: 0o644 })
     }
-    const env = prepareEnv(paths.home)
+    // With zekno's mise placed, the run is zekno's own: its arguments and environment, from the program.
+    const zeknos = options.mise !== undefined
+    const env = zeknos ? zeknoEnv(paths.home) : prepareEnv(paths.home)
+    const args = zeknos ? zeknoArgs(paths, []) : prepareArgs(paths)
     mkdirSync(env.TMPDIR!, { recursive: true, mode: 0o700 })
     const started = performance.now()
-    const child = Bun.spawn([paths.program, ...prepareArgs(paths)], {
+    const child = Bun.spawn([paths.program, ...args], {
       cwd: paths.home,
       env,
       stdin: "ignore",
@@ -211,7 +292,7 @@ export async function prepareOnHost(
         : undefined,
     }
   } finally {
-    added = removeAddedOnHost(shared, before)
+    added = removeAddedOnHost(shared, before, there)
     rmSync(paths.root, { recursive: true, force: true })
   }
   return { ...ran!, added }

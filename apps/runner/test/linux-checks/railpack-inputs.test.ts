@@ -32,7 +32,11 @@
  * - R9, through the runner, its probe corrected: app a's build marks the
  *   plan's cache folder `node-modules`, app b's build finds no mark of a's,
  *   and a's later build finds its own (FR-035). The step also says whether
- *   the cache folder is a mount point, so a record shows why if not.
+ *   the cache folder is a mount point, so a record shows why if not. Since
+ *   2026-12-27 also the pair of security-review.md S3-4: an app whose cache
+ *   is named `fix-node-modules`, then the app named as that one with `-fix`
+ *   after it and the plan's own cache name, which would be one cache if the
+ *   frontend joined `cache-key` and the name with `-`; it finds no mark.
  * - R10 stays a record (FR-037h keeps Railpack secrets refused; T260 writes
  *   the difference into "As built").
  *
@@ -43,6 +47,7 @@
  */
 import { afterAll, describe, expect, test } from "bun:test"
 
+import { withCacheNamed } from "../support/linux-server/railpack-inputs/plan-form"
 import { gate } from "../support/linux-server/gate"
 import { runsHere } from "../support/linux-server/jobs/jobs"
 import { legOf, record } from "../support/linux-server/jobs/record"
@@ -117,6 +122,9 @@ const HIDDEN = [
 const say = (id: Id, line: string) => record(id, hide(line, HIDDEN))
 const salted = (id: string) => `zekno-check-${id}-${randomHex(8)}/`
 const bytes = (text: string) => new TextEncoder().encode(text)
+const text = (value: Uint8Array) => new TextDecoder().decode(value)
+/** The plan's cache the fixture's build step marks (`railpack-inputs/inputs-app.ts`). */
+const PLAN_CACHE = "node-modules"
 
 /** The checks' world, opened by the first check that runs; a failure to open fails each check with its line. */
 let world: Promise<World> | undefined
@@ -393,16 +401,42 @@ describe.skipIf(!open.ready || !runsHere("R9"))(
   "R9: no cache folder shared across apps, through the runner",
   () => {
     test(
-      "app b finds no mark of app a's cache folder, and a's later build finds its own (on overlay2 no_containerd_store)",
+      "app b finds no mark of app a's cache folder, a's later build finds its own, and an app whose name starts another's finds no mark of it (S3-4) (on overlay2 no_containerd_store)",
       () =>
         runCheck("R9", async (opened) => {
           const plan = await signedPlanOf(opened, [])
+          // The pair of S3-4: one app's name starts the other's, and its cache's name is the rest and the plan's.
+          const named = bytes(
+            withCacheNamed(text(plan), PLAN_CACHE, `fix-${PLAN_CACHE}`)
+          )
           const salt = salted("r9")
-          const apps = { a: "check-rp-cache-a", b: "check-rp-cache-b" }
+          const apps = {
+            a: "check-rp-cache-a",
+            b: "check-rp-cache-b",
+            pre: "check-rp-pre",
+            preFix: "check-rp-pre-fix",
+          }
           const steps = [
-            { app: apps.a, mark: "a1", words: "a's first build" },
-            { app: apps.b, mark: "b1", words: "b's build" },
-            { app: apps.a, mark: "a2", words: "a's later build, other code" },
+            { app: apps.a, mark: "a1", words: "a's first build", plan },
+            { app: apps.b, mark: "b1", words: "b's build", plan },
+            {
+              app: apps.a,
+              mark: "a2",
+              words: "a's later build, other code",
+              plan,
+            },
+            {
+              app: apps.pre,
+              mark: "p1",
+              words: `the build of an app whose cache is named fix-${PLAN_CACHE}`,
+              plan: named,
+            },
+            {
+              app: apps.preFix,
+              mark: "q1",
+              words: `the build of the app named ${apps.pre}-fix, its cache named ${PLAN_CACHE}`,
+              plan,
+            },
           ]
           const expected = railpackOn(store())
           const seen = await throughRailpack(
@@ -414,7 +448,7 @@ describe.skipIf(!open.ready || !runsHere("R9"))(
                 all.push(
                   await deployInputs(opened.run, runner, step.app, {
                     config: { token: randomHex(), salt, cache: step.mark },
-                    plan,
+                    plan: step.plan,
                   })
                 )
               return all
@@ -441,11 +475,15 @@ describe.skipIf(!open.ready || !runsHere("R9"))(
             first: found[0],
             other: found[1],
             own: found[2],
+            pairFirst: found[3],
+            pairOther: found[4],
           }).toEqual({
             started: [],
             first: [],
             other: [],
             own: expect.arrayContaining(["a1"]),
+            pairFirst: [],
+            pairOther: [],
           })
         }),
       40 * MINUTE

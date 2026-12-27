@@ -38,7 +38,9 @@ import {
   OUTPUT_LIMIT,
   PLAN_LIMIT,
   PREPARE_SECONDS,
+  placedMiseUnder,
   type Prepared,
+  type PlacedMise,
   RAILPACK_TMP,
   runPaths,
 } from "./prepare-run"
@@ -159,15 +161,11 @@ export async function straceVersion(
   }
 }
 
-/** The checked mise zekno places where Railpack runs it, and its version. */
-export type PlacedMise = {
-  readonly version: string
-  readonly bytes: Uint8Array
-}
+export type { PlacedMise } from "./prepare-run"
 
 /** Where zekno places mise for Railpack 0.44.0 (pick 1). */
 export const placedMisePath = (version: string): string =>
-  `${RAILPACK_TMP}/mise/mise-${version}`
+  placedMiseUnder(RAILPACK_TMP, version)
 
 /** Runs `program` (a Linux `railpack` for the stand-in's processor) under strace on a copy of `app`, with `mise` placed first when given. */
 export async function prepareTraced(

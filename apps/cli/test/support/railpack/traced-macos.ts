@@ -2,7 +2,8 @@
  * `railpack prepare` watched by fs_usage and nettop, for check R16's macOS
  * side (specs/016-build-from-source, T218; plan item 26): the run of
  * `prepare-run.ts`'s `prepareOnHost` (CL10's arguments and environment, on a
- * copy of the app in the run's own folder), with, around it:
+ * copy of the app in the run's own folder; given zekno's checked mise, with
+ * it placed first, as zekno runs Railpack), with, around it:
  *
  * - `sudo -n /usr/bin/fs_usage -e -w -f filesys -f exec -f network -t 180`:
  *   every process but fs_usage itself, the calls that touch files, start
@@ -21,10 +22,12 @@
  */
 import {
   type AppFile,
+  type PlacedMise,
   PREPARE_SECONDS,
   type Prepared,
   prepareOnHost,
 } from "./prepare-run"
+import { clipped } from "./traced-words"
 
 export const SUDO = "/usr/bin/sudo"
 export const FS_USAGE = "/usr/bin/fs_usage"
@@ -79,7 +82,8 @@ export type WatchDeps = {
   prepare(
     program: Uint8Array,
     app: readonly AppFile[],
-    tmp: string
+    tmp: string,
+    mise?: PlacedMise
   ): Promise<Prepared>
   sleep(ms: number): Promise<void>
   now(): number
@@ -101,6 +105,24 @@ export type WatchedRun = {
 
 const firstLine = (text: string) => text.trim().split("\n")[0]?.trim() ?? ""
 
+/**
+ * How a watcher ended, for the record. One that printed nothing says what
+ * it wrote on standard error: on GitHub's macOS nettop printed 0 bytes on
+ * 2026-12-11, and the record did not say why.
+ */
+export function watchedWords(name: string, run: Watched): string {
+  const kept =
+    run.printed > WATCH_LIMIT ? `, the first ${WATCH_LIMIT} kept,` : ""
+  const end =
+    run.status === undefined ? "had not ended" : `ended with ${run.status}`
+  const words = `${name} printed ${run.printed} bytes${kept} and ${end}`
+  if (run.printed > 0) return words
+  const said = firstLine(run.errors)
+  return said === ""
+    ? `${words}; it wrote nothing on standard error either`
+    : `${words}; on standard error it said: ${clipped(said, 200)}`
+}
+
 /** Its status, or undefined when it did not end within `ms`. */
 async function endedWithin(
   watch: Watch,
@@ -117,12 +139,13 @@ const watched = (watch: Watch, status: number | undefined): Watched => ({
   errors: watch.errors(),
 })
 
-/** Runs `program` (a `railpack` for this Mac) as CL10 does on a copy of `app`, its run's folder under `tmp`, watched. */
+/** Runs `program` (a `railpack` for this Mac) as CL10 does on a copy of `app`, its run's folder under `tmp`, watched; with `mise`, as zekno runs it, its checked mise placed first. */
 export async function prepareWatched(
   program: Uint8Array,
   app: readonly AppFile[],
   tmp: string,
-  deps: WatchDeps = hostWatchDeps()
+  deps: WatchDeps = hostWatchDeps(),
+  mise?: PlacedMise
 ): Promise<WatchedRun> {
   const nettop = deps.start(nettopArgs())
   const fsUsage = deps.start(fsUsageArgs())
@@ -141,7 +164,7 @@ export async function prepareWatched(
       throw new Error(
         `fs_usage under sudo -n ended before the run (exit ${fsEnded}): ${firstLine(fsUsage.errors()) || "it printed nothing"}`
       )
-    prepared = await deps.prepare(program, app, tmp)
+    prepared = await deps.prepare(program, app, tmp, mise)
     // One more sample of nettop, and fs_usage's last lines.
     await deps.sleep(1500)
   } catch (error) {
@@ -229,7 +252,8 @@ export function hostWatchDeps(): WatchDeps {
         },
       }
     },
-    prepare: (program, app, tmp) => prepareOnHost(program, app, { tmp }),
+    prepare: (program, app, tmp, mise) =>
+      prepareOnHost(program, app, { tmp, mise }),
     sleep: (ms) => Bun.sleep(ms),
     now: () => performance.now(),
   }

@@ -9,6 +9,7 @@
  */
 import { afterAll, describe, expect, test } from "bun:test"
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -203,6 +204,103 @@ describe("the run on this machine", () => {
     expect(made).toMatchObject({ code: 3, plan: undefined, added: 0 })
     expect(made.output).toBe("no plan\n")
     expect(readdirSync(tmp)).toEqual([])
+  })
+})
+
+describe("the run on this machine with zekno's mise placed (pick 1; T218)", () => {
+  const MISE = { version: "9.9.9", bytes: bytes("the checked mise\n") }
+  /** A program that writes into the plan what it finds where Railpack runs mise, then adds a file beside it. */
+  const looking = (shared: string) =>
+    bytes(
+      [
+        "#!/bin/sh",
+        "{",
+        `  ls -ld '${shared}' '${shared}/mise' '${shared}/mise/mise-9.9.9' | cut -c1-10`,
+        `  cat '${shared}/mise/mise-9.9.9'`,
+        '} > "$3"',
+        `echo x > '${shared}/mise/added'`,
+        "",
+      ].join("\n")
+    )
+  const APP = [{ path: "a", bytes: bytes("a") }]
+
+  test("the program is there before Railpack starts, it and its folders closed to others; after, it is removed with what Railpack added, and is not counted as added", async () => {
+    const tmp = tempFolder()
+    const shared = join(tempFolder(), "railpack")
+    const made = await prepareOnHost(looking(shared), APP, {
+      tmp,
+      railpackTmp: shared,
+      mise: MISE,
+    })
+    expect(made.code).toBe(0)
+    expect(text(made.plan)).toBe(
+      "drwx------\ndrwx------\n-rwx------\nthe checked mise\n"
+    )
+    expect(made.added).toBe(1)
+    expect(existsSync(shared)).toBe(false)
+    expect(readdirSync(tmp)).toEqual([])
+  })
+
+  test("a folder that was there keeps what it held, and loses only the program placed and what Railpack added", async () => {
+    const shared = join(tempFolder(), "railpack")
+    mkdirSync(join(shared, "before"), { recursive: true })
+    mkdirSync(join(shared, "mise"))
+    writeFileSync(join(shared, "mise", "kept"), "kept")
+    const made = await prepareOnHost(looking(shared), APP, {
+      tmp: tempFolder(),
+      railpackTmp: shared,
+      mise: MISE,
+    })
+    expect(text(made.plan)).toContain("the checked mise\n")
+    expect(made.added).toBe(1)
+    expect(readdirSync(shared).sort()).toEqual(["before", "mise"])
+    expect(readdirSync(join(shared, "mise"))).toEqual(["kept"])
+  })
+
+  test("the same program already there is used and left; another one there stops the check before Railpack runs, and is left", async () => {
+    const shared = join(tempFolder(), "railpack")
+    mkdirSync(join(shared, "mise"), { recursive: true })
+    const placed = join(shared, "mise", "mise-9.9.9")
+    writeFileSync(placed, MISE.bytes, { mode: 0o700 })
+    const made = await prepareOnHost(looking(shared), APP, {
+      tmp: tempFolder(),
+      railpackTmp: shared,
+      mise: MISE,
+    })
+    expect(made.added).toBe(1)
+    expect(text(new Uint8Array(readFileSync(placed)))).toBe(
+      "the checked mise\n"
+    )
+    writeFileSync(placed, "another program\n")
+    const tmp = tempFolder()
+    await expect(
+      prepareOnHost(looking(shared), APP, {
+        tmp,
+        railpackTmp: shared,
+        mise: MISE,
+      })
+    ).rejects.toThrow(
+      `${placed} holds another program than the pinned mise 9.9.9: the check places zekno's mise only where none is, and removes only its own`
+    )
+    expect(readFileSync(placed, "utf8")).toBe("another program\n")
+    expect(readdirSync(join(shared, "mise"))).toEqual(["mise-9.9.9"])
+    expect(readdirSync(tmp)).toEqual([])
+  })
+
+  test("a link where one of the two folders should be stops the check before Railpack runs", async () => {
+    const base = tempFolder()
+    const shared = join(base, "railpack")
+    mkdirSync(join(base, "elsewhere"))
+    mkdirSync(shared)
+    symlinkSync(join(base, "elsewhere"), join(shared, "mise"))
+    await expect(
+      prepareOnHost(looking(shared), APP, {
+        tmp: tempFolder(),
+        railpackTmp: shared,
+        mise: MISE,
+      })
+    ).rejects.toThrow(`${shared}/mise is there and is not a folder`)
+    expect(readdirSync(join(base, "elsewhere"))).toEqual([])
   })
 })
 

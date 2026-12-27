@@ -12,8 +12,11 @@ import {
   fsUsageArgs,
   nettopArgs,
   prepareWatched,
+  WATCH_LIMIT,
   type Watch,
   type WatchDeps,
+  type Watched,
+  watchedWords,
 } from "./traced-macos"
 
 type Fake = Watch & { sent: string[]; end(status: number): void }
@@ -63,8 +66,10 @@ function deps(
             : "nettop"
       return watchers[key]!
     },
-    async prepare(_program, _app, tmp) {
-      events.push(`prepare in ${tmp}`)
+    async prepare(_program, _app, tmp, mise) {
+      events.push(
+        `prepare in ${tmp}${mise ? ` with mise ${mise.version}` : ""}`
+      )
       return prepare ? prepare() : PREPARED
     },
     async sleep(ms) {
@@ -105,6 +110,47 @@ describe("the watchers' commands", () => {
   })
 })
 
+describe("how a watcher ended, for the record", () => {
+  const ended = (over: Partial<Watched>): Watched => ({
+    text: "",
+    printed: 0,
+    status: 0,
+    errors: "",
+    ...over,
+  })
+
+  test("what it printed and how it ended; past the limit, how much was kept; not ended, said so", () => {
+    expect(watchedWords("fs_usage", ended({ printed: 12 }))).toBe(
+      "fs_usage printed 12 bytes and ended with 0"
+    )
+    expect(watchedWords("fs_usage", ended({ printed: WATCH_LIMIT + 1 }))).toBe(
+      `fs_usage printed ${WATCH_LIMIT + 1} bytes, the first ${WATCH_LIMIT} kept, and ended with 0`
+    )
+    expect(
+      watchedWords("nettop", ended({ printed: 7, status: undefined }))
+    ).toBe("nettop printed 7 bytes and had not ended")
+  })
+
+  test("one that printed nothing says the first line of its errors, cut to 200 characters, or that it gave none", () => {
+    expect(
+      watchedWords(
+        "nettop",
+        ended({ status: -1, errors: "\n  nettop: no window \nmore\n" })
+      )
+    ).toBe(
+      "nettop printed 0 bytes and ended with -1; on standard error it said: nettop: no window"
+    )
+    expect(
+      watchedWords("nettop", ended({ status: -1, errors: "e".repeat(300) }))
+    ).toBe(
+      `nettop printed 0 bytes and ended with -1; on standard error it said: ${"e".repeat(200)}...`
+    )
+    expect(watchedWords("nettop", ended({ status: -1 }))).toBe(
+      "nettop printed 0 bytes and ended with -1; it wrote nothing on standard error either"
+    )
+  })
+})
+
 describe("the run", () => {
   test("starts both, runs once fs_usage printed, waits a last sample, stops fs_usage by SIGINT and nettop by SIGTERM", async () => {
     const fsUsage = fake(11, "12:00:00.1 open /x 0.1 railpack.1\n", ["SIGINT"])
@@ -131,6 +177,17 @@ describe("the run", () => {
       },
       nettop: { text: "time,,\n", printed: 7, status: -1, errors: "" },
     })
+  })
+
+  test("zekno's mise, when given, is handed to the run, which places it (pick 1)", async () => {
+    const fsUsage = fake(11, "12:00:00.1 open /x 0.1 railpack.1\n", ["SIGINT"])
+    const nettop = fake(12, "", ["SIGTERM"])
+    const { made, events } = deps({ fs_usage: fsUsage, nettop })
+    await prepareWatched(new Uint8Array(), [], "/tmp/t", made, {
+      version: "2026.11.12",
+      bytes: new Uint8Array([1]),
+    })
+    expect(events[2]).toBe("prepare in /tmp/t with mise 2026.11.12")
   })
 
   test("waits for fs_usage's first line, at most 5 seconds, before the run", async () => {

@@ -126,6 +126,46 @@ describe("fs_usage", () => {
     ])
   })
 
+  test("a path fs_usage prints from the system's root with no slash, as GitHub's macOS did for the mise Railpack started (2026-12-11): its program's name is followed, and its changes are counted under the slash", () => {
+    const text = [
+      W(
+        "posix_spawn",
+        "private/tmp/railpack/mise/mise-2026.11.12",
+        "railpack.1001"
+      ),
+      W(
+        "open",
+        "F=5        (_WC_T__)  private/tmp/railpack/mise/lock-node",
+        "mise-2026.11.12.2001"
+      ),
+      W("mkdir", "private/var/folders/x/cache", "mise-2026.11.12.2001"),
+      W("open", "F=7        (_WC_T__)  notes.txt", "mise-2026.11.12.2001"),
+      W("connect", "F=6", "mise-2026.11.12.2001"),
+    ].join("\n")
+    const { lines } = readFsUsage(text)
+    const names = namesFrom(lines, ["railpack"])
+    expect([...names].sort()).toEqual(["mise-2026.11.12", "railpack"])
+    const { seen, theirs, network } = macSeen(lines, [], names)
+    expect(theirs).toBe(5)
+    expect(network).toBe(1)
+    expect(seen.programs).toEqual([
+      {
+        path: "/private/tmp/railpack/mise/mise-2026.11.12",
+        argv: [],
+        result: "0",
+      },
+    ])
+    // A name with no folder before it is the process's own folder's: not placed, so not listed.
+    expect(seen.changes).toEqual([
+      {
+        call: "open",
+        path: "/private/tmp/railpack/mise/lock-node",
+        made: false,
+      },
+      { call: "mkdir", path: "/private/var/folders/x/cache", made: true },
+    ])
+  })
+
   test("what the processes of those names did: programs, names changed, network calls, and their sockets from nettop", () => {
     const { lines } = readFsUsage(FS)
     const names = namesFrom(lines, ["railpack"])

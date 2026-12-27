@@ -8,7 +8,9 @@
  * mise placed first (pick 1), and asserts after its record lines that what
  * it started, changed and asked is what T221 recorded
  * (`support/railpack/r16-record.ts`), so a new one fails; the macOS side
- * stays a record. It runs on the fixture `node-railpack` and on
+ * runs it the same way since 2026-12-27 (zekno's mise placed, `run.ts`'s
+ * arguments and environment) and stays a record. It runs on the fixture
+ * `node-railpack` and on
  * a hostile app written at run time (`support/railpack/hostile-app.ts`:
  * `mise.toml` with an `exec` template and `_.source`, `.tool-versions`,
  * `railpack.json` with commands). Railpack is the pinned program from the
@@ -90,11 +92,7 @@ import {
   straceVersion,
   TRACE_LIMIT,
 } from "../support/railpack/traced-linux"
-import {
-  prepareWatched,
-  WATCH_LIMIT,
-  type Watched,
-} from "../support/railpack/traced-macos"
+import { prepareWatched, watchedWords } from "../support/railpack/traced-macos"
 import {
   changeWords,
   clipped,
@@ -287,15 +285,11 @@ if (mac && !sudoGiven && !mustRun)
     `the macOS side did not run on this Mac: fs_usage needs root, and ${SUDO_VARIABLE} is not 1, so no sudo password was given; the macOS side rests on GitHub's macos job`
   )
 
-/** How a watcher ended, for the record. */
-const endWords = (name: string, run: Watched) =>
-  `${name} printed ${run.printed} bytes${run.printed > WATCH_LIMIT ? `, the first ${WATCH_LIMIT} kept,` : ""} and ${run.status === undefined ? "had not ended" : `ended with ${run.status}`}`
-
 describe.skipIf(!mac || (!sudoGiven && !mustRun))(
   "R16, the macOS side: railpack prepare watched by fs_usage and nettop",
   () => {
     test(
-      "records the programs it starts, the names it changes outside its folders and the addresses it reaches, for node-railpack and a hostile app",
+      "as zekno runs it, with its mise placed: records the programs it starts, the names it changes outside its folders and the addresses it reaches, for node-railpack and a hostile app",
       async () => {
         if (!sudoGiven)
           throw new Error(
@@ -307,11 +301,18 @@ describe.skipIf(!mac || (!sudoGiven && !mustRun))(
           throw new Error(`the processor ${machine} has no Railpack archive`)
         const system = `darwin-${machine}` as RailpackSystem
         const program = await keptProgram(folder, system)
+        const mise = await keptMise(folder, system)
         const hex = randomBytes(4).toString("hex")
         for (const app of apps(hex)) {
           const tmp = mkdtempSync(join(tmpdir(), "zekno-check-r16-"))
           try {
-            const run = await prepareWatched(program.bytes, app.files, tmp)
+            const run = await prepareWatched(
+              program.bytes,
+              app.files,
+              tmp,
+              undefined,
+              { version: mise.version, bytes: mise.bytes }
+            )
             const fs = readFsUsage(run.fsUsage.text)
             const names = namesFrom(fs.lines, ["railpack"])
             const sockets = readNettop(run.nettop.text)
@@ -338,7 +339,7 @@ describe.skipIf(!mac || (!sudoGiven && !mustRun))(
                   )}`
                 : ""
             say(
-              `${app.name}, Railpack ${committedPin().version} (${system}) watched by fs_usage and nettop: ${runWords(run.prepared, app)}; ${endWords("fs_usage", run.fsUsage)}, ${fs.lines.length} lines read, ${fs.unread} not understood, ${theirs} of processes named ${[...names].sort().join(", ")} (matched by name), ${network} of them network calls${sample}; ${endWords("nettop", run.nettop)}, ${sockets.length} sockets listed`
+              `${app.name}, Railpack ${committedPin().version} (${system}) as zekno runs it, with its mise ${mise.version} placed, watched by fs_usage and nettop: ${runWords(run.prepared, app)}; ${watchedWords("fs_usage", run.fsUsage)}, ${fs.lines.length} lines read, ${fs.unread} not understood, ${theirs} of processes named ${[...names].sort().join(", ")} (matched by name), ${network} of them network calls${sample}; ${watchedWords("nettop", run.nettop)}, ${sockets.length} sockets listed`
             )
             sayAll(
               app,

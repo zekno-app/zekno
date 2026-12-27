@@ -117,6 +117,20 @@ export function readNettop(text: string): NetRow[] {
 /** The 15 characters macOS keeps of a process's name, which both tools may print. */
 const short = (name: string) => name.slice(0, 15)
 
+/**
+ * A path as fs_usage printed it, under the slash: GitHub's macOS printed the
+ * mise Railpack started as `private/tmp/railpack/mise/mise-2026.11.12`
+ * (2026-12-11), from the system's root with no slash before it. A name with
+ * no folder of the root before it is left as it is: it is under the
+ * process's own folder, which fs_usage does not give.
+ */
+export const rooted = (path: string) =>
+  /^(?:private|Users|usr|bin|sbin|etc|var|tmp|dev|opt|Library|System|Applications|Volumes|cores)\//.test(
+    path
+  )
+    ? `/${path}`
+    : path
+
 /** Whether fs_usage's call starts a program: `execve`, `posix_spawn` and the like. */
 export const startsProgram = (call: string) => /exec|spawn/i.test(call)
 
@@ -135,7 +149,7 @@ export function namesFrom(
       if (
         startsProgram(line.call) &&
         names.has(short(line.process)) &&
-        line.path.startsWith("/")
+        rooted(line.path).startsWith("/")
       ) {
         const name = short(basename(line.path))
         if (!names.has(name)) {
@@ -159,7 +173,9 @@ export function macSeen(
   rows: readonly NetRow[],
   names: ReadonlySet<string>
 ): { readonly seen: Seen; readonly theirs: number; readonly network: number } {
-  const theirs = lines.filter((line) => names.has(short(line.process)))
+  const theirs = lines
+    .filter((line) => names.has(short(line.process)))
+    .map((line) => ({ ...line, path: rooted(line.path) }))
   const programs = theirs
     .filter((line) => startsProgram(line.call) && line.path !== "")
     .map((line) => ({

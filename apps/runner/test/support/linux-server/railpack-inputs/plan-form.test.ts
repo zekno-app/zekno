@@ -8,7 +8,7 @@ import { describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-import { pinnedPlan, placesOf, placesWords } from "./plan-form"
+import { pinnedPlan, placesOf, placesWords, withCacheNamed } from "./plan-form"
 
 const FIXTURE = join(import.meta.dir, "../fixtures/node-railpack")
 const PIN = join(
@@ -76,6 +76,61 @@ describe("pinnedPlan", () => {
     expect(() =>
       pinnedPlan(committed, [{ tag: "a", digest: "md5:abc" }])
     ).toThrow("is not sha256")
+  })
+})
+
+describe("withCacheNamed", () => {
+  const PLAN = JSON.stringify({
+    caches: {
+      "node-modules": { directory: "/app/node_modules/.cache", type: "shared" },
+      "npm-install": { directory: "/root/.npm", type: "shared" },
+    },
+    steps: [
+      { name: "install", caches: ["npm-install"] },
+      { name: "build", caches: ["node-modules"], commands: [] },
+      { name: "packages:mise" },
+    ],
+  })
+
+  test("the cache under its new name, in the plan's list and in each step that mounts it; the rest as it was, in one form", () => {
+    expect(
+      JSON.parse(withCacheNamed(PLAN, "node-modules", "fix-node-modules"))
+    ).toEqual({
+      caches: {
+        "fix-node-modules": {
+          directory: "/app/node_modules/.cache",
+          type: "shared",
+        },
+        "npm-install": { directory: "/root/.npm", type: "shared" },
+      },
+      steps: [
+        { name: "install", caches: ["npm-install"] },
+        { name: "build", caches: ["fix-node-modules"], commands: [] },
+        { name: "packages:mise" },
+      ],
+    })
+    expect(withCacheNamed(PLAN, "node-modules", "fix-node-modules")).toBe(
+      '{"caches":{"fix-node-modules":{"directory":"/app/node_modules/.cache","type":"shared"},"npm-install":{"directory":"/root/.npm","type":"shared"}},"steps":[{"caches":["npm-install"],"name":"install"},{"caches":["fix-node-modules"],"commands":[],"name":"build"},{"name":"packages:mise"}]}'
+    )
+  })
+
+  test("a plan with no such cache, one that holds the new name already, and one no step mounts are each refused", () => {
+    expect(() => withCacheNamed(PLAN, "other", "x")).toThrow(
+      "the plan has no cache named other"
+    )
+    expect(() => withCacheNamed(PLAN, "node-modules", "npm-install")).toThrow(
+      "the plan has a cache named npm-install already"
+    )
+    expect(() =>
+      withCacheNamed(
+        JSON.stringify({ caches: { a: {} }, steps: [{ name: "build" }] }),
+        "a",
+        "b"
+      )
+    ).toThrow("no step of the plan mounts the cache a")
+    expect(() => withCacheNamed("[]", "a", "b")).toThrow(
+      "the plan is not a JSON object"
+    )
   })
 })
 

@@ -8,6 +8,7 @@
  *
  *   const form = pinnedPlan(text, pin.images)   // { text, unpinned }
  *   placesOf(text, "API_URL")                   // ["secrets[0]"]
+ *   withCacheNamed(text, "node-modules", "fix-node-modules")
  *
  * Which fields of a plan hold images is settled by check R5 and core's
  * strict schema (CO15); until then, as `support/railpack/plans.ts` reads
@@ -83,6 +84,54 @@ export function pinnedPlan(
     text: JSON.stringify(sorted(swapped)),
     unpinned: [...unpinned].sort(),
   }
+}
+
+/**
+ * The plan `text` with its cache `from` named `to`, in the plan's list and
+ * in each step that mounts it, in one form: for check R9's pair of apps of
+ * which one's name starts the other's (security-review.md S3-4), where the
+ * cache of app `x` named `y-<cache>` and the cache `<cache>` of app `x-y`
+ * would be one if the frontend joined the key and the name with `-`.
+ * Throws when the plan has no such cache, has `to` already, or no step
+ * mounts it.
+ */
+export function withCacheNamed(text: string, from: string, to: string): string {
+  const value: unknown = JSON.parse(text)
+  if (value === null || typeof value !== "object" || Array.isArray(value))
+    throw new Error("the plan is not a JSON object")
+  const plan = value as { caches?: unknown; steps?: unknown }
+  const caches =
+    plan.caches !== null &&
+    typeof plan.caches === "object" &&
+    !Array.isArray(plan.caches)
+      ? (plan.caches as Record<string, unknown>)
+      : {}
+  if (!Object.hasOwn(caches, from))
+    throw new Error(`the plan has no cache named ${from}`)
+  if (Object.hasOwn(caches, to))
+    throw new Error(`the plan has a cache named ${to} already`)
+  let mounted = 0
+  const steps = (Array.isArray(plan.steps) ? plan.steps : []).map(
+    (step: unknown) => {
+      if (step === null || typeof step !== "object") return step
+      const list = (step as { caches?: unknown }).caches
+      if (!Array.isArray(list) || !list.includes(from)) return step
+      mounted++
+      return {
+        ...step,
+        caches: list.map((name: unknown) => (name === from ? to : name)),
+      }
+    }
+  )
+  if (mounted === 0)
+    throw new Error(`no step of the plan mounts the cache ${from}`)
+  const renamed = Object.fromEntries(
+    Object.entries(caches).map(([name, cache]) => [
+      name === from ? to : name,
+      cache,
+    ])
+  )
+  return JSON.stringify(sorted({ ...plan, caches: renamed, steps }))
 }
 
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/
