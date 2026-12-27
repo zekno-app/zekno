@@ -52,7 +52,7 @@ const INFO = join(
 )
 
 /** The first question's start, I1 of 2026-12-01. */
-const I1_START = "? Fetch Railpack and mise"
+export const I1_START = "? Fetch Railpack and mise"
 
 /** shop's code with no Dockerfile: a Node app with its lockfile. */
 const CODE: Record<string, string> = {
@@ -98,7 +98,9 @@ type RailpackWorld = {
  * stand-ins of Railpack's and mise's releases in this machine's deps; with
  * `web`'s settings and the folder linked when asked.
  */
-async function railpackWorld(options: RailpackWorld = {}): Promise<World> {
+export async function railpackWorld(
+  options: RailpackWorld = {}
+): Promise<World> {
   const world = await withServer(null, SHOP_FOLDER)
   asProdOne(world)
   for (const [name, text] of Object.entries(CODE))
@@ -199,6 +201,7 @@ const BOARD: Scene[] = [
     name: "railpack-settings-plan",
     board: "BuildRailpack",
     panel: 12,
+    also: [{ board: "BuildSettings", panel: 24 }],
     how: "`zekno settings plan` at a terminal, `web` built with Railpack by its settings, neither program on this machine yet: both are fetched, Railpack runs, and the plan is printed.",
     draw: async () =>
       terminal(await railpackWorld({ settings: "railpack" }), [
@@ -222,6 +225,7 @@ const BOARD: Scene[] = [
     name: "railpack-plan-dockerfile",
     board: "BuildRailpack",
     panel: 14,
+    also: [{ board: "BuildSettings", panel: 25 }],
     how: "`zekno settings plan` at a terminal, `web` built with a Dockerfile by its settings (G24).",
     draw: async () =>
       terminal(

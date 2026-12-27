@@ -35,7 +35,7 @@ const SAME = {
   plainCut:
     "(b) the program's lines are the same; the board's frame draws other commands of the panel, not compared.",
   version:
-    "(b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`.",
+    "(b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`. Since step 2 the runner this zekno installs, and prod-1's, is 0.1.2-dev.2, where the boards of step 1 draw 0.1.2-dev.1.",
   rowsUnread:
     "(b) this panel draws its rows in a form walk.ts does not read; compared by eye, the words are the board's.",
   none: "None: the words and the order are the board's.",
@@ -149,8 +149,12 @@ export const CLASSES: Record<string, string[]> = {
   "fault-reserved-image": [
     "(b) the walk names the image on worker, so the place is `worker, source.image`; the board's is web's.",
   ],
-  "fault-railpack": [SAME.none],
-  "fault-railpack-plain": [SAME.plainCut],
+  "fault-railpack": [
+    "(b) the board draws what a zekno of step 1 says of a file that names Railpack (F5). This zekno is step 2's and knows the builder; the scene's file still names a Dockerfile for web, so it stops at I36 of 2026-12-01, `web is built with Railpack, and zekno.app.json also names a Dockerfile for it.` F5 is said only by a zekno of step 1, which the walk does not run, so no row of the board's is in the drawing.",
+  ],
+  "fault-railpack-plain": [
+    "(b) as `fault-railpack`, with no terminal: I36's sentences of 2026-12-01 in place of F5's.",
+  ],
   "runner-mismatch": [SAME.order, SAME.envLocal],
   "runner-mismatch-plain": [SAME.order, SAME.envLocal],
   "runner-docker-old": [SAME.rowsUnread],
@@ -172,6 +176,7 @@ export const CLASSES: Record<string, string[]> = {
   "runner-docker-known-old-plain": [SAME.version],
   "runner-status-old": [
     "(b) `● stopped`: the stand-in's `ps` was not told the services run in this scene. The board's `Using prod-1, your only server.` is not said, since the folder is linked to prod-1.",
+    "(b) this zekno installs runner 0.1.2-dev.2 since step 2, where the board, step 1's, says 0.1.2-dev.1.",
   ],
   "runner-invalid-state": [SAME.rowsUnread],
   "runner-invalid-state-plain": [SAME.none],
@@ -232,8 +237,12 @@ export const CLASSES: Record<string, string[]> = {
   "settings-unset-image": [SAME.none],
   "settings-unknown": [SAME.none],
   "settings-build-key": [SAME.none],
-  "settings-not-builder": [SAME.none],
-  "settings-railpack": [SAME.none],
+  "settings-not-builder": [
+    "(b) step 1's panel draws `Use dockerfile.`; since step 2 the program says `Use dockerfile or railpack.`, as BuildSettings' panel 22 draws it (`railpack-set-builder`).",
+  ],
+  "settings-railpack": [
+    "(b) step 1 refused this value, as BuildSettings' panel 11 draws it (G20, `This version of zekno does not know the builder railpack.`). With step 2 built the program takes it: G14's change of 2026-12-01, `web · builder  Dockerfile → Railpack`, then the question before writing. No board the walk reads draws that row; it is on `BuildNewLines1201Step2`.",
+  ],
   "settings-not-dockerfile": [SAME.none],
   "settings-not-stage": [
     "(b) the typed command row shows `the runner` without the quotes a shell takes off. G20's words are the board's.",
@@ -242,7 +251,9 @@ export const CLASSES: Record<string, string[]> = {
   "settings-not-network": [SAME.none],
   "settings-not-root": [SAME.none],
   "settings-unset-builder": [SAME.none],
-  "settings-help": [SAME.none],
+  "settings-help": [
+    "(b) since step 2 the help has the line `zekno settings plan`, which panel 15, step 1's, does not draw. Panel 26 draws it before `zekno settings init`; the program adds it after, as its last settings line: a line of the help is never edited, a feature adds its own (G26). The other rows are the boards'.",
+  ],
   "status-built": [
     SAME.numbers,
     "(b) the record's base is the stand-in's busybox and it reports no cached step, so `cache used` is not said; the board's base is node:22-slim.",
@@ -316,7 +327,9 @@ export const CLASSES: Record<string, string[]> = {
   ],
   "new-g22-fresh": ["(c) as `new-g22`, a note for each service."],
   "new-g25": [SAME.none],
-  "new-g26": [SAME.none],
+  "new-g26": [
+    "None in the board's rows, five lines of the help from `zekno rollback` to `zekno link`: the words and the order are the board's. The help's other lines stand above and below them, step 2's `zekno settings plan` among those below.",
+  ],
   "new-g30": [
     SAME.numbers,
     "(b) the runner's `builds` answer was rewritten to say the restart; the line for each service is as `status-built`.",

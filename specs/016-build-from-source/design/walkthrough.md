@@ -18,11 +18,13 @@ Not drawn, each for the reason given, and listed for the maintainer: B12 (a fold
 
 Step 1b (T211, T212) is drawn in the same world, shop's web reading the build secret NPM_TOKEN as board BuildSecrets names it: the Dockerfile's `RUN npm ci`, still on line 9, reads it with `--mount=type=secret,id=NPM_TOKEN`, web's `build.secrets` names it, and it is set on prod-1 with `zekno secret set`, its value a marker made in the scene's own process (`walk/secrets-kit.ts`). `driver.ts` refuses a scene whose drawing holds one of those markers. The yes to H4 is the program's own, typed at a terminal, never written into `agreed.json` by the walk; where a scene needs it kept, shop's first deploy answered y at B24 and at H4, then the number was set to 5 and deploy 6 made with no terminal (`secretsAt`; for G45 and G46 deploys 4 and 6, as the boards roll back to deploy 4). The stand-in for Docker says Docker Engine 29.8.2, older than the newest the runner was checked with for build secrets (Docker Engine 29.10.1 with buildx 0.39.1, the runner's `COVERED`), so a build with secrets builds; F4b's scenes tell it to say 29.12.0. The rows of step 1b in lines.md's section "Written after the approval of 2026-11-27" (R12b, F4b, G22's note for a build with build secrets, H20) are skipped on the boards of T211 and drawn under BuildNewLinesLater (T212). Step 1b ships with step 1, in runner 0.1.2-dev.1 and protocol 6 (`BUILD_SECRETS_PROTOCOL`), so F3 (BuildSecrets' panels 16 and 17, BuildRunner's 26 and 27) is never said: a runner below protocol 6 gets F1 first. Not drawn for step 1b: F3, for that reason; B18's step 1 form (BuildSecrets' panel 13), since step 1b ships with step 1 and says B19 in its place; H6's second form, `✖ Nothing more was done. …`, which needs a run that made the key, a server or a value before H4; the docs rows (K29's step 1b form on BuildNewLinesLater, panel 13); the panels with no rows (BuildSecrets' 3, BuildSettings' 16, BuildRunner's 23); `zekno secret set` itself on BuildSecrets' panel 8, since the walk's value is a marker; and the panels of step 2. A scene compared with a panel that draws several commands names the one it is compared with ("its command 2"), whose empty rows at the end are left out; one that names none is compared with the command that matches best, as step 1's are. Where another board draws the same state, the scene is compared with it too ("Also compared with"). Since step 1b, walk.ts makes each scene's temporary folder by its real path, so the home under it is a real path, as a person's is: the program names a settings file by its real path, so with a home whose own path goes through a link, as the walk's had, the app's deploy panel showed that real path in its `from` row, not `~/…`.
 
-Every scene was drawn again on 2026-12-01, against the commit named below, so step 1's scenes show the forms decided after their boards were drawn. Each is a (b), said here once and not repeated in a scene's classes: every summary lists `zekno.app.json` and `zekno.json` (in a monorepo, with their path) under zekno's own rule, since zekno's own files are never sent (decided on 2026-11-29); with no terminal, a build of one service is `web is built with Dockerfile.` (B29, 2026-11-29); `summary-warnings` says B19 in place of B18, and `settings-unknown` and `settings-build-key` list `build-secrets` in G18 (step 1b); the app's Build section has its `secrets` row (J16, step 1b), so `app-settings-build` shows less of Networking. R14, E10 and G38 say the floor of 3 GB decided on 2026-11-30, as the boards now draw it, and `runner-low-disk`'s answer names the runner's floor, 3 GiB. The stand-in's builder stamps each of its lines with its step's start, so they read `#7 0.000`. The walk's `folder` (walk/first-deploy.ts) writes no file in place of the settings files a first deploy lacks: since zekno's own files are left out, scene/build.ts's own files keep 1,204.
+Every scene was drawn again on 2026-12-01, so step 1's scenes show the forms decided after their boards were drawn. Each is a (b), said here once and not repeated in a scene's classes: every summary lists `zekno.app.json` and `zekno.json` (in a monorepo, with their path) under zekno's own rule, since zekno's own files are never sent (decided on 2026-11-29); with no terminal, a build of one service is `web is built with Dockerfile.` (B29, 2026-11-29); `summary-warnings` says B19 in place of B18, and `settings-unknown` and `settings-build-key` list `build-secrets` in G18 (step 1b); the app's Build section has its `secrets` row (J16, step 1b), so `app-settings-build` shows less of Networking. R14, E10 and G38 say the floor of 3 GB decided on 2026-11-30, as the boards now draw it, and `runner-low-disk`'s answer names the runner's floor, 3 GiB. The stand-in's builder stamps each of its lines with its step's start, so they read `#7 0.000`. The walk's `folder` (walk/first-deploy.ts) writes no file in place of the settings files a first deploy lacks: since zekno's own files are left out, scene/build.ts's own files keep 1,204.
 
-Step 2 (T254, T255) is drawn in the same world with shop's folder holding no Dockerfile, no Compose file and, for a first deploy, no settings file: a Node app's `package.json`, its lockfile and `server.js`. The CLI's stand-ins for Railpack's release and mise's (`apps/cli/test/railpack/stand-ins.ts`) serve both from a table, as GitHub redirects, and the stand-in `railpack` writes the plan Railpack 0.44.0 made for `node-railpack` and the info file a check kept (`results/railpack-info.macos.json`), once the checked mise is placed; a temporary folder stands in for `/tmp/railpack`. Nothing reaches the network and no real Railpack, mise or Docker runs. So the versions shown are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, where the boards say Railpack 0.43.1, and the sizes are the stand-in files', 1 MB each, where the boards say 24 MB and 38 MB: each is a (b). Drawn for step 2: what zekno says on this machine before anything is signed. Not drawn for step 2, each listed for the maintainer: the scenes whose deploy builds on the server (the summary's short plan I9 and I10, I12, I13, I14, I16, I30, the deploy's lines, `zekno status`, the app's screens, R12c and the runner's other step 2 refusals), since the runner's stand-in for Docker builds no Railpack plan; I2 and I17, which need a kept copy made in a scene first; I23, which needs a pin without this machine's system; I32 to I35 and I40, whose folder is the machine's own `/tmp/railpack` in the program and a temporary one in the walk; `zekno settings init` with Railpack; and the docs rows of BuildNewLinesLater's panels 17 to 21.
+Step 2 (T254, T255) is drawn in the same world with shop's folder holding no Dockerfile, no Compose file and, for a first deploy, no settings file: a Node app's `package.json`, its lockfile and `server.js`. The CLI's stand-ins for Railpack's release and mise's (`apps/cli/test/railpack/stand-ins.ts`) serve both from a table, as GitHub redirects, and the stand-in `railpack` writes the plan Railpack 0.44.0 made for `node-railpack` and the info file a check kept (`results/railpack-info.macos.json`), once the checked mise is placed; a temporary folder stands in for `/tmp/railpack`. Nothing reaches the network and no real Railpack, mise or Docker runs. So the versions shown are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, where the boards say Railpack 0.43.1, and the sizes are the stand-in files', 1 MB each, where the boards say 24 MB and 38 MB: each is a (b). Drawn for step 2 on 2026-12-01: what zekno says on this machine before anything is signed. Drawn since 2026-12-27 too: the scenes that need a kept copy made first (a command of the real program in the scene, its rows not kept), the summary's short plan, and the scenes whose deploy builds on the server, `zekno status`, `zekno doctor` and the app's screens after one. The runner's stand-in for Docker builds a Railpack plan as it builds a Dockerfile, so such a deploy runs to its end, and the build lines under it are the stand-in's, not Railpack's. Not drawn for step 2, each listed for the maintainer: I30, which needs a deploy signed by a zekno that pinned another Railpack; I23, since the pin names the four systems zekno runs on and the walk runs on one of them; I32 to I35 and I40, whose folder is the machine's own `/tmp/railpack` in the program and a temporary one in the walk; the rows drawn only on the boards `BuildNewLines1201Step2` and `BuildNewLines1201Step2Docs`, which the walk does not read (R12c and G50's warning among them); and the docs rows of BuildNewLinesLater's panels 17 to 21.
 
-Drawn against: d031805 docs(016): the maintainer's answers of 2026-11-30, GitHub's records of the push, and the stand-in's, with changes in apps/ or packages/ not committed yet (193 scenes); 3dda080 Merge branch '016-build-from-source' into 016-step2-wip, with changes in apps/ or packages/ not committed yet (14 scenes, step 2's).
+Every scene was drawn again on 2026-12-27, against the commit named below, with the 29 scenes added that day (`walk/railpack-kept.ts`, `walk/railpack-boards.ts`). With step 2 built, four of step 1's scenes draw another state than their panel does: `fault-railpack` and `fault-railpack-plain` stop at I36 in place of F5, `settings-railpack` shows G14's change in place of G20's refusal and is compared with no panel, and `settings-not-builder` says `Use dockerfile or railpack.`; the help has `zekno settings plan`; and the runner is 0.1.2-dev.2. Each is classed in its scene. That day the walk found one (a): the spinner of a step, the fetch lines among them, was drawn in cyan, a colour the stored screens' format does not know, where the boards draw it in the brand's blue. It is fixed with a test that failed first (`apps/cli/src/ui/ink/spinner.tsx`, `apps/cli/test/ui/ink/spinner.test.ts`), and the two scenes of a fetch in progress are drawn with it. Two (a) are listed and not fixed, for the maintainer to say which is right: the empty rows around a first deploy's summary (`railpack-second-question`, as step 1's), and the Builder question of the settings screen, a list on the board and a typed field in the program (`railpack-app-builder`).
+
+Drawn against: fc23f29 fix(runner): a Railpack build's cache key ends with `_`, so no two apps share a cache folder (S3-4), the tree of apps/ and packages/ clean (236 scenes).
 
 ## The scenes
 
@@ -633,7 +635,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.7s
+✔ shop is live on prod-1 in 2.2s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -700,7 +702,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.4s
+✔ shop is live on prod-1 in 2.2s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -772,7 +774,7 @@ Sends ../.. to prod-1  the top of this git repository, sealed, so only prod-1 ca
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.9s
+✔ shop is live on prod-1 in 3.0s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -831,7 +833,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.5s
+✔ shop is live on prod-1 in 2.1s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -901,7 +903,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.4s
+✔ shop is live on prod-1 in 2.3s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -971,7 +973,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 2.0s
+✔ shop is live on prod-1 in 3.0s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -1200,7 +1202,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.8s
+✔ shop is live on prod-1 in 3.2s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -1993,15 +1995,16 @@ Differences from the board:
 
 ```text
 $ zekno deploy
-✖ zekno.app.json builds web with Railpack, which this version of zekno does not know.
-  Update zekno to use it.
+✖ web is built with Railpack, and zekno.app.json also names a Dockerfile for it.
+  A Railpack build reads no Dockerfile. Run zekno settings unset web.dockerfile, or zekno settings
+  set web.builder dockerfile to build with it. Nothing was signed.
 ```
 
-Rows compared: 3 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 3 rows of the board's other commands or frames.
+Rows compared: 0 the same, 0 differ. Not compared: 4 rows of the program above the board's frame and 0 below it; 6 rows of the board's other commands or frames.
 
 Differences from the board:
 
-- None: the words and the order are the board's.
+- (b) the board draws what a zekno of step 1 says of a file that names Railpack (F5). This zekno is step 2's and knows the builder; the scene's file still names a Dockerfile for web, so it stops at I36 of 2026-12-01, `web is built with Railpack, and zekno.app.json also names a Dockerfile for it.` F5 is said only by a zekno of step 1, which the walk does not run, so no row of the board's is in the drawing.
 
 ### `fault-railpack-plain`
 
@@ -2011,19 +2014,16 @@ Differences from the board:
 
 ```text
 $ zekno deploy 2>&1 | cat
-zekno.app.json builds web with Railpack, which this version of zekno does not know. Update zekno to
-use it.
+web is built with Railpack, and zekno.app.json also names a Dockerfile for it. A Railpack build read
+s no Dockerfile. Run `zekno settings unset web.dockerfile`, or `zekno settings set web.builder docke
+rfile` to build with it. Nothing was signed.
 ```
 
-Rows compared: 2 the same, 1 differ. Not compared: 1 rows of the program above the board's frame and 0 below it; 3 rows of the board's other commands or frames.
-
-```diff
-- $ zekno deploy | cat
-```
+Rows compared: 0 the same, 0 differ. Not compared: 4 rows of the program above the board's frame and 0 below it; 6 rows of the board's other commands or frames.
 
 Differences from the board:
 
-- (b) the program's lines are the same; the board's frame draws other commands of the panel, not compared.
+- (b) as `fault-railpack`, with no terminal: I36's sentences of 2026-12-01 in place of F5's.
 
 ## BuildRunner
 
@@ -2510,7 +2510,7 @@ Rows compared: 2 the same, 17 differ. Not compared: 0 rows of the program above 
 Differences from the board:
 
 - (b) as `runner-old-version`: the summary first, then F4.
-- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`.
+- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`. Since step 2 the runner this zekno installs, and prod-1's, is 0.1.2-dev.2, where the boards of step 1 draw 0.1.2-dev.1.
 
 ### `runner-docker-known-old-plain`
 
@@ -2546,7 +2546,7 @@ Rows compared: 1 the same, 2 differ. Not compared: 0 rows of the program above t
 
 Differences from the board:
 
-- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`.
+- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`. Since step 2 the runner this zekno installs, and prod-1's, is 0.1.2-dev.2, where the boards of step 1 draw 0.1.2-dev.1.
 
 ### `runner-status-old`
 
@@ -2556,7 +2556,7 @@ Differences from the board:
 
 ```text
 $ zekno status
-! The runner on prod-1 is version 0.1.1, older than this zekno's 0.1.2-dev.1. Deploys still work.
+! The runner on prod-1 is version 0.1.1, older than this zekno's 0.1.2-dev.2. Deploys still work.
   Some of what this zekno does needs the newer runner: run `zekno server update prod-1`. This zekno
   carries a development release.
 prod-1 ● reachable team list v2
@@ -2565,10 +2565,12 @@ shop/DATABASE_URL  version 1
 shop/SESSION_KEY   version 1
 ```
 
-Rows compared: 7 the same, 3 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 6 the same, 5 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
++ ! The runner on prod-1 is version 0.1.1, older than this zekno's 0.1.2-dev.2. Deploys still work.
 -   Using prod-1, your only server.
+- ! The runner on prod-1 is version 0.1.1, older than this zekno's 0.1.2-dev.1. Deploys still work.
 + shop  deploy 6  ● stopped
 - shop  deploy 6  ● running
 ```
@@ -2576,6 +2578,7 @@ Rows compared: 7 the same, 3 differ. Not compared: 0 rows of the program above t
 Differences from the board:
 
 - (b) `● stopped`: the stand-in's `ps` was not told the services run in this scene. The board's `Using prod-1, your only server.` is not said, since the folder is linked to prod-1.
+- (b) this zekno installs runner 0.1.2-dev.2 since step 2, where the board, step 1's, says 0.1.2-dev.1.
 
 ### `runner-invalid-state`
 
@@ -2847,14 +2850,14 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
   web  reused the build of deploy 6, nothing sent
 
-✔ shop is live on prod-1 in 0.7s
+✔ shop is live on prod-1 in 1.1s
   zekno logs to watch it, zekno rollback to undo
 ```
 
 Rows compared: 14 the same, 2 differ. Not compared: 17 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+ ✔ shop is live on prod-1 in 0.7s
++ ✔ shop is live on prod-1 in 1.1s
 - ✔ shop is live on prod-1 in 4.2s
 ```
 
@@ -2897,7 +2900,7 @@ Writes .dockerignore  drawn from .gitignore, plus dependency folders
 
 ? Your name › Ada
 ✔ Key created. It is in your system keychain.
-  Team code    5QW1-HDFZ-TSJD-HQEY-2R0D
+  Team code    QMBQ-EC30-PWVE-BGP3-3AQ7
   Identifies your team. A server checks it before it agrees to obey your team.
 
 ? Where is the server? › deploy@203.0.113.7
@@ -2906,7 +2909,7 @@ Writes .dockerignore  drawn from .gitignore, plus dependency folders
 ✔ Docker with Compose found
 ✔ Runner installed  1 MB, checksum verified
 ✔ Added prod-1 to the signed team list
-  Server code  WD0V-YB1G-E67S-ZHA1-K6X9
+  Server code  3ZHD-2MXK-MB6X-25PG-9Z0V
   Identifies this server's key. Teammates compare it before they trust the server.
   You reached this server over SSH, so its identity rests on SSH's host verification.
 
@@ -2942,7 +2945,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.5s
+✔ shop is live on prod-1 in 2.0s
   zekno logs to watch it, zekno rollback to undo
   web listens on port 3000, but nothing outside prod-1 can reach it yet. Give it a domain with zekno
   domain add <domain>, then run zekno deploy again.
@@ -2951,7 +2954,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 Rows compared: 14 the same, 2 differ. Not compared: 62 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+ ✔ shop is live on prod-1 in 1.5s
++ ✔ shop is live on prod-1 in 2.0s
 - ✔ shop is live on prod-1 in 1m 12s
 ```
 
@@ -3035,7 +3038,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
   web  reused the build of deploy 6, nothing sent
 
-✔ shop is live on prod-1 in 1.1s
+✔ shop is live on prod-1 in 1.9s
 ✔ https://shop.example.com is live  certificate until 17 Feb 2027
   zekno logs to watch it, zekno rollback to undo
 ```
@@ -3043,7 +3046,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 Rows compared: 16 the same, 2 differ. Not compared: 18 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+ ✔ shop is live on prod-1 in 1.1s
++ ✔ shop is live on prod-1 in 1.9s
 - ✔ shop is live on prod-1 in 4.2s
 ```
 
@@ -3165,7 +3168,7 @@ $ zekno rollback --to 6
 
   web  reused the build of deploy 6, nothing sent
 
-✔ shop is live on prod-1 in 0.5s
+✔ shop is live on prod-1 in 0.7s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -3178,7 +3181,7 @@ Rows compared: 10 the same, 8 differ. Not compared: 2 rows of the program above 
 - ╭─ Deploy 7 ───────────────────────────────────────────────────╮
 +   web  reused the build of deploy 6, nothing sent
 -   web  reused the build of deploy 4, nothing sent
-+ ✔ shop is live on prod-1 in 0.5s
++ ✔ shop is live on prod-1 in 0.7s
 - ✔ shop is live on prod-1 in 4.2s
 ```
 
@@ -3760,7 +3763,6 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 │ #7 0.000 still building 20                                   │
 │ #7 0.000 still building 21                                   │
 │ #7 0.000 still building 22                                   │
-│ #7 0.000 still building 23                                   │
 │ #7 CANCELED                                                  │
 ╰──────────────────────────────────────────────────────────────╯
 
@@ -3768,7 +3770,7 @@ Raise the limit with zekno settings set web.build-timeout <seconds>, up to 7200,
 faster.
 ```
 
-Rows compared: 6 the same, 50 differ. Not compared: 26 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 6 the same, 49 differ. Not compared: 26 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 + ✖ The build of web was stopped on prod-1 at its time limit of 5 seconds. shop still runs deploy 6.
@@ -3814,7 +3816,6 @@ Rows compared: 6 the same, 50 differ. Not compared: 26 rows of the program above
 + │ #7 0.000 still building 20                                   │
 + │ #7 0.000 still building 21                                   │
 + │ #7 0.000 still building 22                                   │
-+ │ #7 0.000 still building 23                                   │
 + │ #7 CANCELED                                                  │
 + ╰──────────────────────────────────────────────────────────────╯
 + 
@@ -3993,10 +3994,10 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 │ #7 DONE 0.0s                                                 │
 │ #8 exporting to image                                        │
 │ #8 exporting layers done                                     │
-│ #8 exporting manifest sha256:3029d4ccfc34ab270e1dac05985d833 │
-│ 280a21b985bb944b98ee6b4ad610fa237 done                       │
-│ #8 exporting config sha256:dc3715794e5221a349f46d22a9a021898 │
-│ 7b8649ab41f7958ee99e2be563900cc done                         │
+│ #8 exporting manifest sha256:09801d7885ef949896ffa89ae1db6cc │
+│ 50c98435d21ad99e046fe37cc393bf33d done                       │
+│ #8 exporting config sha256:5ea0ed8dca951bf58857aadabb0256c69 │
+│ fcf8739270c96bb4c7c0b03ea5e3853 done                         │
 │ #8 naming to zekno.invalid/shop:148a3f7949814e9696d4b09811bf │
 │ 880e2d918faf80934473de5de2163ce36836 done                    │
 │ #8 DONE 0.0s                                                 │
@@ -4030,10 +4031,10 @@ Rows compared: 6 the same, 33 differ. Not compared: 26 rows of the program above
 + │ #7 DONE 0.0s                                                 │
 + │ #8 exporting to image                                        │
 + │ #8 exporting layers done                                     │
-+ │ #8 exporting manifest sha256:3029d4ccfc34ab270e1dac05985d833 │
-+ │ 280a21b985bb944b98ee6b4ad610fa237 done                       │
-+ │ #8 exporting config sha256:dc3715794e5221a349f46d22a9a021898 │
-+ │ 7b8649ab41f7958ee99e2be563900cc done                         │
++ │ #8 exporting manifest sha256:09801d7885ef949896ffa89ae1db6cc │
++ │ 50c98435d21ad99e046fe37cc393bf33d done                       │
++ │ #8 exporting config sha256:5ea0ed8dca951bf58857aadabb0256c69 │
++ │ fcf8739270c96bb4c7c0b03ea5e3853 done                         │
 + │ #8 naming to zekno.invalid/shop:148a3f7949814e9696d4b09811bf │
 + │ 880e2d918faf80934473de5de2163ce36836 done                    │
 + │ #8 DONE 0.0s                                                 │
@@ -4107,10 +4108,10 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 │ #7 CACHED                                                    │
 │ #8 exporting to image                                        │
 │ #8 exporting layers done                                     │
-│ #8 exporting manifest sha256:758a5de37d2b1a66f2499f7f8370723 │
-│ e5b93550f0c2725e9b448437f8b0653cb done                       │
-│ #8 exporting config sha256:1eaf052f55a5ad42ed035093905881314 │
-│ fb7aa25ab8f92fff8cb98a53c540f86 done                         │
+│ #8 exporting manifest sha256:463606b034861aefdd87192ea74c9bc │
+│ 1e0105dd49adf2812f9327e277d8bbc61 done                       │
+│ #8 exporting config sha256:b441260083bd6f884a9728c86eff8096b │
+│ 16ab422420c35213879bde8d744f92d done                         │
 │ #8 naming to zekno.invalid/shop:66440987b1d2d78293e143740afb │
 │ d339e8517405eb3932f2d60f53b93ae556d0 done                    │
 │ #8 DONE 0.0s                                                 │
@@ -4143,10 +4144,10 @@ Rows compared: 6 the same, 32 differ. Not compared: 27 rows of the program above
 + │ #7 CACHED                                                    │
 + │ #8 exporting to image                                        │
 + │ #8 exporting layers done                                     │
-+ │ #8 exporting manifest sha256:758a5de37d2b1a66f2499f7f8370723 │
-+ │ e5b93550f0c2725e9b448437f8b0653cb done                       │
-+ │ #8 exporting config sha256:1eaf052f55a5ad42ed035093905881314 │
-+ │ fb7aa25ab8f92fff8cb98a53c540f86 done                         │
++ │ #8 exporting manifest sha256:463606b034861aefdd87192ea74c9bc │
++ │ 1e0105dd49adf2812f9327e277d8bbc61 done                       │
++ │ #8 exporting config sha256:b441260083bd6f884a9728c86eff8096b │
++ │ 16ab422420c35213879bde8d744f92d done                         │
 + │ #8 naming to zekno.invalid/shop:66440987b1d2d78293e143740afb │
 + │ d339e8517405eb3932f2d60f53b93ae556d0 done                    │
 + │ #8 DONE 0.0s                                                 │
@@ -4514,40 +4515,36 @@ Differences from the board:
 ```text
 $ zekno settings set web.builder docker
 ✖ That is not a builder.
-  Use dockerfile.
+  Use dockerfile or railpack.
 ```
 
-Rows compared: 3 the same, 1 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 27 rows of the board's other commands or frames.
+Rows compared: 2 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 27 rows of the board's other commands or frames.
 
 ```diff
+-   Use dockerfile.
 - 
 ```
 
 Differences from the board:
 
-- None: the words and the order are the board's.
+- (b) step 1's panel draws `Use dockerfile.`; since step 2 the program says `Use dockerfile or railpack.`, as BuildSettings' panel 22 draws it (`railpack-set-builder`).
 
 ### `settings-railpack`
 
-- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder, linked to shop on prod-1; web built with Dockerfile; `zekno settings set web.builder railpack`.
-- Command: `zekno settings set web.builder railpack`, exit status 2
-- Compared with: BuildSettings, panel 11 (New · Values not allowed (G20))
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder, linked to shop on prod-1; web built with Dockerfile; `zekno settings set web.builder railpack`, y at the question.
+- Command: `zekno settings set web.builder railpack`, exit status 0
+- Compared with: no panel of BuildSettings draws this state
 
 ```text
 $ zekno settings set web.builder railpack
-✖ This version of zekno does not know the builder railpack.
-  Update zekno to use it.
-```
-
-Rows compared: 3 the same, 1 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 27 rows of the board's other commands or frames.
-
-```diff
-- 
+  web · builder  Dockerfile → Railpack
+? Write this to zekno.app.json? Nothing is deployed until you deploy. (y/N) yes
+✔ Written  Run zekno deploy to use it.
 ```
 
 Differences from the board:
 
-- None: the words and the order are the board's.
+- (b) step 1 refused this value, as BuildSettings' panel 11 draws it (G20, `This version of zekno does not know the builder railpack.`). With step 2 built the program takes it: G14's change of 2026-12-01, `web · builder  Dockerfile → Railpack`, then the question before writing. No board the walk reads draws that row; it is on `BuildNewLines1201Step2`.
 
 ### `settings-not-dockerfile`
 
@@ -4678,6 +4675,7 @@ Differences from the board:
 - How: `run` of the CLI at the stand-in terminal, 100 columns: `zekno --help`.
 - Command: `zekno --help`, exit status 0
 - Compared with: BuildSettings, panel 15 (New · The help gains its lines (G26))
+- Also compared with: BuildSettings, panel 26 (New · The help (G26) · STEP 2)
 
 ```text
 $ zekno --help
@@ -4706,6 +4704,7 @@ $ zekno --help
     zekno settings unset <service>.<setting> [--yes]
     zekno settings compose
     zekno settings init
+    zekno settings plan
     zekno domain [--json]
     zekno domain add <domain> [--service <name>] [--yes]
     zekno domain rm <domain> [--yes]
@@ -4724,11 +4723,42 @@ $ zekno --help
   what a first deploy needs. In a script it asks nothing.
 ```
 
-Rows compared: 42 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 42 the same, 1 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++     zekno settings plan
+```
+
+Rows compared with BuildSettings, panel 26: 6 the same, 22 differ. Not compared: 0 rows of the program above the board's frame and 16 below it; 0 rows of the board's other commands or frames.
+
+```diff
++   zekno: deploy to your own servers. Secrets are encrypted and deploys are signed on this machine.
++ 
++     zekno init --name <you>
++     zekno server add <name> --ssh <user@host> [--runner-path <path>]
++     zekno server add <name> --ssh <user@host> --runner-file <path>  (development only)
++     zekno server add <name> --local [--home <dir>]
++     zekno server update <name> [--yes]
++     zekno server ls
++     zekno secret set <NAME> [--app <app>] [--server <name>] [--stdin]
++     zekno secret import <file> [--app <app>] [--server <name>] [--yes]
++     zekno secret rm <NAME> [--app <app>] [--server <name>]
++     zekno secret ls [--app <app>] [--server <name>]
++     zekno deploy [--app <app>] [--server <name>] [-f <compose file>] [--json]
++     zekno deploy --skip-dns-check
++     zekno deploy --fresh
++     zekno rollback [--app <app>] [--server <name>] [--to <number>] [--json]
++     zekno status [--server <name>] [--json]
++     zekno logs [--app <app>] [--server <name>] [--tail <n>] [--no-follow]
++     zekno logs --build [--app <app>] [--server <name>]
++     zekno link [--app <app>] [--server <name>] [-f <compose file>] [--force] [--yes]
++     zekno settings init
+-     zekno settings init
+```
 
 Differences from the board:
 
-- None: the words and the order are the board's.
+- (b) since step 2 the help has the line `zekno settings plan`, which panel 15, step 1's, does not draw. Panel 26 draws it before `zekno settings init`; the program adds it after, as its last settings line: a line of the help is never edited, a feature adds its own (G26). The other rows are the boards'.
 
 ## BuildStatus
 
@@ -4744,9 +4774,9 @@ Differences from the board:
 $ zekno status
 prod-1 ● reachable team list v2
 shop  deploy 6  ● running
-  web  built today 18:17 with Dockerfile
-  worker  built today 18:17 with Dockerfile
-  prod-1 says: image 5e06043e4637, Docker 29.8.2 with BuildKit 0.31.1, base
+  web  built today 17:43 with Dockerfile
+  worker  built today 17:43 with Dockerfile
+  prod-1 says: image 8bcc5cc0b3ca, Docker 29.8.2 with BuildKit 0.31.1, base
   busybox:1.36.1@sha256:73aa…1662
 shop/DATABASE_URL  version 1
 shop/SESSION_KEY   version 1
@@ -4757,9 +4787,9 @@ Rows compared: 4 the same, 10 differ. Not compared: 0 rows of the program above 
 ```diff
 -   Using prod-1, your only server.
 + shop  deploy 6  ● running
-+   web  built today 18:17 with Dockerfile
-+   worker  built today 18:17 with Dockerfile
-+   prod-1 says: image 5e06043e4637, Docker 29.8.2 with BuildKit 0.31.1, base
++   web  built today 17:43 with Dockerfile
++   worker  built today 17:43 with Dockerfile
++   prod-1 says: image 8bcc5cc0b3ca, Docker 29.8.2 with BuildKit 0.31.1, base
 +   busybox:1.36.1@sha256:73aa…1662
 - shop  deploy 7  ● running
 -   web  built today 10:28 with Dockerfile
@@ -4783,9 +4813,9 @@ Differences from the board:
 $ zekno status
 prod-1 ● reachable team list v2
 shop  deploy 7  ● running
-  web  built today 18:17 with Dockerfile
-  worker  built today 18:17 with Dockerfile
-  prod-1 says: image 0353c202fa46, Docker 29.8.2 with BuildKit 0.31.1, base
+  web  built today 17:43 with Dockerfile
+  worker  built today 17:43 with Dockerfile
+  prod-1 says: image f7291c1f6069, Docker 29.8.2 with BuildKit 0.31.1, base
   busybox:1.36.1@sha256:73aa…1662
   deploy 7  ✖ build failed: out of memory
 shop/DATABASE_URL  version 1
@@ -4796,9 +4826,9 @@ Rows compared: 5 the same, 15 differ. Not compared: 0 rows of the program above 
 
 ```diff
 -   Using prod-1, your only server.
-+   web  built today 18:17 with Dockerfile
-+   worker  built today 18:17 with Dockerfile
-+   prod-1 says: image 0353c202fa46, Docker 29.8.2 with BuildKit 0.31.1, base
++   web  built today 17:43 with Dockerfile
++   worker  built today 17:43 with Dockerfile
++   prod-1 says: image f7291c1f6069, Docker 29.8.2 with BuildKit 0.31.1, base
 +   busybox:1.36.1@sha256:73aa…1662
 +   deploy 7  ✖ build failed: out of memory
 -   web  built today 10:28 with Dockerfile
@@ -4828,8 +4858,8 @@ Differences from the board:
 $ zekno status 2>&1 | cat
 prod-1: team list version 2
 shop	deploy 7	running
-build	shop	web	6	built	dockerfile	2026-11-30T18:17:50.993Z	5125f7baa524	29.8.2
-build	shop	worker	6	built	dockerfile	2026-11-30T18:17:50.993Z	5125f7baa524	29.8.2
+build	shop	web	6	built	dockerfile	2026-12-27T17:43:58.994Z	2bf2d581e8c2	29.8.2
+build	shop	worker	6	built	dockerfile	2026-12-27T17:43:58.994Z	2bf2d581e8c2	29.8.2
 build	shop	web	7	failed	out_of_memory
 build	shop	worker	7	failed	out_of_memory
 shop/DATABASE_URL	version 1
@@ -4862,7 +4892,7 @@ Differences from the board:
 ```text
 $ zekno doctor
   This machine
-✔ zekno          0.1.0, installs runner 0.1.2-dev.1
+✔ zekno          0.1.0, installs runner 0.1.2-dev.2
 ✔ Key            in your system keychain
 ✔ Profile        verified, team list v2
 ✔ This folder    linked to shop on prod-1, zekno.app.json is readable
@@ -4870,7 +4900,7 @@ $ zekno doctor
   prod-1  deploy@203.0.113.7
 ✔ Reachable      over SSH
 ✔ Docker         Compose 2.40.3
-✔ Runner         0.1.2-dev.1
+✔ Runner         0.1.2-dev.2
 ✔ Builds         Docker 29.8.2 with its build plugin, x86-64
 ✔ Build disk     6 GB in built images and build cache
 ✔ Memory         4 GB
@@ -4879,16 +4909,18 @@ $ zekno doctor
   No problems, no warnings.
 ```
 
-Rows compared: 16 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 15 the same, 4 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+ ✔ zekno          0.1.0, installs runner 0.1.2-dev.1
++ ✔ zekno          0.1.0, installs runner 0.1.2-dev.2
 - ✔ zekno          0.1.2-dev.1, installs runner 0.1.2-dev.1
++ ✔ Runner         0.1.2-dev.2
+- ✔ Runner         0.1.2-dev.1
 ```
 
 Differences from the board:
 
-- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`.
+- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`. Since step 2 the runner this zekno installs, and prod-1's, is 0.1.2-dev.2, where the boards of step 1 draw 0.1.2-dev.1.
 
 ### `doctor-small`
 
@@ -4899,7 +4931,7 @@ Differences from the board:
 ```text
 $ zekno doctor
   This machine
-✔ zekno          0.1.0, installs runner 0.1.2-dev.1
+✔ zekno          0.1.0, installs runner 0.1.2-dev.2
 ✔ Key            in your system keychain
 ✔ Profile        verified, team list v2
 ✔ This folder    linked to shop on prod-1, zekno.app.json is readable
@@ -4907,7 +4939,7 @@ $ zekno doctor
   prod-1  deploy@203.0.113.7
 ✔ Reachable      over SSH
 ✔ Docker         Compose 2.40.3
-✔ Runner         0.1.2-dev.1
+✔ Runner         0.1.2-dev.2
 ✔ Builds         Docker 29.8.2 with its build plugin, x86-64
 ✔ Build disk     6 GB in built images and build cache
 ! Memory         1 GB, less than 2 GB
@@ -4918,11 +4950,13 @@ $ zekno doctor
   No problems, 2 warnings.
 ```
 
-Rows compared: 16 the same, 6 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 15 the same, 8 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+ ✔ zekno          0.1.0, installs runner 0.1.2-dev.1
++ ✔ zekno          0.1.0, installs runner 0.1.2-dev.2
 - ✔ zekno          0.1.2-dev.1, installs runner 0.1.2-dev.1
++ ✔ Runner         0.1.2-dev.2
+- ✔ Runner         0.1.2-dev.1
 + ! Disk           1 GB free
 +                  Free some space on prod-1 before the next deploy
 - ! Disk           1 GB free, below the 3 GB a build needs
@@ -4931,7 +4965,7 @@ Rows compared: 16 the same, 6 differ. Not compared: 0 rows of the program above 
 
 Differences from the board:
 
-- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`.
+- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`. Since step 2 the runner this zekno installs, and prod-1's, is 0.1.2-dev.2, where the boards of step 1 draw 0.1.2-dev.1.
 - (b) the Disk line is today's (`1 GB free`, `before the next deploy`), where the board draws G38: the Disk line's free disk comes from the stand-in's `df`, and, as read in the code, not shown by a test, the build's floor is checked on what the runner's `builder` measures of the stand-in's Docker root, a folder on the Mac's own disk, above the floor. The walk could not make both say 1 GB.
 
 ### `doctor-old-docker`
@@ -4943,7 +4977,7 @@ Differences from the board:
 ```text
 $ zekno doctor
   This machine
-✔ zekno          0.1.0, installs runner 0.1.2-dev.1
+✔ zekno          0.1.0, installs runner 0.1.2-dev.2
 ✔ Key            in your system keychain
 ✔ Profile        verified, team list v2
 ✔ This folder    linked to shop on prod-1, zekno.app.json is readable
@@ -4951,7 +4985,7 @@ $ zekno doctor
   prod-1  deploy@203.0.113.7
 ✔ Reachable      over SSH
 ✔ Docker         Compose 2.40.3
-✔ Runner         0.1.2-dev.1
+✔ Runner         0.1.2-dev.2
 ✖ Builds         Docker 28.5.0, older than the 29.5 building needs
                  Update Docker on prod-1
 ✔ Build disk     6 GB in built images and build cache
@@ -4982,7 +5016,7 @@ Rows compared: 2 the same, 14 differ. Not compared: 12 rows of the program above
 
 Differences from the board:
 
-- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`.
+- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`. Since step 2 the runner this zekno installs, and prod-1's, is 0.1.2-dev.2, where the boards of step 1 draw 0.1.2-dev.1.
 
 ### `doctor-no-plugin`
 
@@ -4993,7 +5027,7 @@ Differences from the board:
 ```text
 $ zekno doctor
   This machine
-✔ zekno          0.1.0, installs runner 0.1.2-dev.1
+✔ zekno          0.1.0, installs runner 0.1.2-dev.2
 ✔ Key            in your system keychain
 ✔ Profile        verified, team list v2
 ✔ This folder    linked to shop on prod-1, zekno.app.json is readable
@@ -5001,7 +5035,7 @@ $ zekno doctor
   prod-1  deploy@203.0.113.7
 ✔ Reachable      over SSH
 ✔ Docker         Compose 2.40.3
-✔ Runner         0.1.2-dev.1
+✔ Runner         0.1.2-dev.2
 ✖ Builds         Docker has no build plugin
                  Install Docker's build plugin (docker-buildx-plugin) on prod-1
 –  Build disk    not checked
@@ -5019,7 +5053,7 @@ Rows compared: 4 the same, 16 differ. Not compared: 6 rows of the program above 
 +   prod-1  deploy@203.0.113.7
 + ✔ Reachable      over SSH
 + ✔ Docker         Compose 2.40.3
-+ ✔ Runner         0.1.2-dev.1
++ ✔ Runner         0.1.2-dev.2
 - ✖ Builds         build plugin 0.30.1, older than the 0.34.1 building needs
 -                  Update Docker's build plugin (docker-buildx-plugin) on prod-1
 - 
@@ -5044,13 +5078,13 @@ Differences from the board:
 
 ```text
 $ zekno doctor 2>&1 | cat
-this machine	zekno	good	0.1.0, installs runner 0.1.2-dev.1
+this machine	zekno	good	0.1.0, installs runner 0.1.2-dev.2
 this machine	key	good	in your system keychain
 this machine	profile	good	verified, team list v2
 this machine	folder	good	linked to shop on prod-1, zekno.app.json is readable
 prod-1	reachable	good	over SSH
 prod-1	docker	good	Compose 2.40.3
-prod-1	runner	good	0.1.2-dev.1
+prod-1	runner	good	0.1.2-dev.2
 prod-1	builds	good	Docker 29.8.2 with its build plugin, x86-64
 prod-1	build_disk	good	6 GB in built images and build cache
 prod-1	memory	good	4 GB
@@ -5075,7 +5109,7 @@ Rows compared: 1 the same, 10 differ. Not compared: 12 rows of the program above
 
 Differences from the board:
 
-- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`.
+- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`. Since step 2 the runner this zekno installs, and prod-1's, is 0.1.2-dev.2, where the boards of step 1 draw 0.1.2-dev.1.
 - (b) the board draws tabs as spaces.
 
 ## BuildAppDeploy
@@ -5091,7 +5125,7 @@ The full-screen app's deploy screen (J1 to J9).
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           10.3s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           11.2s
 
    Sends this folder to prod-1  sealed, so only prod-1 can open it
      files     1,204 files, 18 MB
@@ -5110,7 +5144,7 @@ The full-screen app's deploy screen (J1 to J9).
    │ replaces  deploy 6                                           │
    ╰──────────────────────────────────────────────────────────────╯
 
-   ✔ Checked   ✔ Signed   ✔ Sent   ✔ Built   ⠹ Starting
+   ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
 
    #8 DONE 0.0s
 
@@ -5121,10 +5155,10 @@ The full-screen app's deploy screen (J1 to J9).
  o show Docker's output  esc back, deploy keeps going
 ```
 
-Rows compared: 24 the same, 12 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+Rows compared: 25 the same, 10 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           10.3s
++  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           11.2s
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           41.6s
 +    ! The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any
 +      time.
@@ -5132,8 +5166,6 @@ Rows compared: 24 the same, 12 differ. Not compared: 0 rows of the program above
 -      left out  node_modules, .next (.dockerignore)
 -                .git (zekno's own rule)
 -                .env, .env.local (they look like they hold secrets)
-+    ✔ Checked   ✔ Signed   ✔ Sent   ✔ Built   ⠹ Starting
--    ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
 +    #8 DONE 0.0s
 -    #9 [build 4/7] RUN npm ci
 ```
@@ -5152,7 +5184,7 @@ Differences from the board:
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.2s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            2.1s
 
    Sends this folder to prod-1  sealed, so only prod-1 can open it
      files     1,204 files, 18 MB
@@ -5177,7 +5209,7 @@ Differences from the board:
 
    ✔ Checked   ✔ Signed   ✔ Sent   ✔ Built   ✔ Started
 
-   ✔ shop is live on prod-1 in 1.2s
+   ✔ shop is live on prod-1 in 2.1s
 
  o show Docker's output  esc back
 ```
@@ -5185,7 +5217,7 @@ Differences from the board:
 Rows compared: 20 the same, 19 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.2s
++  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            2.1s
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           41.6s
 +      left out  .next, node_modules (.dockerignore)
 +                .git, zekno.app.json, zekno.json (zekno's own rule)
@@ -5197,7 +5229,7 @@ Rows compared: 20 the same, 19 differ. Not compared: 0 rows of the program above
 +      To pin it, write node:22-slim@sha256:<digest> in its FROM line.
 +    ✔ Checked   ✔ Signed   ✔ Sent   ✔ Built   ✔ Started
 -    ✔ Checked   ✔ Signed   ✔ Sent   ⠹ Building   ○ Starting
-+    ✔ shop is live on prod-1 in 1.2s
++    ✔ shop is live on prod-1 in 2.1s
 -    #9 [build 4/7] RUN npm ci
 - 
 -    Leaving this screen does not cancel the deploy. Quitting zekno waits for it to finish.
@@ -5220,7 +5252,7 @@ Differences from the board:
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.7s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.0s
 
    Sends this folder to prod-1  sealed, so only prod-1 can open it
      files     1,204 files, 18 MB
@@ -5243,7 +5275,7 @@ Differences from the board:
 
    web  reused the build of deploy 6, nothing sent
 
-   ✔ shop is live on prod-1 in 0.7s
+   ✔ shop is live on prod-1 in 1.0s
 
 
 
@@ -5253,7 +5285,7 @@ Differences from the board:
 Rows compared: 25 the same, 10 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.7s
++  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.0s
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            6.1s
 +    ! The Dockerfile of web starts from node:22-slim, a tag that can point to another image at any
 +      time.
@@ -5261,7 +5293,7 @@ Rows compared: 25 the same, 10 differ. Not compared: 0 rows of the program above
 -      left out  node_modules, .next (.dockerignore)
 -                .git (zekno's own rule)
 -                .env, .env.local (they look like they hold secrets)
-+    ✔ shop is live on prod-1 in 0.7s
++    ✔ shop is live on prod-1 in 1.0s
 -    ✔ shop is live on prod-1 in 6.1s
 ```
 
@@ -5279,7 +5311,7 @@ Differences from the board:
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.1s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.9s
 
    ╭─ Deploy 7 ───────────────────────────────────────────────────╮
    │ app       shop                                               │
@@ -5312,7 +5344,7 @@ Differences from the board:
 Rows compared: 26 the same, 8 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.1s
++  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.9s
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                          1m 48s
 +    │ step   [build 3/3] RUN npm ci                                                              │
 -    │ Showing the last 40 of the builder's 1,252 lines.                                          │
@@ -5337,7 +5369,7 @@ Differences from the board:
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.3s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            2.1s
 
    ╭─ Deploy 7 ───────────────────────────────────────────────────╮
    │ app       shop                                               │
@@ -5370,7 +5402,7 @@ Differences from the board:
 Rows compared: 18 the same, 23 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
 
 ```diff
-+  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            1.3s
++  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            2.1s
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                           48.3s
 +    ✔ Checked   ✔ Signed   ✔ Sent   ✖ Building   ○ Starting
 + 
@@ -5563,9 +5595,9 @@ Differences from the board:
  │ Deploys                                  last 50 are kept │ │ Secrets                          │
  │                                                           │ │                                  │
  │   no.   result                             when           │ │   DATABASE_URL       version 1   │
- │ ❯ 7     ✖ build failed                     today 18:18    │ │   SESSION_KEY        version 1   │
- │   6     ✔ started                          today 18:18    │ │   + set a secret                 │
- │   1     ✔ started                          today 18:18    │ │                                  │
+ │ ❯ 7     ✖ build failed                     today 17:44    │ │   SESSION_KEY        version 1   │
+ │   6     ✔ started                          today 17:44    │ │   + set a secret                 │
+ │   1     ✔ started                          today 17:44    │ │                                  │
  │                                                           │ │                                  │
  │                                                           │ │                                  │
  │                                                           │ │                                  │
@@ -5592,9 +5624,9 @@ Rows compared: 26 the same, 8 differ. Not compared: 0 rows of the program above 
 ```diff
 +  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop                       ● running deploy 7
 -  ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop                       ● running deploy 6
-+  │ ❯ 7     ✖ build failed                     today 18:18    │ │   SESSION_KEY        version 1   │
-+  │   6     ✔ started                          today 18:18    │ │   + set a secret                 │
-+  │   1     ✔ started                          today 18:18    │ │                                  │
++  │ ❯ 7     ✖ build failed                     today 17:44    │ │   SESSION_KEY        version 1   │
++  │   6     ✔ started                          today 17:44    │ │   + set a secret                 │
++  │   1     ✔ started                          today 17:44    │ │                                  │
 -  │ ❯ 7     ✖ build failed                     today 10:41    │ │   SESSION_KEY        version 1   │
 -  │   6     ● running now                      today 10:28    │ │   + set a secret                 │
 -  │   5     ✔ started                          today 09:12    │ │                                  │
@@ -5846,7 +5878,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
   web  reused the build of deploy 7, nothing sent
 
-✔ shop is live on prod-1 in 0.7s
+✔ shop is live on prod-1 in 1.0s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -6375,6 +6407,7 @@ $ zekno --help
     zekno settings unset <service>.<setting> [--yes]
     zekno settings compose
     zekno settings init
+    zekno settings plan
     zekno domain [--json]
     zekno domain add <domain> [--service <name>] [--yes]
     zekno domain rm <domain> [--yes]
@@ -6393,7 +6426,7 @@ $ zekno --help
   what a first deploy needs. In a script it asks nothing.
 ```
 
-Rows compared: 6 the same, 15 differ. Not compared: 0 rows of the program above the board's frame and 21 below it; 0 rows of the board's other commands or frames.
+Rows compared: 6 the same, 15 differ. Not compared: 0 rows of the program above the board's frame and 22 below it; 0 rows of the board's other commands or frames.
 
 ```diff
 +   zekno: deploy to your own servers. Secrets are encrypted and deploys are signed on this machine.
@@ -6415,7 +6448,7 @@ Rows compared: 6 the same, 15 differ. Not compared: 0 rows of the program above 
 
 Differences from the board:
 
-- None: the words and the order are the board's.
+- None in the board's rows, five lines of the help from `zekno rollback` to `zekno link`: the words and the order are the board's. The help's other lines stand above and below them, step 2's `zekno settings plan` among those below.
 
 ### `new-g30`
 
@@ -6427,9 +6460,9 @@ Differences from the board:
 $ zekno status
 prod-1 ● reachable team list v2
 shop  deploy 6  ● running
-  web  built today 18:19 with Dockerfile
-  worker  built today 18:19 with Dockerfile
-  prod-1 says: image 35d5d42af782, Docker 29.8.2 with BuildKit 0.31.1, base
+  web  built today 17:45 with Dockerfile
+  worker  built today 17:45 with Dockerfile
+  prod-1 says: image 636ec16aaca5, Docker 29.8.2 with BuildKit 0.31.1, base
   busybox:1.36.1@sha256:73aa…1662
   deploy 8  ✖ build failed: the runner restarted
 shop/DATABASE_URL  version 1
@@ -6441,9 +6474,9 @@ Rows compared: 5 the same, 10 differ. Not compared: 0 rows of the program above 
 ```diff
 -   Using prod-1, your only server.
 + shop  deploy 6  ● running
-+   web  built today 18:19 with Dockerfile
-+   worker  built today 18:19 with Dockerfile
-+   prod-1 says: image 35d5d42af782, Docker 29.8.2 with BuildKit 0.31.1, base
++   web  built today 17:45 with Dockerfile
++   worker  built today 17:45 with Dockerfile
++   prod-1 says: image 636ec16aaca5, Docker 29.8.2 with BuildKit 0.31.1, base
 +   busybox:1.36.1@sha256:73aa…1662
 - shop  deploy 7  ● running
 -   web  built today 10:28 with Dockerfile
@@ -6465,7 +6498,7 @@ Differences from the board:
 ```text
 $ zekno doctor
   This machine
-✔ zekno          0.1.0, installs runner 0.1.2-dev.1
+✔ zekno          0.1.0, installs runner 0.1.2-dev.2
 ✔ Key            in your system keychain
 ✔ Profile        verified, team list v2
 ✔ This folder    linked to shop on prod-1, zekno.app.json is readable
@@ -6473,7 +6506,7 @@ $ zekno doctor
   prod-1  deploy@203.0.113.7
 ✔ Reachable      over SSH
 ✔ Docker         Compose 2.40.3
-✔ Runner         0.1.2-dev.1
+✔ Runner         0.1.2-dev.2
 ✖ Builds         build plugin 0.30.1, older than the 0.34.1 building needs
                  Update Docker's build plugin (docker-buildx-plugin) on prod-1
 ✔ Build disk     15 MB in built images and build cache
@@ -6487,7 +6520,7 @@ Rows compared: 2 the same, 0 differ. Not compared: 11 rows of the program above 
 
 Differences from the board:
 
-- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`.
+- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`. Since step 2 the runner this zekno installs, and prod-1's, is 0.1.2-dev.2, where the boards of step 1 draw 0.1.2-dev.1.
 
 ### `new-g39a`
 
@@ -6498,7 +6531,7 @@ Differences from the board:
 ```text
 $ zekno doctor
   This machine
-✔ zekno          0.1.0, installs runner 0.1.2-dev.1
+✔ zekno          0.1.0, installs runner 0.1.2-dev.2
 ✔ Key            in your system keychain
 ✔ Profile        verified, team list v2
 ✔ This folder    linked to shop on prod-1, zekno.app.json is readable
@@ -6506,7 +6539,7 @@ $ zekno doctor
   prod-1  deploy@203.0.113.7
 ✔ Reachable      over SSH
 ✔ Docker         Compose 2.40.3
-✔ Runner         0.1.2-dev.1
+✔ Runner         0.1.2-dev.2
 ✔ Builds         Docker 29.8.2 with its build plugin, x86-64
 ✔ Build disk     15 MB in built images and build cache
 ✔ Memory         4 GB
@@ -6521,7 +6554,7 @@ Rows compared: 2 the same, 0 differ. Not compared: 14 rows of the program above 
 
 Differences from the board:
 
-- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`.
+- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.1; Docker's version is the walk's `28.5.0`, where the board writes `28.5`. Since step 2 the runner this zekno installs, and prod-1's, is 0.1.2-dev.2, where the boards of step 1 draw 0.1.2-dev.1.
 
 ### `new-g43`
 
@@ -6664,7 +6697,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.5s
+✔ shop is live on prod-1 in 2.9s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -7027,7 +7060,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.5s
+✔ shop is live on prod-1 in 3.0s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -7483,7 +7516,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.2s
+✔ shop is live on prod-1 in 2.0s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -7651,7 +7684,7 @@ Sends this folder to prod-1  sealed, so only prod-1 can open it
 
 ✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
 
-✔ shop is live on prod-1 in 1.7s
+✔ shop is live on prod-1 in 3.1s
   zekno logs to watch it, zekno rollback to undo
 ```
 
@@ -8075,7 +8108,7 @@ Differences from the board:
 ```text
  ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
  ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
- ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.5s
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › deploy                            0.6s
 
    Sends this folder to prod-1  sealed, so only prod-1 can open it
      files     1,204 files, 18 MB
@@ -8480,7 +8513,7 @@ Differences from the board:
 
 ## BuildRailpack
 
-Step 2 (T254): the first question in a folder with no Dockerfile, its no, the same with no terminal, and `zekno settings plan` at a terminal, piped and for a service built with a Dockerfile (I1, I3, I5 to I7 of 2026-12-01, A13, A16, G23, G24).
+Step 2 (T254): the first question in a folder with no Dockerfile, its no, the same with no terminal, and `zekno settings plan` at a terminal, piped and for a service built with a Dockerfile (I1, I3, I5 to I7 of 2026-12-01, A13, A16, G23, G24). Since 2026-12-27 also, after those: the first question with both programs kept (I2), the fetch while it runs, at a first deploy and with settings that chose Railpack (I5, I18), a kept copy that changed on disk (I17), the second question and what its answer leaves (I8), the short plan in the summary and its warnings (I9, I10, I14 to I16), a later deploy whose plan changed (I11 to I13), `zekno settings init` (I29), and a deploy with no terminal. Every panel of this board is compared in a scene.
 
 ### `railpack-first-question`
 
@@ -8566,6 +8599,7 @@ Differences from the board:
 - How: `zekno settings plan` at a terminal, `web` built with Railpack by its settings, neither program on this machine yet: both are fetched, Railpack runs, and the plan is printed.
 - Command: `zekno settings plan`, exit status 0
 - Compared with: BuildRailpack, panel 12 (New · zekno settings plan · STEP 2)
+- Also compared with: BuildSettings, panel 24 (New · zekno settings plan (G23) · STEP 2)
 
 ```text
 $ zekno settings plan
@@ -8660,6 +8694,30 @@ Rows compared: 1 the same, 52 differ. Not compared: 0 rows of the program above 
 - }
 ```
 
+Rows compared with BuildSettings, panel 24: 1 the same, 19 differ. Not compared: 0 rows of the program above the board's frame and 32 below it; 0 rows of the board's other commands or frames.
+
+```diff
+- {
+-   "steps": [
+-     {
+-       "name": "packages:mise",
+-       "commands": [{ "cmd": "mise install node@22.23.5" }]
+-     },
+-     {
+-       "name": "install",
+-       "commands": [{ "cmd": "npm ci" }]
+-     },
+-     {
+-       "name": "build",
+-       "commands": [{ "cmd": "npm run build" }]
+-     }
+-   ],
+-   "deploy": {
+-     "startCmd": "npm run start"
+-   }
+- }
+```
+
 Differences from the board:
 
 - (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
@@ -8719,6 +8777,7 @@ Differences from the board:
 - How: `zekno settings plan` at a terminal, `web` built with a Dockerfile by its settings (G24).
 - Command: `zekno settings plan`, exit status 1
 - Compared with: BuildRailpack, panel 14 (New · a service built with a dockerfile · STEP 2)
+- Also compared with: BuildSettings, panel 25 (New · No plan to print (G24) · STEP 2)
 
 ```text
 $ zekno settings plan
@@ -8727,13 +8786,787 @@ $ zekno settings plan
 
 Rows compared: 2 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 2 rows of the board's other commands or frames.
 
+Rows compared with BuildSettings, panel 25: 2 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
 Differences from the board:
 
 - None: the words and the order are the board's.
 
+### `railpack-kept-question`
+
+- How: `zekno deploy` at a terminal in the folder with no settings file, after a deploy there that was answered yes at the first question and left with Esc at the second, so Railpack and mise are both kept on this machine; drawn while the first question is open (I2), then Esc.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpack, panel 2 (New · railpack already on this machine · STEP 2)
+
+```text
+$ zekno deploy
+? Run Railpack to find out how to build this folder? There is no Dockerfile here. (y/N)
+  Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+  and Railpack runs mise, a program that looks up language versions online.
+```
+
+Rows compared: 3 the same, 1 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
+
+```diff
+-   and Railpack looks up language versions online.
+```
+
+Differences from the board:
+
+- (b) I2 is the board's, word for word; I3 under it is its form of 2026-12-01, which names mise too (lines.md, "Written on 2026-12-01, step 2", I3, pick 1), where the board draws the approved I3.
+
+### `railpack-first-fetching`
+
+- How: `zekno deploy` at a terminal in the folder with no settings file, neither program on this machine, yes to the first question; Railpack's release file never comes, and the screen is kept while the fetch line shows (I5). The command is left running.
+- Command: `zekno deploy`, exit status -1
+- Compared with: BuildRailpack, panel 4 (New · yes: while it fetches · STEP 2)
+
+```text
+$ zekno deploy
+? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
+  (y/N) yes
+  Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+  and Railpack runs mise, a program that looks up language versions online.
+⠹ Fetching Railpack 1.2.3…
+```
+
+Rows compared: 2 the same, 6 differ. Not compared: 0 rows of the program above the board's frame and 2 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
++   (y/N) yes
+- ? Fetch Railpack (24 MB) to find out how to build this folder? There is no Dockerfile here. (y/N)
+-   yes
+-   and Railpack looks up language versions online.
+- ⠹ Fetching Railpack 0.43.1…
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the board draws the approved I1 and I3, which name Railpack alone; the program says their forms of 2026-12-01, which name mise too (lines.md, "Written on 2026-12-01, step 2", I1 and I3, pick 1). The question then wraps at 100 columns, its `(y/N)` on the next row.
+- (b) the spinner's frame is the first, `⠋`, where the board draws `⠹`: the screen is kept the moment the line shows.
+
+### `railpack-settings-fetching`
+
+- How: `zekno deploy` at a terminal, `web` built with Railpack by its settings, neither program on this machine; Railpack's release file never comes, and the screen is kept while the fetch line shows (I18, I5). The command is left running.
+- Command: `zekno deploy`, exit status -1
+- Compared with: BuildRailpack, panel 5 (New · settings that chose railpack, on a machine without it · STEP 2), its command 1
+
+```text
+$ zekno deploy
+⠹ Fetching Railpack 1.2.3…
+```
+
+Rows compared: 1 the same, 1 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 3 rows of the board's other commands or frames.
+
+```diff
+- ⠹ Fetching Railpack 0.43.1…
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the spinner's frame, as `railpack-first-fetching`.
+
+### `railpack-settings-fetched`
+
+- How: `zekno deploy` at a terminal, the same settings, neither program on this machine: both are fetched and Railpack runs (I6, I7); drawn while B24's question is open under the summary, then Esc.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpack, panel 5 (New · settings that chose railpack, on a machine without it · STEP 2), its command 2
+
+```text
+$ zekno deploy
+✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+✔ Railpack found a Node app  Node 22.12.0, npm
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     3 files, 1 MB
+  left out  zekno.app.json, zekno.json (zekno's own rule)
+  builds    web with Railpack 1.2.3
+  reads     API_URL (a plain variable)
+            PORT (a plain variable)
+Railpack's plan for web
+  language  Node 22.12.0, with npm
+  start     npm run start
+  images    railpack-builder and railpack-runtime, pinned by this zekno
+  Run zekno settings plan to read the whole plan.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+  This signature does not cover what the build downloads while it runs, such as packages and
+  language tools.
+? Send this folder to prod-1 and build it there? zekno asks once for each folder on this machine.
+  (y/N)
+```
+
+Rows compared: 1 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 19 below it; 2 rows of the board's other commands or frames.
+
+```diff
+- ✔ Railpack 0.43.1 fetched  24 MB from Railpack's release on GitHub, checksum verified
+- ✔ Railpack found a Node app  Node 22.23.5, npm
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the Node version is the kept info file's, 22.12.0, where the board says 22.23.5.
+- (b) mise's fetch line under Railpack's, I6 of 2026-12-01; the board draws the approved I6, Railpack's alone.
+- (b) the deploy goes on under the board's frame: the summary and B24's question, open when the screen was kept.
+
+### `railpack-kept-changed`
+
+- How: `zekno deploy` at a terminal, `web` built with Railpack by its settings, after a `zekno settings plan` that fetched both programs, and with the kept `railpack` then written over on disk (I17, then I6); drawn while B24's question is open, then Esc.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpack, panel 6 (New · the copy on this machine changed on disk · STEP 2)
+
+```text
+$ zekno deploy
+! The copy of Railpack on this machine changed since zekno checked it, so zekno fetches it again.
+✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+✔ Railpack found a Node app  Node 22.12.0, npm
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     3 files, 1 MB
+  left out  zekno.app.json, zekno.json (zekno's own rule)
+  builds    web with Railpack 1.2.3
+  reads     API_URL (a plain variable)
+            PORT (a plain variable)
+Railpack's plan for web
+  language  Node 22.12.0, with npm
+  start     npm run start
+  images    railpack-builder and railpack-runtime, pinned by this zekno
+  Run zekno settings plan to read the whole plan.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+  This signature does not cover what the build downloads while it runs, such as packages and
+  language tools.
+? Send this folder to prod-1 and build it there? zekno asks once for each folder on this machine.
+  (y/N)
+```
+
+Rows compared: 2 the same, 2 differ. Not compared: 0 rows of the program above the board's frame and 18 below it; 0 rows of the board's other commands or frames.
+
+```diff
+- ✔ Railpack 0.43.1 fetched  24 MB from Railpack's release on GitHub, checksum verified
+- ✔ Railpack found a Node app  Node 22.23.5, npm
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the Node version is the kept info file's, 22.12.0, where the board says 22.23.5.
+- (b) the deploy goes on under the board's frame: the summary and B24's question, open when the screen was kept.
+
+### `railpack-kept-changed-mise`
+
+- How: The same, with the kept mise written over on disk and Railpack's copy as fetched (I17 of 2026-12-01 for mise, then I6 for mise).
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpack, panel 6 (New · the copy on this machine changed on disk · STEP 2)
+
+```text
+$ zekno deploy
+! The copy of mise on this machine changed since zekno checked it, so zekno fetches it again.
+✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+✔ Railpack found a Node app  Node 22.12.0, npm
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     3 files, 1 MB
+  left out  zekno.app.json, zekno.json (zekno's own rule)
+  builds    web with Railpack 1.2.3
+  reads     API_URL (a plain variable)
+            PORT (a plain variable)
+Railpack's plan for web
+  language  Node 22.12.0, with npm
+  start     npm run start
+  images    railpack-builder and railpack-runtime, pinned by this zekno
+  Run zekno settings plan to read the whole plan.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+  This signature does not cover what the build downloads while it runs, such as packages and
+  language tools.
+? Send this folder to prod-1 and build it there? zekno asks once for each folder on this machine.
+  (y/N)
+```
+
+Rows compared: 1 the same, 3 differ. Not compared: 0 rows of the program above the board's frame and 19 below it; 0 rows of the board's other commands or frames.
+
+```diff
+- ! The copy of Railpack on this machine changed since zekno checked it, so zekno fetches it again.
+- ✔ Railpack 0.43.1 fetched  24 MB from Railpack's release on GitHub, checksum verified
+- ✔ Railpack found a Node app  Node 22.23.5, npm
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the Node version is the kept info file's, 22.12.0, where the board says 22.23.5.
+- (b) the board draws I17 and I6 for Railpack; this scene's changed copy is mise's, so both lines name mise (I17 and I6 of 2026-12-01).
+- (b) the deploy goes on under the board's frame: the summary and B24's question, open when the screen was kept.
+
+### `railpack-second-question`
+
+- How: `zekno deploy` at a terminal in the folder with no settings file, neither program on this machine, yes to the first question: both are fetched, Railpack runs, and the screen is kept while the second question is open (I8); then Esc.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpack, panel 7 (New · the fetch line, what railpack found, the second question · STEP 2)
+
+```text
+$ zekno deploy
+? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
+  (y/N) yes
+  Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+  and Railpack runs mise, a program that looks up language versions online.
+✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+✔ Railpack found a Node app  Node 22.12.0, npm
+Sends this folder to your server  sealed, so only your server can open it
+  files     3 files, 1 MB
+Writes zekno.app.json
+  web
+  Source        root      .
+  Build         builder   Railpack
+  Networking    port      3000, not published
+  web is given PORT=3000, to match its port.
+Writes .dockerignore  drawn from .gitignore, plus dependency folders
+╭───────────────────────────────────────────────────────────────────────────╮
+│ # Written by zekno deploy. What is listed here is not sent to the server. │
+│ **/node_modules                                                           │
+│ **/.venv                                                                  │
+╰───────────────────────────────────────────────────────────────────────────╯
+? Build this folder on your server with Railpack? This writes zekno.app.json and .dockerignore.
+  ❯ Build, port 3000  a default: zekno sets PORT to it
+    Build, another port
+    Build, no port    for a worker that nothing reaches
+    Don't build       nothing is written
+  ↑↓ move   enter choose   esc leave
+```
+
+Rows compared: 16 the same, 30 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
++   (y/N) yes
+- ? Fetch Railpack (24 MB) to find out how to build this folder? There is no Dockerfile here. (y/N)
+-   yes
++   and Railpack runs mise, a program that looks up language versions online.
++ ✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
++ ✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
++ ✔ Railpack found a Node app  Node 22.12.0, npm
+-   and Railpack looks up language versions online.
+- ✔ Railpack 0.43.1 fetched  24 MB from Railpack's release on GitHub, checksum verified
+- ✔ Railpack found a Node app  Node 22.23.5, npm
+- 
++   files     3 files, 1 MB
+-   files     1,204 files, 18 MB
+-   largest   src 9 MB, public 6 MB, prisma 1 MB
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
+-             .env, .env.local (they look like they hold secrets)
++ ╭───────────────────────────────────────────────────────────────────────────╮
++ │ # Written by zekno deploy. What is listed here is not sent to the server. │
++ │ **/node_modules                                                           │
++ │ **/.venv                                                                  │
++ ╰───────────────────────────────────────────────────────────────────────────╯
+-   ╭───────────────────────────────────────────────────────────────────────────╮
+-   │ # Written by zekno deploy. What is listed here is not sent to the server. │
+-   │ node_modules                                                              │
+-   │ .next                                                                     │
+-   │ .venv                                                                     │
+-   ╰───────────────────────────────────────────────────────────────────────────╯
+- 
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the board draws the approved I1 and I3, which name Railpack alone; the program says their forms of 2026-12-01, which name mise too (lines.md, "Written on 2026-12-01, step 2", I1 and I3, pick 1). The question then wraps at 100 columns, its `(y/N)` on the next row.
+- (b) the Node version is the kept info file's, 22.12.0, where the board says 22.23.5.
+- (b) the summary is the walk's folder's: 3 files, no `largest` row, `left out` naming zekno's two files (the form of 2026-12-01, said once above), and no `.env` beside them, so B7 is not said; the board draws the example's 1,204 files.
+- (b) A5's box is the form of step 1's rows written after the approval (BuildNewLines, T186): at the left edge, the names as `**/node_modules` and `**/.venv`; the walk's folder has no `.gitignore`, so no `.next`.
+- (a), not fixed here: the board draws an empty row after I7 and another before the question; the program draws none, as at a first deploy with a Dockerfile (`blank` in walk/classes.ts, for the maintainer to say which is right).
+
+### `railpack-second-answer`
+
+- How: The same, with Enter at the second question on `Build, port 3000`: the two files are written; then Esc at the question of the app's name, so nothing is deployed.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpack, panel 8 (New · what the answer leaves · STEP 2)
+
+```text
+$ zekno deploy
+? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
+  (y/N) yes
+  Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+  and Railpack runs mise, a program that looks up language versions online.
+✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+✔ Railpack found a Node app  Node 22.12.0, npm
+Sends this folder to your server  sealed, so only your server can open it
+  files     3 files, 1 MB
+Writes zekno.app.json
+  web
+  Source        root      .
+  Build         builder   Railpack
+  Networking    port      3000, not published
+  web is given PORT=3000, to match its port.
+Writes .dockerignore  drawn from .gitignore, plus dependency folders
+╭───────────────────────────────────────────────────────────────────────────╮
+│ # Written by zekno deploy. What is listed here is not sent to the server. │
+│ **/node_modules                                                           │
+│ **/.venv                                                                  │
+╰───────────────────────────────────────────────────────────────────────────╯
+✔ Build  port 3000
+✔ Written zekno.app.json and .dockerignore
+
+  Using prod-1, your only server.
+? Name for this app › shop
+✖ Nothing was done.
+```
+
+Rows compared: 2 the same, 0 differ. Not compared: 22 rows of the program above the board's frame and 4 below it; 0 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None in the board's two rows. Above them are the rows of `railpack-second-question`, and below them the question of the app's name, left with Esc.
+- (c) Esc at `? Name for this app ›` after the two files were written says `✖ Nothing was done.`, as `first-build-port` of step 1 does at `? Your name ›`: the habit of lines.md (B25) says `Nothing more was done. …` once this run made something. No board draws it; for the maintainer.
+
+### `railpack-summary-plan`
+
+- How: `zekno deploy` at a terminal, `web` built with Railpack by its settings, both programs kept on this machine by a `zekno settings plan` before; drawn while B24's question is open under the summary with the short plan (I9, I10, I15), then Esc.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpack, panel 9 (New · the short plan in the summary · STEP 2)
+
+```text
+$ zekno deploy
+✔ Railpack found a Node app  Node 22.12.0, npm
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     3 files, 1 MB
+  left out  zekno.app.json, zekno.json (zekno's own rule)
+  builds    web with Railpack 1.2.3
+  reads     API_URL (a plain variable)
+            PORT (a plain variable)
+Railpack's plan for web
+  language  Node 22.12.0, with npm
+  start     npm run start
+  images    railpack-builder and railpack-runtime, pinned by this zekno
+  Run zekno settings plan to read the whole plan.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+  This signature does not cover what the build downloads while it runs, such as packages and
+  language tools.
+? Send this folder to prod-1 and build it there? zekno asks once for each folder on this machine.
+  (y/N)
+```
+
+Rows compared: 8 the same, 17 differ. Not compared: 2 rows of the program above the board's frame and 2 below it; 0 rows of the board's other commands or frames.
+
+```diff
++   files     3 files, 1 MB
++   left out  zekno.app.json, zekno.json (zekno's own rule)
++   builds    web with Railpack 1.2.3
++   reads     API_URL (a plain variable)
++             PORT (a plain variable)
+-   files     1,204 files, 18 MB
+-   largest   src 9 MB, public 6 MB, prisma 1 MB
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
+-             .env, .env.local (they look like they hold secrets)
+-   builds    web with Railpack 0.43.1
++   language  Node 22.12.0, with npm
+-   language  Node 22.23.5, with npm
+-   install   npm ci
+-   build     npm run build
+-   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+-   import .env.
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the Node version is the kept info file's, 22.12.0, where the board says 22.23.5.
+- (b) the summary is the walk's folder's: 3 files, no `largest` row, `left out` naming zekno's two files (the form of 2026-12-01, said once above), and no `.env` beside them, so B7 is not said; the board draws the example's 1,204 files.
+- (b) B10's `reads` row is drawn, `API_URL` and `PORT` as plain variables: the walk's settings hold one plain variable and a port; the board's example draws no `reads` row.
+- (b) the short plan has no `install` and no `build` row: I9 of 2026-12-01 leaves both unsaid in this version, and says why; the board draws the approved I9, with both.
+
+### `railpack-later-changed`
+
+- How: `zekno deploy` at a terminal, `web` built with Railpack by its settings and started with `bun run start` by them, after a deploy at a terminal answered yes at B24, deploy 1; then the stand-in `railpack` writes Node 22.12.1 where it wrote 22.12.0, in its plan and its info file (I11, I12).
+- Command: `zekno deploy`, exit status 0
+- Compared with: BuildRailpack, panel 10 (New · a later deploy: the plan changed, and why · STEP 2)
+
+```text
+$ zekno deploy
+✔ Railpack found a Node app  Node 22.12.1, npm
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     3 files, 1 MB
+  left out  zekno.app.json, zekno.json (zekno's own rule)
+  builds    web with Railpack 1.2.3
+  reads     API_URL (a plain variable)
+            PORT (a plain variable)
+Railpack's plan for web
+  language  Node 22.12.1, with npm
+  start     bun run start
+  images    railpack-builder and railpack-runtime, pinned by this zekno
+  Run zekno settings plan to read the whole plan.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+  Railpack now picks Node 22.12.1 (was 22.12.0), so web is sent and built again.
+
+╭─ Deploy 2 ───────────────────────────────────────────────────╮
+│ app       shop                                               │
+│ server    prod-1                                             │
+│ from      zekno.app.json  1 service: web                     │
+│ builds    web with Railpack 1.2.3                            │
+│ sends     3 files, 1 MB                                      │
+│ secrets   none                                               │
+╰──────────────────────────────────────────────────────────────╯
+
+✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
+
+✔ shop is live on prod-1 in 1.5s
+  zekno logs to watch it, zekno rollback to undo
+```
+
+Rows compared: 6 the same, 24 differ. Not compared: 0 rows of the program above the board's frame and 15 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ✔ Railpack found a Node app  Node 22.12.1, npm
+- ✔ Railpack found a Node app  Node 22.23.6, npm
+- 
++   files     3 files, 1 MB
++   left out  zekno.app.json, zekno.json (zekno's own rule)
++   builds    web with Railpack 1.2.3
++   reads     API_URL (a plain variable)
++             PORT (a plain variable)
+-   files     1,204 files, 18 MB
+-   largest   src 9 MB, public 6 MB, prisma 1 MB
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
+-             .env, .env.local (they look like they hold secrets)
+-   builds    web with Railpack 0.43.1
++   language  Node 22.12.1, with npm
++   start     bun run start
+-   language  Node 22.23.6, with npm
+-   install   npm ci
+-   build     npm run build
+-   start     npm run start
+-   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+-   import .env.
+-   web starts with bun run start from zekno.app.json, not with npm run start from the plan.
+-   Railpack now picks Node 22.23.6 (was 22.23.5), so web is sent and built again.
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the summary is the walk's folder's: 3 files, no `largest` row, `left out` naming zekno's two files (the form of 2026-12-01, said once above), and no `.env` beside them, so B7 is not said; the board draws the example's 1,204 files.
+- (b) B10's `reads` row is drawn, `API_URL` and `PORT` as plain variables: the walk's settings hold one plain variable and a port; the board's example draws no `reads` row.
+- (b) the short plan has no `install` and no `build` row: I9 of 2026-12-01 leaves both unsaid in this version, and says why; the board draws the approved I9, with both.
+- (b) the versions are the walk's: the stand-in `railpack` writes Node 22.12.1 where it wrote 22.12.0, so I12 reads `Railpack now picks Node 22.12.1 (was 22.12.0), so web is sent and built again.`, in the board's words.
+- (b) I11 is not said: by its row of 2026-12-01 zekno gives the settings' start command to `railpack prepare`, so no plan made without it is there to name; I9's `start` row says `bun run start`, the command that runs.
+- (b) no empty row after I7, as `railpack-second-question` says.
+- (b) under the board's frame the deploy runs to its end, built by the runner's stand-in for Docker, whose build lines are not Railpack's.
+
+### `railpack-later-plan`
+
+- How: `zekno deploy` at a terminal, `web` built with Railpack by its settings, after a deploy at a terminal answered yes at B24, deploy 1; then the stand-in `railpack` writes `node server.js` as its plan's start command where it wrote `npm run start`, the Node version as before (I13).
+- Command: `zekno deploy`, exit status 0
+- Compared with: BuildRailpack, panel 10 (New · a later deploy: the plan changed, and why · STEP 2)
+
+```text
+$ zekno deploy
+✔ Railpack found a Node app  Node 22.12.0, npm
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     3 files, 1 MB
+  left out  zekno.app.json, zekno.json (zekno's own rule)
+  builds    web with Railpack 1.2.3
+  reads     API_URL (a plain variable)
+            PORT (a plain variable)
+Railpack's plan for web
+  language  Node 22.12.0, with npm
+  start     node server.js
+  images    railpack-builder and railpack-runtime, pinned by this zekno
+  Run zekno settings plan to read the whole plan.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+  Railpack's plan for web changed since deploy 1, so web is sent and built again. Run zekno settings
+  plan to read it.
+
+╭─ Deploy 2 ───────────────────────────────────────────────────╮
+│ app       shop                                               │
+│ server    prod-1                                             │
+│ from      zekno.app.json  1 service: web                     │
+│ builds    web with Railpack 1.2.3                            │
+│ sends     3 files, 1 MB                                      │
+│ secrets   none                                               │
+╰──────────────────────────────────────────────────────────────╯
+
+✔ Checked  ✔ Signed  ✔ Sent  ✔ Built  ✔ Started
+
+✔ shop is live on prod-1 in 1.5s
+  zekno logs to watch it, zekno rollback to undo
+```
+
+Rows compared: 6 the same, 24 differ. Not compared: 0 rows of the program above the board's frame and 16 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ✔ Railpack found a Node app  Node 22.12.0, npm
+- ✔ Railpack found a Node app  Node 22.23.6, npm
+- 
++   files     3 files, 1 MB
++   left out  zekno.app.json, zekno.json (zekno's own rule)
++   builds    web with Railpack 1.2.3
++   reads     API_URL (a plain variable)
++             PORT (a plain variable)
+-   files     1,204 files, 18 MB
+-   largest   src 9 MB, public 6 MB, prisma 1 MB
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
+-             .env, .env.local (they look like they hold secrets)
+-   builds    web with Railpack 0.43.1
++   language  Node 22.12.0, with npm
++   start     node server.js
+-   language  Node 22.23.6, with npm
+-   install   npm ci
+-   build     npm run build
+-   start     npm run start
+-   .env was left out: it looks like it holds secrets. To give its values to the app, run zekno secret
+-   import .env.
+-   web starts with bun run start from zekno.app.json, not with npm run start from the plan.
+-   Railpack now picks Node 22.23.6 (was 22.23.5), so web is sent and built again.
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the summary is the walk's folder's: 3 files, no `largest` row, `left out` naming zekno's two files (the form of 2026-12-01, said once above), and no `.env` beside them, so B7 is not said; the board draws the example's 1,204 files.
+- (b) B10's `reads` row is drawn, `API_URL` and `PORT` as plain variables: the walk's settings hold one plain variable and a port; the board's example draws no `reads` row.
+- (b) the short plan has no `install` and no `build` row: I9 of 2026-12-01 leaves both unsaid in this version, and says why; the board draws the approved I9, with both.
+- (b) the board draws I12, a changed Node version; this scene's plan changed in its start command only, so the program says I13, `Railpack's plan for web changed since deploy 1, so web is sent and built again. Run zekno settings plan to read it.`, which no panel of this board draws.
+- (b) under the board's frame the deploy runs to its end, built by the runner's stand-in for Docker, whose build lines are not Railpack's.
+
+### `railpack-summary-no-lockfile`
+
+- How: `zekno deploy` at a terminal, `web` built with Railpack by its settings, the folder with no `package-lock.json` and the plain variable `GIT_AUTH_TOKEN` in the settings (I14, I16); drawn while B24's question is open, then Esc.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRailpack, panel 11 (New · no lockfile, and a plain variable not given · STEP 2)
+
+```text
+$ zekno deploy
+✔ Railpack found a Node app  Node 22.12.0, npm
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     2 files, 1 MB
+  left out  zekno.app.json, zekno.json (zekno's own rule)
+  builds    web with Railpack 1.2.3
+  reads     API_URL (a plain variable)
+            PORT (a plain variable)
+Railpack's plan for web
+  language  Node 22.12.0, with npm
+  start     npm run start
+  images    railpack-builder and railpack-runtime, pinned by this zekno
+  Run zekno settings plan to read the whole plan.
+! This folder has no lockfile, so prod-1 may install package versions you have not tested. Run npm
+  install and commit package-lock.json.
+! The build of web is not given GIT_AUTH_TOKEN: the builder would send it to the hosts it fetches
+  from.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+  This signature does not cover what the build downloads while it runs, such as packages and
+  language tools.
+? Send this folder to prod-1 and build it there? zekno asks once for each folder on this machine.
+  (y/N)
+```
+
+Rows compared: 8 the same, 4 differ. Not compared: 8 rows of the program above the board's frame and 5 below it; 0 rows of the board's other commands or frames.
+
+```diff
++   language  Node 22.12.0, with npm
+-   language  Node 22.23.5, with npm
+-   install   npm install
+-   build     npm run build
+```
+
+Differences from the board:
+
+- (b) the Node version is the kept info file's, 22.12.0, where the board says 22.23.5.
+- (b) the short plan has no `install` and no `build` row: I9 of 2026-12-01 leaves both unsaid in this version, and says why; the board draws the approved I9, with both.
+- (b) the board's `install   npm install` is a row I9 no longer says; I14 and I16 are the board's, word for word.
+- (c) I14 and I16 stand above B20's note of the port and I15, which the board's frame does not draw.
+
+### `railpack-init`
+
+- How: `zekno settings init` at a terminal in the folder with no settings file, neither program on this machine, yes to the first question (I29); drawn while its second question is open, then Esc.
+- Command: `zekno settings init`, exit status 1
+- Compared with: BuildRailpack, panel 15 (New · zekno settings init in a folder with no dockerfile · STEP 2)
+
+```text
+$ zekno settings init
+? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
+  (y/N) yes
+  Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+  and Railpack runs mise, a program that looks up language versions online.
+✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+✔ Railpack found a Node app  Node 22.12.0, npm
+Writes .dockerignore  drawn from .gitignore, plus dependency folders
+╭───────────────────────────────────────────────────────────────────────────╮
+│ # Written by zekno deploy. What is listed here is not sent to the server. │
+│ **/node_modules                                                           │
+│ **/.venv                                                                  │
+╰───────────────────────────────────────────────────────────────────────────╯
+? Build this folder on your server with Railpack? This writes zekno.app.json and .dockerignore.
+  ❯ Build, port 3000      a default: zekno sets PORT to it
+    Build, another port
+    Build, no port        for a worker that nothing reaches
+    Run an image instead  asks for its name
+  ↑↓ move   enter choose   esc leave
+```
+
+Rows compared: 7 the same, 19 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
++   (y/N) yes
+- ? Fetch Railpack (24 MB) to find out how to build this folder? There is no Dockerfile here. (y/N)
+-   yes
++   and Railpack runs mise, a program that looks up language versions online.
++ ✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
++ ✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
++ ✔ Railpack found a Node app  Node 22.12.0, npm
++ Writes .dockerignore  drawn from .gitignore, plus dependency folders
++ ╭───────────────────────────────────────────────────────────────────────────╮
++ │ # Written by zekno deploy. What is listed here is not sent to the server. │
++ │ **/node_modules                                                           │
++ │ **/.venv                                                                  │
++ ╰───────────────────────────────────────────────────────────────────────────╯
++ ? Build this folder on your server with Railpack? This writes zekno.app.json and .dockerignore.
+-   and Railpack looks up language versions online.
+- ✔ Railpack 0.43.1 fetched  24 MB from Railpack's release on GitHub, checksum verified
+- ✔ Railpack found a Node app  Node 22.23.5, npm
+- ? Build this folder on your server with Railpack? This writes zekno.app.json.
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the board draws the approved I1 and I3, which name Railpack alone; the program says their forms of 2026-12-01, which name mise too (lines.md, "Written on 2026-12-01, step 2", I1 and I3, pick 1). The question then wraps at 100 columns, its `(y/N)` on the next row.
+- (b) the Node version is the kept info file's, 22.12.0, where the board says 22.23.5.
+- (b) the question ends `This writes zekno.app.json and .dockerignore.` under A5's box: I29 of 2026-12-01 proposes a `.dockerignore` at `zekno settings init` as G25 does for a folder with a Dockerfile; the board draws the approved I29, which writes the settings file alone.
+- (b) A5's box is the form of step 1's rows written after the approval (BuildNewLines, T186): at the left edge, the names as `**/node_modules` and `**/.venv`; the walk's folder has no `.gitignore`, so no `.next`.
+
+### `railpack-init-written`
+
+- How: The same, with Enter on `Build, port 3000` and Enter at the service's name, `web`.
+- Command: `zekno settings init`, exit status 0
+- Compared with: BuildRailpack, panel 16 (New · build, port 3000, then today's questions · STEP 2)
+
+```text
+$ zekno settings init
+? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
+  (y/N) yes
+  Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+  and Railpack runs mise, a program that looks up language versions online.
+✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+✔ Railpack found a Node app  Node 22.12.0, npm
+Writes .dockerignore  drawn from .gitignore, plus dependency folders
+╭───────────────────────────────────────────────────────────────────────────╮
+│ # Written by zekno deploy. What is listed here is not sent to the server. │
+│ **/node_modules                                                           │
+│ **/.venv                                                                  │
+╰───────────────────────────────────────────────────────────────────────────╯
+✔ Build  port 3000
+? Service name › web
+✔ Written zekno.app.json and .dockerignore  Run zekno deploy to use it.
+```
+
+Rows compared: 4 the same, 18 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
++   (y/N) yes
+- ? Fetch Railpack (24 MB) to find out how to build this folder? There is no Dockerfile here. (y/N)
+-   yes
++   and Railpack runs mise, a program that looks up language versions online.
++ ✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
++ ✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
++ ✔ Railpack found a Node app  Node 22.12.0, npm
++ Writes .dockerignore  drawn from .gitignore, plus dependency folders
++ ╭───────────────────────────────────────────────────────────────────────────╮
++ │ # Written by zekno deploy. What is listed here is not sent to the server. │
++ │ **/node_modules                                                           │
++ │ **/.venv                                                                  │
++ ╰───────────────────────────────────────────────────────────────────────────╯
+-   and Railpack looks up language versions online.
+- ✔ Railpack 0.43.1 fetched  24 MB from Railpack's release on GitHub, checksum verified
+- ✔ Railpack found a Node app  Node 22.23.5, npm
+- ✔ Written zekno.app.json  Run zekno deploy to use it.
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the board draws the approved I1 and I3, which name Railpack alone; the program says their forms of 2026-12-01, which name mise too (lines.md, "Written on 2026-12-01, step 2", I1 and I3, pick 1). The question then wraps at 100 columns, its `(y/N)` on the next row.
+- (b) the Node version is the kept info file's, 22.12.0, where the board says 22.23.5.
+- (b) IN3 reads `✔ Written zekno.app.json and .dockerignore  Run zekno deploy to use it.`, I29 of 2026-12-01, as `railpack-init` says.
+- (b) A5's box is the form of step 1's rows written after the approval (BuildNewLines, T186): at the left edge, the names as `**/node_modules` and `**/.venv`; the walk's folder has no `.gitignore`, so no `.next`.
+
+### `railpack-init-no`
+
+- How: `zekno settings init` at a terminal in the same folder, no to the first question: it asks for an image; drawn while that question is open, then Esc.
+- Command: `zekno settings init`, exit status 1
+- Compared with: BuildRailpack, panel 17 (New · no to the first question · STEP 2)
+
+```text
+$ zekno settings init
+? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
+  (y/N) no
+  Railpack is a program made by Railway. zekno runs it on this machine, on the files it would send,
+  and Railpack runs mise, a program that looks up language versions online.
+? Image ›
+```
+
+Rows compared: 3 the same, 5 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ? Fetch Railpack and mise (1 MB) to find out how to build this folder? There is no Dockerfile here.
++   (y/N) no
+- ? Fetch Railpack (24 MB) to find out how to build this folder? There is no Dockerfile here. (y/N) no
++   and Railpack runs mise, a program that looks up language versions online.
+-   and Railpack looks up language versions online.
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the board draws the approved I1 and I3, which name Railpack alone; the program says their forms of 2026-12-01, which name mise too (lines.md, "Written on 2026-12-01, step 2", I1 and I3, pick 1). The question then wraps at 100 columns, its `(y/N)` on the next row.
+- (b) the answer `no` stands on the question's second row: the question of 2026-12-01 is longer than 100 columns with its `(y/N)`.
+
+### `railpack-plain-deploy`
+
+- How: `zekno deploy` with no terminal, `web` built with Railpack by its settings, neither program on this machine: the fetch lines and what Railpack found on standard error, then the summary's sentences and the deploy.
+- Command: `zekno deploy 2>&1 | cat`, exit status 0
+- Compared with: BuildRailpack, panel 18 (New · no terminal: the fetch line and what railpack found · STEP 2)
+
+```text
+$ zekno deploy 2>&1 | cat
+Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+Railpack found a Node app  Node 22.12.0, npm
+Sends 3 files, 1 MB to prod-1.
+Left out by zekno: zekno.app.json, zekno.json.
+web is built with Railpack 1.2.3.
+The build of web reads API_URL and PORT.
+Railpack's plan for web: language Node 22.12.0, with npm; start npm run start; images railpack-build
+er and railpack-runtime, pinned by this zekno.
+Run `zekno settings plan` to read the whole plan.
+web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+This signature does not cover what the build downloads while it runs, such as packages and language
+tools.
+Deploy 1 of shop is running on prod-1 with no secrets.
+```
+
+Rows compared: 0 the same, 0 differ. Not compared: 15 rows of the program above the board's frame and 0 below it; 3 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the Node version is the kept info file's, 22.12.0, where the board says 22.23.5.
+- (b) the board's prompt pipes standard output only (`| cat`); the walk's pipes both (`2>&1 | cat`). With the versions the stand-in's and mise's line between them, walk.ts finds no row of the board's three in the drawing, so it counts every row above the frame: read by eye, the first and third rows are the board's I6 and I7 in their plain form.
+- (b) under them, the summary's sentences and the deploy's last sentence: the deploy runs to its end, built by the runner's stand-in for Docker.
+
 ## BuildRailpackStops
 
-Step 2's stops before signing (T254, T255): the file fetched does not match, the fetch failed, no plan at a first deploy, an image the pin lacks, a fresh build, and a plan zekno cannot read whole, at a terminal and with no terminal (I20, I21, I24, I25, I26). BuildNewLinesLater's panels 15 and 16 draw I24's and I25's forms and are compared here.
+Step 2's stops before signing (T254, T255): the file fetched does not match, the fetch failed, no plan at a first deploy, an image the pin lacks, a fresh build, and a plan zekno cannot read whole, at a terminal and with no terminal (I20, I21, I24, I25, I26). BuildNewLinesLater's panels 15 and 16 draw I24's and I25's forms and are compared here. Panel 5, a runner of step 1, is compared in `railpack-runner-step-one`; panel 4 (I23) is not drawn.
 
 ### `railpack-stop-checksum`
 
@@ -8964,3 +9797,601 @@ Differences from the board:
 
 - (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
 - (b) with no terminal the fetch lines come first on standard error, counted above the board's frame; the stop's words are the board's.
+
+## BuildSummary, step 2
+
+B9's row for a Railpack build, with secrets that reach only the running app (panel 21).
+
+### `railpack-summary-secrets`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder with no Dockerfile, `web` built with Railpack by its settings, linked to shop on prod-1; web's settings name the secrets DATABASE_URL and SESSION_KEY, both set on prod-1; `zekno deploy`, drawn while B24's question is open under the summary (B9's Railpack row), then Esc.
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildSummary, panel 21 (New · B9's Railpack row · STEP 2)
+
+```text
+$ zekno deploy
+✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
+✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
+✔ Railpack found a Node app  Node 22.12.0, npm
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     3 files, 1 MB
+  left out  zekno.app.json, zekno.json (zekno's own rule)
+  builds    web with Railpack 1.2.3
+  reads     API_URL (a plain variable)
+            PORT (a plain variable)
+Railpack's plan for web
+  language  Node 22.12.0, with npm
+  start     npm run start
+  images    railpack-builder and railpack-runtime, pinned by this zekno
+  Run zekno settings plan to read the whole plan.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+  DATABASE_URL and SESSION_KEY reach only the running app, not the build of web.
+  This signature does not cover what the build downloads while it runs, such as packages and
+  language tools.
+? Send this folder to prod-1 and build it there? zekno asks once for each folder on this machine.
+  (y/N)
+```
+
+Rows compared: 3 the same, 20 differ. Not compared: 0 rows of the program above the board's frame and 4 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ✔ Railpack 1.2.3 fetched  1 MB from Railpack's release on GitHub, checksum verified
++ ✔ mise 2026.11.12 fetched  1 MB from mise's release on GitHub, checksum verified
++ ✔ Railpack found a Node app  Node 22.12.0, npm
++   files     3 files, 1 MB
++   left out  zekno.app.json, zekno.json (zekno's own rule)
++   builds    web with Railpack 1.2.3
++   reads     API_URL (a plain variable)
++             PORT (a plain variable)
++ Railpack's plan for web
++   language  Node 22.12.0, with npm
++   start     npm run start
++   images    railpack-builder and railpack-runtime, pinned by this zekno
++   Run zekno settings plan to read the whole plan.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+-   files     1,204 files, 18 MB
+-   largest   src 9 MB, public 6 MB, prisma 1 MB
+-   left out  node_modules, .next (.dockerignore)
+-             .git (zekno's own rule)
+-             .env, .env.local (they look like they hold secrets)
+-   builds    web with Railpack 0.43.1
+```
+
+Differences from the board:
+
+- (b) the versions and sizes are the stand-in pin's, Railpack 1.2.3 and mise 2026.11.12, each file 1 MB, where the board says Railpack 0.43.1 and 24 MB.
+- (b) the summary is the walk's folder's: 3 files, no `largest` row, `left out` naming zekno's two files (the form of 2026-12-01, said once above), and no `.env` beside them, so B7 is not said; the board draws the example's 1,204 files.
+- (b) B10's `reads` row is drawn, `API_URL` and `PORT` as plain variables: the walk's settings hold one plain variable and a port; the board's example draws no `reads` row.
+- (b) the scene fetches both programs first, and draws `reads`, the short plan and B20's note of the port between `builds` and B9's sentence, which is the board's, word for word.
+- (b) the short plan has no `install` and no `build` row: I9 of 2026-12-01 leaves both unsaid in this version, and says why; the board draws the approved I9, with both.
+
+## BuildRunner, step 2
+
+A Railpack build to a runner of step 1, at a terminal and with no terminal (F2; panels 30 and 31, and BuildRailpackStops' panels 5 and 9).
+
+### `railpack-runner-step-one`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder with no Dockerfile, `web` built with Railpack by its settings, linked to shop on prod-1; shop deployed once at a terminal, yes at B24, deploy 1; then the runner's answer to `version` given in its place: 0.1.2-dev.1 of protocol 6, step 1's; `zekno deploy` (F2).
+- Command: `zekno deploy`, exit status 1
+- Compared with: BuildRunner, panel 30 (New · a Railpack build to a runner of step 1 · STEP 2)
+- Also compared with: BuildRailpackStops, panel 5 (New · a runner of step 1 · STEP 2)
+
+```text
+$ zekno deploy
+✔ Railpack found a Node app  Node 22.12.0, npm
+Sends this folder to prod-1  sealed, so only prod-1 can open it
+  files     3 files, 1 MB
+  left out  zekno.app.json, zekno.json (zekno's own rule)
+  builds    web with Railpack 1.2.3
+  reads     API_URL (a plain variable)
+            PORT (a plain variable)
+Railpack's plan for web
+  language  Node 22.12.0, with npm
+  start     npm run start
+  images    railpack-builder and railpack-runtime, pinned by this zekno
+  Run zekno settings plan to read the whole plan.
+  web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+✖ The runner on prod-1 is version 0.1.2-dev.1, too old to build with Railpack.
+  Run zekno server update prod-1, then run zekno deploy again. Nothing was signed.
+```
+
+Rows compared: 3 the same, 13 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ✔ Railpack found a Node app  Node 22.12.0, npm
++ Sends this folder to prod-1  sealed, so only prod-1 can open it
++   files     3 files, 1 MB
++   left out  zekno.app.json, zekno.json (zekno's own rule)
++   builds    web with Railpack 1.2.3
++   reads     API_URL (a plain variable)
++             PORT (a plain variable)
++ Railpack's plan for web
++   language  Node 22.12.0, with npm
++   start     npm run start
++   images    railpack-builder and railpack-runtime, pinned by this zekno
++   Run zekno settings plan to read the whole plan.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+```
+
+Rows compared with BuildRailpackStops, panel 5: 3 the same, 13 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ✔ Railpack found a Node app  Node 22.12.0, npm
++ Sends this folder to prod-1  sealed, so only prod-1 can open it
++   files     3 files, 1 MB
++   left out  zekno.app.json, zekno.json (zekno's own rule)
++   builds    web with Railpack 1.2.3
++   reads     API_URL (a plain variable)
++             PORT (a plain variable)
++ Railpack's plan for web
++   language  Node 22.12.0, with npm
++   start     npm run start
++   images    railpack-builder and railpack-runtime, pinned by this zekno
++   Run zekno settings plan to read the whole plan.
++   web is given PORT=3000, to match its port. To change both, run zekno settings set web.port <port>.
+```
+
+Differences from the board:
+
+- (b) the board draws F2 alone under the command; the program says I7 and the summary first, then F2 in the board's words.
+
+### `railpack-runner-step-one-plain`
+
+- How: The same with no terminal.
+- Command: `zekno deploy 2>&1 | cat`, exit status 1
+- Compared with: BuildRunner, panel 31 (New · the same, with no terminal · STEP 2)
+- Also compared with: BuildRailpackStops, panel 9 (New · with no terminal · STEP 2), its command 5
+
+```text
+$ zekno deploy 2>&1 | cat
+Railpack found a Node app  Node 22.12.0, npm
+Sends 3 files, 1 MB to prod-1.
+Left out by zekno: zekno.app.json, zekno.json.
+web is built with Railpack 1.2.3.
+The build of web reads API_URL and PORT.
+Railpack's plan for web: language Node 22.12.0, with npm; start npm run start; images railpack-build
+er and railpack-runtime, pinned by this zekno.
+Run `zekno settings plan` to read the whole plan.
+web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+The runner on prod-1 is version 0.1.2-dev.1, too old to build with Railpack. Run `zekno server updat
+e prod-1`, then run `zekno deploy` again. Nothing was signed.
+```
+
+Rows compared: 3 the same, 9 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ Railpack found a Node app  Node 22.12.0, npm
++ Sends 3 files, 1 MB to prod-1.
++ Left out by zekno: zekno.app.json, zekno.json.
++ web is built with Railpack 1.2.3.
++ The build of web reads API_URL and PORT.
++ Railpack's plan for web: language Node 22.12.0, with npm; start npm run start; images railpack-build
++ er and railpack-runtime, pinned by this zekno.
++ Run `zekno settings plan` to read the whole plan.
++ web is given PORT=3000, to match its port. To change both, run `zekno settings set web.port <port>`.
+```
+
+Rows compared with BuildRailpackStops, panel 9: 2 the same, 1 differ. Not compared: 10 rows of the program above the board's frame and 0 below it; 16 rows of the board's other commands or frames.
+
+```diff
+- $ zekno deploy | cat
+```
+
+Differences from the board:
+
+- (b) as `railpack-runner-step-one`: I7 and the summary's sentences come first, then F2, in the board's words.
+- (b) BuildRailpackStops' prompt pipes standard output only (`| cat`); the walk's pipes both.
+
+## BuildSettings, step 2
+
+`zekno settings` for a service built with Railpack (G10), a builder that is not one and a Railpack build with no network (G20, G21), and `zekno settings compose` (G22's note for a Railpack build, which BuildNewLinesLater's panel 14 draws too; T255). Panels 24 and 25, `zekno settings plan`, are compared in `railpack-settings-plan` and `railpack-plan-dockerfile`; panel 26, the help, in `settings-help`.
+
+### `railpack-settings`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder with no Dockerfile, `web` built with Railpack by its settings, linked to shop on prod-1; `zekno settings` (G10).
+- Command: `zekno settings`, exit status 0
+- Compared with: BuildSettings, panel 21 (New · The builder Railpack (G10) · STEP 2)
+
+```text
+$ zekno settings
+  shop  from zekno.app.json
+
+  web
+  Build         builder   Railpack
+  Networking    port      3000, not published
+  Variables     plain     API_URL=https://api.shop.example.com
+```
+
+Rows compared: 6 the same, 1 differ. Not compared: 0 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
+
+```diff
+-   Source        root      .
+```
+
+Differences from the board:
+
+- (b) the walk's settings file names no `root`, so no Source row is drawn, and it holds the plain variable API_URL, so a Variables row is; the Build row is the board's.
+
+### `railpack-set-builder`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder with no Dockerfile, `web` built with Railpack by its settings, linked to shop on prod-1; `zekno settings set web.builder docker` (G20).
+- Command: `zekno settings set web.builder docker`, exit status 2
+- Compared with: BuildSettings, panel 22 (Changed · The builder sentence, and a Railpack build with no network (G20, G21) · STEP 2), its command 1
+
+```text
+$ zekno settings set web.builder docker
+✖ That is not a builder.
+  Use dockerfile or railpack.
+```
+
+Rows compared: 3 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 4 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's.
+
+### `railpack-set-network`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder with no Dockerfile, `web` built with Railpack by its settings, linked to shop on prod-1; `zekno settings set web.build-network none` (G21).
+- Command: `zekno settings set web.build-network none`, exit status 2
+- Compared with: BuildSettings, panel 22 (Changed · The builder sentence, and a Railpack build with no network (G20, G21) · STEP 2), its command 2
+
+```text
+$ zekno settings set web.build-network none
+✖ That change cannot be written.
+  web, build.network: a Railpack build downloads its tools, so it needs the internet.
+```
+
+Rows compared: 3 the same, 0 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 4 rows of the board's other commands or frames.
+
+Differences from the board:
+
+- None: the words and the order are the board's.
+
+### `railpack-compose`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder with no Dockerfile, `web` built with Railpack by its settings, linked to shop on prod-1; `zekno settings compose` (G22's note for a Railpack build).
+- Command: `zekno settings compose`, exit status 0
+- Compared with: BuildSettings, panel 23 (New · zekno settings compose, a Railpack build (G22) · STEP 2)
+- Also compared with: BuildNewLinesLater, panel 14 (New · G22 · settings compose, a Railpack build · STEP 2)
+
+```text
+$ zekno settings compose
+services:
+  "web":
+    image: "zekno.invalid/shop:<made at deploy>"
+    pull_policy: "never"
+    expose: ["3000"]
+    environment:
+      "API_URL": "https://api.shop.example.com"
+      "PORT": "3000"
+
+  web's image name is made at deploy, from Railpack's plan.
+```
+
+Rows compared: 7 the same, 4 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++     expose: ["3000"]
++     environment:
++       "API_URL": "https://api.shop.example.com"
++       "PORT": "3000"
+```
+
+Rows compared with BuildNewLinesLater, panel 14: 7 the same, 4 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++     expose: ["3000"]
++     environment:
++       "API_URL": "https://api.shop.example.com"
++       "PORT": "3000"
+```
+
+Differences from the board:
+
+- (b) the walk's settings give web a port and a plain variable, so `expose` and `environment` are drawn; the image's name, `pull_policy` and G22's note are the board's, on both boards.
+
+## BuildStatus, step 2
+
+`zekno status` of an app built with Railpack (G31), and `zekno doctor` on a machine that holds Railpack and mise, holds a changed copy, or holds none (G40; panels 16 to 18).
+
+### `railpack-status`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder with no Dockerfile, `web` built with Railpack by its settings, linked to shop on prod-1; shop deployed once at a terminal, yes at B24, deploy 1, web running as Docker says; `zekno status` (G31).
+- Command: `zekno status`, exit status 0
+- Compared with: BuildStatus, panel 16 (New · zekno status, a Railpack build (G31) · STEP 2)
+
+```text
+$ zekno status
+prod-1 ● reachable team list v2
+shop  deploy 1  ● running
+  web  built today 17:48 with Railpack 1.2.3
+  prod-1 says: image 7f7509184f3d, Docker 29.8.2 with BuildKit 0.31.1, base
+  busybox:1.36.1@sha256:73aa…1662, built by Railpack's image sha256:3333…
+```
+
+Rows compared: 2 the same, 6 differ. Not compared: 0 rows of the program above the board's frame and 4 below it; 0 rows of the board's other commands or frames.
+
+```diff
+-   Using prod-1, your only server.
+- shop  deploy 7  ● running
+-   web  built today 10:28 with Railpack 0.43.1
+-   prod-1 says: … built by Railpack's image sha256:1f0b…
+- shop/DATABASE_URL  version 1
+- shop/SESSION_KEY   version 1
+```
+
+Differences from the board:
+
+- (b) Railpack's version is the stand-in pin's, 1.2.3, where the board says 0.43.1.
+- (b) deploy numbers, times and image keys are the walk's (deploy 1 where the board says 7, `today` at the hour of the drawing).
+- (b) the board's first row, `Using prod-1, your only server.`, is not drawn, as in `status-built` of step 1, drawn in a folder linked to shop on prod-1.
+- (b) `prod-1 says:` names what the stand-in's record holds (its image, Docker 29.8.2 with BuildKit 0.31.1, the base busybox) before `built by Railpack's image`, where the board shortens it to `…`; the digest is the stand-in pin's.
+- (b) the walk's shop has no secrets, so no secret rows are drawn.
+
+### `railpack-doctor`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder with no Dockerfile, `web` built with Railpack by its settings, linked to shop on prod-1; shop deployed once, deploy 1; `zekno doctor`, the disk about 133 GB free: this machine holds Railpack and mise (G40).
+- Command: `zekno doctor`, exit status 0
+- Compared with: BuildStatus, panel 18 (New · zekno doctor, this machine holds Railpack (G40) · STEP 2)
+
+```text
+$ zekno doctor
+  This machine
+✔ zekno          0.1.0, installs runner 0.1.2-dev.2
+✔ Key            in your system keychain
+✔ Profile        verified, team list v2
+✔ This folder    linked to shop on prod-1, zekno.app.json is readable
+✔ Railpack       1.2.3, checksum verified
+✔ mise           2026.11.12, checksum verified
+
+  prod-1  deploy@203.0.113.7
+✔ Reachable      over SSH
+✔ Docker         Compose 2.40.3
+✔ Runner         0.1.2-dev.2
+✔ Builds         Docker 29.8.2 with its build plugin, x86-64
+✔ Build disk     6 GB in built images and build cache
+✔ Memory         4 GB
+✔ Disk           133 GB free
+
+  No problems, no warnings.
+```
+
+Rows compared: 16 the same, 5 differ. Not compared: 0 rows of the program above the board's frame and 0 below it; 0 rows of the board's other commands or frames.
+
+```diff
++ ✔ zekno          0.1.0, installs runner 0.1.2-dev.2
+- ✔ zekno          0.1.2-dev.2, installs runner 0.1.2-dev.2
++ ✔ Railpack       1.2.3, checksum verified
++ ✔ mise           2026.11.12, checksum verified
+- ✔ Railpack       0.43.1, checksum verified
+```
+
+Differences from the board:
+
+- (b) the CLI's own version is 0.1.0 in this repository, where the board draws 0.1.2-dev.2.
+- (b) Railpack's version is the stand-in pin's, 1.2.3, where the board says 0.43.1.
+- (b) mise has a row beside Railpack's, G40 of 2026-12-01 (pick 1); the board draws the approved G40, Railpack's row alone.
+
+### `railpack-doctor-changed`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder with no Dockerfile, `web` built with Railpack by its settings, linked to shop on prod-1; shop deployed once, deploy 1; then the kept `railpack` written over on disk; `zekno doctor` (G40, changed).
+- Command: `zekno doctor`, exit status 0
+- Compared with: BuildStatus, panel 17 (New · The Railpack line, changed or not fetched (G40) · STEP 2)
+
+```text
+$ zekno doctor
+  This machine
+✔ zekno          0.1.0, installs runner 0.1.2-dev.2
+✔ Key            in your system keychain
+✔ Profile        verified, team list v2
+✔ This folder    linked to shop on prod-1, zekno.app.json is readable
+! Railpack       1.2.3 changed since it was fetched
+                 zekno fetches it again at the next deploy that needs it
+✔ mise           2026.11.12, checksum verified
+
+  prod-1  deploy@203.0.113.7
+✔ Reachable      over SSH
+✔ Docker         Compose 2.40.3
+✔ Runner         0.1.2-dev.2
+✔ Builds         Docker 29.8.2 with its build plugin, x86-64
+✔ Build disk     6 GB in built images and build cache
+✔ Memory         4 GB
+✔ Disk           133 GB free
+
+  No problems, 1 warning.
+```
+
+Rows compared: 2 the same, 4 differ. Not compared: 7 rows of the program above the board's frame and 10 below it; 0 rows of the board's other commands or frames.
+
+```diff
+- ! Railpack       0.43.1 changed since it was fetched
++ ✔ mise           2026.11.12, checksum verified
+- – Railpack       not fetched on this machine
+-                  zekno fetches it at the first deploy that needs it
+```
+
+Differences from the board:
+
+- (b) Railpack's version is the stand-in pin's, 1.2.3, where the board says 0.43.1.
+- (b) mise has a row beside Railpack's, G40 of 2026-12-01 (pick 1); the board draws the approved G40, Railpack's row alone.
+- (b) the board's panel draws two rows of two lines, changed and not fetched; this scene draws the first, in the board's words, in the whole report.
+
+### `railpack-doctor-not-fetched`
+
+- How: `run` of the CLI at the stand-in terminal, 100 columns, in shop's folder with no Dockerfile, `web` built with Railpack by its settings, linked to shop on prod-1; nothing deployed and neither program fetched on this machine; `zekno doctor --builds`, since without `--builds` the two rows are left out until Railpack is fetched (G40, not fetched).
+- Command: `zekno doctor --builds`, exit status 0
+- Compared with: BuildStatus, panel 17 (New · The Railpack line, changed or not fetched (G40) · STEP 2)
+
+```text
+$ zekno doctor --builds
+  This machine
+✔ zekno          0.1.0, installs runner 0.1.2-dev.2
+✔ Key            in your system keychain
+✔ Profile        verified, team list v2
+✔ This folder    linked to shop on prod-1, zekno.app.json is readable
+–  Railpack      not fetched on this machine
+                 zekno fetches it at the first deploy that needs it
+–  mise          not fetched on this machine
+                 zekno fetches it at the first deploy that needs it
+
+  prod-1  deploy@203.0.113.7
+✔ Reachable      over SSH
+✔ Docker         Compose 2.40.3
+✔ Runner         0.1.2-dev.2
+✔ Builds         Docker 29.8.2 with its build plugin, x86-64
+✔ Image store    containerd, which Railpack builds need
+✔ Build disk     6 GB in built images and build cache
+✔ Memory         4 GB
+✔ Disk           133 GB free
+
+  No problems, no warnings.
+```
+
+Rows compared: 1 the same, 4 differ. Not compared: 20 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
+
+```diff
+- ! Railpack       0.43.1 changed since it was fetched
+-                  zekno fetches it again at the next deploy that needs it
+- – Railpack       not fetched on this machine
+-                  zekno fetches it at the first deploy that needs it
+```
+
+Differences from the board:
+
+- (b) mise has a row beside Railpack's, G40 of 2026-12-01 (pick 1); the board draws the approved G40, Railpack's row alone.
+- (b) as `railpack-doctor-changed`, for the second row. It is drawn with `--builds`: without it the rows are left out until this machine has fetched Railpack (G40 of 2026-12-01).
+- (c) the mark `–` is followed by two spaces, as today's rows not checked are (`doctor-no-plugin`); the board draws one.
+- (c) with `--builds` and Docker 29.8.2 the report has the row `✔ Image store    containerd, which Railpack builds need` (G50 of 2026-12-01), which no panel of this board draws.
+
+## BuildAppScreens, step 2
+
+`d` in a folder with no Dockerfile and no settings file (J10), and the Builder question of the settings screen (J18; panels 17 and 18).
+
+### `railpack-app-d`
+
+- How: the app at 100 by 30 in shop's folder with no Dockerfile, no Compose file and no settings file, on a machine with prod-1 added; `d` on Home, the window once the app answered (J10).
+- Command: `zekno`, exit status 0
+- Compared with: BuildAppScreens, panel 17 (Changed · J10 · d in a folder with no Dockerfile · STEP 2)
+
+```text
+ ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
+ ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  Ada's team            team list v2  pre-alpha, unaudited
+
+ ╭──────────────────────╮ ╭──────────────────────────────────────────╮ ╭──────────────────────────╮
+ │ Servers              │ │ Apps on prod-1                         0 │ │                          │
+ │                      │ │                                          │ │                          │
+ │ ❯ prod-1           ● │ │ Nothing deployed to prod-1 from this     │ │ No app selected.         │
+ │   deploy@203.0.113.7 │ │ machine yet.                             │ │                          │
+ │   + add a server     │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ │                      │ │                                          │ │                          │
+ ╰──────────────────────╯ ╰──────────────────────────────────────────╯ ╰──────────────────────────╯
+
+ ✖ This folder has no settings file.
+   Run zekno deploy here once to set it up.
+
+ ↑↓ move  ←→ pane  enter open  a add  ? help  q quit
+```
+
+Rows compared: 5 the same, 24 differ. Not compared: 3 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
+
+```diff
+-  ╰───────────────────────────────────────────────────────────╯ ╰──────────────────────────────────╯
++  ╭──────────────────────╮ ╭──────────────────────────────────────────╮ ╭──────────────────────────╮
++  │ Servers              │ │ Apps on prod-1                         0 │ │                          │
++  │                      │ │                                          │ │                          │
++  │ ❯ prod-1           ● │ │ Nothing deployed to prod-1 from this     │ │ No app selected.         │
++  │   deploy@203.0.113.7 │ │ machine yet.                             │ │                          │
++  │   + add a server     │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  │                      │ │                                          │ │                          │
++  ╰──────────────────────╯ ╰──────────────────────────────────────────╯ ╰──────────────────────────╯
+-  d deploy  r roll back to selected  l logs  s set secret  x remove secret  e settings  tab pane
+-  esc back
+```
+
+Differences from the board:
+
+- (b) the board draws J10 over shop's app screen; the walk's machine has nothing deployed, so it is over Home, with Home's keys in the last row. J10's words are the board's.
+
+### `railpack-app-builder`
+
+- How: the app at 100 by 30 in the same folder, `web` built with Railpack by its settings, deployed once, deploy 1; shop's screen, `e` for its settings, down to web's `builder` row, Enter: the Builder question (J18).
+- Command: `zekno`, exit status 0
+- Compared with: BuildAppScreens, panel 18 (New · J18 · the Builder question · STEP 2)
+
+```text
+ ▀▀▀█ ▄▀▀▄ █ ▄▀ █▀▀▄ ▄▀▀▄      █ ▄▀▀▄ █   █
+ ▄▀▀  █▀▀▀ █▀▄  █  █ █  █   ▄▀▀█ █▀▀▀  █ █
+ ▀▀▀▀  ▀▀▀ ▀  ▀ ▀  ▀  ▀▀  ▀  ▀▀▀  ▀▀▀   ▀  › prod-1 › shop › settings            ● running deploy 1
+
+ ╭────────────────────────────────────────────────────────────────────────────────────────────────╮
+ │ web                                                                             zekno.app.json │
+ │ Build                                                                                          │
+ │ ❯ builder     Railpack                                                                         │
+ │   time limit  30 minutes                                                                       │
+ │   network     internet                                                                         │
+ │   secrets     none                                                                             │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │                                                                                                │
+ │ ╭────────────────────────────────────────────────────────────────────────────────────────────╮ │
+ │ │ Change a setting  web · builder                                                            │ │
+ │ │ ? Builder › railpack                                                                       │ │
+ │ ╰────────────────────────────────────────────────────────────────────────────────────────────╯ │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+ enter next  esc back
+```
+
+Rows compared: 1 the same, 7 differ. Not compared: 28 rows of the program above the board's frame and 1 below it; 0 rows of the board's other commands or frames.
+
+```diff
+-    ╭────────────────────────────────────────────────────────────────────────────────────────────╮
+-    │ Change a setting  web · builder                                                            │
+-    │ ? Builder                                                                                  │
+-    │   ❯ Dockerfile                                                                             │
+-    │     Railpack                                                                               │
+-    ╰────────────────────────────────────────────────────────────────────────────────────────────╯
+-  ↑↓ move  enter choose  esc back
+```
+
+Differences from the board:
+
+- (a), not fixed here: the board draws the Builder question as a list of two, `Dockerfile` and `Railpack`, with `↑↓ move  enter choose  esc back`; the program asks it as it asks every row of the Build section, a field to type in, filled with the value the file holds (`railpack`), with `enter next  esc back`. No new words are needed for the list; for the maintainer to say which is right.
+- (b) the board's frame is the question's panel alone; the scene draws the whole window. The field's cursor, which Ink draws in reverse, is drawn plain.

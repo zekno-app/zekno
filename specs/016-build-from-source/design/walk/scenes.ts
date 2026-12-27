@@ -7,6 +7,8 @@ import type { Scene } from "./kit"
 import { LATER } from "./later"
 import { NEW_LINES } from "./newlines"
 import { RAILPACK } from "./railpack"
+import { RAILPACK_BOARDS } from "./railpack-boards"
+import { RAILPACK_KEPT } from "./railpack-kept"
 import { RUNNER } from "./runner"
 import { SECRETS } from "./secrets"
 import { SECRETS_BOARDS } from "./secrets-boards"
@@ -30,6 +32,8 @@ export const SCENES: Scene[] = [
   ...SECRETS_BOARDS,
   ...LATER,
   ...RAILPACK,
+  ...RAILPACK_KEPT,
+  ...RAILPACK_BOARDS,
 ]
 
 /** The scenes of step 1b (T211, T212). */
@@ -38,4 +42,6 @@ export const STEP_1B = new Set(
 )
 
 /** The scenes of step 2 (T254, T255). */
-export const STEP_2 = new Set(RAILPACK.map((scene) => scene.name))
+export const STEP_2 = new Set(
+  [...RAILPACK, ...RAILPACK_KEPT, ...RAILPACK_BOARDS].map((scene) => scene.name)
+)

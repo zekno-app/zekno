@@ -78,7 +78,7 @@ type React = { createElement: (type: unknown, props: object) => unknown }
  * typed, which Ink draws in reverse, drawn plain: the stored screens' format
  * has no reverse look (apps/cli/test/screens/format.ts).
  */
-async function typingWindow(state: State): Promise<Drawn> {
+export async function typingWindow(state: State): Promise<Drawn> {
   const ink = (await import(Bun.resolveSync("ink", CLI))) as Ink
   const react = (await import(Bun.resolveSync("react", CLI))) as React
   const text = ink.renderToString(

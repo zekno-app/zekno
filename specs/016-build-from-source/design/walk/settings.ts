@@ -200,14 +200,19 @@ export const SETTINGS: Scene[] = [
     ["set", "web.builder", "docker"],
     2
   ),
-  setting(
-    "settings-railpack",
-    11,
-    WEB_BUILT,
-    "web built with Dockerfile",
-    ["set", "web.builder", "railpack"],
-    2
-  ),
+  // Step 1 refused this value (panel 11, G20); since step 2 it is G14's change of 2026-12-01, which no board the walk reads draws.
+  {
+    ...setting(
+      "settings-railpack",
+      11,
+      WEB_BUILT,
+      "web built with Dockerfile",
+      ["set", "web.builder", "railpack"],
+      0,
+      true
+    ),
+    panel: null,
+  },
   setting(
     "settings-not-dockerfile",
     11,
@@ -260,6 +265,7 @@ export const SETTINGS: Scene[] = [
     name: "settings-help",
     board: BOARD,
     panel: 15,
+    also: [{ board: BOARD, panel: 26 }],
     how: "`run` of the CLI at the stand-in terminal, 100 columns: `zekno --help`.",
     draw: async () => terminal(exampleWorld(), ["--help"]),
   },
