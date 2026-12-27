@@ -999,9 +999,19 @@ containerd, both times its jobs ran): the app `check-rp-pre`, its plan's cache r
 and two apps shared one. The key is `cache-key=zekno-<app>_` since `fc23f29`: no app's name holds
 `_` (core's `APP_NAME`), so the first `_` of a folder's name ends the app's name, whatever a plan
 calls its caches. Changed together: `railpackCacheKey` in `args.ts`, RB8 and the table of names in
-contracts/runner.md, and the checks' `rb8.ts` and `rb8-args.ts`. Not shown yet: R9 with the new
-key, which needs GitHub's machines. Not looked at here: a Dockerfile build's cache space,
-`BUILDKIT_CACHE_MOUNT_NS=zekno-<app>`, which no check has tried with such a pair.
+contracts/runner.md, and the checks' `rb8.ts` and `rb8-args.ts`. Shown with the new key the same
+day (run 52150426778 on `6b9123f`, the floor on containerd): with `cache-key=zekno-check-rp-pre_`
+and `cache-key=zekno-check-rp-pre-fix_` each app of the pair found nothing in its cache folder,
+and app a's later build still found what its first left. On overlay2 the runner refuses a Railpack
+build (`no_containerd_store`), so nothing is shown there.
+
+A Dockerfile build's cache space, `BUILDKIT_CACHE_MOUNT_NS=zekno-<app>`: read, not run. BuildKit's
+Dockerfile frontend names a cache mount `<namespace>/<the mount's id>`
+(`frontend/dockerfile/dockerfile2llb/convert_runmount.go` on its default branch, read on
+2026-12-27), and no app's name holds `/`, so by that reading no two apps' names give one folder
+whatever ids a Dockerfile gives its mounts. The source read is the newest, not that of the engines
+pins.json names, and no check has tried a Dockerfile build with a prefix pair (L3 tries two apps,
+neither's name the start of the other's).
 
 ### S3-5. I9 shows the settings' start command (Low)
 
