@@ -6,7 +6,8 @@
  *
  * 1. a copy of exactly the packed files in this run's own folder,
  *    `<run>/railpack/code` (copy.ts), and a home of its own for this run,
- *    `<run>/railpack/home`, both deleted after it, whatever happens;
+ *    `<run>/railpack/home`, both deleted after it, whatever happens; the
+ *    run's folder is named by its real path, with no link in it (`realOf`);
  * 2. the lock (lock.ts), with I34 while another zekno holds it: the profile
  *    folder's, then, once Railpack's folder is held as the user's own, the
  *    machine's in that folder (`MACHINE_LOCK`), since mise's folder is the
@@ -41,6 +42,7 @@ import {
   mkdirSync,
   openSync,
   readSync,
+  realpathSync,
   rmSync,
 } from "node:fs"
 import { join } from "node:path"
@@ -245,13 +247,33 @@ function readUpTo(path: string, limit: number): Uint8Array | undefined {
 }
 
 /**
+ * The run's folder by its real path, which is how Railpack is given every
+ * folder of the run. Railpack 0.44.0 keeps the versions an app's own files
+ * ask of mise (`.tool-versions`, `mise.toml`) only when the path mise names
+ * for them starts with the app's folder as Railpack was given it
+ * (`GetMisePackageVersions` of its `core/generate/mise_step_builder.go`),
+ * and mise names real paths: with a link on the way to the profile folder,
+ * the plan named another version than the app's files asked for (check
+ * R16's macOS side, run 52150426778 of `linux checks`). A folder that is
+ * not there stays as it was named, for the sentence of the write that
+ * fails next.
+ */
+function realOf(folder: string): string {
+  try {
+    return realpathSync(folder)
+  } catch {
+    return folder
+  }
+}
+
+/**
  * Runs Railpack on a copy of the packed files, around it mise's folder as
  * pick 1 says, and gives the plan it wrote. Stops with I24, I32, I33, I35 or I40;
  * anything that cannot be written is today's sentence for it.
  */
 export async function runRailpack(input: RunInput): Promise<Prepared> {
   const folders = miseFolders(input.folder)
-  const own = join(input.run, "railpack")
+  const own = join(realOf(input.run), "railpack")
   const paths = {
     code: join(own, "code"),
     home: join(own, "home"),

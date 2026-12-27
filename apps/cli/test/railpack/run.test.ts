@@ -16,6 +16,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs"
@@ -171,7 +172,8 @@ describe("runRailpack (T237)", () => {
     })
     const prepared = await runRailpack(input)
     expect(prepared.plan).toEqual(new Uint8Array(readFileSync(COMMITTED)))
-    const own = join(run, "railpack")
+    // By its real path: where the system's temporary folder is a link, as macOS's is, the names differ.
+    const own = join(realpathSync(run), "railpack")
     expect(read(`${record}.args`).split("\n").slice(0, -1)).toEqual([
       "prepare",
       "--plan-out",
@@ -194,6 +196,36 @@ describe("runRailpack (T237)", () => {
     // No standard input.
     expect(read(`${record}.stdin`)).toBe("")
     // Its own folder is gone after the run: the copy, the home, the plan.
+    expect(existsSync(own)).toBe(false)
+  })
+
+  test("a run folder reached through a link is given to Railpack by its real path, every folder of it", async () => {
+    // Railpack 0.44.0 keeps the versions an app's own files ask of mise only
+    // when the path mise names for them starts with the folder as given, and
+    // mise names real paths: through a link, `.tool-versions` was not used
+    // (check R16's macOS side, run 52150426778 of `linux checks`).
+    const real = realpathSync(temporary("real"))
+    mkdirSync(join(real, "run"), { mode: 0o700 })
+    const link = join(temporary("link"), "profile")
+    symlinkSync(real, link)
+    const { input, record } = world(OK, { run: join(link, "run") })
+    const prepared = await runRailpack(input)
+    expect(prepared.plan).toEqual(new Uint8Array(readFileSync(COMMITTED)))
+    const own = join(real, "run/railpack")
+    const args = read(`${record}.args`).split("\n").slice(0, -1)
+    expect(args).toEqual([
+      "prepare",
+      "--plan-out",
+      join(own, "plan.json"),
+      "--info-out",
+      join(own, "info.json"),
+      join(own, "code"),
+    ])
+    const env = read(`${record}.env`).split("\n")
+    for (const [name, value] of Object.entries(prepareEnv(join(own, "home"))))
+      expect(env).toContain(`${name}=${value}`)
+    expect(env.join("\n")).not.toContain(link)
+    expect(read(`${record}.cwd`).trim()).toBe(join(own, "home"))
     expect(existsSync(own)).toBe(false)
   })
 
