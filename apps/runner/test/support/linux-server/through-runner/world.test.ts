@@ -46,6 +46,8 @@ function standIn(session: (text: string) => string = () => "") {
     } as Inventory,
     basePulled: false,
     tags: [] as string[],
+    /** Docker in the stand-in no longer answers its lists. */
+    down: false,
   }
   const run: InStandIn = async (args, options) => {
     const stdin =
@@ -59,9 +61,13 @@ function standIn(session: (text: string) => string = () => "") {
     })
     for (const [list, call] of Object.entries(LISTS))
       if (args.join(" ") === call.join(" "))
-        return answer({
-          stdout: state.inventory[list as keyof Inventory].join("\n"),
-        })
+        return answer(
+          state.down
+            ? { code: 1, stderr: "Cannot connect to the Docker daemon\n" }
+            : {
+                stdout: state.inventory[list as keyof Inventory].join("\n"),
+              }
+        )
     const last = args.at(-1)
     if (args[2] === prepareScript(placesOf(ROOT)))
       return answer({ stdout: "none\n" })
@@ -329,6 +335,32 @@ describe("throughRunner", () => {
     expect(
       words(stand.calls).some((each) => each.includes(`rm -rf ${ROOT}`))
     ).toBe(true)
+  })
+
+  test("a removal that fails after observe failed throws observe's error first, then says the removal failed", async () => {
+    // Job `memory`, run 52157324374 of `linux checks`: Docker did not answer
+    // after L6's step, the removal threw, and what the check had met was lost.
+    const stand = standIn()
+    await expect(
+      throughRunner(stand.run, { root: ROOT, apps: [APP] }, async () => {
+        stand.state.down = true
+        throw new Error("the step never ran")
+      })
+    ).rejects.toThrow(
+      /^the step never ran; and what was made could not be removed: docker .* failed in the stand-in \(exit 1\): Cannot connect to the Docker daemon$/
+    )
+  })
+
+  test("a removal that fails after observe gave its value throws the removal's own error", async () => {
+    const stand = standIn()
+    await expect(
+      throughRunner(stand.run, { root: ROOT, apps: [APP] }, async () => {
+        stand.state.down = true
+        return 7
+      })
+    ).rejects.toThrow(
+      /^docker .* failed in the stand-in \(exit 1\): Cannot connect to the Docker daemon$/
+    )
   })
 
   test("fails with what stayed", async () => {

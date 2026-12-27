@@ -401,7 +401,8 @@ export type RunnerWorld = ReturnType<typeof runnerWorld>
 /**
  * Sets the world up, runs `observe` in it, removes what was made, then
  * fails with `observe`'s own error, or with what stayed; else gives what
- * `observe` gave, for the check to assert.
+ * `observe` gave, for the check to assert. When the removal itself fails
+ * after `observe` did, the error says both, `observe`'s first.
  */
 export async function throughRunner<T>(
   run: InStandIn,
@@ -417,7 +418,19 @@ export async function throughRunner<T>(
   } catch (error) {
     failure = { error }
   }
-  const left = await world.cleanUp()
+  let left: string[]
+  try {
+    left = await world.cleanUp()
+  } catch (error) {
+    // What the check met comes first: a removal that fails after it would hide it.
+    if (failure === undefined) throw error
+    const said = (each: unknown) =>
+      each instanceof Error ? each.message : String(each)
+    throw new Error(
+      `${said(failure.error)}; and what was made could not be removed: ${said(error)}`,
+      { cause: error }
+    )
+  }
   if (failure !== undefined) throw failure.error
   if (left.length > 0)
     throw new Error(`${input.root} left in the stand-in: ${left.join("; ")}`)
